@@ -139,9 +139,9 @@ body {
     gap: 12px;
     padding: 14px 16px;
     margin-top: 4px;
-    border: 1px solid #e5e5e5;
-    border-radius: 16px;
-    background: #fafaf8;
+    border: 1.5px solid var(--omoi-border, #ddd);
+    border-radius: 14px;
+    background: var(--omoi-page, #fff);
 }
 
 .live-toggle input[type="checkbox"] {
@@ -149,7 +149,7 @@ body {
     width: 20px;
     height: 20px;
     margin: 3px 0 0;
-    accent-color: #111111;
+    accent-color: var(--omoi-primary, #111);
 }
 
 .live-toggle label strong {
@@ -160,7 +160,7 @@ body {
 .live-toggle label small {
     display: block;
     font-size: 13px;
-    color: #555555;
+    color: var(--omoi-muted, #666);
     margin-top: 2px;
 }
 
