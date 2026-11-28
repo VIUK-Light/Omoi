@@ -1,10 +1,13 @@
+/* 対話モード実装時に追加したガイドも、本流v3のトークンに追従させる。
+   --guide-* はこのファイル内のルールを流用するための別名で、
+   実体は theme.css の --omoi-*（テーマごとに切り替わる）に結びつけてある */
 :root {
-    --guide-background: #ffffff;
-    --guide-text: #111111;
-    --guide-subtext: #666666;
-    --guide-line: #e8e8e8;
-    --guide-soft: #f7f7f7;
-    --guide-accent: #666666;
+    --guide-background: var(--omoi-page, #ffffff);
+    --guide-text: var(--omoi-ink, #111111);
+    --guide-subtext: var(--omoi-muted, #666666);
+    --guide-line: var(--omoi-divider, #e8e8e8);
+    --guide-soft: var(--omoi-surface, #f7f7f7);
+    --guide-accent: var(--omoi-muted, #666666);
 }
 
 * {
@@ -40,7 +43,7 @@ summary:focus-visible {
     z-index: 2;
     padding: 8px 12px;
     background: var(--guide-text);
-    color: #ffffff;
+    color: var(--omoi-page, #ffffff);
     transform: translateY(-160%);
 }
 
@@ -134,7 +137,7 @@ summary:focus-visible {
     padding: 13px 24px;
     border-radius: 12px;
     background: var(--guide-text);
-    color: #ffffff;
+    color: var(--omoi-page, #ffffff);
     font-size: 15px;
     font-weight: 700;
     text-decoration: none;
@@ -142,7 +145,7 @@ summary:focus-visible {
 
 .guide-cta:hover,
 .guide-cta:focus-visible {
-    background: #333333;
+    background: var(--omoi-primary-hover, #333333);
 }
 
 .guide-section {
@@ -222,7 +225,7 @@ summary:focus-visible {
     place-items: center;
     border: 1px solid var(--guide-line);
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--omoi-page, #ffffff);
     color: var(--guide-accent);
     font-size: 12px;
     font-weight: 700;

@@ -24,9 +24,17 @@ def main() -> None:
         allow_reuse_port = True
         request_queue_size = 128
 
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        # 開発用なので毎回取りに行かせる。Cache-Control がないと
+        # ブラウザがヒューリスティックキャッシュを使い、更新した
+        # CSS/JS が反映されないことがある。
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
     for attempt in range(50):
         try:
-            httpd = Server((args.bind, args.port), http.server.SimpleHTTPRequestHandler)
+            httpd = Server((args.bind, args.port), Handler)
             break
         except OSError as error:
             # The previous dev server may still be releasing the port.
