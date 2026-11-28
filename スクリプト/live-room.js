@@ -7,7 +7,6 @@
     // デプロイ済みの Omoi Live のURL。デプロイ時に差し替える。
     const DEFAULT_ORIGIN = "https://omoi-live.omoi-live.workers.dev";
     const OVERRIDE_KEY = "omoiLiveOrigin";
-    const MAX_QUESTIONS = 100;
 
     function origin() {
         try {
@@ -21,28 +20,81 @@
         return DEFAULT_ORIGIN;
     }
 
-    // カード配列([{question, scenario}])をルームに投入し、ホストURLを返す
+    // 通常モードと同じ並び方。ルームごとに問いの順番をシャッフルする
+    function shuffleCards(cards) {
+        for (let i = cards.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cards[i], cards[j]] = [cards[j], cards[i]];
+        }
+        return cards;
+    }
+
+    // ホストが選んでいる表示設定(v3のテーマ/背景/濃さ)を部屋のURLに載せて伝える。
+    // 部屋は別オリジンなので localStorage は直接読めず、URL経由で渡す。
+    // theme.js と同じ保存キー(omoi-display)を読み、既定値も theme.js に合わせる。
+    function liveDisplayParams() {
+        let display = null;
+        try {
+            display = JSON.parse(window.localStorage.getItem("omoi-display") || "null");
+        } catch (error) {
+            display = null;
+        }
+        const theme = display && typeof display.theme === "string" ? display.theme : "auto";
+        const background = display && typeof display.background === "string" ? display.background : "star";
+        const scrim = display && Number.isFinite(Number(display.scrim))
+            ? Math.round(Number(display.scrim))
+            : 55;
+        return "&t=" + encodeURIComponent(theme) +
+            "&b=" + encodeURIComponent(background) +
+            "&s=" + String(scrim);
+    }
+
+    // カード配列([{question, scenario}])をシャッフルしてルームに投入し、ホストURLを返す。
+    // 問いは切り詰めず、選ばれた全問をルームに渡す
     async function createRoom(cards) {
         if (!Array.isArray(cards) || cards.length === 0) {
             throw new Error("問いが選ばれていません。");
         }
-        const trimmed = cards.slice(0, MAX_QUESTIONS).map(card => ({
-            question: String(card.question ?? ""),
-            scenario: String(card.scenario ?? "")
-        }));
         const response = await fetch(origin() + "/api/rooms", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ questions: trimmed })
+            body: JSON.stringify({ questions: shuffleCards(cards.slice()) })
         });
         if (!response.ok) {
             throw new Error("ルームを作成できませんでした (" + response.status + ")");
         }
         const data = await response.json();
-        if (typeof data.code !== "string" || typeof data.hostUrl !== "string") {
+        if (typeof data.code !== "string" || typeof data.joinUrl !== "string") {
             throw new Error("ルーム情報が不正です。");
         }
-        return { code: data.code, hostUrl: origin() + data.hostUrl };
+        // 作成者も参加者と同じURL（/r/<code>）に入る。全員が平等で、QRはそのURLを指す。
+        // joinUrl にはクエリがないので、表示設定は ? で始めて付ける
+        const query = liveDisplayParams().replace(/^&/, "?");
+        return { code: data.code, hostUrl: origin() + data.joinUrl + query };
+    }
+
+    // 問い1件をルーム用のカードにする。助け舟(会話のヒント/問いの背景/用語)も一緒に載せる。
+    // 背景は本流のデータでは {text} の形で入っているので文字列に剥がす
+    function toCard(question) {
+        const detail = question.detail;
+        const detailText = typeof detail === "string"
+            ? detail
+            : detail && typeof detail === "object" && typeof detail.text === "string"
+                ? detail.text
+                : "";
+        return {
+            question: String(question.question ?? ""),
+            scenario: String(question.scenario ?? ""),
+            hints: Array.isArray(question.hints)
+                ? question.hints.filter(hint => typeof hint === "string" && hint.trim())
+                : [],
+            detail: detailText,
+            terms: Array.isArray(question.terms)
+                ? question.terms
+                    .filter(term => term && typeof term.term === "string" && term.term.trim())
+                    .map(term => ({ term: String(term.term).trim(), definition: String(term.definition ?? "").trim() }))
+                : []
+        };
     }
 
     // level の問いデータからカードを作る
@@ -51,10 +103,29 @@
         if (!response.ok) throw new Error("問いデータを読み込めませんでした。");
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error("問いデータが不正です。");
-        return data.map(question => ({
-            question: question.question,
-            scenario: question.scenario ?? ""
-        }));
+        return data.map(toCard);
+    }
+
+    // 3レベルの問いデータを読み、id で引けるようにする。
+    // 選択画面の索引には背景(detail)が無いので、実データを読み直してから使う
+    async function loadQuestionIndex() {
+        const byId = new Map();
+        for (const level of ["2", "3", "4"]) {
+            const response = await fetch("../../データ/質問/level" + level + ".json", { cache: "no-store" });
+            if (!response.ok) throw new Error("問いデータを読み込めませんでした。");
+            const data = await response.json();
+            for (const question of data) byId.set(question.id, question);
+        }
+        return byId;
+    }
+
+    // 選ばれた問いid(順番どおり)からカードを作る。実データを読むので助け舟ご渡る
+    async function cardsForIds(questionIds) {
+        const byId = await loadQuestionIndex();
+        return questionIds
+            .map(id => byId.get(id))
+            .filter(Boolean)
+            .map(toCard);
     }
 
     // ピックアップ30問からカードを作る
@@ -73,7 +144,7 @@
             const data = await response.json();
             for (const question of data) {
                 if (ids.has(question.id)) {
-                    cards.push({ question: question.question, scenario: question.scenario ?? "" });
+                    cards.push(toCard(question));
                 }
             }
         }
@@ -91,8 +162,10 @@
         if (button.dataset) button.dataset.liveBusy = "1";
         button.textContent = busyLabel ?? "ルームを作っています…";
         try {
-            const room = await createRoom(await cards);
-            window.location.href = room.hostUrl;
+            const created = await createRoom(await cards);
+            // 元のページ（モード選択・警告画面など）への戻り先を部屋に渡す。
+            // 部屋は別オリジンなので、ここから明示的に渡す
+            window.location.href = created.hostUrl + "&r=" + encodeURIComponent(window.location.href);
         } catch (error) {
             console.warn("Omoi: 対話モードのルーム作成に失敗しました。", error);
             button.disabled = false;
@@ -102,5 +175,5 @@
         }
     }
 
-    window.OmoiLive = { origin, createRoom, cardsForLevel, cardsForPickup, startLiveMode };
+    window.OmoiLive = { origin, createRoom, cardsForLevel, cardsForPickup, cardsForIds, startLiveMode };
 })();
