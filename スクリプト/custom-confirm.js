@@ -485,28 +485,28 @@ function load() {
 
 const liveCheckbox = document.getElementById("liveMode");
 
-// 対話モードに渡す問い（カテゴリー＋個別 − 除外）を組み立てる
-function collectLiveCards() {
+// 対話モードに渡す問い（カテゴリー＋個別 − 除外）を組み立てる。
+// 索引には背景(detail)が無いので、実データを読み直して助け舟ご渡す
+async function collectLiveCards() {
     if (!selection) return [];
     const labels = Array.isArray(selection.labels) ? selection.labels : [];
     const ids = Array.isArray(selection.ids) ? selection.ids : [];
     const excluded = new Set(Array.isArray(selection.excludedIds) ? selection.excludedIds : []);
-    const cards = [];
+    const wanted = [];
     for (const [, question] of questionsById) {
         if (excluded.has(question.id) && !ids.includes(question.id)) continue;
         const inCategory = labels.some(labelId => Array.isArray(question.labels) && question.labels.includes(labelId));
         const inIndividual = ids.includes(question.id);
-        if (inCategory || inIndividual) {
-            cards.push({ question: question.question, scenario: question.scenario ?? "" });
-        }
+        if (inCategory || inIndividual) wanted.push(question.id);
     }
-    return cards;
+    return window.OmoiLive.cardsForIds(wanted);
 }
 
 if (startButton) {
     startButton.addEventListener("click", function () {
         if (startButton.disabled || !selection) return;
         if (liveCheckbox && liveCheckbox.checked) {
+            // ルーム投入時にシャッフルされる
             window.OmoiLive.startLiveMode(startButton, collectLiveCards());
             return;
         }

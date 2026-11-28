@@ -1,6 +1,13 @@
 // 対話モード: 選択画面のチェックからOmoi Liveへの遷移を検証する。
 // ルームサーバーはモックで置き換え、本流側の挙動だけを見る。
 const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+
+// レベル2は80問。対話モードでは問いを切り詰めず、すべてルームに渡る
+const level2 = JSON.parse(fs.readFileSync(
+    path.join(__dirname, '..', 'データ/質問/level2.json'), 'utf8'
+));
 
 // 本流側は localStorage の omoiLiveOrigin でオリジンを差し替えられるため、
 // テストではモック用オリジンを使い、デプロイURLに依存しない
@@ -8,7 +15,6 @@ const LIVE_ORIGIN = 'https://omoi-live.test';
 const ROOM_RESPONSE = {
   code: 'LIVE01',
   hostKey: 'HOSTKEY12345678',
-  hostUrl: '/host/LIVE01?k=HOSTKEY12345678',
   joinUrl: '/r/LIVE01'
 };
 
@@ -19,7 +25,7 @@ test('対話モードにチェックすると問いデータとともにOmoi Liv
     requestBody = route.request().postDataJSON();
     await route.fulfill({ json: ROOM_RESPONSE });
   });
-  await page.route(`${LIVE_ORIGIN}/host/**`, async route => {
+  await page.route(`${LIVE_ORIGIN}/r/**`, async route => {
     await route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<html><body><p id="stub">OMOI-LIVE-STUB</p></body></html>' });
   });
 
@@ -28,11 +34,14 @@ test('対話モードにチェックすると問いデータとともにOmoi Liv
   await page.locator('label[for="liveMode"]').click();
   await page.locator('#nextButton').click();
 
-  await page.waitForURL(`${LIVE_ORIGIN}/host/LIVE01*`);
+  // 作成者も参加者と同じURL(/r/)に入る
+  await page.waitForURL(`${LIVE_ORIGIN}/r/LIVE01*`);
   await expect(page.locator('#stub')).toHaveText('OMOI-LIVE-STUB');
 
   expect(Array.isArray(requestBody.questions)).toBe(true);
-  expect(requestBody.questions.length).toBeGreaterThan(0);
+  expect(requestBody.questions).toHaveLength(level2.length);
+  expect(requestBody.questions.map(q => q.question).sort())
+    .toEqual(level2.map(q => q.question).sort());
   for (const card of requestBody.questions) {
     expect(typeof card.question).toBe('string');
     expect(card.question.length).toBeGreaterThan(0);
@@ -55,7 +64,7 @@ test('自分で選ぶの確認画面からも対話モードで開始できる',
     requestBody = route.request().postDataJSON();
     await route.fulfill({ json: ROOM_RESPONSE });
   });
-  await page.route(`${LIVE_ORIGIN}/host/**`, async route => {
+  await page.route(`${LIVE_ORIGIN}/r/**`, async route => {
     await route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<html><body><p id="stub">OMOI-LIVE-STUB</p></body></html>' });
   });
 
@@ -67,7 +76,7 @@ test('自分で選ぶの確認画面からも対話モードで開始できる',
   await page.locator('label[for="liveMode"]').click();
   await page.locator('#confirmStartButton').click();
 
-  await page.waitForURL(`${LIVE_ORIGIN}/host/LIVE01*`);
+  await page.waitForURL(`${LIVE_ORIGIN}/r/LIVE01*`);
   expect(Array.isArray(requestBody.questions)).toBe(true);
   expect(requestBody.questions.length).toBeGreaterThan(0);
 });
