@@ -57,7 +57,7 @@
     {
       "id": "family-law-001",
       "level": 3,
-      "fingerprint": "037537d06df259eee15c7139d97000a3f833459ce6caa826e73d1edd1638c739",
+      "fingerprint": "2823d52ef6496809a6c537b43c2d41758450c3155ef8b848d329012097ee804c",
       "decisions": {
         "summary": "共同親権を原則にするかという判断は短く明示されている。",
         "hints": "話し合えない場合と例外の範囲という具体的な条件を考えられる。",
@@ -122,7 +122,7 @@
     {
       "id": "family-law-003",
       "level": 3,
-      "fingerprint": "ef3312af3b9e6355c67229e6c29efbd1462011fbcaae5e2b7b8551e79516cc3d",
+      "fingerprint": "0d9fff1316e56e99e6188cf39fd7bc6af76ff60f75e8ec233b581ca9de4d048f",
       "decisions": {
         "summary": "選択的夫婦別姓の是非は制度の語義を確かめれば判断対象が分かる。",
         "hints": "名字の意味と変更・子どもの名字の扱いを考える問いを残す。",
@@ -148,7 +148,7 @@
     {
       "id": "public-support-001",
       "level": 3,
-      "fingerprint": "63a22d656204d2cc8508e406e70210af78dd3706998cd1ed40d8582ee634f2d5",
+      "fingerprint": "afe1c58da72919f573b49f770ac26c515e556c969668d076522580b63212b40a",
       "decisions": {
         "summary": "生理用品を税金で無料配布するかは明確な一つの判断である。",
         "hints": "対象・場所と他の必需品との比較は実施条件を考える助けになる。",
@@ -447,7 +447,7 @@
     {
       "id": "medicine-002",
       "level": 3,
-      "fingerprint": "faf000053150167fe599cfbddd8b6960a2d5f8d76d74e2fa5c2a2542bb2fa93c",
+      "fingerprint": "13e5382d5fa92abb1f4764ddd0098fabc9cbb2eacfab3ea3f7b9e47b573b3f45",
       "decisions": {
         "summary": "病気の可能性を出産の判断材料にするかは、その不確実性も含め問いに書かれている。",
         "hints": "検査で分からないことの確認と圧力のない判断を検討できる。",
@@ -460,7 +460,7 @@
     {
       "id": "medicine-003",
       "level": 3,
-      "fingerprint": "be37294ac7693ad0867f6522422173fcb5b20d8ccf5332b579c802713e6dd2bb",
+      "fingerprint": "7a2f4f08833b52303a7683b99fa3931021d6c9bb84e3090453722108cfaa9206",
       "decisions": {
         "summary": "病気を防げるという仮定で遺伝子編集を使うかは問いだけで分かる。",
         "hints": "効果や安全性を確かめる問いにし、元文で特定されていない将来の危険を確定した前提にしない。本人の同意についての問い返しは保持。",
@@ -577,7 +577,7 @@
     {
       "id": "technology-001",
       "level": 3,
-      "fingerprint": "7f8179f1193ad31b6862671515848c3acad1f16b8249bb31093e3a3458d13760",
+      "fingerprint": "0ff945bb9b8a083a36a728cbbca2ce2425fc579b4366cc2efb63136259d36853",
       "decisions": {
         "summary": "監視カメラを増やすかという対象は明確である。",
         "hints": "防犯効果を断定せず確かめ方を問い、映像の管理条件も考える。",
@@ -616,7 +616,7 @@
     {
       "id": "technology-004",
       "level": 3,
-      "fingerprint": "5247bb0a2be24fab13917b1489420b03c512d8e3c84d28a531b94f5eca31eac7",
+      "fingerprint": "7954885c143ec0806da04b0da399c0c119bf868fcf6315990c34c8e1c72b413e",
       "decisions": {
         "summary": "公開作品を無許可でAI学習へ使うことの是非は問いだけで分かる。",
         "hints": "作者の意思と利用条件の仕組みを考える問いを残す。",
@@ -811,7 +811,7 @@
     {
       "id": "animals-001",
       "level": 3,
-      "fingerprint": "6f23ac7339c610851bcff1cce677e7da31ed23ea84ae7acbe47b78b383f43655",
+      "fingerprint": "577975ee628c46163914fc9855db5f6a9a3cd083b43f47a44dd6d4d00695baa9",
       "decisions": {
         "summary": "医療目的の動物実験を認めるかは問いに直接書かれている。",
         "hints": "苦痛を減らす条件と他の研究方法がある場合の判断を検討できる。",
@@ -1071,7 +1071,7 @@
     {
       "id": "menstruation-004",
       "level": 3,
-      "fingerprint": "a5fc2d2f7329e0f7f41c4026e0f824232c90ba0d5f7fe504bf579105a15ea6bd",
+      "fingerprint": "02ac6d1d00f7f85aa2d9f8797584ae519f0a8b785f77195251910180b10eb844",
       "decisions": {
         "summary": "他の衛生用品も無料にするかという範囲の問いはそのまま読める。",
         "hints": "必要性を比べる問いの繰り返しを減らし、予算に上限がある場合を考える。",
@@ -1110,7 +1110,7 @@
     {
       "id": "reproductive-health-002",
       "level": 3,
-      "fingerprint": "da2fb07a64e90be99631809cbd39ab5fd04d61f488bd7d861758a5e18ca0ae67",
+      "fingerprint": "af2f7fd9eb4c6eeadd2506446757506d0d2e0272ee10ce243be183d057152c7f",
       "decisions": {
         "summary": "年齢と保護者の同意を入手条件にするかは問いに明示されている。",
         "hints": "服用時期の医療情報を未確認で足さず、入手と説明・相談の条件を問う。",
@@ -1123,7 +1123,7 @@
     {
       "id": "reproductive-health-003",
       "level": 3,
-      "fingerprint": "c6785ba0ac48cc24a32d3715e5b78a464683f698fbe927c10da17ce8c7292123",
+      "fingerprint": "5f860bdd8e1826cc34f41f2d42063020c58baf996f0d270ed2ea6f05b59d1db6",
       "decisions": {
         "summary": "不妊治療へ税金を使う範囲は短い問いで伝わる。",
         "hints": "他の医療との比較と支援条件を話す問いを残す。",
@@ -1149,7 +1149,7 @@
     {
       "id": "health-policy-001",
       "level": 3,
-      "fingerprint": "3d4d0d08e79300b5d0727e81a6a08bc15f38f92cca075fb3f710298ab7fd10ad",
+      "fingerprint": "f142e9f6aa2bb037ec40b52d2b6c1a7cd2af6bf139463dd29adfa40e69c5e5a8",
       "decisions": {
         "summary": "学校の接種推奨をどこまで認めるかは問いで理解できる。",
         "hints": "勧めることと強制の境界、説明が必要な情報を考えられる。",
@@ -2111,7 +2111,7 @@
     {
       "id": "gender-l3-026",
       "level": 3,
-      "fingerprint": "e12037a3c8546faeb90b920e5da5b970742b97d4a62ab2a998c17c14e228956f",
+      "fingerprint": "6282c8788e340c6e8afcdd8ee6f9c1601b2151ec374710aa8b5b7cb2f261b2cd",
       "decisions": {
         "summary": "別れた後の親の役割配分が本文で明確なので省略",
         "hints": "収入・経験と子どもの必要を考えるヒントを残す",
@@ -6089,7 +6089,7 @@
     {
       "id": "relationship-161",
       "level": 4,
-      "fingerprint": "1e6a05c671c8adca8128017d81de1ee89bc09b86afca0dcb1c4ec16f414c6d2e",
+      "fingerprint": "a40b5a5afe5bc6aebfdd2b2d1fdb77154557324f106fbc7107038e96ac2cbf65",
       "decisions": {
         "summary": "将来の子どもにも関わる遺伝情報の告知は質問と場面から判断対象が読めるため、同義の要点は足さない。",
         "hints": "将来の子どもにも関わる遺伝情報の告知について、理由や具体的な進め方を聞く既存の問い返しを採用。",
@@ -6440,7 +6440,7 @@
     {
       "id": "privacy-001",
       "level": 4,
-      "fingerprint": "f5697e88b15d1e7faddcd3708cf66e12ed5b336e21ac4079c913c3296dae0578",
+      "fingerprint": "57750ff5b748e05244ce1b2de1866b1dc02d8d7b8c341d3b4b6eec77e76d7523",
       "decisions": {
         "summary": "省略：安全目的と本人の許可という判断対象は明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：確認者や時刻など位置共有の具体的な条件を話せる。",
@@ -6570,7 +6570,7 @@
     {
       "id": "healthcare-010",
       "level": 4,
-      "fingerprint": "4aafb1b3da25dbd159213ce1fb5bd244ce63a56ff55f7d16ba4e070cc162d8e1",
+      "fingerprint": "3b44d066c20145859972d5fa4bcbaec6bca6c74c1620c611bec6d643b7648a41",
       "decisions": {
         "summary": "採用：空き一つと二人それぞれの条件を一緒に確認できる。",
         "hints": "採用・整理：治療効果と家族への影響を比較し基準を考える。",
@@ -6843,7 +6843,7 @@
     {
       "id": "sexual-crime-013",
       "level": 4,
-      "fingerprint": "ae6ec8d9a0606e83ea170a1956bf8d16211a7dc682b09540a3c53caccb1dbf87",
+      "fingerprint": "829250bedee8e33ff81db2940baa66602fc9fbe865c3ba536c7d04dcf6e2063b",
       "decisions": {
         "summary": "採用：長年問題がない事実と説明のないAI判定を区別する。",
         "hints": "採用・整理：予測以外の判断材料や異議を伝える機会を考える。",
