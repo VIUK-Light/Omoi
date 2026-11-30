@@ -41,9 +41,15 @@ npx wrangler deploy
 
 ## ルーム作成のレート制限
 
-- `POST /api/rooms` は IP ごとに **10分間30回**まで（専用 Durable Object `RateLimiterDO` の固定窓カウンタ）。超過は `429` と `Retry-After` を返します。
-- `OMOI_LIVE_LOCAL_TEST_BYPASS=1` のときだけ制限をスキップします。
-- 上限を変える場合は `src/rate-limit.js` の `ROOM_CREATE_LIMIT` / `ROOM_CREATE_WINDOW_MS` を編集して再デプロイしてください。
+`POST /api/rooms` は専用 Durable Object `RateLimiterDO` の固定窓カウンタで制限します（窓は10分）。学校などの共有IPで誤制限しないよう、2段階に分けています。
+
+| キー | 上限 | 目的 |
+| --- | --- | --- |
+| 端末ID（`localStorage` の `omoiLiveClientId`） | 10分/20回 | 同じ端末からの連投を止める |
+| IP（`CF-Connecting-IP`） | 10分/120回 | 端末IDを変えてもIP全体で安全網を掛ける |
+| IPのみ（端末IDを送らない古いクライアント） | 10分/30回 | フォールバック |
+
+超過すると `429` と `Retry-After` を返します。どれか1つでも超過した場合、そのリクエストでは**どのカウンタも消費しません**。`OMOI_LIVE_LOCAL_TEST_BYPASS=1` のときだけ制限をスキップします。上限を変える場合は `src/rate-limit.js` の `ROOM_CREATE_CLIENT_LIMIT` / `ROOM_CREATE_IP_LIMIT` / `ROOM_CREATE_LIMIT` / `ROOM_CREATE_WINDOW_MS` を編集して再デプロイしてください。
 
 ## ヘルスチェックと本番設定の確認
 
@@ -82,3 +88,15 @@ node omoi-live/health-check.mjs
 3. `npx wrangler deployments list` またはダッシュボードの Deployments に新しい version が出ていること
 
 デプロイは `sync-theme` → `wrangler deploy` → ヘルスチェックの順です。ヘルスチェックが失敗したら workflow は失敗します。
+
+## 障害対応（runbook）
+
+| 症状 | 確認 | 対応 |
+| --- | --- | --- |
+| ルーム作成・入室が全部拒否される | `node omoi-live/health-check.mjs` が 503 で `turnstileConfigured:false` | `cd omoi-live && npx wrangler secret put TURNSTILE_SECRET` で再設定し、再度 `HEALTH OK` を確認 |
+| 同じく拒否されるが `testMode:true` | ダッシュボード／GitHub に `OMOI_LIVE_LOCAL_TEST_BYPASS` が設定されている | その変数を削除して再デプロイ。ヘルスチェックが 200 に戻ることを確認 |
+| `429` が大量に出る | クライアントが `omoiLiveClientId` を送っているか／IP 安全網に達していないか | 端末側の localStorage を確認。想定内の利用なら上限を引き上げて再デプロイ |
+| `503 {"error":"rate limiter unavailable"}` | DO バインディングまたはデプロイ状態 | `npx wrangler tail` でログを確認し、必要なら再デプロイ |
+| デプロイ後に不具合が出た | `npx wrangler deployments list` で直前の version id を控える | `npx wrangler rollback <version-id>` で切り戻し、その後ヘルスチェック |
+
+**Worker を `wrangler delete` すると secret も消えます。** 再作成時は `npm run deploy` の後に必ず `wrangler secret put TURNSTILE_SECRET` を実行してください（CI デプロイは secret を復元しません）。
