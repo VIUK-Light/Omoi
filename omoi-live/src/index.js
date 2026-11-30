@@ -3,7 +3,7 @@
 // - /api/rooms/:code/ws WebSocket 接続（RoomDO へ転送）
 // - /r/:code /host/:code は public/room.html を返す。それ以外は静的アセット。
 import { RoomDO } from "./room.js";
-import { RateLimiterDO, ROOM_CREATE_LIMIT, ROOM_CREATE_WINDOW_MS } from "./rate-limit.js";
+import { RateLimiterDO, ROOM_CREATE_LIMIT, ROOM_CREATE_CLIENT_LIMIT, ROOM_CREATE_IP_LIMIT, ROOM_CREATE_WINDOW_MS } from "./rate-limit.js";
 import { verifyTurnstile, isTestMode } from "./turnstile.js";
 
 export { RoomDO, RateLimiterDO };
@@ -110,16 +110,20 @@ function clientKey(request) {
     return "ip:unknown";
 }
 
-async function checkRoomCreateLimit(env, request) {
+async function checkRoomCreateLimit(env, request, clientId) {
+    // 端末ごとの枠 + IP 全体の安全網。端末IDが無い古いクライアントは IP のみの従来の枠。
+    const ipKey = clientKey(request);
+    const checks = typeof clientId === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(clientId)
+        ? [
+            { key: "device:" + clientId, limit: ROOM_CREATE_CLIENT_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS },
+            { key: ipKey, limit: ROOM_CREATE_IP_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS }
+        ]
+        : [{ key: ipKey, limit: ROOM_CREATE_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS }];
     try {
         const id = env.RATE_LIMITER.idFromName("global");
         const response = await env.RATE_LIMITER.get(id).fetch("https://rate-limiter/check", {
             method: "POST",
-            body: JSON.stringify({
-                key: clientKey(request),
-                limit: ROOM_CREATE_LIMIT,
-                windowMs: ROOM_CREATE_WINDOW_MS
-            })
+            body: JSON.stringify({ checks })
         });
         if (response.status === 429) {
             let retryAfterMs = ROOM_CREATE_WINDOW_MS;
@@ -215,9 +219,15 @@ export default {
 
         // ルーム作成
         if (request.method === "POST" && path === "/api/rooms") {
-            // レート制限を先に掛けてから、Bot 検証（外部 API）を行う
+            let body;
+            try {
+                body = await request.json();
+            } catch (error) {
+                return json({ error: "invalid json" }, 400);
+            }
+            // レート制限（端末ごと + IP 安全網）を Bot 検証より先に掛ける
             if (!isTestMode(env)) {
-                const rate = await checkRoomCreateLimit(env, request);
+                const rate = await checkRoomCreateLimit(env, request, body && body.clientId);
                 if (!rate.ok) {
                     if (rate.status === 429) {
                         return json({ error: "too many room creations", retryAfterMs: rate.retryAfterMs }, 429, {
@@ -226,12 +236,6 @@ export default {
                     }
                     return json({ error: "rate limiter unavailable" }, 503);
                 }
-            }
-            let body;
-            try {
-                body = await request.json();
-            } catch (error) {
-                return json({ error: "invalid json" }, 400);
             }
             const turnstile = await verifyTurnstile(env, body && body.turnstileToken, request.headers.get("CF-Connecting-IP"));
             if (!turnstile.ok) {

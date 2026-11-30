@@ -1,5 +1,7 @@
 // /api/rooms の作成レート制限。1 つの DO に IP ごとの固定窓カウンタを保持する。
-export const ROOM_CREATE_LIMIT = 30;
+export const ROOM_CREATE_LIMIT = 30;        // clientId が取れない古いクライアント用の IP 制限
+export const ROOM_CREATE_CLIENT_LIMIT = 20; // 端末ごと（学校などの共有IPでも誤制限しない）
+export const ROOM_CREATE_IP_LIMIT = 120;    // IP 全体の安全網
 export const ROOM_CREATE_WINDOW_MS = 10 * 60 * 1000;
 
 function json(data, status = 200) {
@@ -29,27 +31,53 @@ export class RateLimiterDO {
         try { body = await request.json(); }
         catch (error) { return json({ error: "invalid json" }, 400); }
 
-        const key = typeof body.key === "string" && body.key.length > 0 && body.key.length <= 128
-            ? body.key : null;
-        if (!key) return json({ error: "invalid key" }, 400);
-        const limit = clampInt(body.limit, ROOM_CREATE_LIMIT, 1, 1000);
-        const windowMs = clampInt(body.windowMs, ROOM_CREATE_WINDOW_MS, 60_000, 3_600_000);
+        const toCheck = entry => {
+            if (!entry || typeof entry !== "object") return null;
+            if (typeof entry.key !== "string" || entry.key.length === 0 || entry.key.length > 128) return null;
+            return {
+                key: entry.key,
+                limit: clampInt(entry.limit, ROOM_CREATE_IP_LIMIT, 1, 1000),
+                windowMs: clampInt(entry.windowMs, ROOM_CREATE_WINDOW_MS, 60_000, 3_600_000)
+            };
+        };
+        const checks = Array.isArray(body.checks)
+            ? body.checks.map(toCheck).filter(Boolean)
+            : [toCheck(body)].filter(Boolean);
+        if (checks.length === 0) return json({ error: "invalid key" }, 400);
 
         const sql = this.state.storage.sql;
         sql.exec("CREATE TABLE IF NOT EXISTS hits (key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, count INTEGER NOT NULL)");
         const now = Date.now();
-        sql.exec("DELETE FROM hits WHERE window_start <= ?", now - windowMs);
-        const row = sql.exec("SELECT window_start, count FROM hits WHERE key = ?", key).toArray()[0];
-        const count = row ? Number(row.count) : 0;
-        if (count >= limit) {
-            const retryAfterMs = Math.max(1000, Number(row.window_start) + windowMs - now);
-            return json({ ok: false, retryAfterMs }, 429);
+        sql.exec("DELETE FROM hits WHERE window_start <= ?", now - 3_600_000);
+
+        // 先に全キーを評価し、1つでも超過していればどのキーも消費しない
+        const evaluated = checks.map(check => {
+            const row = sql.exec("SELECT window_start, count FROM hits WHERE key = ?", check.key).toArray()[0];
+            const active = row && Number(row.window_start) > now - check.windowMs;
+            const count = active ? Number(row.count) : 0;
+            return {
+                ...check,
+                count,
+                ok: count < check.limit,
+                remaining: Math.max(0, check.limit - count - 1),
+                retryAfterMs: active ? Math.max(1000, Number(row.window_start) + check.windowMs - now) : check.windowMs
+            };
+        });
+        const blocked = evaluated.find(entry => !entry.ok);
+        const results = evaluated.map(entry => ({
+            key: entry.key,
+            ok: entry.ok,
+            remaining: entry.ok ? entry.remaining : 0,
+            retryAfterMs: entry.ok ? undefined : entry.retryAfterMs
+        }));
+        if (blocked) return json({ ok: false, results, retryAfterMs: blocked.retryAfterMs }, 429);
+        for (const entry of evaluated) {
+            sql.exec(
+                "INSERT INTO hits (key, window_start, count) VALUES (?, ?, ?) " +
+                "ON CONFLICT(key) DO UPDATE SET window_start = excluded.window_start, count = excluded.count",
+                entry.key, now, entry.count + 1
+            );
         }
-        sql.exec(
-            "INSERT INTO hits (key, window_start, count) VALUES (?, ?, ?) " +
-            "ON CONFLICT(key) DO UPDATE SET window_start = excluded.window_start, count = excluded.count",
-            key, now, count + 1
-        );
-        return json({ ok: true, remaining: limit - count - 1 });
+        return json({ ok: true, results });
     }
 }
