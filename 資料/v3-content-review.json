@@ -70,7 +70,7 @@
     {
       "id": "family-law-002",
       "level": 3,
-      "fingerprint": "f435f0f2393c6470dae2e373cb6c400865437c868b245a474faeb5409d42d39d",
+      "fingerprint": "5ed50dce327b81fae93929b02faecf0419a154187b88c358dad3a453709579ac",
       "decisions": {
         "summary": "支払う能力がある場合の養育費確保という前提と判断範囲が問いにある。",
         "hints": "能力の確認方法と双方の生活への配慮を検討できる問いを残す。",
@@ -369,7 +369,7 @@
     {
       "id": "justice-001",
       "level": 3,
-      "fingerprint": "411f3e099896a50b6c456b7df9c84477729000483014e6ee78fa813f2e0aaf6f",
+      "fingerprint": "1b25df126a2291bf12479876ba94e38c135e7d4c3fc9fd866c262906caf0ccbf",
       "decisions": {
         "summary": "死刑制度の必要性を考える短い問いに追加の言い換えはしない。",
         "hints": "取り返せなさと被害者への支援をどう考えるかは異なる論点になる。",
@@ -395,7 +395,7 @@
     {
       "id": "justice-003",
       "level": 3,
-      "fingerprint": "62ac20026f2b60dffb78c8bf3b3176a6e9793e41a410978aaa38aa42d9ad1dcf",
+      "fingerprint": "bd27e2914667d12c84004951535c93c4bbcbc5d35394390307dfbcbe8d26c188",
       "decisions": {
         "summary": "前科のある人の採用上の扱いは問いだけで把握できる。",
         "hints": "犯罪と職務の関係、再出発と職場の安全を検討できる。",
@@ -434,7 +434,7 @@
     {
       "id": "medicine-001",
       "level": 3,
-      "fingerprint": "df0ef1a69386ab1960f82206e77e9513dbe72fc50e47f0c678bc6d423ba65c68",
+      "fingerprint": "c393b8b7d405fc3c7cb61688cd6cd8a524c87f93958954f138a71d95898137ad",
       "decisions": {
         "summary": "生前の拒否がない場合の臓器提供という条件は問いで明示されている。",
         "hints": "拒否の伝えやすさと意思が不明なときの家族の扱いを考える問いを残す。",
@@ -473,7 +473,7 @@
     {
       "id": "family-policy-001",
       "level": 3,
-      "fingerprint": "5cffcadde81d045001cc425e24dd1dcb661d0c3897d3a8254c05364598028381",
+      "fingerprint": "7985e573f0b31e3b350ba04797e1c96f2a030a4a1e7cf687b91d11665e81bda2",
       "decisions": {
         "summary": "代理出産の是非は基本語義が分かれば独立して読める。",
         "hints": "妊娠する人の意思と生まれる子の生活を別の視点から考えられる。",
@@ -486,7 +486,7 @@
     {
       "id": "family-policy-002",
       "level": 3,
-      "fingerprint": "3975cc72f50e1dd094053bfd115c3844ac41047a2b866dbbd0db062663a9547f",
+      "fingerprint": "6243ef59592d7baf5aaf0758fedd5e55328ff250808934b75dd7c49fb455eeb4",
       "decisions": {
         "summary": "提供で生まれた子と提供者という関係は問いに明記されている。",
         "hints": "知りたい理由と提供者の私生活を両面から考えられる。",
@@ -564,7 +564,7 @@
     {
       "id": "education-005",
       "level": 3,
-      "fingerprint": "8444f6655896ada8fa0d7294c597a00d6a756bb52497ad3c213fc1ff5e26e8cf",
+      "fingerprint": "225852eeb6ce0bf78f7cbe21b7b0679fe4f6e0fa2695be32b044660f6ab9cf82",
       "decisions": {
         "summary": "親が子の位置をいつでも確かめるという条件は問いにある。",
         "hints": "確認の範囲と子どもの年齢・希望という条件を具体化できる。",
@@ -655,7 +655,7 @@
     {
       "id": "technology-007",
       "level": 3,
-      "fingerprint": "5d29135c9604236a12b6326adc8b40ea9bd11acb7809362e7ea246249d093d66",
+      "fingerprint": "f78d85de9a857a618d5dfdd33b34f382bae577cfc900ccd220d774085d43ac3a",
       "decisions": {
         "summary": "防犯目的の顔認証による追跡を認めるかは問いにある。",
         "hints": "追跡する範囲と誤認・悪用への備えを検討できる。",
@@ -707,7 +707,7 @@
     {
       "id": "economy-004",
       "level": 3,
-      "fingerprint": "4ecc577e12a3b8c4a7a2ef6a27c3e24b5e6e3666422ee157cff0e3e16f5e82cb",
+      "fingerprint": "9f428715c1b60537f58e7be7da3d212f2499550413438ff1047c8559b3d64c9c",
       "decisions": {
         "summary": "親から多く相続する場合の税負担という条件は明示されている。",
         "hints": "財産の種類・額と、生まれた家庭による差を比較できる。",
@@ -1045,7 +1045,7 @@
     {
       "id": "menstruation-002",
       "level": 3,
-      "fingerprint": "efacd4d30530b14113b4ca40753f276b37ca40a579bf54e0a0d4c87d3532e758",
+      "fingerprint": "f531b111d6625067616f78ce418f99cb41984fc9b92b928d3fa08af8d282c74e",
       "decisions": {
         "summary": "共通の休暇制度か生理休暇を別にするかという比較が問いにある。",
         "hints": "症状と取りやすさ、理由の開示範囲という実施条件を残す。",
@@ -4178,7 +4178,7 @@
     {
       "id": "workplace-003",
       "level": 4,
-      "fingerprint": "960cef0d689eb9fa0e6d5af22a7626dfc49d0eadcf231591c758f87e2bc04155",
+      "fingerprint": "95f20bdf475e165672ff857d1d8985f6634e8418ce7e51e8d517ef5c2d44623d",
       "decisions": {
         "summary": "職場の性的な質問への冗談という説明は質問と場面から判断対象が読めるため、同義の要点は足さない。",
         "hints": "職場の性的な質問への冗談という説明について、前提や選ぶ行動を決めつける箇所を改め、理由・条件を話す問い返しにする。",
@@ -4204,7 +4204,7 @@
     {
       "id": "family-law-006",
       "level": 4,
-      "fingerprint": "0a6fdd7960712df8c4e24a2a4ae3f2e4e851eb30c57be9c2450cf542d2f927eb",
+      "fingerprint": "309ba296ce632fd7d0504d9c2444a2c575809e299ec8cce8babd903cfef78496",
       "decisions": {
         "summary": "離婚後の養育費の不払いは質問と場面から判断対象が読めるため、同義の要点は足さない。",
         "hints": "離婚後の養育費の不払いについて、理由や具体的な進め方を聞く既存の問い返しを採用。",
@@ -6297,7 +6297,7 @@
     {
       "id": "stigma-005",
       "level": 4,
-      "fingerprint": "82725849e725ddff8d08f59973034498ebf4cbdc34420a15d1e60cdd5a25dcf6",
+      "fingerprint": "ff888e019f584cfb57c915f1612839e128aa71c510e7bf034a5179b70b6ff3a5",
       "decisions": {
         "summary": "省略：過去の退職例で新しい応募者を判断する対象は明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：本人を判断するために集めたい情報へ進める。",
@@ -6323,7 +6323,7 @@
     {
       "id": "stigma-007",
       "level": 4,
-      "fingerprint": "2a2349cfe6292f92e641511ebc4c93fab48bfc8067b889f12deaa070f0068116",
+      "fingerprint": "f3add4549b9bea15d5153030a04735055d950f80e960618f794b767c23416dda",
       "decisions": {
         "summary": "省略：言葉の効用と今後の選択という二つの問いが明示されているため、同じ説明を増やさない。",
         "hints": "採用・整理：自分で選べなかった条件の表現と将来の行動を考える。",
@@ -6453,7 +6453,7 @@
     {
       "id": "disaster-003",
       "level": 4,
-      "fingerprint": "570dd6487c76cde0c6ccca133b22b0626a6d2c431aa1a75932dcac22efd87a01",
+      "fingerprint": "23cc90267bf8d0e31e473a35a26df098af49de61a2f38ab01acca00624265d83",
       "decisions": {
         "summary": "採用・独立再読で修正：分離場所なし・アレルギー・すぐ移動できないという三つの条件を保つ。",
         "hints": "採用・整理：アレルギーとペットの安全や場所の工夫を考えられる。",
@@ -6492,7 +6492,7 @@
     {
       "id": "community-001",
       "level": 4,
-      "fingerprint": "8b5b1c1831f3c9f387e3dd0d2bd8482379dc81e277330a55dbeb38d0a7999342",
+      "fingerprint": "27d61e778348f150dacdc726b5fa0c1161d8c6a7233ae19629b9e885fa2f214c",
       "decisions": {
         "summary": "省略：観光客を減らすという判断は短い場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：減らす以外の対策や収入への影響を考えられる。",
@@ -6544,7 +6544,7 @@
     {
       "id": "disaster-011",
       "level": 4,
-      "fingerprint": "5cc3fe7700d73bc309c06e7af5fc578d200947047968e2c7c5f08665a0da92e0",
+      "fingerprint": "afe3e8038c602e2cd4a3dfbff885c894ac13b7fba4033e65ff889e99d33c4423",
       "decisions": {
         "summary": "省略：順番を決める複数の基準は問いに列挙されているため、同じ説明を増やさない。",
         "hints": "採用・整理：残された時間と選んだ基準の一貫性を考えられる。",
@@ -6687,7 +6687,7 @@
     {
       "id": "sexual-crime-001",
       "level": 4,
-      "fingerprint": "a3b428cbcb87d15988aa695c917cba0706fef3fbe20cc92be96eba3f13bc5f19",
+      "fingerprint": "af31f0b92671a72f5343dc1a61084ff7763aa3a878037d66fbe3cb4949d65ad3",
       "decisions": {
         "summary": "省略：申告後の事実確認という判断対象は問いで分かるため、同じ説明を増やさない。",
         "hints": "採用・整理：相談時の事情と連絡継続からの推測を考える。",
@@ -6726,7 +6726,7 @@
     {
       "id": "sexual-crime-004",
       "level": 4,
-      "fingerprint": "9440696926ea2aa4b1f3c577a0606b0d9a07d1f930b429bb09914cbe28868eff",
+      "fingerprint": "51d390246c0f048f0bd823d2e20e0238c79f1bef034394212196d770704e36ac",
       "decisions": {
         "summary": "採用：一時的な指導停止と未確認の告発の扱いを区別する。",
         "hints": "採用・整理：事実確認と措置の期間・見直し条件を考える。",
@@ -6791,7 +6791,7 @@
     {
       "id": "sexual-crime-009",
       "level": 4,
-      "fingerprint": "c78fcd285fd747e60982624d6d8c95f68a08d4629a5ee734351b8db8ca483dea",
+      "fingerprint": "78900a6a98075f29c1026bf8d0ec5152ec59c16c67c91f3a141882c4ab0b4b0c",
       "decisions": {
         "summary": "採用：食い違いと矛盾が確認できないことを混同しないため要約する。",
         "hints": "採用・整理：説明以外の証拠と矛盾の有無の読み方を考える。",
@@ -6830,7 +6830,7 @@
     {
       "id": "sexual-crime-012",
       "level": 4,
-      "fingerprint": "59b83e50c20d7f55bd9b185f580a13283911a9a424556f18458c8812cadf0c40",
+      "fingerprint": "e2a6c2349789afb66f4bdd930e7eab30af2ff89f7b6cdc479faf30327486c5e4",
       "decisions": {
         "summary": "省略：住民へ氏名や地域を知らせる制度の是非は明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：情報の範囲・期間と社会復帰を話し合える。",
@@ -6869,7 +6869,7 @@
     {
       "id": "sexual-crime-015",
       "level": 4,
-      "fingerprint": "ce55c517da58b65ec94cd312e4e84bc193a9002a3088c216f5aaae636b86f929",
+      "fingerprint": "329a775ec720f2e03cbdd92f9dab8d6d019ae10fa25b8a0670bae9e2b6b742b2",
       "decisions": {
         "summary": "省略：学ぶ場所と期間を決める対象は短い場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：双方の場所と一時措置の見直しを具体化する。",
