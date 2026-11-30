@@ -7,3 +7,6 @@ test-results/
 
 # wrangler local dev state
 omoi-live/.wrangler/
+
+# wrangler local secrets
+omoi-live/.dev.vars

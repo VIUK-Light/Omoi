@@ -272,6 +272,16 @@ const detailButton =
 const detailButtonLabel =
     document.getElementById("detailButtonLabel");
 
+const reportButton = document.getElementById("reportButton");
+const reportDialog = document.getElementById("reportDialog");
+const reportNote = document.getElementById("reportNote");
+const reportStatus = document.getElementById("reportStatus");
+const reportCancelButton = document.getElementById("reportCancelButton");
+const reportSubmitButton = document.getElementById("reportSubmitButton");
+const reportConsentCheckbox = document.getElementById("reportConsentCheckbox");
+let reportTurnstileWidgetId = null;
+let reportTurnstileReady = false;
+
 const detailPanel =
     document.getElementById("detailPanel");
 
@@ -281,6 +291,7 @@ const detailText =
 
 let sessionQuestions = [];
 let currentQuestionIndex = 0;
+let currentReportQuestion = null;
 if (sessionComplete) sessionComplete.hidden = true;
 let readingsByQuestionId = {};
 let currentFurigana = {};
@@ -1341,6 +1352,7 @@ function showQuestion() {
     stopSpeech();
     const currentQuestion =
         sessionQuestions[currentQuestionIndex];
+    currentReportQuestion = currentQuestion;
 
     currentFurigana = readingsByQuestionId[currentQuestion.id];
     currentTextFields = new Map();
@@ -1354,6 +1366,7 @@ function showQuestion() {
     furiganaToggle.setAttribute("aria-pressed", String(furiganaEnabled));
     furiganaToggle.textContent = furiganaEnabled ? "ふりがなを隠す" : "ふりがなを表示";
     renderFuriganaText(questionText, currentQuestion.question, "question");
+    if (reportButton) reportButton.hidden = false;
 
     const scenario = currentQuestion.scenario?.trim() ?? "";
     renderFuriganaText(scenarioText, scenario, "scenario");
@@ -2520,3 +2533,167 @@ document.querySelectorAll(".question-tool-group").forEach((group) => {
         }
     });
 });
+
+// ------- 問いの報告 -------
+const TURNSTILE_SITEKEY = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "1x00000000000000000000AA"
+    : "0x4AAAAAAGYNuXaYJxTAytMQ";
+let turnstileScriptPromise = null;
+function loadTurnstileScript() {
+    if (turnstileScriptPromise) return turnstileScriptPromise;
+    turnstileScriptPromise = new Promise((resolve) => {
+        if (window.turnstile && typeof window.turnstile.render === "function") { resolve(true); return; }
+        const existing = document.querySelector('script[data-turnstile="1"]');
+        if (existing) {
+            existing.addEventListener("load", () => resolve(true));
+            existing.addEventListener("error", () => resolve(false));
+            return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true; script.defer = true; script.dataset.turnstile = "1";
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+    });
+    return turnstileScriptPromise;
+}
+async function getTurnstileToken() {
+    if (!TURNSTILE_SITEKEY) return null;
+    const loaded = await loadTurnstileScript();
+    if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function") return null;
+    let container = document.getElementById("reportTurnstileContainer");
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "reportTurnstileContainer";
+        container.className = "report-turnstile";
+        document.body.appendChild(container);
+    }
+    container.innerHTML = "";
+    container.style.display = "flex";
+    container.style.justifyContent = "center";
+    container.style.margin = "12px 0";
+    return new Promise((resolve) => {
+        const timeout = setTimeout(() => resolve(null), 10000);
+        try {
+            const widgetId = window.turnstile.render(container, {
+                sitekey: TURNSTILE_SITEKEY,
+                size: "normal",
+                callback: (token) => { clearTimeout(timeout); resolve(token || null); },
+                "error-callback": () => { clearTimeout(timeout); resolve(null); },
+                "expired-callback": () => { clearTimeout(timeout); resolve(null); }
+            });
+        } catch (e) {
+            clearTimeout(timeout);
+            resolve(null);
+        }
+    });
+}
+
+
+function updateReportSubmitState() {
+    if (!reportSubmitButton) return;
+    const consent = reportConsentCheckbox ? reportConsentCheckbox.checked : true;
+    reportSubmitButton.disabled = !(consent && reportTurnstileReady);
+}
+
+if (reportButton && reportDialog) {
+    reportButton.addEventListener("click", () => {
+        reportDialog.querySelectorAll('input[name="reportReason"]').forEach((input) => {
+            input.checked = false;
+        });
+        if (reportNote) reportNote.value = "";
+        if (reportStatus) reportStatus.textContent = "";
+        if (reportConsentCheckbox) reportConsentCheckbox.checked = false;
+        reportTurnstileReady = false;
+        if (reportSubmitButton) reportSubmitButton.disabled = true;
+        // 送信前に Turnstile を表示しておく
+        const container = document.getElementById("reportTurnstileContainer");
+        if (container && window.turnstile && typeof window.turnstile.render === "function") {
+            container.innerHTML = "";
+            reportTurnstileWidgetId = window.turnstile.render(container, {
+                sitekey: TURNSTILE_SITEKEY,
+                size: "normal",
+                callback: () => {
+                    reportTurnstileReady = true;
+                    updateReportSubmitState();
+                },
+                "error-callback": () => {
+                    if (reportStatus) reportStatus.textContent = "botチェックに失敗しました。";
+                },
+                "expired-callback": () => {
+                    reportTurnstileReady = false;
+                    updateReportSubmitState();
+                    if (reportStatus) reportStatus.textContent = "botチェックの有効期限が切れました。もう一度お試しください。";
+                }
+            });
+            if (reportSubmitButton) reportSubmitButton.disabled = true;
+        }
+        reportDialog.showModal();
+    });
+
+    if (reportCancelButton) {
+        reportCancelButton.addEventListener("click", () => reportDialog.close());
+    }
+    if (reportConsentCheckbox) {
+        reportConsentCheckbox.addEventListener("change", updateReportSubmitState);
+    }
+
+    if (reportSubmitButton) {
+        reportSubmitButton.disabled = true;
+        reportSubmitButton.addEventListener("click", async () => {
+            const reason = reportDialog.querySelector('input[name="reportReason"]:checked')?.value;
+            if (!reason) {
+                if (reportStatus) reportStatus.textContent = "理由を選んでください。";
+                return;
+            }
+            if (reportConsentCheckbox && !reportConsentCheckbox.checked) {
+                if (reportStatus) reportStatus.textContent = "同意が必要です。";
+                return;
+            }
+            const note = reportNote ? reportNote.value.trim() : "";
+            reportSubmitButton.disabled = true;
+            if (reportStatus) reportStatus.textContent = "送信中...";
+
+            const token = reportTurnstileWidgetId && window.turnstile
+                ? window.turnstile.getResponse(reportTurnstileWidgetId)
+                : null;
+            if (!token) {
+                if (reportStatus) reportStatus.textContent = "botチェックを完了してください。";
+                reportSubmitButton.disabled = false;
+                return;
+            }
+            const origin = window.OmoiLive ? window.OmoiLive.origin() : "https://omoi-live.omoi-live.workers.dev";
+            const payload = {
+                questionId: currentReportQuestion?.id ?? "",
+                level: currentReportQuestion?.level ?? null,
+                question: currentReportQuestion?.question ?? "",
+                reason,
+                note,
+                sourceUrl: window.location.href,
+                turnstileToken: token
+            };
+
+            try {
+                const response = await fetch(origin + "/api/report-question", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.ok) {
+                    throw new Error(data.error || "report failed");
+                }
+                if (reportStatus) reportStatus.textContent = "報告を送信しました。ありがとうございます。";
+                if (reportConsentCheckbox) reportConsentCheckbox.checked = false;
+                reportTurnstileReady = false;
+                updateReportSubmitState();
+                setTimeout(() => reportDialog.close(), 1200);
+            } catch (error) {
+                if (reportStatus) reportStatus.textContent = "送信に失敗しました。時間をおいてもう一度お試しください。";
+            } finally {
+                reportSubmitButton.disabled = false;
+            }
+        });
+    }
+}

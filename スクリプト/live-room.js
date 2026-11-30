@@ -7,6 +7,10 @@
     // デプロイ済みの Omoi Live のURL。デプロイ時に差し替える。
     const DEFAULT_ORIGIN = "https://omoi-live.omoi-live.workers.dev";
     const OVERRIDE_KEY = "omoiLiveOrigin";
+    // Cloudflare Turnstile のサイトキー（公開してよい値）。localhost/127.0.0.1 でも有効。
+    const TURNSTILE_SITEKEY = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        ? "1x00000000000000000000AA"
+        : "0x4AAAAAAGYNuXaYJxTAytMQ";
 
     function origin() {
         try {
@@ -16,6 +20,17 @@
             }
         } catch (error) {
             /* localStorage が使えない環境では既定値を使う */
+        }
+        // ローカル開発時は Live Server(5501等)と wrangler dev(8787) を
+        // 併用することが多いので、localhost/127.0.0.1 から開いた場合は
+        // 既定でローカルのルームサーバーを向くようにする。
+        try {
+            const host = window.location.hostname;
+            if (host === "localhost" || host === "127.0.0.1") {
+                return "http://127.0.0.1:8787";
+            }
+        } catch (error) {
+            /* window が使えない環境では既定値を使う */
         }
         return DEFAULT_ORIGIN;
     }
@@ -49,16 +64,89 @@
             "&s=" + String(scrim);
     }
 
+
+    // Turnstile トークンを取得する（取得できなければ null を返し、呼び出し側で続行判断する）。
+    // スクリプトの読み込みやウィジェット生成に失敗した場合は例外を投げず null を返す。
+    let turnstileScriptPromise = null;
+    function loadTurnstileScript() {
+        if (turnstileScriptPromise) return turnstileScriptPromise;
+        turnstileScriptPromise = new Promise((resolve) => {
+            if (window.turnstile && typeof window.turnstile.render === "function") {
+                resolve(true);
+                return;
+            }
+            const existing = document.querySelector('script[data-turnstile="1"]');
+            if (existing) {
+                existing.addEventListener("load", () => resolve(true));
+                existing.addEventListener("error", () => resolve(false));
+                return;
+            }
+            const script = document.createElement("script");
+            script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+            script.async = true;
+            script.defer = true;
+            script.dataset.turnstile = "1";
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.head.appendChild(script);
+        });
+        return turnstileScriptPromise;
+    }
+
+    async function getTurnstileToken() {
+        if (!TURNSTILE_SITEKEY) return null;
+        // ローカル開発では Turnstile をスキップする（本番のみ検証）
+        const loaded = await loadTurnstileScript();
+        if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function") return null;
+        let container = document.getElementById("omoiTurnstileContainer");
+        if (!container) {
+            container = document.createElement("div");
+            container.id = "omoiTurnstileContainer";
+            container.style.position = "fixed";
+            container.style.right = "16px";
+            container.style.bottom = "16px";
+            container.style.zIndex = "9999";
+            document.body.appendChild(container);
+        }
+        return new Promise((resolve) => {
+            let widgetId = null;
+            const timeout = setTimeout(() => resolve(null), 10000);
+            try {
+                widgetId = window.turnstile.render(container, {
+                    sitekey: TURNSTILE_SITEKEY,
+                    size: "normal",
+                    callback: (token) => {
+                        clearTimeout(timeout);
+                        resolve(token || null);
+                    },
+                    "error-callback": () => {
+                        clearTimeout(timeout);
+                        resolve(null);
+                    },
+                    "expired-callback": () => {
+                        clearTimeout(timeout);
+                        resolve(null);
+                    }
+                });
+
+            } catch (error) {
+                clearTimeout(timeout);
+                resolve(null);
+            }
+        });
+    }
+
     // カード配列([{question, scenario}])をシャッフルしてルームに投入し、ホストURLを返す。
     // 問いは切り詰めず、選ばれた全問をルームに渡す
     async function createRoom(cards) {
         if (!Array.isArray(cards) || cards.length === 0) {
             throw new Error("問いが選ばれていません。");
         }
+        const turnstileToken = await getTurnstileToken();
         const response = await fetch(origin() + "/api/rooms", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ questions: shuffleCards(cards.slice()) })
+            body: JSON.stringify({ questions: shuffleCards(cards.slice()), turnstileToken })
         });
         if (!response.ok) {
             throw new Error("ルームを作成できませんでした (" + response.status + ")");
@@ -174,6 +262,9 @@
             alert("対話モードを開始できませんでした。ネットワークを確認して、もう一度お試しください。");
         }
     }
+
+    // ページ読み込み時に Turnstile スクリプトを先読みしておく（クリック時の待ち時間を減らす）
+    if (TURNSTILE_SITEKEY) loadTurnstileScript();
 
     window.OmoiLive = { origin, createRoom, cardsForLevel, cardsForPickup, cardsForIds, startLiveMode };
 })();

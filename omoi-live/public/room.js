@@ -26,10 +26,68 @@
     const NAME_MAX = 20;
     const VALID_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
 
+
+    const TURNSTILE_SITEKEY = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        ? "1x00000000000000000000AA"
+        : "0x4AAAAAAGYNuXaYJxTAytMQ";
+    let turnstileScriptPromise = null;
+    function loadTurnstileScript() {
+        if (turnstileScriptPromise) return turnstileScriptPromise;
+        turnstileScriptPromise = new Promise((resolve) => {
+            if (window.turnstile && typeof window.turnstile.render === "function") { resolve(true); return; }
+            const existing = document.querySelector('script[data-turnstile="1"]');
+            if (existing) {
+                existing.addEventListener("load", () => resolve(true));
+                existing.addEventListener("error", () => resolve(false));
+                return;
+            }
+            const script = document.createElement("script");
+            script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+            script.async = true; script.defer = true; script.dataset.turnstile = "1";
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.head.appendChild(script);
+        });
+        return turnstileScriptPromise;
+    }
+    async function getTurnstileToken() {
+        if (!TURNSTILE_SITEKEY) return null;
+        // ローカル開発では Turnstile をスキップする（本番のみ検証）
+        const loaded = await loadTurnstileScript();
+        if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function") return null;
+        let container = document.getElementById("omoiTurnstileContainer");
+        if (!container) {
+            container = document.createElement("div");
+            container.id = "omoiTurnstileContainer";
+            container.style.position = "fixed";
+            container.style.right = "16px";
+            container.style.bottom = "16px";
+            container.style.zIndex = "9999";
+            document.body.appendChild(container);
+        }
+        return new Promise((resolve) => {
+            const timeout = setTimeout(() => resolve(null), 10000);
+            try {
+                const widgetId = window.turnstile.render(container, {
+                    sitekey: TURNSTILE_SITEKEY,
+                    size: "normal",
+                    callback: (token) => { clearTimeout(timeout); resolve(token || null); },
+                    "error-callback": () => { clearTimeout(timeout); resolve(null); },
+                    "expired-callback": () => { clearTimeout(timeout); resolve(null); }
+                });
+
+            } catch (e) {
+                clearTimeout(timeout);
+                resolve(null);
+            }
+        });
+    }
+
     let ws = null;
     let state = null;
     let myId = null;
     let pendingName = null;
+    let pendingTurnstileToken = null;
     let editing = false;
     let reconnectTimer = null;
     let reconnectAttempts = 0;
@@ -421,7 +479,7 @@
 
     // ------- イベント -------
 
-    $("joinButton").addEventListener("click", () => {
+    $("joinButton").addEventListener("click", async () => {
         const name = $("nameInput").value.trim();
         if (!name || name.length > NAME_MAX) {
             showError("ニックネームは1〜20文字で入力してください。");
@@ -429,6 +487,7 @@
         }
         hideError();
         pendingName = name;
+        pendingTurnstileToken = await getTurnstileToken();
         showView("room");
         connect();
     });
@@ -445,6 +504,7 @@
 
     // 書かずに済ませる: 空欄のまま「書き終えた」扱いになる
     $("skipAnswerButton").addEventListener("click", () => {
+        if (!window.confirm("空欄のまま送信します。よろしいですか？")) return;
         send({ t: "answer", text: "" });
     });
 
