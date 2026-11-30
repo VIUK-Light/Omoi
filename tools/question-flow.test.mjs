@@ -103,6 +103,16 @@ function setup(search = '?level=2', storage = createStorage()) {
         window: {
             location,
             localStorage: storage,
+            matchMedia(query) {
+                return {
+                    matches: false,
+                    media: query,
+                    addEventListener() {},
+                    removeEventListener() {},
+                    addListener() {},
+                    removeListener() {}
+                };
+            },
             addEventListener() {},
             setTimeout(fn) { onTimeout = fn; return 1; },
             clearTimeout() {},

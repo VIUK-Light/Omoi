@@ -136,6 +136,20 @@
         });
     }
 
+    // ルーム作成のレート制限は端末ごとに掛ける。共有IP（学校など）でも誤制限しないためのID。
+    function clientId() {
+        const key = "omoiLiveClientId";
+        try {
+            const existing = window.localStorage.getItem(key);
+            if (typeof existing === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(existing)) return existing;
+            const value = crypto.randomUUID().replace(/-/g, "");
+            window.localStorage.setItem(key, value);
+            return value;
+        } catch (error) {
+            return null;
+        }
+    }
+
     // カード配列([{question, scenario}])をシャッフルしてルームに投入し、ホストURLを返す。
     // 問いは切り詰めず、選ばれた全問をルームに渡す
     async function createRoom(cards) {
@@ -146,7 +160,7 @@
         const response = await fetch(origin() + "/api/rooms", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ questions: shuffleCards(cards.slice()), turnstileToken })
+            body: JSON.stringify({ questions: shuffleCards(cards.slice()), turnstileToken, clientId: clientId() })
         });
         if (!response.ok) {
             throw new Error("ルームを作成できませんでした (" + response.status + ")");
