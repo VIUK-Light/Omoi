@@ -3,8 +3,10 @@
 // - /api/rooms/:code/ws WebSocket 接続（RoomDO へ転送）
 // - /r/:code /host/:code は public/room.html を返す。それ以外は静的アセット。
 import { RoomDO } from "./room.js";
+import { RateLimiterDO, ROOM_CREATE_LIMIT, ROOM_CREATE_WINDOW_MS } from "./rate-limit.js";
+import { verifyTurnstile, isTestMode } from "./turnstile.js";
 
-export { RoomDO };
+export { RoomDO, RateLimiterDO };
 
 const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // 0/O/1/I を除く
 const CODE_LENGTH = 6;
@@ -40,10 +42,10 @@ function corsHeaders() {
     };
 }
 
-function json(data, status = 200) {
+function json(data, status = 200, extraHeaders = {}) {
     return new Response(JSON.stringify(data), {
         status,
-        headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() }
+        headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(), ...extraHeaders }
     });
 }
 
@@ -99,25 +101,38 @@ function normalizeQuestions(body) {
     return normalized;
 }
 
+function clientKey(request) {
+    const ip = request.headers.get("CF-Connecting-IP");
+    if (ip) return "ip:" + ip.trim();
+    const forwarded = request.headers.get("x-forwarded-for");
+    if (forwarded) return "ip:" + forwarded.split(",")[0].trim();
+    // IP が取れない場合も制限を外さず、共通バケットで fail-closed にする
+    return "ip:unknown";
+}
 
-
-async function verifyTurnstile(env, token, remoteIp) {
-    if (!env || !env.TURNSTILE_SECRET) return { ok: true, skipped: true };
-    if (typeof token !== "string" || !token) return { ok: false, reason: "missing-token" };
+async function checkRoomCreateLimit(env, request) {
     try {
-        const body = new URLSearchParams();
-        body.set("secret", env.TURNSTILE_SECRET);
-        body.set("response", token);
-        if (remoteIp) body.set("remoteip", remoteIp);
-        const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        const id = env.RATE_LIMITER.idFromName("global");
+        const response = await env.RATE_LIMITER.get(id).fetch("https://rate-limiter/check", {
             method: "POST",
-            body
+            body: JSON.stringify({
+                key: clientKey(request),
+                limit: ROOM_CREATE_LIMIT,
+                windowMs: ROOM_CREATE_WINDOW_MS
+            })
         });
-        const data = await res.json();
-        if (data && data.success === true) return { ok: true };
-        return { ok: false, reason: (data && data["error-codes"]) || "verification-failed" };
+        if (response.status === 429) {
+            let retryAfterMs = ROOM_CREATE_WINDOW_MS;
+            try {
+                const data = await response.json();
+                if (Number.isFinite(data?.retryAfterMs)) retryAfterMs = data.retryAfterMs;
+            } catch (error) { /* 既定値を使う */ }
+            return { ok: false, status: 429, retryAfterMs };
+        }
+        if (!response.ok) return { ok: false, status: 503 };
+        return { ok: true };
     } catch (error) {
-        return { ok: false, reason: "verification-error" };
+        return { ok: false, status: 503 };
     }
 }
 
@@ -184,8 +199,34 @@ export default {
             return new Response(null, { status: 204, headers: corsHeaders() });
         }
 
+        // ヘルスチェック（監視用。値そのものは出さない）
+        if (request.method === "GET" && path === "/api/health") {
+            const turnstileConfigured = Boolean(env && env.TURNSTILE_SECRET);
+            const testMode = isTestMode(env);
+            let rateLimiterOk = false;
+            try {
+                const id = env.RATE_LIMITER.idFromName("health");
+                const res = await env.RATE_LIMITER.get(id).fetch("https://rate-limiter/ping");
+                rateLimiterOk = res.ok;
+            } catch (error) { /* healthy 判定で false 扱い */ }
+            const healthy = turnstileConfigured && !testMode && rateLimiterOk;
+            return json({ ok: healthy, turnstileConfigured, testMode, rateLimiterOk }, healthy ? 200 : 503);
+        }
+
         // ルーム作成
         if (request.method === "POST" && path === "/api/rooms") {
+            // レート制限を先に掛けてから、Bot 検証（外部 API）を行う
+            if (!isTestMode(env)) {
+                const rate = await checkRoomCreateLimit(env, request);
+                if (!rate.ok) {
+                    if (rate.status === 429) {
+                        return json({ error: "too many room creations", retryAfterMs: rate.retryAfterMs }, 429, {
+                            "Retry-After": String(Math.ceil(rate.retryAfterMs / 1000))
+                        });
+                    }
+                    return json({ error: "rate limiter unavailable" }, 503);
+                }
+            }
             let body;
             try {
                 body = await request.json();

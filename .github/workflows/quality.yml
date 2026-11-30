@@ -32,3 +32,7 @@ jobs:
         run: node tools/verify-v3-review.mjs --summary
       - name: SEO
         run: node tools/verify-seo.mjs
+      - name: Omoi Live theme sync
+        run: |
+          diff -q スタイル/theme.css omoi-live/public/theme.css
+          diff -q スクリプト/theme.js omoi-live/public/theme.js
