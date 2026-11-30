@@ -3116,6 +3116,92 @@
       {
         "text": "。"
       }
+    ],
+    "detail.sources.0.title": [
+      {
+        "ruby": "父母",
+        "reading": "ふぼ"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "離婚",
+        "reading": "りこん"
+      },
+      {
+        "ruby": "後",
+        "reading": "ご"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "子",
+        "reading": "こ"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "養育",
+        "reading": "よういく"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "関",
+        "reading": "かん"
+      },
+      {
+        "text": "する"
+      },
+      {
+        "text": "ルールが"
+      },
+      {
+        "ruby": "改正",
+        "reading": "かいせい"
+      },
+      {
+        "text": "されました — "
+      },
+      {
+        "ruby": "法務省",
+        "reading": "ほうむしょう"
+      },
+      {
+        "text": "（"
+      },
+      {
+        "text": "2026"
+      },
+      {
+        "ruby": "年",
+        "reading": "ねん"
+      },
+      {
+        "text": "4"
+      },
+      {
+        "ruby": "月",
+        "reading": "がつ"
+      },
+      {
+        "text": "1"
+      },
+      {
+        "ruby": "日",
+        "reading": "にち"
+      },
+      {
+        "ruby": "施行",
+        "reading": "しこう"
+      },
+      {
+        "text": "）"
+      }
     ]
   },
   "family-law-002": {
@@ -5711,6 +5797,58 @@
       {
         "text": "。"
       }
+    ],
+    "detail.sources.0.title": [
+      {
+        "ruby": "選択的",
+        "reading": "せんたくてき"
+      },
+      {
+        "ruby": "夫婦",
+        "reading": "ふうふ"
+      },
+      {
+        "ruby": "別",
+        "reading": "べつ"
+      },
+      {
+        "ruby": "氏",
+        "reading": "うじ"
+      },
+      {
+        "ruby": "制度",
+        "reading": "せいど"
+      },
+      {
+        "text": "（いわゆる"
+      },
+      {
+        "ruby": "選択的",
+        "reading": "せんたくてき"
+      },
+      {
+        "ruby": "夫婦",
+        "reading": "ふうふ"
+      },
+      {
+        "ruby": "別",
+        "reading": "べつ"
+      },
+      {
+        "ruby": "姓",
+        "reading": "せい"
+      },
+      {
+        "ruby": "制度",
+        "reading": "せいど"
+      },
+      {
+        "text": "）について — "
+      },
+      {
+        "ruby": "法務省",
+        "reading": "ほうむしょう"
+      }
     ]
   },
   "mental-health-001": {
@@ -6759,6 +6897,49 @@
       },
       {
         "text": "。"
+      }
+    ],
+    "detail.sources.0.title": [
+      {
+        "text": "「"
+      },
+      {
+        "ruby": "生理",
+        "reading": "せいり"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "貧困",
+        "reading": "ひんこん"
+      },
+      {
+        "text": "」 — "
+      },
+      {
+        "ruby": "内閣",
+        "reading": "ないかく"
+      },
+      {
+        "ruby": "府",
+        "reading": "ふ"
+      },
+      {
+        "ruby": "男女",
+        "reading": "だんじょ"
+      },
+      {
+        "ruby": "共同",
+        "reading": "きょうどう"
+      },
+      {
+        "ruby": "参画",
+        "reading": "さんかく"
+      },
+      {
+        "ruby": "局",
+        "reading": "きょく"
       }
     ]
   },
@@ -20038,6 +20219,111 @@
       {
         "text": "。"
       }
+    ],
+    "detail.sources.0.title": [
+      {
+        "text": "NIPT"
+      },
+      {
+        "ruby": "等",
+        "reading": "とう"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "出生前",
+        "reading": "しゅっせいぜん"
+      },
+      {
+        "ruby": "検査",
+        "reading": "けんさ"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "関",
+        "reading": "かん"
+      },
+      {
+        "text": "する"
+      },
+      {
+        "ruby": "専門",
+        "reading": "せんもん"
+      },
+      {
+        "ruby": "委員",
+        "reading": "いいん"
+      },
+      {
+        "ruby": "会",
+        "reading": "かい"
+      },
+      {
+        "ruby": "報告",
+        "reading": "ほうこく"
+      },
+      {
+        "ruby": "書",
+        "reading": "しょ"
+      },
+      {
+        "text": " — "
+      },
+      {
+        "ruby": "厚生",
+        "reading": "こうせい"
+      },
+      {
+        "ruby": "科学",
+        "reading": "かがく"
+      },
+      {
+        "ruby": "審議",
+        "reading": "しんぎ"
+      },
+      {
+        "ruby": "会",
+        "reading": "かい"
+      },
+      {
+        "ruby": "科学",
+        "reading": "かがく"
+      },
+      {
+        "ruby": "技術",
+        "reading": "ぎじゅつ"
+      },
+      {
+        "ruby": "部会",
+        "reading": "ぶかい"
+      },
+      {
+        "text": "（"
+      },
+      {
+        "ruby": "令和",
+        "reading": "れいわ"
+      },
+      {
+        "text": "3"
+      },
+      {
+        "ruby": "年",
+        "reading": "ねん"
+      },
+      {
+        "text": "5"
+      },
+      {
+        "ruby": "月",
+        "reading": "がつ"
+      },
+      {
+        "text": "）"
+      }
     ]
   },
   "medicine-003": {
@@ -20551,6 +20837,104 @@
       },
       {
         "text": "。"
+      }
+    ],
+    "detail.sources.0.title": [
+      {
+        "text": "ヒト"
+      },
+      {
+        "ruby": "受精",
+        "reading": "じゅせい"
+      },
+      {
+        "ruby": "胚",
+        "reading": "はい"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "遺伝",
+        "reading": "いでん"
+      },
+      {
+        "ruby": "情報",
+        "reading": "じょうほう"
+      },
+      {
+        "ruby": "改変",
+        "reading": "かいへん"
+      },
+      {
+        "ruby": "技術",
+        "reading": "ぎじゅつ"
+      },
+      {
+        "ruby": "等",
+        "reading": "とう"
+      },
+      {
+        "text": "を"
+      },
+      {
+        "ruby": "用",
+        "reading": "もち"
+      },
+      {
+        "text": "いる"
+      },
+      {
+        "ruby": "研究",
+        "reading": "けんきゅう"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "関",
+        "reading": "かん"
+      },
+      {
+        "text": "する"
+      },
+      {
+        "ruby": "倫理",
+        "reading": "りんり"
+      },
+      {
+        "ruby": "指針",
+        "reading": "ししん"
+      },
+      {
+        "text": " — "
+      },
+      {
+        "ruby": "文部",
+        "reading": "もんぶ"
+      },
+      {
+        "ruby": "科学",
+        "reading": "かがく"
+      },
+      {
+        "ruby": "省",
+        "reading": "しょう"
+      },
+      {
+        "text": "・"
+      },
+      {
+        "ruby": "厚生",
+        "reading": "こうせい"
+      },
+      {
+        "ruby": "労働",
+        "reading": "ろうどう"
+      },
+      {
+        "ruby": "省",
+        "reading": "しょう"
       }
     ]
   },
@@ -24257,6 +24641,60 @@
       {
         "text": "。"
       }
+    ],
+    "detail.sources.0.title": [
+      {
+        "ruby": "犯罪",
+        "reading": "はんざい"
+      },
+      {
+        "ruby": "予防",
+        "reading": "よぼう"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "安全",
+        "reading": "あんぜん"
+      },
+      {
+        "ruby": "確保",
+        "reading": "かくほ"
+      },
+      {
+        "text": "のための"
+      },
+      {
+        "ruby": "顔識別",
+        "reading": "かんしきべつ"
+      },
+      {
+        "ruby": "機能",
+        "reading": "きのう"
+      },
+      {
+        "ruby": "付",
+        "reading": "つ"
+      },
+      {
+        "text": "きカメラシステムの"
+      },
+      {
+        "ruby": "利用",
+        "reading": "りよう"
+      },
+      {
+        "text": "について — "
+      },
+      {
+        "ruby": "個人情報保護",
+        "reading": "こじんじょうほうほご"
+      },
+      {
+        "ruby": "委員会",
+        "reading": "いいんかい"
+      }
     ]
   },
   "technology-002": {
@@ -25509,6 +25947,67 @@
       },
       {
         "text": "。"
+      }
+    ],
+    "detail.sources.0.title": [
+      {
+        "text": "AIと"
+      },
+      {
+        "ruby": "著作",
+        "reading": "ちょさく"
+      },
+      {
+        "ruby": "権",
+        "reading": "けん"
+      },
+      {
+        "text": " — "
+      },
+      {
+        "ruby": "文化",
+        "reading": "ぶんか"
+      },
+      {
+        "ruby": "庁",
+        "reading": "ちょう"
+      },
+      {
+        "ruby": "著作",
+        "reading": "ちょさく"
+      },
+      {
+        "ruby": "権",
+        "reading": "けん"
+      },
+      {
+        "ruby": "課",
+        "reading": "か"
+      },
+      {
+        "text": "（"
+      },
+      {
+        "ruby": "令和",
+        "reading": "れいわ"
+      },
+      {
+        "text": "5"
+      },
+      {
+        "ruby": "年度",
+        "reading": "ねんど"
+      },
+      {
+        "ruby": "著作",
+        "reading": "ちょさく"
+      },
+      {
+        "ruby": "権",
+        "reading": "けん"
+      },
+      {
+        "text": "セミナー）"
       }
     ]
   },
@@ -32467,6 +32966,48 @@
       },
       {
         "text": "。"
+      }
+    ],
+    "detail.sources.0.title": [
+      {
+        "ruby": "資料",
+        "reading": "しりょう"
+      },
+      {
+        "text": "1 "
+      },
+      {
+        "ruby": "実験",
+        "reading": "じっけん"
+      },
+      {
+        "ruby": "動物",
+        "reading": "どうぶつ"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "福祉",
+        "reading": "ふくし"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "向上",
+        "reading": "こうじょう"
+      },
+      {
+        "text": " — "
+      },
+      {
+        "ruby": "環境",
+        "reading": "かんきょう"
+      },
+      {
+        "ruby": "省",
+        "reading": "しょう"
       }
     ]
   },
@@ -41573,6 +42114,49 @@
       {
         "text": "。"
       }
+    ],
+    "detail.sources.0.title": [
+      {
+        "text": "「"
+      },
+      {
+        "ruby": "生理",
+        "reading": "せいり"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "貧困",
+        "reading": "ひんこん"
+      },
+      {
+        "text": "」 — "
+      },
+      {
+        "ruby": "内閣",
+        "reading": "ないかく"
+      },
+      {
+        "ruby": "府",
+        "reading": "ふ"
+      },
+      {
+        "ruby": "男女",
+        "reading": "だんじょ"
+      },
+      {
+        "ruby": "共同",
+        "reading": "きょうどう"
+      },
+      {
+        "ruby": "参画",
+        "reading": "さんかく"
+      },
+      {
+        "ruby": "局",
+        "reading": "きょく"
+      }
     ]
   },
   "menstruation-005": {
@@ -43129,6 +43713,78 @@
       {
         "text": "。"
       }
+    ],
+    "detail.sources.0.title": [
+      {
+        "text": "「"
+      },
+      {
+        "ruby": "オンライン診療",
+        "reading": "おんらいんしんりょう"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "適切",
+        "reading": "てきせつ"
+      },
+      {
+        "text": "な"
+      },
+      {
+        "ruby": "実施",
+        "reading": "じっし"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "関",
+        "reading": "かん"
+      },
+      {
+        "text": "する"
+      },
+      {
+        "ruby": "指針",
+        "reading": "ししん"
+      },
+      {
+        "text": "」に"
+      },
+      {
+        "ruby": "基",
+        "reading": "もと"
+      },
+      {
+        "text": "づく"
+      },
+      {
+        "ruby": "緊急避妊",
+        "reading": "きんきゅうひにん"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "係",
+        "reading": "かか"
+      },
+      {
+        "text": "る"
+      },
+      {
+        "ruby": "取組",
+        "reading": "とりくみ"
+      },
+      {
+        "text": " — "
+      },
+      {
+        "ruby": "厚生労働省",
+        "reading": "こうせいろうどうしょう"
+      }
     ]
   },
   "reproductive-health-003": {
@@ -43633,6 +44289,69 @@
       },
       {
         "text": "。"
+      }
+    ],
+    "detail.sources.0.title": [
+      {
+        "ruby": "不妊",
+        "reading": "ふにん"
+      },
+      {
+        "ruby": "治療",
+        "reading": "ちりょう"
+      },
+      {
+        "text": "と"
+      },
+      {
+        "ruby": "仕事",
+        "reading": "しごと"
+      },
+      {
+        "text": "との"
+      },
+      {
+        "ruby": "両立",
+        "reading": "りょうりつ"
+      },
+      {
+        "text": "サポートハンドブック — "
+      },
+      {
+        "ruby": "厚生",
+        "reading": "こうせい"
+      },
+      {
+        "ruby": "労働",
+        "reading": "ろうどう"
+      },
+      {
+        "ruby": "省",
+        "reading": "しょう"
+      },
+      {
+        "text": "（"
+      },
+      {
+        "ruby": "令和",
+        "reading": "れいわ"
+      },
+      {
+        "text": "8"
+      },
+      {
+        "ruby": "年",
+        "reading": "ねん"
+      },
+      {
+        "text": "3"
+      },
+      {
+        "ruby": "月",
+        "reading": "がつ"
+      },
+      {
+        "text": "）"
       }
     ]
   },
@@ -44691,6 +45410,101 @@
       },
       {
         "text": "。"
+      }
+    ],
+    "detail.sources.0.title": [
+      {
+        "ruby": "麻しん",
+        "reading": "ましん"
+      },
+      {
+        "ruby": "風しん",
+        "reading": "ふうしん"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "第",
+        "reading": "だい"
+      },
+      {
+        "text": "2"
+      },
+      {
+        "ruby": "期",
+        "reading": "き"
+      },
+      {
+        "text": "・"
+      },
+      {
+        "ruby": "第",
+        "reading": "だい"
+      },
+      {
+        "text": "3"
+      },
+      {
+        "ruby": "期",
+        "reading": "き"
+      },
+      {
+        "text": "・"
+      },
+      {
+        "ruby": "第",
+        "reading": "だい"
+      },
+      {
+        "text": "4"
+      },
+      {
+        "ruby": "期",
+        "reading": "き"
+      },
+      {
+        "ruby": "予防接種",
+        "reading": "よぼうせっしゅ"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "未接種者",
+        "reading": "みせっしゅしゃ"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "対",
+        "reading": "たい"
+      },
+      {
+        "text": "する"
+      },
+      {
+        "ruby": "積極的",
+        "reading": "せっきょくてき"
+      },
+      {
+        "text": "な"
+      },
+      {
+        "ruby": "勧奨",
+        "reading": "かんしょう"
+      },
+      {
+        "ruby": "等",
+        "reading": "とう"
+      },
+      {
+        "text": "について — "
+      },
+      {
+        "ruby": "文部科学省",
+        "reading": "もんぶかがくしょう"
       }
     ]
   },
@@ -74377,6 +75191,33 @@
       },
       {
         "text": "。"
+      }
+    ],
+    "detail.sources.0.title": [
+      {
+        "ruby": "男女共同参画白書",
+        "reading": "だんじょきょうどうさんかくはくしょ"
+      },
+      {
+        "text": "（"
+      },
+      {
+        "ruby": "令和",
+        "reading": "れいわ"
+      },
+      {
+        "text": "8"
+      },
+      {
+        "ruby": "年版",
+        "reading": "ねんばん"
+      },
+      {
+        "text": "） — "
+      },
+      {
+        "ruby": "内閣府男女共同参画局",
+        "reading": "ないかくふだんじょきょうどうさんかくきょく"
       }
     ]
   },
