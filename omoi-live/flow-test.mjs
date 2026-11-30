@@ -59,7 +59,7 @@ async function makeRoom(questions = [
   const response = await fetch(BASE + "/api/rooms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ questions })
+    body: JSON.stringify({ questions, turnstileToken: "test" })
   });
   expectOrThrow(response.ok, "ルームが作れない");
   return response.json();
@@ -67,7 +67,7 @@ async function makeRoom(questions = [
 
 async function hello(sock, name, prevId = null, token = null) {
   sock.mark();
-  sock.send({ t: "hello", name, prevId, token });
+  sock.send({ t: "hello", name, prevId, token, turnstileToken: "test" });
   return sock.next(m => m.t === "welcome");
 }
 
@@ -131,7 +131,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   // 終了後の再接続 → 見つからない
   const late = new RoomSocket(info.code, { label: "late" });
   await late.open(); late.listen();
-  late.send({ t: "hello", name: "後から" });
+  late.send({ t: "hello", name: "後から" , turnstileToken: "test" });
   const lateErr = await late.next(m => m.t === "error");
   expectOrThrow(lateErr.message.includes("見つかりません"), "終了後のエラーメッセージが不正");
   late.close();
@@ -169,7 +169,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   // 切断したAはトークンで復帰できるが、ルームはもう終わっている（storageは削除済み）
   const back = new RoomSocket(info.code, { label: "A-back" });
   await back.open(); back.listen();
-  back.send({ t: "hello", name: "Aさん", prevId: wa.you.id, token: wa.you.token });
+  back.send({ t: "hello", name: "Aさん", prevId: wa.you.id, token: wa.you.token , turnstileToken: "test" });
   const err = await back.next(m => m.t === "error");
   expectOrThrow(err.message.includes("終了") || err.message.includes("見つかりません"), "終了後の復帰エラーが不正");
   back.close(); b.close();
@@ -203,7 +203,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   // 終了後の再接続 → 見つからない
   const late = new RoomSocket(info.code, { label: "late" });
   await late.open(); late.listen();
-  late.send({ t: "hello", name: "後から" });
+  late.send({ t: "hello", name: "後から" , turnstileToken: "test" });
   const lateErr = await late.next(m => m.t === "error");
   expectOrThrow(lateErr.message.includes("見つかりません") || lateErr.message.includes("終了"), "終了後のエラーメッセージが不正");
   late.close();
@@ -231,14 +231,14 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   await sleep(300);
   for (const token of [undefined, "WRONGTOKEN"]) {
     b.mark();
-    b.send({ t: "hello", name: "Bさん", prevId: wa.you.id, token });
+    b.send({ t: "hello", name: "Bさん", prevId: wa.you.id, token , turnstileToken: "test" });
     const welcome = await b.next(m => m.t === "welcome");
     expectOrThrow(welcome.you.id !== wa.you.id, "参加者IDだけで引き継げてしまった");
   }
   // 正しいトークンなら復帰でき、回答も残っている
   const back = new RoomSocket(info.code, { label: "A-back" });
   await back.open(); back.listen();
-  back.send({ t: "hello", name: "Aさん", prevId: wa.you.id, token: wa.you.token });
+  back.send({ t: "hello", name: "Aさん", prevId: wa.you.id, token: wa.you.token , turnstileToken: "test" });
   const backWelcome = await back.next(m => m.t === "welcome");
   expectOrThrow(backWelcome.you.id === wa.you.id, "トークン付きで復帰できていない");
   expectOrThrow(backWelcome.state.myAnswer === "Aの意見", "復帰時に回答が失われた");
@@ -247,7 +247,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   // 同じ参加者として再度入り直すと、前の接続は superseded で閉じられる
   const again = new RoomSocket(info.code, { label: "A-again" });
   await again.open(); again.listen();
-  again.send({ t: "hello", name: "Aさん", prevId: wa.you.id, token: wa.you.token });
+  again.send({ t: "hello", name: "Aさん", prevId: wa.you.id, token: wa.you.token , turnstileToken: "test" });
   const againWelcome = await again.next(m => m.t === "welcome");
   expectOrThrow(againWelcome.you.id === wa.you.id, "再接続で別の参加者になった");
   const sup = await back.next(m => m.t === "superseded");
@@ -286,7 +286,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   const post = body => fetch(BASE + "/api/rooms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
+    body: JSON.stringify({ ...body, turnstileToken: "test" })
   });
   const response = await post({
     questions: [{
@@ -301,7 +301,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   const info = await response.json();
   const host = new RoomSocket(info.code, { hostKey: info.hostKey, label: "helpers" });
   await host.open(); host.listen();
-  host.send({ t: "hello", name: "ホスト太郎" });
+  host.send({ t: "hello", name: "ホスト太郎" , turnstileToken: "test" });
   const welcome = await host.next(m => m.t === "welcome");
   expectOrThrow(JSON.stringify(welcome.state.hints) === JSON.stringify(["ヒント1", "ヒント2"]), "ヒントが届かない");
   expectOrThrow(welcome.state.detail === "問いの背景の説明です。", "背景が届かない");
@@ -320,7 +320,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   const post = questions => fetch(BASE + "/api/rooms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ questions })
+    body: JSON.stringify({ questions, turnstileToken: "test" })
   });
   const total = 749;
   const response = await post(Array.from({ length: total }, (_, i) => ({ question: `問い${i + 1}`, scenario: "" })));
@@ -328,7 +328,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   const info = await response.json();
   const host = new RoomSocket(info.code, { hostKey: info.hostKey, label: "host-all" });
   await host.open(); host.listen();
-  host.send({ t: "hello", name: "ホスト太郎" });
+  host.send({ t: "hello", name: "ホスト太郎" , turnstileToken: "test" });
   const welcome = await host.next(m => m.t === "welcome");
   expectOrThrow(welcome.state.total === total, `ルームの問い数が違う: ${welcome.state.total}`);
   host.ws.close();

@@ -9,6 +9,26 @@ const NAME_MAX = 20;
 const ANSWER_MAX = 1000;
 const INACTIVITY_MS = 3 * 60 * 60 * 1000;
 
+
+async function verifyTurnstile(env, token, remoteIp) {
+    if (!env || !env.TURNSTILE_SECRET) return { ok: true, skipped: true };
+    if (typeof token !== "string" || !token) return { ok: false };
+    try {
+        const body = new URLSearchParams();
+        body.set("secret", env.TURNSTILE_SECRET);
+        body.set("response", token);
+        if (remoteIp) body.set("remoteip", remoteIp);
+        const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+            method: "POST",
+            body
+        });
+        const data = await res.json();
+        return { ok: !!(data && data.success === true) };
+    } catch (e) {
+        return { ok: false };
+    }
+}
+
 export class RoomDO {
     constructor(state, env) {
         this.state = state;
@@ -231,13 +251,21 @@ export class RoomDO {
             return;
         }
 
-        // 再接続: 参加者IDとトークンの両方が一致したときだけその参加者を引き継ぐ。
-        // 参加者IDは状態通知で全員に見えるので、IDだけでは引き継げない
         const prevId = typeof data.prevId === "string" ? data.prevId : null;
         const prevToken = typeof data.token === "string" ? data.token : null;
         const resumed = prevId && prevToken
             ? room.participants.find(p => p.id === prevId && p.token === prevToken) ?? null
             : null;
+
+        // 新規参加者には Turnstile 検証を要求する（再接続時はスキップ）
+        if (!resumed && this.env && this.env.TURNSTILE_SECRET) {
+            const check = await verifyTurnstile(this.env, data.turnstileToken, null);
+            if (!check.ok) {
+                await this.sendError(ws, "入室の確認に失敗しました。ページを再読み込みして、もう一度お試しください。");
+                try { ws.close(1008, "turnstile"); } catch (e) { /* ignore */ }
+                return;
+            }
+        }
         const pid = resumed ? resumed.id : crypto.randomUUID().slice(0, 8);
         const token = resumed ? resumed.token : crypto.randomUUID();
         // このソケットが以前つながっていた別の参加者（ID引き継ぎに失敗したときなど）

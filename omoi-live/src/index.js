@@ -99,6 +99,81 @@ function normalizeQuestions(body) {
     return normalized;
 }
 
+
+
+async function verifyTurnstile(env, token, remoteIp) {
+    if (!env || !env.TURNSTILE_SECRET) return { ok: true, skipped: true };
+    if (typeof token !== "string" || !token) return { ok: false, reason: "missing-token" };
+    try {
+        const body = new URLSearchParams();
+        body.set("secret", env.TURNSTILE_SECRET);
+        body.set("response", token);
+        if (remoteIp) body.set("remoteip", remoteIp);
+        const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+            method: "POST",
+            body
+        });
+        const data = await res.json();
+        if (data && data.success === true) return { ok: true };
+        return { ok: false, reason: (data && data["error-codes"]) || "verification-failed" };
+    } catch (error) {
+        return { ok: false, reason: "verification-error" };
+    }
+}
+
+
+
+async function createGitHubIssue(env, payload) {
+    const token = env && env.GITHUB_TOKEN;
+    if (!token) return { ok: false, reason: "missing-github-token" };
+    const repo = (env && env.GITHUB_REPO) || "VIUK-Light/Omoi";
+    const reasonLabels = {
+        "inappropriate": "question-report:inappropriate",
+        "typo": "question-report:typo",
+        "factual": "question-report:factual",
+        "other": "question-report:other"
+    };
+    const label = reasonLabels[payload.reason] || "question-report:other";
+    const title = "[問い報告] " + payload.questionId + " - " + payload.reason;
+    const body = [
+        "## 報告された問い",
+        "",
+        "- ID: " + payload.questionId,
+        "- レベル: " + payload.level,
+        "- 理由: " + payload.reason,
+        "",
+        "### 問い",
+        payload.question,
+        "",
+        "### 補足",
+        payload.note || "（なし）",
+        "",
+        "### メタ情報",
+        "- 報告時刻: " + new Date().toISOString(),
+        "- 報告元: " + (payload.sourceUrl || "")
+    ].join("\n");
+    try {
+        const res = await fetch("https://api.github.com/repos/" + repo + "/issues", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Accept": "application/vnd.github+json",
+                "Content-Type": "application/json",
+                "User-Agent": "Omoi-Live"
+            },
+            body: JSON.stringify({ title, body, labels: ["question-report", label] })
+        });
+        if (!res.ok) {
+            const text = await res.text();
+            return { ok: false, reason: "github-" + res.status, detail: text.slice(0, 300) };
+        }
+        const data = await res.json();
+        return { ok: true, issueUrl: data.html_url, issueNumber: data.number };
+    } catch (error) {
+        return { ok: false, reason: "github-error" };
+    }
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -111,9 +186,19 @@ export default {
 
         // ルーム作成
         if (request.method === "POST" && path === "/api/rooms") {
+            let body;
+            try {
+                body = await request.json();
+            } catch (error) {
+                return json({ error: "invalid json" }, 400);
+            }
+            const turnstile = await verifyTurnstile(env, body && body.turnstileToken, request.headers.get("CF-Connecting-IP"));
+            if (!turnstile.ok) {
+                return json({ error: "turnstile verification failed", reason: turnstile.reason }, 403);
+            }
             let questions;
             try {
-                questions = normalizeQuestions(await request.json());
+                questions = normalizeQuestions(body);
             } catch (error) {
                 return json({ error: error.message }, 400);
             }
@@ -136,6 +221,31 @@ export default {
                 });
             }
             return json({ error: "could not allocate room code" }, 500);
+        }
+
+        // 問いの報告（GitHub Issue を作成）
+        if (request.method === "POST" && path === "/api/report-question") {
+            let body;
+            try { body = await request.json(); }
+            catch (error) { return json({ error: "invalid json" }, 400); }
+            const turnstile = await verifyTurnstile(env, body && body.turnstileToken, request.headers.get("CF-Connecting-IP"));
+            if (!turnstile.ok) {
+                return json({ error: "turnstile verification failed", reason: turnstile.reason }, 403);
+            }
+            const questionId = typeof body.questionId === "string" ? body.questionId.trim() : "";
+            const level = Number(body.level);
+            const question = typeof body.question === "string" ? body.question.trim() : "";
+            const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+            const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
+            const sourceUrl = typeof body.sourceUrl === "string" ? body.sourceUrl : "";
+            if (!questionId || !question || ![2,3,4].includes(level) || !reason) {
+                return json({ error: "invalid report" }, 400);
+            }
+            const allowedReasons = new Set(["inappropriate", "typo", "factual", "other"]);
+            if (!allowedReasons.has(reason)) return json({ error: "invalid reason" }, 400);
+            const result = await createGitHubIssue(env, { questionId, level, question, reason, note, sourceUrl });
+            if (!result.ok) return json({ error: "report failed", reason: result.reason, detail: result.detail }, 502);
+            return json({ ok: true, issueUrl: result.issueUrl, issueNumber: result.issueNumber });
         }
 
         // WebSocket 接続は RoomDO へ転送
