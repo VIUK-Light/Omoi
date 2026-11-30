@@ -1,0 +1,3 @@
+# ローカル開発・flow-test.mjs 用。本番には絶対に設定しないこと。
+# Turnstile 検証とルーム作成のレート制限を明示的にスキップする。
+OMOI_LIVE_LOCAL_TEST_BYPASS=1

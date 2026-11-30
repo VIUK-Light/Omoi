@@ -32,6 +32,8 @@
 
 **検証結果:** ID重複0件、質問文重複0件、Levelファイルと内部Levelの不一致0件です。`question.js` に `record.level === selectedLevel` の防御を加える作業は、将来の再混入を防ぐ追加対策として未実施です。
 
+> 注記（2026-11-30）: 上記は基準コミット `e2c0d73` 時点の履歴記録です。現行の `question.js` では `validateQuestions(questions, expectedLevel)`（`:412-422`）が `question.level !== expectedLevel` を拒否し、`loadLevelDataset`（`:713-725`）から呼び出されているため、同等の防御は実装済みです。
+
 ### P0 — 解説と出典の接続がない
 
 `detail.text` を持つ335件すべてに `detail.sources` がありません。解説が事実、法制度、統計、医学、研究に触れる場合、読者は確認元・時点・対象範囲を追えません。

@@ -35,6 +35,50 @@ npx wrangler deploy
 
 - サイトキーは `スクリプト/live-room.js` の `TURNSTILE_SITEKEY` に設定済み。
 - シークレットは Worker の環境変数 `TURNSTILE_SECRET` で管理します。
-  - ローカルで検証したい場合は `omoi-live/.dev.vars` に `TURNSTILE_SECRET=...` を作成（gitignore 推奨）。
-  - 本番は `cd omoi-live && npx wrangler secret put TURNSTILE_SECRET` で設定。
-- シークレットが未設定の場合は検証をスキップします（開発・flow-test 用）。
+  - ローカルで実トークンを検証する場合は `omoi-live/.dev.vars` に `TURNSTILE_SECRET=...` を作成（gitignore 済み）。
+  - 本番は `cd omoi-live && npx wrangler secret put TURNSTILE_SECRET` で設定。**未設定だとルーム作成・入室は fail-closed（403 / エラー）になります。**
+- ローカル開発と `flow-test.mjs` だけ、`.dev.vars` に `OMOI_LIVE_LOCAL_TEST_BYPASS=1` を設定して検証とレート制限を明示的にスキップします（`cp .dev.vars.example .dev.vars`）。**本番にこのフラグを設定しないでください。**
+
+## ルーム作成のレート制限
+
+- `POST /api/rooms` は IP ごとに **10分間30回**まで（専用 Durable Object `RateLimiterDO` の固定窓カウンタ）。超過は `429` と `Retry-After` を返します。
+- `OMOI_LIVE_LOCAL_TEST_BYPASS=1` のときだけ制限をスキップします。
+- 上限を変える場合は `src/rate-limit.js` の `ROOM_CREATE_LIMIT` / `ROOM_CREATE_WINDOW_MS` を編集して再デプロイしてください。
+
+## ヘルスチェックと本番設定の確認
+
+```sh
+node omoi-live/health-check.mjs
+# または BASE=<本番URL> node omoi-live/health-check.mjs
+```
+
+`GET /api/health` は `turnstileConfigured` / `testMode` / `rateLimiterOk` を返します。3つとも良好でなければ HTTP 503 です。`.github/workflows/live-health.yml` が10分ごとに本番を叩き、失敗すると GitHub に通知します（schedule はデフォルトブランチでだけ動くため、Beta では手動実行 `workflow_dispatch` を使ってください）。
+
+本番の Variables and Secrets（ダッシュボード）は次を確認してください。
+
+- `TURNSTILE_SECRET` があること（`npx wrangler secret list` でも名前を確認可）
+- `OMOI_LIVE_LOCAL_TEST_BYPASS` が**無い**こと。設定されていると Bot 対策とレート制限の両方が止まり、ヘルスチェックも 503 になります
+
+描画の監査済みメモ: `public/room.js` の `innerHTML` 6箇所はすべてエスケープ済みまたは固定値です。`public/theme.js:256` の `innerHTML` も対象に含めましたが、theme/background は静的定義、scrim は数値に正規化されており外部入力は入りません。`theme.js` は `npm run sync-theme` で本流からコピーされるため、ここに直接コメントを入れず、同期チェック（CI）に任せてください。
+
+## CI デプロイ（GitHub Actions）
+
+`.github/workflows/deploy-live.yml` が `main` への push（omoi-live / theme 関連ファイルが変わったとき）と手動実行でデプロイします。この端末の OAuth は不要です。
+
+事前設定（リポジトリの Settings → Secrets and variables → Actions）:
+
+- `CLOUDFLARE_API_TOKEN`: Cloudflare の Account API Tokens で作成した Custom token
+  - 権限: Account → **Workers Scripts: Edit**、Account → **Durable Objects: Edit**、Account → **Account Settings: Read**
+  - Account Resources はこのアカウントだけに制限（可能なら Worker `omoi-live` だけにスコープ）
+  - 有効期限は短めに設定し、漏れたら即 revoke
+- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare ダッシュボードの URL 末尾、または `npx wrangler whoami` で確認できるアカウントID
+
+`TURNSTILE_SECRET` は Cloudflare Worker 側の secret に既に設定済みで、deploy では維持されます。GitHub 側に重複して登録する必要はありません（むしろ `OMOI_LIVE_LOCAL_TEST_BYPASS` は GitHub にも Cloudflare にも置かないでください）。
+
+確認方法:
+
+1. Actions タブで `Deploy Omoi Live` を手動実行（`workflow_dispatch`）
+2. `Deploy Worker` と `Health check`（`HEALTH OK`）が成功していること
+3. `npx wrangler deployments list` またはダッシュボードの Deployments に新しい version が出ていること
+
+デプロイは `sync-theme` → `wrangler deploy` → ヘルスチェックの順です。ヘルスチェックが失敗したら workflow は失敗します。
