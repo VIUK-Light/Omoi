@@ -1,3 +1,5 @@
+import { verifyTurnstile } from "./turnstile.js";
+
 // RoomDO: 対話モードのルーム1つぶんの状態とWebSocket同期を担う。
 // ホスト/参加者の役割はなく、全員が同じ画面でチェックマークを付けて進める。
 // チェックの成立条件は常に「接続中の参加者全員」。離脱した人は判定から外れ、
@@ -9,25 +11,6 @@ const NAME_MAX = 20;
 const ANSWER_MAX = 1000;
 const INACTIVITY_MS = 3 * 60 * 60 * 1000;
 
-
-async function verifyTurnstile(env, token, remoteIp) {
-    if (!env || !env.TURNSTILE_SECRET) return { ok: true, skipped: true };
-    if (typeof token !== "string" || !token) return { ok: false };
-    try {
-        const body = new URLSearchParams();
-        body.set("secret", env.TURNSTILE_SECRET);
-        body.set("response", token);
-        if (remoteIp) body.set("remoteip", remoteIp);
-        const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-            method: "POST",
-            body
-        });
-        const data = await res.json();
-        return { ok: !!(data && data.success === true) };
-    } catch (e) {
-        return { ok: false };
-    }
-}
 
 export class RoomDO {
     constructor(state, env) {
@@ -257,11 +240,15 @@ export class RoomDO {
             ? room.participants.find(p => p.id === prevId && p.token === prevToken) ?? null
             : null;
 
-        // 新規参加者には Turnstile 検証を要求する（再接続時はスキップ）
-        if (!resumed && this.env && this.env.TURNSTILE_SECRET) {
+        // 新規参加者には Turnstile 検証を要求する（再接続時はスキップ）。
+        // シークレット未設定は fail-closed（テストモードのみ明示的にスキップ）
+        if (!resumed) {
             const check = await verifyTurnstile(this.env, data.turnstileToken, null);
             if (!check.ok) {
-                await this.sendError(ws, "入室の確認に失敗しました。ページを再読み込みして、もう一度お試しください。");
+                const message = check.reason === "turnstile-not-configured"
+                    ? "入室の確認をする設定が完了していません。管理者にお問い合わせください。"
+                    : "入室の確認に失敗しました。ページを再読み込みして、もう一度お試しください。";
+                await this.sendError(ws, message);
                 try { ws.close(1008, "turnstile"); } catch (e) { /* ignore */ }
                 return;
             }

@@ -1,4 +1,6 @@
-// 対話モードの結合テスト。wrangler dev 起動後に実行する:
+// 対話モードの結合テスト。事前にテストモードの設定をしてから wrangler dev を起動する:
+//   cp omoi-live/.dev.vars.example omoi-live/.dev.vars
+//   cd omoi-live && npx wrangler dev
 //   BASE=http://localhost:8787 node omoi-live/flow-test.mjs
 // Node.js >= 22（グローバル WebSocket）が必要。
 // 全員平等・チェック進行型: ホスト/参加者の役割はない。
