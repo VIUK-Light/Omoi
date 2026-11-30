@@ -1462,3 +1462,47 @@ body.session-complete-active .furigana-settings {
         display: none;
     }
 }
+
+.report-reasons {
+    display: grid;
+    gap: 8px;
+    text-align: left;
+    margin: 12px 0;
+}
+
+.report-reasons label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.report-note {
+    width: 100%;
+    min-height: 100px;
+    margin: 12px 0;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+}
+
+#reportDialog {
+    width: min(100% - 40px, 560px);
+    text-align: left;
+}
+
+#reportDialog .finish-confirm-actions {
+    justify-content: flex-end;
+}
+
+.report-consent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+    font-size: 14px;
+    text-align: left;
+}

@@ -164,6 +164,18 @@
                         </button>
                         <button
                             type="button"
+                            id="reportButton"
+                            class="question-tool report-button"
+                            hidden
+                        >
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                                <line x1="4" y1="22" x2="4" y2="15"/>
+                            </svg>
+                            問いを報告
+                        </button>
+                        <button
+                            type="button"
                             id="speakButton"
                             class="question-tool speak-button"
                             aria-pressed="false"
@@ -373,8 +385,41 @@
         </div>
     </dialog>
 
+    <dialog
+        id="reportDialog"
+        class="finish-confirm-dialog"
+        aria-labelledby="reportTitle"
+        aria-describedby="reportMessage"
+    >
+        <h2 id="reportTitle">この問いを報告する</h2>
+        <p id="reportMessage">報告の理由を選んでください。</p>
+        <div class="report-reasons">
+            <label><input type="radio" name="reportReason" value="inappropriate"> 不適切な内容</label>
+            <label><input type="radio" name="reportReason" value="typo"> 誤字・脱字</label>
+            <label><input type="radio" name="reportReason" value="factual"> 事実誤認</label>
+            <label><input type="radio" name="reportReason" value="other"> その他</label>
+        </div>
+        <textarea id="reportNote" class="report-note" maxlength="500" placeholder="補足（任意）"></textarea>
+        <p id="reportStatus" class="share-status" role="status" aria-live="polite"></p>
+        <div id="reportTurnstileContainer" class="report-turnstile"></div>
+        <label class="report-consent">
+            <input type="checkbox" id="reportConsentCheckbox">
+            <a href="../案内/terms.html" target="_blank" rel="noopener noreferrer">利用規約</a>および
+            <a href="../案内/質問報告ポリシー.html" target="_blank" rel="noopener noreferrer">質問報告ポリシー</a>に同意します
+        </label>
+        <div class="finish-confirm-actions">
+            <button type="button" id="reportCancelButton" class="cancel-finish-button">
+                キャンセル
+            </button>
+            <button type="button" id="reportSubmitButton" class="confirm-finish-button">
+                送信する
+            </button>
+        </div>
+    </dialog>
+
     <script src="../../スクリプト/progress.js"></script>
     <script src="../../スクリプト/question-share.js"></script>
+    <script src="../../スクリプト/live-room.js" defer></script>
     <script src="../../スクリプト/question.js"></script>
 </body>
 </html>
