@@ -8,14 +8,14 @@
         name="description"
         content="Omoiの利用規約です。利用条件、禁止事項、ライセンス、責任範囲、問い合わせ先などを掲載しています。"
     >
-    <link rel="canonical" href="https://omoi.viuk-light.org/%E7%94%BB%E9%9D%A2/%E6%A1%88%E5%86%85/terms.html">
+    <link rel="canonical" href="https://omoi.viuk-light.org/画面/案内/terms.html">
     <link rel="icon" href="../../画像/omoi-icon.svg" type="image/svg+xml">
     <meta name="theme-color" content="#111111">
     <link rel="stylesheet" href="../../スタイル/style.css">
+    <script src="../../スクリプト/theme.js"></script>
+    <link rel="stylesheet" href="../../スタイル/theme.css">
     <style>
         body {
-            background: #ffffff;
-            color: #111111;
             line-height: 1.8;
         }
 
@@ -42,7 +42,7 @@
         }
 
         .terms-article {
-            background: #ffffff;
+            background: var(--omoi-surface, #ffffff);
             padding: 0;
         }
 
@@ -105,8 +105,6 @@
             }
         }
     </style>
-    <script src="../../スクリプト/theme.js"></script>
-    <link rel="stylesheet" href="../../スタイル/theme.css">
 </head>
 <body>
     <header class="terms-header">
@@ -146,6 +144,7 @@
                     <li>利用者は、本規約および適用される法令を遵守して本サービスを利用してください。</li>
                     <li>本サービスの利用には、インターネットに接続できる環境が必要です。通信料金などは利用者の負担となります。</li>
                     <li>運営者は、すべての端末、ブラウザおよび利用環境における正常な動作を保証するものではありません。</li>
+                    <li>学校やグループでの利用・投影も公式サービスの通常利用として無料です。ただし、参加者への回答の強制や、回答の収集・保存を目的とした利用は想定していません。</li>
                 </ol>
             </section>
 
@@ -156,7 +155,7 @@
                     <li>利用者は、回答したくない質問を飛ばしたり、いつでも利用を終了したりできます。</li>
                     <li>他の利用者に対し、質問への回答や個人的な情報の開示を強制しないようにしてください。</li>
                     <li>本サービスに掲載される質問、解説その他の情報について、運営者は正確性、完全性、最新性および特定の目的への適合性を保証するものではありません。</li>
-                    <li>本サービスは、医療、法律、心理その他の専門的な助言や、緊急時の支援を提供するものではありません。</li>
+                    <li>本サービスは、医療、法律、心理その他の専門的な助言や、緊急時の支援を提供するものではありません。特に重い内容の問いでは、話したくない場合はスキップし、必要に応じて公的な相談窓口を利用してください。</li>
                 </ol>
             </section>
 
@@ -177,11 +176,11 @@
             <section class="terms-section" aria-labelledby="section-6">
                 <h2 id="section-6">第6条（著作権およびライセンス）</h2>
                 <ol>
-                    <li>本サービスの v3 独自の新規コード・変更差分・新規文書は、<a href="../../LICENSE">Omoi v3 Perimeter Attribution License 1.0</a> に基づいて提供します。適用範囲と継承元・第三者の表示は <a href="../../NOTICE">NOTICE</a> と <a href="https://github.com/VIUK-Light/Omoi/blob/v3/README.md">README の境界表</a>に記載しています。</li>
-                    <li>このライセンスは、PolyForm Perimeter 1.0.1 を基に追加・優先条件を定めた独自のソース閲覧可能（source-available）ライセンスです。未変更の PolyForm またはオープンソースとして提供するものではありません。Part A と Part B を合わせた LICENSE 全体が一つの許諾文書であり、基となった PolyForm の原文や URL だけを代替条件として使うことはできません。</li>
+                    <li>本サービスの v3 独自の新規コード・変更差分・新規文書は、<a href="../../LICENSE">Omoi v3 Perimeter Attribution License 1.0</a> に基づいて提供します。適用範囲と継承元・第三者の表示は <a href="../../NOTICE">NOTICE</a> と README の境界表に記載しています。</li>
+                    <li>このライセンスは、PolyForm Perimeter 1.0.1 を基に追加・優先条件を定めた独自のソース閲覧可能（source-available）ライセンスです。未変更の PolyForm またはオープンソースとして提供するものではありません。Part A と Part B を合わせた LICENSE 全体が一つの許諾文書です。</li>
                     <li>新規 v3 部分は商用利用を含めて利用できますが、ソフトウェアと競合する製品の提供には使えません。公式サービスの通常の閲覧・操作・投影と、そのためだけに必要な一時的なブラウザのコピーは、第3条の無料利用に含みます。</li>
-                    <li>複製・改変・再配布では、完全な LICENSE と NOTICE の同梱に加え、派生 UI の About または見えるフッターに「原作：VIUK-Light」と <a href="https://viuk-light.org/">https://viuk-light.org/</a> へのリンクが必要です。ファイル内の表示だけでは UI の表示条件を満たさず、UI の表示だけでは同梱条件を満たしません。</li>
-                    <li>既存の Omoi v2 コードとその継承部分には MIT License、既存の質問文・解説等とその引用・翻案には Creative Commons Attribution-ShareAlike 4.0 International（CC BY-SA 4.0）が残ります。過去に公開したこれらの権利を、新規 v3 部分の非商用条件によって変更・撤回するものではありません。</li>
+                    <li>複製・改変・再配布では、完全な LICENSE と NOTICE の同梱に加え、派生 UI の About または見えるフッターに「原作：VIUK-Light」と <a href="https://viuk-light.org/">https://viuk-light.org/</a> へのリンクが必要です。</li>
+                    <li>既存の Omoi v2 コードとその継承部分には MIT License、既存の質問文・解説等とその引用・翻案には Creative Commons Attribution-ShareAlike 4.0 International（CC BY-SA 4.0）が残ります。過去に公開したこれらの権利を、新規 v3 部分の条件によって変更・撤回するものではありません。</li>
                     <li>本規約は、各素材の既存ライセンスによって許諾された権利や、適法な引用など法令上認められる権利を取り消すものではありません。帰属表示は原作の出所を示すもので、派生作品への公式な承認・運営・協賛を意味しません。</li>
                 </ol>
             </section>
@@ -189,7 +188,7 @@
             <section class="terms-section" aria-labelledby="section-7">
                 <h2 id="section-7">第7条（改変版および派生サービス）</h2>
                 <ol>
-                    <li>新規 v3 部分を含む改変版や派生サービスは、第6条と完全な LICENSE の非商用・帰属表示条件に従って提供できます。既存 MIT・CC BY-SA 4.0 部分だけを各ライセンスで利用する権利とは区別します。</li>
+                    <li>新規 v3 部分を含む改変版や派生サービスは、第6条と完全な LICENSE の条件に従って提供できます。既存 MIT・CC BY-SA 4.0 部分だけを各ライセンスで利用する権利とは区別します。</li>
                     <li>第三者が作成した改変版や派生サービスは、運営者による明示的な案内がない限り、VIUK-Lightの公式サービスではありません。</li>
                     <li>第三者が提供する改変版や派生サービスについて、運営者はその内容、品質、安全性、継続性などを保証しません。</li>
                     <li>派生サービスの提供者は、改変版または第三者の提供であることを明らかにし、公式な承認・運営・協賛があると誤認させないようにしてください。原作の帰属表示を削除したり、承認の表示へ読み替えたりしないでください。</li>
@@ -212,11 +211,14 @@
                 <h2 id="section-9">第9条（外部サービスおよび個人情報）</h2>
                 <ol>
                     <li>本サービスは、利用者同士の会話内容や質問への回答を収集・保存することを前提としていません。</li>
-                    <li>対話モード（Omoi Live）のルームに入力された意見は、参加者の画面に表示するためにのみ一時的に保持され、ルームの終了時および長時間の無操作後に削除されます。これを長期保存または分析の対象とすることはありません。</li>
-                    <li>本サービスの配信には外部のホスティングサービスを利用しており、アクセスに伴う通信情報などがサービス提供事業者によって取り扱われる場合があります。</li>
+                    <li>対話モード（Omoi Live）のルームに入力された意見は、参加者の画面に表示するためにのみ一時的に保持されます。ルームの終了時および長時間の無操作後に削除され、長期保存または分析の対象とすることはありません。ルームはニックネームのみで入室でき、アカウントは不要です。誰でもルームを終了できます。</li>
+                    <li>進行状況の保存、表示設定（テーマ・背景など）、ふりがな設定などは、利用者の端末内（ブラウザの localStorage 等）のみに保存され、運営者のサーバーへ送信されません。</li>
+                    <li>共有機能で生成されるリンクや画像には問いの内容が含まれます。共有する範囲は利用者自身で判断してください。</li>
+                    <li>質問内容に関する報告は、改善のために確認します。報告に個人情報を含めないようご注意ください。</li>
+                    <li>本サービスの配信には外部のホスティングサービスを利用しており、アクセスに伴う通信情報などがサービス提供事業者によって取り扱われる場合があります。対話モードでは Cloudflare Workers 等を利用しています。</li>
                     <li>本サービスから外部のWebサイトやサービスへ移動する場合、移動先の利用条件やプライバシーポリシーが適用されることがあります。</li>
                     <li>GitHubなどの外部サービスに投稿されたIssue、Pull Request、コメントなどは、公開される場合があります。個人情報や機密情報を不用意に投稿しないようにしてください。</li>
-                    <li>個人情報などの取扱いの詳細については、<a href="guide.html#privacy">Privacyについて</a>をご確認ください。</li>
+                    <li>個人情報などの取扱いの詳細については、別途公開するプライバシーポリシーまたは案内ページに定めます。</li>
                 </ol>
             </section>
 
@@ -286,7 +288,8 @@
 
             <hr>
 
-            <p class="terms-meta"><strong>規約：</strong> v3・ライセンス 1.0 対応</p>
+            <p class="terms-meta"><strong>規約：</strong> v3・ライセンス 1.0 対応（更新版）</p>
+            <p class="terms-meta"><strong>適用日：</strong> 2026年12月3日</p>
             <p class="terms-meta">© 2026 VIUK-Light</p>
             <p>このサービスを利用することにより、利用者は本規約に同意したものとみなされます。</p>
             <p>本規約の変更は第13条に従って案内します。</p>
