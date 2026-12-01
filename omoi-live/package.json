@@ -1,6 +1,7 @@
 {
   "name": "omoi-live",
   "private": true,
+  "type": "module",
   "description": "Omoi 対話モードのルーム同期サーバー (Cloudflare Workers + Durable Objects)",
   "scripts": {
     "dev": "test -f .dev.vars || cp .dev.vars.example .dev.vars; npx wrangler dev",

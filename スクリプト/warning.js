@@ -16,7 +16,7 @@ if (isLive) {
         const cards = isPickup
             ? window.OmoiLive.cardsForPickup()
             : window.OmoiLive.cardsForLevel("4");
-        window.OmoiLive.startLiveMode(continueLink, cards);
+        window.OmoiLive.startLiveMode(continueLink, cards, undefined, isPickup ? { shuffle: false } : undefined);
     });
 }
 

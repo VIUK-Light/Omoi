@@ -162,12 +162,15 @@ for (const prefix of ['/']) {
     }
     await expect(page).toHaveURL(new RegExp(`${prefix === '/' ? '' : prefix}select.html`));
     if (prefix === '/') {
+      // 画面遷移直後は DOM の構築が終わっていないことがあるため、入力の出現を待つ
+      await expect(page.locator('input[name="mode"]')).toHaveCount(3);
       expect(await page.locator('input[name="mode"]').evaluateAll(inputs => inputs.map(input => input.value))).toEqual(['student', 'all', 'custom']);
       await page.locator('label[for="modeAll"]').click();
       await page.locator('#nextButton').click();
       await expect(page).toHaveURL(new RegExp(`${prefix === '/' ? '' : prefix}level-select.html`));
     }
     const expectedLevels = ['pickup', '2', '3', '4'];
+    await expect(page.locator('input[name="level"]')).toHaveCount(expectedLevels.length);
     expect(await page.locator('input[name="level"]').evaluateAll(inputs => inputs.map(input => input.value))).toEqual(expectedLevels);
   });
 }

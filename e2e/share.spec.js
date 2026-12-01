@@ -37,6 +37,11 @@ test('the share menu stays inside narrow and short viewports', async ({ page }) 
         await page.goto('/画面/対話/question.html?level=2');
         await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
 
+        // スマホ幅では「その他」メニューを開いてから共有ボタンを押す
+        const toolGroup = page.locator('.question-tool-group');
+        if (!(await toolGroup.evaluate(group => group.open))) {
+            await toolGroup.locator('> summary').click();
+        }
         await page.locator('#shareButton').click();
         const menuBox = await page.locator('#shareMenu').boundingBox();
         expect(menuBox).not.toBeNull();
@@ -106,7 +111,7 @@ test('the card follows the chosen background and theme', async ({ page }) => {
     const plain = await card();
 
     await page.locator('.theme-control > summary').click();
-    await page.getByRole('button', { name: '朝焼け' }).click();
+    await page.getByRole('button', { name: '桜' }).click();
     await page.waitForTimeout(200);
     const withBackground = await card();
     expect(withBackground).not.toBe(plain);
