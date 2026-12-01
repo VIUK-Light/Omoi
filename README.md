@@ -8,9 +8,11 @@
 
 **違う考えを知るために。**
 
-重い話題も質問カードをきっかけに話せるようにする Omoi です。目の前の相手と理由や思いを伝え合うことを中心にしています。会話や回答の入力・保存、広告、課金はありません。
+重い話題も質問カードをきっかけに話せるようにする Omoi です。目の前の相手と理由や思いを伝え合うことを中心にしています。通常の質問カードでは会話や回答の入力・保存はなく、広告や課金もありません。対話モード（Omoi Live）では、意見を全員に表示するためだけにサーバー上で一時的に保持し、ルーム終了時と3時間無操作後に削除します。
 
 この版は v3 です。`main` は公開版 Omoi を配信するブランチです。新しい v3 コードは独自のソース公開ライセンス（PolyForm Perimeter 1.0.1 ベース）で提供しており、v3 全体を OSS とは表記しません。
+
+> **Beta ブランチ**: この作業ツリーは `Beta` ブランチです。対話モード（Omoi Live）や問いの報告、Turnstile 対応など、公開版より新しい変更を含みます。
 
 ## フォルダー構成
 
@@ -26,6 +28,15 @@
 - `tools/`, `e2e/`: 検証ツール、自動テスト
 
 GitHub Pagesの入口である `index.html` と、配信設定ファイルはルートに置いています。
+
+## 画面の例
+
+<p>
+  <img src="資料/screenshots/home.png" alt="ホーム画面" width="240" />
+  <img src="資料/screenshots/question-level3.png" alt="質問画面（中）" width="240" />
+  <img src="資料/screenshots/live-join.png" alt="対話モードの入室画面" width="240" />
+  <img src="資料/screenshots/live-writing.png" alt="対話モードの記入画面" width="240" />
+</p>
 
 ## 使い方
 
@@ -86,20 +97,23 @@ level は対象年齢ではなく、会話の深さと扱う判断の重さで�
 
 通常の Omoi 画面に要点とダークモードを組み込みます。配色は端末のライト／ダーク設定へ追従します。使い方・注意画面・規約・終了確認も対象です。
 
-各ページ右上の「表示設定」パネルでは、テーマと背景を選べます。テーマは自動・ライト・ダーク・セピア・ナイト・VIUK-Light・VIUK-Light dark、背景は朝焼け・波・森・和紙・夕暮れ・雲・桜・深海・星空・波紋・格子から選べます。背景の濃さ（100%なら背景をそのまま、0%なら単色）も調整でき、設定は端末に保存され、ページ移動後も同じ設定が続きます。
+各ページ右上の「表示設定」パネルでは、テーマと背景を選べます。テーマは自動・ライト・ダーク・セピア・ナイト・VIUK-Light・VIUK-Light dark、背景はなし・星空・クリスマス・桜・紅葉・花火から選べます。背景の濃さ（100%なら背景をそのまま、0%なら単色）も調整でき、設定は端末に保存され、ページ移動後も同じ設定が続きます。
 
 関係図は検証用を含めて廃止しました。通常画面に実験用の操作や比較フッター、質問IDは表示しません。
 
 ## ローカル確認
 
 ```sh
-python3 tools/serve.py 4173
+npm run dev:all
+# または個別に:
+# python3 tools/serve.py 4173
+# cd omoi-live && npm run dev
 ```
 
 ブラウザで `http://127.0.0.1:4173/` を開きます。クラウド環境のこのアドレスは利用者の端末から直接は開けないため、共有確認には本人限定の確認環境を使います。
 
 ```sh
-node --test tools/*.test.mjs preview/omoi-v3/*.test.mjs
+node --test tools/*.test.mjs
 node tools/generate-question-labels.mjs --check
 node tools/verify-question-dataset.mjs --enforce-quality-targets --summary
 node tools/verify-pickup-questions.mjs

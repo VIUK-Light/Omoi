@@ -3957,7 +3957,7 @@
     {
       "id": "criminal-justice-002",
       "level": 4,
-      "fingerprint": "b4cdb84315ad04e4576212230c32041766cfc5790c6413af69c268d84aa71d6b",
+      "fingerprint": "02aef220da89012c3f3e667b5df64665109cb40118d6772d202044645c7c86d2",
       "decisions": {
         "summary": "痴漢を疑われた場での対応は質問と場面から判断対象が読めるため、同義の要点は足さない。",
         "hints": "痴漢を疑われた場での対応について、理由や具体的な進め方を聞く既存の問い返しを採用。",
@@ -5114,7 +5114,7 @@
     {
       "id": "children-006",
       "level": 4,
-      "fingerprint": "54e00e666b01c4dce8d4de6f865272258fd52b11a3a7df0fe6f8bb8817bdf7a9",
+      "fingerprint": "7a89cf1bb2dabadb9ca16a6eb431d45c2fbd5cfc3f8bf110c7f3fb2606353c45",
       "decisions": {
         "summary": "いじめを秘密にしてほしい親友の相談は質問と場面から判断対象が読めるため、同義の要点は足さない。",
         "hints": "いじめを秘密にしてほしい親友の相談について、理由や具体的な進め方を聞く既存の問い返しを採用。",
@@ -8757,7 +8757,13 @@
       "id": "children-006",
       "field": "question",
       "before": "親友に嫌われても、大人に相談できる？",
-      "after": "あなたならどう対応する？"
+      "after": "親友から「先生に言わないで」と頼まれた。あなたならどう対応する？"
+    },
+    {
+      "id": "criminal-justice-002",
+      "field": "question",
+      "before": "あなたならどう対応する？",
+      "after": "痴漢を疑われたが身に覚えがない。あなたならどう対応する？"
     }
   ]
 }

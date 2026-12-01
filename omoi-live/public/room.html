@@ -58,7 +58,7 @@
                 <button type="button" class="primary" id="joinButton">入室する</button>
             </div>
             <p class="note">
-                書いた意見はルームが終わるときにすべて削除され、保存されません。<br>
+                書いた意見は、全員に表示するためだけにサーバー上で一時的に保持され、ルームの終了時と3時間無操作後に削除されます。参加者の画面やスクリーンショットに残る場合があります。<br>
                 ルームには重い内容の問いが含まれる場合があります。無理に書く必要はありません。
             </p>
             <a class="back-link" id="joinBackLink" href="/">← 戻る</a>
@@ -119,10 +119,18 @@
                 <ul id="hintsList"></ul>
             </div>
             <div id="detailPanel" class="detail-panel" role="region" aria-label="質問の背景" tabindex="-1" hidden>
+                <div id="summarySection" hidden>
+                    <h2>問いの要点</h2>
+                    <div id="summaryList"></div>
+                </div>
                 <p id="detailText"></p>
                 <div id="termsSection" hidden>
                     <h2>用語</h2>
                     <dl id="termsList"></dl>
+                </div>
+                <div id="sourcesSection" hidden>
+                    <h2>出典</h2>
+                    <ul id="sourcesList"></ul>
                 </div>
             </div>
 
@@ -175,7 +183,7 @@
             <!-- 終了 -->
             <div id="endedBody" hidden>
                 <h1 class="page-title">対話を終えました</h1>
-                <p class="muted">おつかれさまでした。このルームで書かれた意見は、すべて削除されました。どこにも保存されていません。</p>
+                <p class="muted">おつかれさまでした。このルームの保存データはすべて削除されました。参加者の画面やスクリーンショット、ブラウザのキャッシュなどに残る場合があります。</p>
                 <a class="back-link" id="endedBackLink" href="/">← トップページへ</a>
             </div>
         </section>

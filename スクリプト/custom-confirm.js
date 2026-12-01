@@ -49,10 +49,32 @@ function persist() {
 }
 
 function hasQuestionDetail(question) {
-    return Boolean(question) && (Boolean(question.scenario) ||
+    if (!question) return false;
+    const detailText = typeof question.detail === "string"
+        ? question.detail
+        : question.detail && typeof question.detail === "object" && typeof question.detail.text === "string"
+            ? question.detail.text
+            : "";
+    return Boolean(question.scenario) ||
+        (Array.isArray(question.summaryBlocks) && question.summaryBlocks.length > 0) ||
         Boolean(question.summary && question.summary !== question.question) ||
+        detailText !== "" ||
         (Array.isArray(question.hints) && question.hints.length > 0) ||
-        (Array.isArray(question.terms) && question.terms.length > 0));
+        (Array.isArray(question.terms) && question.terms.length > 0);
+}
+
+// 用語は "用語: 説明" の文字列と {term, definition} の両方を受け取る
+function termParts(term) {
+    if (typeof term === "string") {
+        const separator = term.indexOf(":");
+        return separator > 0
+            ? { term: term.slice(0, separator).trim(), definition: term.slice(separator + 1).trim() }
+            : { term: "", definition: term.trim() };
+    }
+    if (!term || typeof term !== "object") return null;
+    const name = typeof term.term === "string" ? term.term.trim() : "";
+    const definition = typeof term.definition === "string" ? term.definition.trim() : "";
+    return name || definition ? { term: name, definition } : null;
 }
 
 // 削除のたびに画面全体を作り直すため、フォーカスが外れた要素があると
@@ -81,10 +103,21 @@ function renderDetail(container, question) {
     if (!container) return;
     container.replaceChildren();
 
-    const hasDetail = Boolean(question.scenario) ||
-        (question.summary && question.summary !== question.question) ||
-        (Array.isArray(question.hints) && question.hints.length > 0) ||
-        (Array.isArray(question.terms) && question.terms.length > 0);
+    const summaryBlocks = Array.isArray(question.summaryBlocks) ? question.summaryBlocks : [];
+    const detailText = typeof question.detail === "string"
+        ? question.detail
+        : question.detail && typeof question.detail === "object" && typeof question.detail.text === "string"
+            ? question.detail.text
+            : "";
+    const sources = question.detail && typeof question.detail === "object" && Array.isArray(question.detail.sources)
+        ? question.detail.sources.filter(source => source && typeof source === "object")
+        : [];
+    const terms = Array.isArray(question.terms) ? question.terms.map(termParts).filter(Boolean) : [];
+
+    const hasDetail = Boolean(question.scenario) || summaryBlocks.length > 0 ||
+        Boolean(question.summary && question.summary !== question.question) ||
+        detailText !== "" || sources.length > 0 ||
+        (Array.isArray(question.hints) && question.hints.length > 0) || terms.length > 0;
 
     if (!hasDetail) {
         const note = document.createElement("p");
@@ -104,7 +137,35 @@ function renderDetail(container, question) {
         block.append(heading, body);
         container.append(block);
     }
-    if (question.summary && question.summary !== question.question) {
+    if (summaryBlocks.length > 0) {
+        const block = document.createElement("div");
+        block.className = "confirm-nested-detail-block";
+        const heading = document.createElement("strong");
+        heading.textContent = "要点";
+        block.append(heading);
+        for (const summaryBlock of summaryBlocks) {
+            if (summaryBlock?.type === "text" && typeof summaryBlock.text === "string") {
+                const body = document.createElement("p");
+                body.textContent = summaryBlock.text;
+                block.append(body);
+            } else if (summaryBlock?.type === "bullets" && Array.isArray(summaryBlock.items)) {
+                const list = document.createElement("ul");
+                for (const item of summaryBlock.items) {
+                    if (!item || typeof item !== "object") continue;
+                    const li = document.createElement("li");
+                    if (typeof item.label === "string" && item.label) {
+                        const label = document.createElement("strong");
+                        label.textContent = `${item.label}：`;
+                        li.append(label);
+                    }
+                    if (typeof item.text === "string") li.append(document.createTextNode(item.text));
+                    list.append(li);
+                }
+                block.append(list);
+            }
+        }
+        container.append(block);
+    } else if (question.summary && question.summary !== question.question) {
         const block = document.createElement("div");
         block.className = "confirm-nested-detail-block";
         const heading = document.createElement("strong");
@@ -128,18 +189,58 @@ function renderDetail(container, question) {
         block.append(heading, list);
         container.append(block);
     }
-    if (Array.isArray(question.terms) && question.terms.length > 0) {
+    if (terms.length > 0) {
         const block = document.createElement("div");
         block.className = "confirm-nested-detail-block";
         const heading = document.createElement("strong");
         heading.textContent = "用語";
-        const list = document.createElement("ul");
-        for (const term of question.terms) {
-            const li = document.createElement("li");
-            li.textContent = term;
-            list.append(li);
+        const list = document.createElement("dl");
+        for (const term of terms) {
+            if (term.term) {
+                const dt = document.createElement("dt");
+                dt.textContent = term.term;
+                list.append(dt);
+            }
+            if (term.definition) {
+                const dd = document.createElement("dd");
+                dd.textContent = term.definition;
+                list.append(dd);
+            }
         }
         block.append(heading, list);
+        container.append(block);
+    }
+    if (detailText !== "" || sources.length > 0) {
+        const block = document.createElement("div");
+        block.className = "confirm-nested-detail-block";
+        const heading = document.createElement("strong");
+        heading.textContent = "背景説明";
+        block.append(heading);
+        if (detailText !== "") {
+            const body = document.createElement("p");
+            body.textContent = detailText;
+            block.append(body);
+        }
+        if (sources.length > 0) {
+            const list = document.createElement("ul");
+            for (const source of sources) {
+                const title = typeof source.title === "string" ? source.title : "";
+                const url = typeof source.url === "string" ? source.url : "";
+                const li = document.createElement("li");
+                if (/^https?:\/\//i.test(url)) {
+                    const anchor = document.createElement("a");
+                    anchor.href = url;
+                    anchor.target = "_blank";
+                    anchor.rel = "noopener noreferrer";
+                    anchor.textContent = title || url;
+                    li.append(anchor);
+                } else if (title) {
+                    li.textContent = title;
+                }
+                if (li.childNodes.length > 0) list.append(li);
+            }
+            block.append(list);
+        }
         container.append(block);
     }
 }
@@ -457,17 +558,27 @@ function load() {
 
     Promise.all([
         fetch("../../データ/索引/labels.json"),
-        fetch("../../データ/索引/questions-index.json")
+        fetch("../../データ/索引/questions-index.json"),
+        fetch("../../データ/索引/question-details-index.json")
     ])
         .then(responses => {
-            if (!responses[0].ok || !responses[1].ok) throw new Error("load failed");
-            return Promise.all([responses[0].json(), responses[1].json()]);
+            if (!responses[0].ok || !responses[1].ok || !responses[2].ok) throw new Error("load failed");
+            return Promise.all([responses[0].json(), responses[1].json(), responses[2].json()]);
         })
-        .then(([labelsDocument, indexDocument]) => {
+        .then(([labelsDocument, indexDocument, detailsDocument]) => {
             for (const label of labelsDocument.labels ?? []) {
                 labelsById.set(label.id, label);
             }
+            const detailsById = new Map();
+            for (const detail of detailsDocument.questions ?? []) {
+                if (detail && typeof detail.id === "string") detailsById.set(detail.id, detail);
+            }
             for (const question of indexDocument.questions ?? []) {
+                const detail = detailsById.get(question.id);
+                if (detail) {
+                    question.summaryBlocks = Array.isArray(detail.summaryBlocks) ? detail.summaryBlocks : [];
+                    question.detail = detail.detail ?? null;
+                }
                 questionsById.set(question.id, question);
                 for (const labelId of question.labels ?? []) {
                     if (!questionsByLabel.has(labelId)) questionsByLabel.set(labelId, []);
@@ -494,7 +605,8 @@ async function collectLiveCards() {
     const excluded = new Set(Array.isArray(selection.excludedIds) ? selection.excludedIds : []);
     const wanted = [];
     for (const [, question] of questionsById) {
-        if (excluded.has(question.id) && !ids.includes(question.id)) continue;
+        // 除外はカテゴリー選択より優先する（個別選択で戻した場合も除外を尊重）
+        if (excluded.has(question.id)) continue;
         const inCategory = labels.some(labelId => Array.isArray(question.labels) && question.labels.includes(labelId));
         const inIndividual = ids.includes(question.id);
         if (inCategory || inIndividual) wanted.push(question.id);
