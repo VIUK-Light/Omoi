@@ -2337,7 +2337,10 @@ document.addEventListener("fullscreenchange", updateFullscreenButton);
 
 function updateQuestionProgress() {
     if (!questionProgress) return;
-    const show = !isSharedQuestion &&
+    // 進捗は授業モード（student）だけに出す。all/custom では
+    // applySharedMode() と同じく非表示を保つ。
+    const show = mode === "student" &&
+        !isSharedQuestion &&
         state === "ready" &&
         sessionQuestions.length > 0 &&
         (sessionQuestions.length > 1 || classroomModeEnabled);
@@ -2545,6 +2548,10 @@ function loadTurnstileScript() {
         if (window.turnstile && typeof window.turnstile.render === "function") { resolve(true); return; }
         const existing = document.querySelector('script[data-turnstile="1"]');
         if (existing) {
+            // 対話モードの先読みで既に失敗している場合、load/error は再来しない。
+            // 状態を確認して、報告ダイアログが無反応にならないようにする。
+            if (existing.dataset.turnstileState === "error") { resolve(false); return; }
+            if (existing.dataset.turnstileState === "loaded" || window.turnstile) { resolve(true); return; }
             existing.addEventListener("load", () => resolve(true));
             existing.addEventListener("error", () => resolve(false));
             return;
@@ -2552,8 +2559,9 @@ function loadTurnstileScript() {
         const script = document.createElement("script");
         script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
         script.async = true; script.defer = true; script.dataset.turnstile = "1";
-        script.onload = () => resolve(true);
-        script.onerror = () => resolve(false);
+        script.dataset.turnstileState = "loading";
+        script.onload = () => { script.dataset.turnstileState = "loaded"; resolve(true); };
+        script.onerror = () => { script.dataset.turnstileState = "error"; resolve(false); };
         document.head.appendChild(script);
     });
     return turnstileScriptPromise;
@@ -2598,7 +2606,7 @@ function updateReportSubmitState() {
 }
 
 if (reportButton && reportDialog) {
-    reportButton.addEventListener("click", () => {
+    reportButton.addEventListener("click", async () => {
         reportDialog.querySelectorAll('input[name="reportReason"]').forEach((input) => {
             input.checked = false;
         });
@@ -2607,10 +2615,20 @@ if (reportButton && reportDialog) {
         if (reportConsentCheckbox) reportConsentCheckbox.checked = false;
         reportTurnstileReady = false;
         if (reportSubmitButton) reportSubmitButton.disabled = true;
-        // 送信前に Turnstile を表示しておく
+        reportDialog.showModal();
+
+        // 送信前に Turnstile を表示しておく。スクリプトを読み込めない場合も
+        // 無反応にせず、理由を表示して送信できないことを伝える
+        const loaded = await loadTurnstileScript();
         const container = document.getElementById("reportTurnstileContainer");
-        if (container && window.turnstile && typeof window.turnstile.render === "function") {
-            container.innerHTML = "";
+        if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function" || !container) {
+            if (reportStatus) reportStatus.textContent = "botチェックを読み込めませんでした。広告ブロッカー等を確認して、ページを再読み込みしてください。";
+            return;
+        }
+        // ウィジェットは作り直さず、2回目以降は reset で再利用する。
+        // DOM を消して再生成すると Cloudflare 側で二重生成や
+        // 「Nothing to remove」エラーの原因になる。
+        if (reportTurnstileWidgetId == null) {
             reportTurnstileWidgetId = window.turnstile.render(container, {
                 sitekey: TURNSTILE_SITEKEY,
                 size: "normal",
@@ -2627,9 +2645,10 @@ if (reportButton && reportDialog) {
                     if (reportStatus) reportStatus.textContent = "botチェックの有効期限が切れました。もう一度お試しください。";
                 }
             });
-            if (reportSubmitButton) reportSubmitButton.disabled = true;
+        } else {
+            window.turnstile.reset(reportTurnstileWidgetId);
         }
-        reportDialog.showModal();
+        if (reportSubmitButton) reportSubmitButton.disabled = true;
     });
 
     if (reportCancelButton) {
@@ -2671,7 +2690,8 @@ if (reportButton && reportDialog) {
                 reason,
                 note,
                 sourceUrl: window.location.href,
-                turnstileToken: token
+                turnstileToken: token,
+                clientId: window.OmoiLive ? window.OmoiLive.clientId() : null
             };
 
             try {

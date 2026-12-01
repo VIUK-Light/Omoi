@@ -1500,9 +1500,15 @@ body.session-complete-active .furigana-settings {
 
 .report-consent {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
     gap: 8px;
     margin: 12px 0;
     font-size: 14px;
     text-align: left;
+    line-height: 1.6;
+}
+.report-consent input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin-top: 2px;
 }

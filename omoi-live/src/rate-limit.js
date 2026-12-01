@@ -4,6 +4,12 @@ export const ROOM_CREATE_CLIENT_LIMIT = 20; // 端末ごと（学校などの共
 export const ROOM_CREATE_IP_LIMIT = 120;    // IP 全体の安全網
 export const ROOM_CREATE_WINDOW_MS = 10 * 60 * 1000;
 
+// 問い報告のレート制限。報告は GitHub Issue を作るため、ルーム作成より厳しめにする
+export const REPORT_CLIENT_LIMIT = 10;
+export const REPORT_IP_LIMIT = 60;
+export const REPORT_LIMIT = 30;
+export const REPORT_WINDOW_MS = 10 * 60 * 1000;
+
 function json(data, status = 200) {
     return new Response(JSON.stringify(data), {
         status,
@@ -57,6 +63,8 @@ export class RateLimiterDO {
             const count = active ? Number(row.count) : 0;
             return {
                 ...check,
+                active: Boolean(active),
+                windowStart: active ? Number(row.window_start) : now,
                 count,
                 ok: count < check.limit,
                 remaining: Math.max(0, check.limit - count - 1),
@@ -72,11 +80,17 @@ export class RateLimiterDO {
         }));
         if (blocked) return json({ ok: false, results, retryAfterMs: blocked.retryAfterMs }, 429);
         for (const entry of evaluated) {
-            sql.exec(
-                "INSERT INTO hits (key, window_start, count) VALUES (?, ?, ?) " +
-                "ON CONFLICT(key) DO UPDATE SET window_start = excluded.window_start, count = excluded.count",
-                entry.key, now, entry.count + 1
-            );
+            if (entry.active) {
+                // 固定窓: 最初のアクセス時刻を保ったまま回数のみ増やす
+                sql.exec("UPDATE hits SET count = count + 1 WHERE key = ?", entry.key);
+            } else {
+                // 窓が切れている（または初回）ので、このアクセスから新しい窓を始める
+                sql.exec(
+                    "INSERT INTO hits (key, window_start, count) VALUES (?, ?, 1) " +
+                    "ON CONFLICT(key) DO UPDATE SET window_start = excluded.window_start, count = excluded.count",
+                    entry.key, now
+                );
+            }
         }
         return json({ ok: true, results });
     }

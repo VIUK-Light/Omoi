@@ -29,6 +29,11 @@
             if (host === "localhost" || host === "127.0.0.1") {
                 return "http://127.0.0.1:8787";
             }
+            // LAN内の別端末（スマホ等）から開いた場合も、同じホストの
+            // ローカル Worker を使う（開発・実験用）
+            if (/^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(host)) {
+                return "http://" + host + ":8787";
+            }
         } catch (error) {
             /* window が使えない環境では既定値を使う */
         }
@@ -77,6 +82,10 @@
             }
             const existing = document.querySelector('script[data-turnstile="1"]');
             if (existing) {
+                // すでに読み込みが終わっている（失敗した）場合はイベントが来ないので、
+                // 状態を見てすぐ解決する。報告ダイアログなど後から待つ側が固まらないようにする。
+                if (existing.dataset.turnstileState === "error") { resolve(false); return; }
+                if (existing.dataset.turnstileState === "loaded" || window.turnstile) { resolve(true); return; }
                 existing.addEventListener("load", () => resolve(true));
                 existing.addEventListener("error", () => resolve(false));
                 return;
@@ -86,11 +95,37 @@
             script.async = true;
             script.defer = true;
             script.dataset.turnstile = "1";
-            script.onload = () => resolve(true);
-            script.onerror = () => resolve(false);
+            script.dataset.turnstileState = "loading";
+            script.onload = () => { script.dataset.turnstileState = "loaded"; resolve(true); };
+            script.onerror = () => { script.dataset.turnstileState = "error"; resolve(false); };
             document.head.appendChild(script);
         });
         return turnstileScriptPromise;
+    }
+
+    // ウィジェットは1つだけ作り、2回目以降は reset で再利用する。
+    // 毎回 remove して作り直すと、連打や再試行で Cloudflare 側の
+    // 「Nothing to remove」エラーや二重生成の原因になる。
+    let turnstileWidgetId = null;
+    let turnstileContainer = null;
+    let turnstileResolve = null;
+    let turnstileTimer = null;
+
+    function hideTurnstile() {
+        if (turnstileTimer) {
+            clearTimeout(turnstileTimer);
+            turnstileTimer = null;
+        }
+        try {
+            if (turnstileContainer) turnstileContainer.style.display = "none";
+        } catch (error) { /* ignore */ }
+    }
+
+    function settleTurnstile(value) {
+        hideTurnstile();
+        const resolve = turnstileResolve;
+        turnstileResolve = null;
+        if (resolve) resolve(value);
     }
 
     async function getTurnstileToken() {
@@ -98,40 +133,46 @@
         // ローカル開発では Turnstile をスキップする（本番のみ検証）
         const loaded = await loadTurnstileScript();
         if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function") return null;
-        let container = document.getElementById("omoiTurnstileContainer");
-        if (!container) {
-            container = document.createElement("div");
-            container.id = "omoiTurnstileContainer";
-            container.style.position = "fixed";
-            container.style.right = "16px";
-            container.style.bottom = "16px";
-            container.style.zIndex = "9999";
-            document.body.appendChild(container);
+        if (!turnstileContainer) {
+            turnstileContainer = document.createElement("div");
+            turnstileContainer.id = "omoiTurnstileContainer";
+            turnstileContainer.style.position = "fixed";
+            turnstileContainer.style.right = "16px";
+            turnstileContainer.style.bottom = "16px";
+            turnstileContainer.style.zIndex = "9999";
+            document.body.appendChild(turnstileContainer);
         }
+        // 前回の待機が残っていれば解除し、最新の1回だけを解決する。
+        // 古いタイマーを残すと、新しい待機を早く打ち切ってしまうので必ず止める。
+        if (turnstileResolve) {
+            if (turnstileTimer) {
+                clearTimeout(turnstileTimer);
+                turnstileTimer = null;
+            }
+            const previous = turnstileResolve;
+            turnstileResolve = null;
+            previous(null);
+        }
+        try {
+            turnstileContainer.style.display = "block";
+        } catch (error) { /* ignore */ }
         return new Promise((resolve) => {
-            let widgetId = null;
-            const timeout = setTimeout(() => resolve(null), 10000);
+            turnstileResolve = resolve;
+            turnstileTimer = setTimeout(() => settleTurnstile(null), 10000);
             try {
-                widgetId = window.turnstile.render(container, {
-                    sitekey: TURNSTILE_SITEKEY,
-                    size: "normal",
-                    callback: (token) => {
-                        clearTimeout(timeout);
-                        resolve(token || null);
-                    },
-                    "error-callback": () => {
-                        clearTimeout(timeout);
-                        resolve(null);
-                    },
-                    "expired-callback": () => {
-                        clearTimeout(timeout);
-                        resolve(null);
-                    }
-                });
-
+                if (turnstileWidgetId == null) {
+                    turnstileWidgetId = window.turnstile.render(turnstileContainer, {
+                        sitekey: TURNSTILE_SITEKEY,
+                        size: "normal",
+                        callback: (token) => settleTurnstile(token || null),
+                        "error-callback": () => settleTurnstile(null),
+                        "expired-callback": () => settleTurnstile(null)
+                    });
+                } else {
+                    window.turnstile.reset(turnstileWidgetId);
+                }
             } catch (error) {
-                clearTimeout(timeout);
-                resolve(null);
+                settleTurnstile(null);
             }
         });
     }
@@ -152,18 +193,21 @@
 
     // カード配列([{question, scenario}])をシャッフルしてルームに投入し、ホストURLを返す。
     // 問いは切り詰めず、選ばれた全問をルームに渡す
-    async function createRoom(cards) {
+    async function createRoom(cards, options) {
         if (!Array.isArray(cards) || cards.length === 0) {
             throw new Error("問いが選ばれていません。");
         }
         const turnstileToken = await getTurnstileToken();
+        const ordered = options && options.shuffle === false ? cards.slice() : shuffleCards(cards.slice());
         const response = await fetch(origin() + "/api/rooms", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ questions: shuffleCards(cards.slice()), turnstileToken, clientId: clientId() })
+            body: JSON.stringify({ questions: ordered, turnstileToken, clientId: clientId() })
         });
         if (!response.ok) {
-            throw new Error("ルームを作成できませんでした (" + response.status + ")");
+            let detail = "";
+            try { detail = await response.text(); } catch (error) { detail = ""; }
+            throw new Error("ルームを作成できませんでした (" + response.status + ")" + (detail ? ": " + detail.slice(0, 200) : ""));
         }
         const data = await response.json();
         if (typeof data.code !== "string" || typeof data.joinUrl !== "string") {
@@ -175,8 +219,37 @@
         return { code: data.code, hostUrl: origin() + data.joinUrl + query };
     }
 
-    // 問い1件をルーム用のカードにする。助け舟(会話のヒント/問いの背景/用語)も一緒に載せる。
-    // 背景は本流のデータでは {text} の形で入っているので文字列に剥がす
+    // 要点は text / bullets の配列。Live でも通常画面と同じ情報を渡す
+    function normalizeSummary(summary) {
+        if (!Array.isArray(summary)) return [];
+        return summary.map(block => {
+            if (!block || typeof block !== "object") return null;
+            if (block.type === "text" && typeof block.text === "string" && block.text.trim()) {
+                return { type: "text", text: block.text.trim() };
+            }
+            if (block.type === "bullets" && Array.isArray(block.items)) {
+                const items = block.items
+                    .filter(item => item && typeof item.text === "string" && item.text.trim())
+                    .map(item => ({
+                        label: typeof item.label === "string" ? item.label.trim() : "",
+                        text: item.text.trim()
+                    }));
+                return items.length > 0 ? { type: "bullets", items } : null;
+            }
+            return null;
+        }).filter(Boolean);
+    }
+
+    function normalizeSources(detail) {
+        if (!detail || typeof detail !== "object" || !Array.isArray(detail.sources)) return [];
+        return detail.sources
+            .filter(source => source && typeof source.title === "string" && source.title.trim() &&
+                typeof source.url === "string" && source.url.trim())
+            .map(source => ({ title: source.title.trim(), url: source.url.trim() }));
+    }
+
+    // 問い1件をルーム用のカードにする。助け舟(要点/会話のヒント/問いの背景/用語/出典)も一緒に載せる。
+    // 背景は本流のデータでは {text, sources} の形で入っているので文字列に剥がす
     function toCard(question) {
         const detail = question.detail;
         const detailText = typeof detail === "string"
@@ -190,7 +263,9 @@
             hints: Array.isArray(question.hints)
                 ? question.hints.filter(hint => typeof hint === "string" && hint.trim())
                 : [],
+            summary: normalizeSummary(question.summary),
             detail: detailText,
+            sources: normalizeSources(detail),
             terms: Array.isArray(question.terms)
                 ? question.terms
                     .filter(term => term && typeof term.term === "string" && term.term.trim())
@@ -230,24 +305,23 @@
             .map(toCard);
     }
 
-    // ピックアップ30問からカードを作る
+    // ピックアップ30問からカードを作る。低→中→高の並びを保つ
     async function cardsForPickup() {
         const pickupResponse = await fetch("../../データ/ピックアップ/questions.json", { cache: "no-store" });
         if (!pickupResponse.ok) throw new Error("ピックアップ質問を読み込めませんでした。");
         const pickup = await pickupResponse.json();
-        const ids = new Set();
-        for (const levelIds of Object.values(pickup.levels ?? {})) {
-            for (const id of levelIds ?? []) ids.add(id);
-        }
-        const cards = [];
+        const byId = new Map();
         for (const level of ["2", "3", "4"]) {
             const response = await fetch("../../データ/質問/level" + level + ".json", { cache: "no-store" });
             if (!response.ok) throw new Error("問いデータを読み込めませんでした。");
             const data = await response.json();
-            for (const question of data) {
-                if (ids.has(question.id)) {
-                    cards.push(toCard(question));
-                }
+            for (const question of data) byId.set(question.id, question);
+        }
+        const cards = [];
+        for (const level of ["2", "3", "4"]) {
+            for (const id of pickup.levels?.[level] ?? []) {
+                const question = byId.get(id);
+                if (question) cards.push(toCard(question));
             }
         }
         if (cards.length === 0) throw new Error("ピックアップ質問が見つかりませんでした。");
@@ -256,7 +330,7 @@
 
     // 対話モードを開始する共通フロー。cards は配列でも Promise<{question,scenario}[]> でもよい。
     // ボタン（またはリンク）の二重押下防止とエラー表示を担う。
-    async function startLiveMode(button, cards, busyLabel) {
+    async function startLiveMode(button, cards, busyLabel, options) {
         if (!button) throw new Error("start button is missing");
         if (button.dataset && button.dataset.liveBusy === "1") return;
         const originalLabel = button.textContent;
@@ -264,7 +338,7 @@
         if (button.dataset) button.dataset.liveBusy = "1";
         button.textContent = busyLabel ?? "ルームを作っています…";
         try {
-            const created = await createRoom(await cards);
+            const created = await createRoom(await cards, options);
             // 元のページ（モード選択・警告画面など）への戻り先を部屋に渡す。
             // 部屋は別オリジンなので、ここから明示的に渡す
             window.location.href = created.hostUrl + "&r=" + encodeURIComponent(window.location.href);
@@ -273,12 +347,12 @@
             button.disabled = false;
             if (button.dataset) button.dataset.liveBusy = "0";
             button.textContent = originalLabel;
-            alert("対話モードを開始できませんでした。ネットワークを確認して、もう一度お試しください。");
+            alert("対話モードを開始できませんでした。\n" + (error && error.message ? error.message : "ネットワークを確認して、もう一度お試しください。"));
         }
     }
 
     // ページ読み込み時に Turnstile スクリプトを先読みしておく（クリック時の待ち時間を減らす）
     if (TURNSTILE_SITEKEY) loadTurnstileScript();
 
-    window.OmoiLive = { origin, createRoom, cardsForLevel, cardsForPickup, cardsForIds, startLiveMode };
+    window.OmoiLive = { origin, clientId, createRoom, cardsForLevel, cardsForPickup, cardsForIds, startLiveMode };
 })();
