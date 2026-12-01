@@ -295,7 +295,9 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
       question: "助け舟つきの問いです。",
       scenario: "場面の説明",
       hints: ["ヒント1", "ヒント2"],
+      summary: [{ type: "text", text: "問いの要点です。" }],
       detail: "問いの背景の説明です。",
+      sources: [{ title: "出典のタイトル", url: "https://example.com/source" }],
       terms: [{ term: "用語", definition: "用語の説明" }]
     }]
   });
@@ -306,7 +308,9 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   host.send({ t: "hello", name: "ホスト太郎" , turnstileToken: "test" });
   const welcome = await host.next(m => m.t === "welcome");
   expectOrThrow(JSON.stringify(welcome.state.hints) === JSON.stringify(["ヒント1", "ヒント2"]), "ヒントが届かない");
+  expectOrThrow(welcome.state.summary?.[0]?.text === "問いの要点です。", "要点が届かない");
   expectOrThrow(welcome.state.detail === "問いの背景の説明です。", "背景が届かない");
+  expectOrThrow(welcome.state.sources?.[0]?.url === "https://example.com/source", "出典が届かない");
   expectOrThrow(welcome.state.terms?.[0]?.term === "用語" && welcome.state.terms[0].definition === "用語の説明", "用語が届かない");
   host.ws.close();
 
@@ -314,6 +318,8 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   expectOrThrow(tooManyHints.status === 400, "ヒント数の上限超過が拒否されていない");
   const badTerms = await post({ questions: [{ question: "x", terms: [{ term: "用語" }] }] });
   expectOrThrow(badTerms.status === 400, "説明のない用語が拒否されていない");
+  const badSource = await post({ questions: [{ question: "x", sources: [{ title: "出典", url: "javascript:alert(1)" }] }] });
+  expectOrThrow(badSource.status === 400, "不正な出典URLが拒否されていない");
   console.log("helpers delivered; over-limit helpers rejected");
 }
 

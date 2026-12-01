@@ -3,7 +3,11 @@
 // - /api/rooms/:code/ws WebSocket 接続（RoomDO へ転送）
 // - /r/:code /host/:code は public/room.html を返す。それ以外は静的アセット。
 import { RoomDO } from "./room.js";
-import { RateLimiterDO, ROOM_CREATE_LIMIT, ROOM_CREATE_CLIENT_LIMIT, ROOM_CREATE_IP_LIMIT, ROOM_CREATE_WINDOW_MS } from "./rate-limit.js";
+import {
+    RateLimiterDO,
+    ROOM_CREATE_LIMIT, ROOM_CREATE_CLIENT_LIMIT, ROOM_CREATE_IP_LIMIT, ROOM_CREATE_WINDOW_MS,
+    REPORT_CLIENT_LIMIT, REPORT_IP_LIMIT, REPORT_LIMIT, REPORT_WINDOW_MS
+} from "./rate-limit.js";
 import { verifyTurnstile, isTestMode } from "./turnstile.js";
 
 export { RoomDO, RateLimiterDO };
@@ -21,6 +25,15 @@ const DETAIL_MAX = 2000;
 const TERMS_MAX = 5;
 const TERM_MAX = 100;
 const DEFINITION_MAX = 300;
+const SUMMARY_BLOCKS_MAX = 10;
+const SUMMARY_TEXT_MAX = 1000;
+const SUMMARY_ITEMS_MAX = 10;
+const SUMMARY_ITEM_TEXT_MAX = 500;
+const SUMMARY_LABEL_MAX = 60;
+const SOURCES_MAX = 5;
+const SOURCE_TITLE_MAX = 200;
+const SOURCE_URL_MAX = 2048;
+const NOTE_MAX = 500;
 // ルームの状態は storage の1つの値にまとめて保存するため、問いの合計サイズにも上限を設ける
 // （SQLite backed DO の1値あたりの上限は 8 MiB。回答の分の余裕を残す）
 const MAX_QUESTIONS_BYTES = 2 * 1024 * 1024;
@@ -91,7 +104,52 @@ function normalizeQuestions(body) {
                 return { term: term.term.trim(), definition: term.definition.trim() };
             });
         }
-        return { question: q.question.trim(), scenario, hints, detail, terms };
+        let summary = [];
+        if (q.summary !== undefined && q.summary !== null) {
+            if (!Array.isArray(q.summary) || q.summary.length > SUMMARY_BLOCKS_MAX) throw new Error("invalid summary");
+            summary = q.summary.map(block => {
+                if (!block || typeof block !== "object") throw new Error("invalid summary");
+                if (block.type === "text") {
+                    if (typeof block.text !== "string" || !block.text.trim() || block.text.length > SUMMARY_TEXT_MAX) {
+                        throw new Error("invalid summary");
+                    }
+                    return { type: "text", text: block.text.trim() };
+                }
+                if (block.type === "bullets") {
+                    if (!Array.isArray(block.items) || block.items.length === 0 || block.items.length > SUMMARY_ITEMS_MAX) {
+                        throw new Error("invalid summary");
+                    }
+                    const items = block.items.map(item => {
+                        if (!item || typeof item.text !== "string" || !item.text.trim() ||
+                            item.text.length > SUMMARY_ITEM_TEXT_MAX) {
+                            throw new Error("invalid summary");
+                        }
+                        const label = typeof item.label === "string" ? item.label.trim() : "";
+                        if (label.length > SUMMARY_LABEL_MAX) throw new Error("invalid summary");
+                        return { label, text: item.text.trim() };
+                    });
+                    return { type: "bullets", items };
+                }
+                throw new Error("invalid summary");
+            });
+        }
+        let sources = [];
+        if (q.sources !== undefined && q.sources !== null) {
+            if (!Array.isArray(q.sources) || q.sources.length > SOURCES_MAX) throw new Error("invalid sources");
+            sources = q.sources.map(source => {
+                if (!source || typeof source.title !== "string" || !source.title.trim() ||
+                    source.title.length > SOURCE_TITLE_MAX ||
+                    typeof source.url !== "string" || !source.url.trim() ||
+                    source.url.length > SOURCE_URL_MAX) {
+                    throw new Error("invalid sources");
+                }
+                let parsed;
+                try { parsed = new URL(source.url); } catch (error) { throw new Error("invalid sources"); }
+                if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("invalid sources");
+                return { title: source.title.trim(), url: source.url.trim() };
+            });
+        }
+        return { question: q.question.trim(), scenario, hints, summary, detail, sources, terms };
     });
     // ルームの状態は storage の1つの値にまとめて保存するので、合計サイズも制限する
     // （SQLite backed DO の1値の上限は 8MiB。回答や参加者のぶんの余裕を残して 2MiB）
@@ -110,15 +168,11 @@ function clientKey(request) {
     return "ip:unknown";
 }
 
-async function checkRoomCreateLimit(env, request, clientId) {
-    // 端末ごとの枠 + IP 全体の安全網。端末IDが無い古いクライアントは IP のみの従来の枠。
-    const ipKey = clientKey(request);
-    const checks = typeof clientId === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(clientId)
-        ? [
-            { key: "device:" + clientId, limit: ROOM_CREATE_CLIENT_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS },
-            { key: ipKey, limit: ROOM_CREATE_IP_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS }
-        ]
-        : [{ key: ipKey, limit: ROOM_CREATE_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS }];
+function validClientId(clientId) {
+    return typeof clientId === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(clientId);
+}
+
+async function checkRateLimit(env, checks, fallbackWindowMs) {
     try {
         const id = env.RATE_LIMITER.idFromName("global");
         const response = await env.RATE_LIMITER.get(id).fetch("https://rate-limiter/check", {
@@ -126,7 +180,7 @@ async function checkRoomCreateLimit(env, request, clientId) {
             body: JSON.stringify({ checks })
         });
         if (response.status === 429) {
-            let retryAfterMs = ROOM_CREATE_WINDOW_MS;
+            let retryAfterMs = fallbackWindowMs;
             try {
                 const data = await response.json();
                 if (Number.isFinite(data?.retryAfterMs)) retryAfterMs = data.retryAfterMs;
@@ -138,6 +192,29 @@ async function checkRoomCreateLimit(env, request, clientId) {
     } catch (error) {
         return { ok: false, status: 503 };
     }
+}
+
+async function checkRoomCreateLimit(env, request, clientId) {
+    // 端末ごとの枠 + IP 全体の安全網。端末IDが無い古いクライアントは IP のみの従来の枠。
+    const ipKey = clientKey(request);
+    const checks = validClientId(clientId)
+        ? [
+            { key: "room-device:" + clientId, limit: ROOM_CREATE_CLIENT_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS },
+            { key: "room-" + ipKey, limit: ROOM_CREATE_IP_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS }
+        ]
+        : [{ key: "room-" + ipKey, limit: ROOM_CREATE_LIMIT, windowMs: ROOM_CREATE_WINDOW_MS }];
+    return checkRateLimit(env, checks, ROOM_CREATE_WINDOW_MS);
+}
+
+async function checkReportLimit(env, request, clientId) {
+    const ipKey = clientKey(request);
+    const checks = validClientId(clientId)
+        ? [
+            { key: "report-device:" + clientId, limit: REPORT_CLIENT_LIMIT, windowMs: REPORT_WINDOW_MS },
+            { key: "report-" + ipKey, limit: REPORT_IP_LIMIT, windowMs: REPORT_WINDOW_MS }
+        ]
+        : [{ key: "report-" + ipKey, limit: REPORT_LIMIT, windowMs: REPORT_WINDOW_MS }];
+    return checkRateLimit(env, checks, REPORT_WINDOW_MS);
 }
 
 
@@ -273,6 +350,18 @@ export default {
             let body;
             try { body = await request.json(); }
             catch (error) { return json({ error: "invalid json" }, 400); }
+            // ルーム作成と同じく、Turnstile より先にレート制限を掛ける
+            if (!isTestMode(env)) {
+                const rate = await checkReportLimit(env, request, body && body.clientId);
+                if (!rate.ok) {
+                    if (rate.status === 429) {
+                        return json({ error: "too many reports", retryAfterMs: rate.retryAfterMs }, 429, {
+                            "Retry-After": String(Math.ceil(rate.retryAfterMs / 1000))
+                        });
+                    }
+                    return json({ error: "rate limiter unavailable" }, 503);
+                }
+            }
             const turnstile = await verifyTurnstile(env, body && body.turnstileToken, request.headers.get("CF-Connecting-IP"));
             if (!turnstile.ok) {
                 return json({ error: "turnstile verification failed", reason: turnstile.reason }, 403);
@@ -281,13 +370,25 @@ export default {
             const level = Number(body.level);
             const question = typeof body.question === "string" ? body.question.trim() : "";
             const reason = typeof body.reason === "string" ? body.reason.trim() : "";
-            const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
-            const sourceUrl = typeof body.sourceUrl === "string" ? body.sourceUrl : "";
-            if (!questionId || !question || ![2,3,4].includes(level) || !reason) {
+            const note = typeof body.note === "string" ? body.note.trim() : "";
+            const sourceUrl = typeof body.sourceUrl === "string" ? body.sourceUrl.trim() : "";
+            if (!/^[A-Za-z0-9_-]{1,80}$/.test(questionId) || !question || question.length > QUESTION_MAX ||
+                ![2,3,4].includes(level) || !reason || note.length > NOTE_MAX) {
                 return json({ error: "invalid report" }, 400);
             }
             const allowedReasons = new Set(["inappropriate", "typo", "factual", "other"]);
             if (!allowedReasons.has(reason)) return json({ error: "invalid reason" }, 400);
+            if (sourceUrl) {
+                if (sourceUrl.length > 2048) return json({ error: "invalid sourceUrl" }, 400);
+                try {
+                    const parsed = new URL(sourceUrl);
+                    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+                        return json({ error: "invalid sourceUrl" }, 400);
+                    }
+                } catch (error) {
+                    return json({ error: "invalid sourceUrl" }, 400);
+                }
+            }
             const result = await createGitHubIssue(env, { questionId, level, question, reason, note, sourceUrl });
             if (!result.ok) return json({ error: "report failed", reason: result.reason, detail: result.detail }, 502);
             return json({ ok: true, issueUrl: result.issueUrl, issueNumber: result.issueNumber });

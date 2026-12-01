@@ -37,6 +37,8 @@
             if (window.turnstile && typeof window.turnstile.render === "function") { resolve(true); return; }
             const existing = document.querySelector('script[data-turnstile="1"]');
             if (existing) {
+                if (existing.dataset.turnstileState === "error") { resolve(false); return; }
+                if (existing.dataset.turnstileState === "loaded" || window.turnstile) { resolve(true); return; }
                 existing.addEventListener("load", () => resolve(true));
                 existing.addEventListener("error", () => resolve(false));
                 return;
@@ -44,41 +46,83 @@
             const script = document.createElement("script");
             script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
             script.async = true; script.defer = true; script.dataset.turnstile = "1";
-            script.onload = () => resolve(true);
-            script.onerror = () => resolve(false);
+            script.dataset.turnstileState = "loading";
+            script.onload = () => { script.dataset.turnstileState = "loaded"; resolve(true); };
+            script.onerror = () => { script.dataset.turnstileState = "error"; resolve(false); };
             document.head.appendChild(script);
         });
         return turnstileScriptPromise;
     }
+    // ウィジェットは1つだけ作り、2回目以降は reset で再利用する。
+    // 毎回 remove して作り直すと、連打や再試行で Cloudflare 側の
+    // 「Nothing to remove」エラーや二重生成の原因になる。
+    let turnstileWidgetId = null;
+    let turnstileContainer = null;
+    let turnstileResolve = null;
+    let turnstileTimer = null;
+
+    function hideTurnstile() {
+        if (turnstileTimer) {
+            clearTimeout(turnstileTimer);
+            turnstileTimer = null;
+        }
+        try {
+            if (turnstileContainer) turnstileContainer.style.display = "none";
+        } catch (e) { /* ignore */ }
+    }
+
+    function settleTurnstile(value) {
+        hideTurnstile();
+        const resolve = turnstileResolve;
+        turnstileResolve = null;
+        if (resolve) resolve(value);
+    }
+
     async function getTurnstileToken() {
         if (!TURNSTILE_SITEKEY) return null;
         // ローカル開発では Turnstile をスキップする（本番のみ検証）
         const loaded = await loadTurnstileScript();
         if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function") return null;
-        let container = document.getElementById("omoiTurnstileContainer");
-        if (!container) {
-            container = document.createElement("div");
-            container.id = "omoiTurnstileContainer";
-            container.style.position = "fixed";
-            container.style.right = "16px";
-            container.style.bottom = "16px";
-            container.style.zIndex = "9999";
-            document.body.appendChild(container);
+        if (!turnstileContainer) {
+            turnstileContainer = document.createElement("div");
+            turnstileContainer.id = "omoiTurnstileContainer";
+            turnstileContainer.style.position = "fixed";
+            turnstileContainer.style.right = "16px";
+            turnstileContainer.style.bottom = "16px";
+            turnstileContainer.style.zIndex = "9999";
+            document.body.appendChild(turnstileContainer);
         }
+        // 前回の待機が残っていれば解除し、最新の1回だけを解決する。
+        // 古いタイマーを残すと、新しい待機を早く打ち切ってしまうので必ず止める。
+        if (turnstileResolve) {
+            if (turnstileTimer) {
+                clearTimeout(turnstileTimer);
+                turnstileTimer = null;
+            }
+            const previous = turnstileResolve;
+            turnstileResolve = null;
+            previous(null);
+        }
+        try {
+            turnstileContainer.style.display = "block";
+        } catch (e) { /* ignore */ }
         return new Promise((resolve) => {
-            const timeout = setTimeout(() => resolve(null), 10000);
+            turnstileResolve = resolve;
+            turnstileTimer = setTimeout(() => settleTurnstile(null), 10000);
             try {
-                const widgetId = window.turnstile.render(container, {
-                    sitekey: TURNSTILE_SITEKEY,
-                    size: "normal",
-                    callback: (token) => { clearTimeout(timeout); resolve(token || null); },
-                    "error-callback": () => { clearTimeout(timeout); resolve(null); },
-                    "expired-callback": () => { clearTimeout(timeout); resolve(null); }
-                });
-
+                if (turnstileWidgetId == null) {
+                    turnstileWidgetId = window.turnstile.render(turnstileContainer, {
+                        sitekey: TURNSTILE_SITEKEY,
+                        size: "normal",
+                        callback: (token) => settleTurnstile(token || null),
+                        "error-callback": () => settleTurnstile(null),
+                        "expired-callback": () => settleTurnstile(null)
+                    });
+                } else {
+                    window.turnstile.reset(turnstileWidgetId);
+                }
             } catch (e) {
-                clearTimeout(timeout);
-                resolve(null);
+                settleTurnstile(null);
             }
         });
     }
@@ -107,10 +151,31 @@
         const query = carry.toString();
         return query ? `?${query}` : "";
     })();
-    // 元のページ（モード選択・警告画面など）。ルーム作成時に r= で受け取る
+    // 元のページ（モード選択・警告画面など）。ルーム作成時に r= で受け取る。
+    // 外部サイトへの誘導に使われないよう、同一ホスト・許可ホスト・ローカル/LAN だけを許す
     const returnUrl = (() => {
         const value = new URLSearchParams(window.location.search).get("r");
-        return value && /^https?:\/\//.test(value) ? value : null;
+        if (!value) return null;
+        try {
+            const url = new URL(value);
+            if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+            const host = url.hostname;
+            const allowedHosts = new Set(["omoi.viuk-light.org", "viuk-light.org", "www.viuk-light.org"]);
+            // 私設IPv4は文字列の前方一致ではなく、4区切りの数値として厳密に判定する
+            // （"10.example.com" のような外部ホストを通さない）
+            const isPrivateIPv4 = (() => {
+                const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+                if (!match) return false;
+                const [a, b] = match.slice(1).map(Number);
+                if (match.slice(1).some(part => Number(part) > 255)) return false;
+                return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+            })();
+            const isLocal = host === "localhost" || host === "127.0.0.1" || isPrivateIPv4;
+            if (host === window.location.hostname || allowedHosts.has(host) || isLocal) {
+                return url.href;
+            }
+        } catch (error) { /* 不正な URL は戻り先にしない */ }
+        return null;
     })();
 
     function showView(name) {
@@ -178,7 +243,8 @@
                 t: "hello",
                 name: pendingName ?? session?.name ?? "",
                 prevId: session?.pid ?? null,
-                token: session?.token ?? null
+                token: session?.token ?? null,
+                turnstileToken: pendingTurnstileToken
             }));
         });
         socket.addEventListener("message", (event) => {
@@ -225,6 +291,8 @@
             case "welcome":
                 myId = data.you?.id ?? null;
                 writeSession({ pid: myId, token: data.you?.token ?? null, name: data.you?.name ?? pendingName });
+                pendingTurnstileToken = null;
+                pendingName = null;
                 hideError();
                 break;
             case "state":
@@ -367,6 +435,7 @@
         $("skipAnswerButton").hidden = submitted || editing;
         $("editAnswerButton").hidden = !(submitted && !editing);
         updateCharCount();
+        updateSubmitButtonState();
 
         $("writeStatusLabel").textContent = submitted
             ? `${submittedCount}/${connected.length}人が書き終えました。`
@@ -444,23 +513,43 @@
         const hints = Array.isArray(state.hints)
             ? state.hints.filter(hint => typeof hint === "string" && hint)
             : [];
+        const summary = Array.isArray(state.summary) ? state.summary : [];
         const detail = typeof state.detail === "string" ? state.detail : "";
+        const sources = Array.isArray(state.sources)
+            ? state.sources.filter(source => source && typeof source.title === "string" && typeof source.url === "string")
+            : [];
         const terms = Array.isArray(state.terms)
             ? state.terms.filter(term => term && typeof term.term === "string")
             : [];
         const hasHints = hints.length > 0;
-        const hasDetail = detail !== "" || terms.length > 0;
+        const hasDetail = summary.length > 0 || detail !== "" || terms.length > 0 || sources.length > 0;
         $("hintButton").hidden = !hasHints;
         $("detailButton").hidden = !hasDetail;
         // 「対話を終える」は常にあるので、回答中は「…」自体を出す
         $("helperTools").hidden = false;
         $("endRoomButton").hidden = false;
         $("hintsList").innerHTML = hints.map(hint => `<li>${escapeHtml(hint)}</li>`).join("");
+        $("summarySection").hidden = summary.length === 0;
+        $("summaryList").innerHTML = summary.map(block => {
+            if (block && block.type === "text" && typeof block.text === "string") {
+                return `<p>${escapeHtml(block.text)}</p>`;
+            }
+            if (block && block.type === "bullets" && Array.isArray(block.items)) {
+                return `<ul>${block.items.map(item =>
+                    `<li>${item && item.label ? `<strong>${escapeHtml(item.label)}</strong> ` : ""}${escapeHtml(item && item.text ? item.text : "")}</li>`
+                ).join("")}</ul>`;
+            }
+            return "";
+        }).join("");
         $("detailText").textContent = detail;
         $("detailText").hidden = detail === "";
         $("termsSection").hidden = terms.length === 0;
         $("termsList").innerHTML = terms.map(term =>
             `<dt>${escapeHtml(term.term)}</dt><dd>${escapeHtml(typeof term.definition === "string" ? term.definition : "")}</dd>`
+        ).join("");
+        $("sourcesSection").hidden = sources.length === 0;
+        $("sourcesList").innerHTML = sources.map(source =>
+            `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a></li>`
         ).join("");
     }
 
@@ -496,10 +585,25 @@
         if (event.key === "Enter") $("joinButton").click();
     });
 
-    $("answerInput").addEventListener("input", updateCharCount);
+    function updateSubmitButtonState() {
+        const button = $("submitAnswerButton");
+        if (!button) return;
+        // 空欄でも「書き終えた」で確認のうえ送信できるようにする
+        button.disabled = false;
+    }
+    $("answerInput").addEventListener("input", () => {
+        updateCharCount();
+        updateSubmitButtonState();
+    });
+    updateSubmitButtonState();
 
     $("submitAnswerButton").addEventListener("click", () => {
-        send({ t: "answer", text: $("answerInput").value });
+        const text = $("answerInput").value;
+        if (!text.trim()) {
+            if (!window.confirm("空欄のまま送信します。よろしいですか？")) return;
+        }
+        editing = false;
+        send({ t: "answer", text });
     });
 
     // 書かずに済ませる: 空欄のまま「書き終えた」扱いになる
@@ -513,6 +617,7 @@
         $("answerInput").disabled = false;
         $("editAnswerButton").hidden = true;
         $("submitAnswerButton").hidden = false;
+        updateSubmitButtonState();
         $("answerInput").focus();
     });
 

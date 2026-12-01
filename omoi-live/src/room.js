@@ -117,7 +117,9 @@ export class RoomDO {
             question: room.questions[qIndex]?.question ?? null,
             scenario: room.questions[qIndex]?.scenario ?? "",
             hints: room.questions[qIndex]?.hints ?? [],
+            summary: room.questions[qIndex]?.summary ?? [],
             detail: room.questions[qIndex]?.detail ?? "",
+            sources: room.questions[qIndex]?.sources ?? [],
             terms: room.questions[qIndex]?.terms ?? [],
             participants: room.participants.map(p => ({
                 id: p.id,

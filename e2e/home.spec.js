@@ -54,7 +54,7 @@ test('home opens mode selection and moves to level selection', async ({ page }) 
   await page.goto('/');
 
   await expect(page).toHaveTitle(/Omoi/);
-  await expect(page.getByRole('heading', { name: 'Omoi', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Omoi v3', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'はじめる' }).click();
 
   await expect(page.getByRole('heading', { name: 'どんな話をしたい？' })).toBeVisible();

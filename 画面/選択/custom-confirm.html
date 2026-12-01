@@ -28,6 +28,14 @@
                 </p>
             </header>
 
+            <div class="live-toggle">
+                <input type="checkbox" id="liveMode" name="liveMode">
+                <label for="liveMode">
+                    <strong>対話モード（Omoi Live）</strong>
+                    <small>各自のスマホで意見を書いて、全員の意見を一斉に見るルームを開きます</small>
+                </label>
+            </div>
+
             <div id="customConfirmError" class="custom-error" role="alert" hidden>
                 <p id="customConfirmErrorText"></p>
                 <a href="custom-select.html" class="custom-retry-button">選択画面へ戻る</a>
@@ -66,14 +74,6 @@
             </div>
 
             <div class="custom-confirm-status omoi-toast" id="confirmShareStatus" role="status" aria-live="polite"></div>
-            <div class="live-toggle">
-                <input type="checkbox" id="liveMode" name="liveMode">
-                <label for="liveMode">
-                    <strong>対話モード（Omoi Live）</strong>
-                    <small>各自のスマホで意見を書いて、全員の意見を一斉に見るルームを開きます</small>
-                </label>
-            </div>
-
             <div class="custom-confirm-actions">
                 <a href="#" id="confirmEditLink" class="custom-confirm-edit">選択を編集する</a>
                 <button type="button" id="confirmShareButton" class="custom-confirm-share">
