@@ -18,6 +18,31 @@ const ROOM_RESPONSE = {
   joinUrl: '/r/LIVE01'
 };
 
+test('ローカルの注意画面はテストモードを確認してから部屋を作る', async ({ page }) => {
+  const localLive = 'http://127.0.0.1:8787';
+  let turnstileRequested = false;
+  let requestBody;
+  await page.route('https://challenges.cloudflare.com/turnstile/**', () => { turnstileRequested = true; });
+  await page.route(`${localLive}/api/health`, route => route.fulfill({
+    status: 503,
+    json: { testMode: true, turnstileConfigured: false },
+    headers: { 'Access-Control-Allow-Origin': '*' }
+  }));
+  await page.route(`${localLive}/api/rooms`, route => {
+    requestBody = route.request().postDataJSON();
+    return route.fulfill({ json: ROOM_RESPONSE });
+  });
+  await page.route(`${localLive}/r/**`, route => route.fulfill({ body: 'Omoi Live' }));
+
+  await page.goto('/画面/対話/warning.html?live=1', { waitUntil: 'domcontentloaded' });
+  await page.locator('#continueLink').click();
+  await page.waitForURL(`${localLive}/r/LIVE01*`, { timeout: 5000 });
+
+  expect(turnstileRequested).toBe(false);
+  expect(requestBody.turnstileToken).toBeNull();
+  expect(requestBody.questions.length).toBeGreaterThan(0);
+});
+
 test('対話モードにチェックすると問いデータとともにOmoi Liveへ遷移する', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('omoiLiveOrigin', 'https://omoi-live.test'));
   let requestBody = null;
