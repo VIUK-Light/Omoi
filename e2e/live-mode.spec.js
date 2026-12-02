@@ -64,6 +64,7 @@ test('対話モードにチェックすると問いデータとともにOmoi Liv
   await expect(page.locator('#stub')).toHaveText('OMOI-LIVE-STUB');
 
   expect(Array.isArray(requestBody.questions)).toBe(true);
+  expect(requestBody).not.toHaveProperty('mode');
   expect(requestBody.questions).toHaveLength(level2.length);
   expect(requestBody.questions.map(q => q.question).sort())
     .toEqual(level2.map(q => q.question).sort());
@@ -104,4 +105,48 @@ test('自分で選ぶの確認画面からも対話モードで開始できる',
   await page.waitForURL(`${LIVE_ORIGIN}/r/LIVE01*`);
   expect(Array.isArray(requestBody.questions)).toBe(true);
   expect(requestBody.questions.length).toBeGreaterThan(0);
+});
+
+test('教師は確認済みの授業用セットを表示順のままOmoi Liveで開始できる', async ({ page }) => {
+  const localLive = 'http://127.0.0.1:8787';
+  const code = 'CLASS2';
+  const hostKey = 'HOSTKEY23456789A';
+  const questions = [level2[2], level2[1], level2[0]];
+  let requestBody;
+  await page.route(`${localLive}/api/health`, route => route.fulfill({
+    json: { testMode: true },
+    headers: { 'Access-Control-Allow-Origin': '*' }
+  }));
+  await page.route(`${localLive}/api/rooms`, route => {
+    requestBody = route.request().postDataJSON();
+    return route.fulfill({
+      json: { code, mode: 'classroom', hostUrl: `/host/${code}#k=${hostKey}`, joinUrl: `/r/${code}` },
+      headers: { 'Access-Control-Allow-Origin': '*' }
+    });
+  });
+  await page.route(`${localLive}/host/${code}*`, route => route.fulfill({ body: 'Omoi Live' }));
+
+  const ids = questions.map(question => question.id).join(',');
+  await page.goto(`/画面/選択/student-preview.html?mode=student&role=teacher&ids=${ids}&classroom=1`);
+  await expect(page.locator('.student-preview-question')).toHaveText(questions.map(question => question.question));
+  await page.locator('.student-preview-remove').nth(1).click();
+  await expect(page.locator('.student-preview-item')).toHaveCount(2);
+  await expect(page.getByText('最大40名', { exact: false })).toBeVisible();
+  const previewUrl = page.url();
+
+  await page.getByRole('button', { name: 'Omoi Liveで授業を始める' }).click();
+  await page.waitForURL(`${localLive}/host/${code}*`);
+  const hostUrl = new URL(page.url());
+  expect(hostUrl.hash).toBe(`#k=${hostKey}`);
+  expect(hostUrl.searchParams.has('k')).toBe(false);
+  expect(hostUrl.searchParams.get('r')).toBe(previewUrl);
+  expect(hostUrl.searchParams.has('t')).toBe(true);
+  expect(requestBody.mode).toBe('classroom');
+  expect(requestBody.questions.map(question => question.question)).toEqual([questions[0].question, questions[2].question]);
+});
+
+test('授業モードの確認URLでも学生にはルームの作成操作を出さない', async ({ page }) => {
+  await page.goto(`/画面/選択/student-preview.html?mode=student&role=student&ids=${level2[0].id}&classroom=1`);
+  await expect(page.locator('.student-preview-question')).toHaveText(level2[0].question);
+  await expect(page.getByRole('button', { name: 'Omoi Liveで授業を始める' })).toBeHidden();
 });
