@@ -34,12 +34,27 @@
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/theme.css">
 </head>
-<body>
+<body class="live-ui">
     <main class="app">
-
-        <p class="app-title">Omoi Live</p>
+        <header class="app-header">
+            <p class="app-title">Omoi Live</p>
+            <details class="furigana-settings" id="readingSettings" hidden>
+                <summary aria-label="読みやすさ設定" aria-controls="readingMenu" title="読みやすさ設定">あ</summary>
+                <div class="reading-menu" id="readingMenu" role="group" aria-label="読みやすさ設定">
+                    <p class="reading-label" id="textSizeLabel">文字の大きさ</p>
+                    <div class="text-size-options" role="group" aria-labelledby="textSizeLabel">
+                        <button type="button" class="subtle" id="standardTextButton" aria-pressed="true">標準</button>
+                        <button type="button" class="subtle" id="largeTextButton" aria-pressed="false">大きく</button>
+                    </div>
+                    <button type="button" class="subtle" id="furiganaToggle" aria-pressed="false">
+                        <span>ふりがな</span><span id="furiganaState" aria-hidden="true">オフ</span>
+                    </button>
+                </div>
+            </details>
+        </header>
 
         <div class="error-box" id="errorBox" hidden role="alert"></div>
+        <p class="connection-status" id="connectionStatus" role="status" hidden></p>
 
         <!-- コードが無効なとき -->
         <section id="invalidView" hidden>
@@ -50,12 +65,16 @@
 
         <!-- 入室（ニックネーム入力） -->
         <section id="joinView" hidden>
-            <h1 class="page-title">ルームに入る</h1>
-            <p class="muted">ルームコード: <strong class="room-code" id="joinCodeLabel"></strong></p>
-            <label class="field-label" for="nameInput">ニックネーム（1〜20文字）</label>
-            <input type="text" id="nameInput" maxlength="20" autocomplete="off" placeholder="ゆき">
-            <div class="actions-row">
-                <button type="button" class="primary" id="joinButton">入室する</button>
+            <div class="card">
+                <h1 class="page-title">ルームに入る</h1>
+                <p class="code-display"><span>ルームコード</span><strong class="room-code" id="joinCodeLabel"></strong></p>
+                <form id="joinForm">
+                    <label class="field-label" for="nameInput">ニックネーム（1〜20文字）</label>
+                    <input type="text" id="nameInput" maxlength="20" autocomplete="off" placeholder="ゆき">
+                    <div class="actions-row">
+                        <button type="submit" class="primary" id="joinButton">入室する</button>
+                    </div>
+                </form>
             </div>
             <p class="note">
                 書いた意見は、全員に表示するためだけにサーバー上で一時的に保持され、ルームの終了時と3時間無操作後に削除されます。参加者の画面やスクリーンショットに残る場合があります。<br>
@@ -66,54 +85,34 @@
 
         <!-- ルーム本体 -->
         <section id="roomView" hidden>
-            <p class="progress" id="progressLabel"></p>
+            <div class="question-progress" id="questionProgress" hidden>
+                <p id="progressLabel"></p>
+                <progress id="progressBar" aria-labelledby="progressLabel"></progress>
+            </div>
 
             <!-- 場面と問い。本流の質問画面と同じく、回答中も公開後も表示し続ける -->
             <div class="scenario-block" id="qScenario" hidden>
                 <p class="scenario-label">こんな場面を想像してください</p>
                 <p class="scenario-text" id="scenarioText"></p>
             </div>
-            <h1 class="page-title question-text" id="qText" hidden></h1>
+            <h1 class="question-text" id="qText" tabindex="-1" hidden></h1>
+            <p class="reading-status" id="readingStatus" role="status" hidden></p>
 
-            <!-- 助け舟（会話のヒント/問いの背景）。問いの下に置き、回答中も公開後も使える。
-                 本流と同じく「その他」（…）メニューに収める: スマホでは … を開くと全幅の
-                 ボタンが出る。ボタンはデータがあるときだけ出て、開いたパネルは問いが
-                 変わると閉じる -->
+            <!-- 助け舟は回答中も公開後も、問いの下から直接開ける -->
             <div class="question-tools" id="helperTools" hidden>
-                <details class="question-tool-group">
-                    <summary class="question-tool question-tool-parent" aria-label="その他の操作">
-                        <svg aria-hidden="true" viewBox="0 0 24 24">
-                            <circle cx="5" cy="12" r="1.8"/>
-                            <circle cx="12" cy="12" r="1.8"/>
-                            <circle cx="19" cy="12" r="1.8"/>
-                        </svg>
-                        <span class="sr-only">その他</span>
-                    </summary>
-                    <div class="question-tool-menu">
-                        <button type="button" id="hintButton" class="question-tool"
-                                aria-expanded="false" aria-controls="hintsPanel" hidden>
-                            <svg aria-hidden="true" viewBox="0 0 24 24">
-                                <path d="M8 10h8M8 14h5M5 19l-1 3 4-2h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v9a3 3 0 0 0 2 3Z"/>
-                            </svg>
-                            会話のヒント
-                        </button>
-                        <button type="button" id="detailButton" class="question-tool"
-                                aria-expanded="false" aria-controls="detailPanel" hidden>
-                            <svg aria-hidden="true" viewBox="0 0 24 24">
-                                <path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/>
-                                <path d="M14 3.5v4h4M8 12h8M8 16h8"/>
-                            </svg>
-                            <span id="detailButtonLabel">問いの背景</span>
-                        </button>
-                        <button type="button" id="endRoomButton" class="question-tool" hidden>
-                            <svg aria-hidden="true" viewBox="0 0 24 24">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                                <path d="M16 17l5-5-5-5M21 12H9"/>
-                            </svg>
-                            対話を終える
-                        </button>
-                    </div>
-                </details>
+                <button type="button" id="hintButton" class="question-tool" aria-expanded="false" aria-controls="hintsPanel" hidden>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M8 10h8M8 14h5M5 19l-1 3 4-2h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v9a3 3 0 0 0 2 3Z"/>
+                    </svg>
+                    会話のヒント
+                </button>
+                <button type="button" id="detailButton" class="question-tool" aria-expanded="false" aria-controls="detailPanel" hidden>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/>
+                        <path d="M14 3.5v4h4M8 12h8M8 16h8"/>
+                    </svg>
+                    問いの背景
+                </button>
             </div>
             <div id="hintsPanel" class="hints-panel" role="region" aria-label="会話のヒント" tabindex="-1" hidden>
                 <ul id="hintsList"></ul>
@@ -137,52 +136,67 @@
             <!-- 開始前: 全員が「準備できた」にチェックしたら始まる -->
             <div id="lobbyBody" hidden>
                 <div class="card">
-                    <h1 class="page-title">開始前</h1>
-                    <p class="muted" id="lobbyCountLabel"></p>
+                    <h1 class="page-title" id="lobbyHeading" tabindex="-1">対話を始める準備</h1>
+                    <p class="muted lobby-count" id="lobbyCountLabel"></p>
                     <ul class="participants" id="lobbyParticipants"></ul>
+                    <p class="status-line" id="readyStatusLabel" role="status" tabindex="-1"></p>
                     <div class="actions-row">
                         <button type="button" class="primary" id="readyButton">準備できた</button>
                     </div>
-                    <p class="status-line" id="readyStatusLabel"></p>
                 </div>
-                <div class="card" id="qrCard">
-                    <p class="muted">このQRコードかリンクを、みんなのスマホで開いてください。</p>
-                    <div class="qr-box" id="qrBox"></div>
-                    <p class="tiny">リンク: <a id="joinLink" href="#"></a></p>
-                    <p class="tiny">コードを直接入れてもらうとき: <strong class="room-code" id="codeLabel"></strong></p>
+                <div class="card invite-card">
+                    <h2 class="section-title">招待する</h2>
+                    <div class="invite-content">
+                        <div class="qr-box" id="qrBox" aria-hidden="true"></div>
+                        <div>
+                            <p class="code-display"><span>ルームコード</span><strong class="room-code" id="codeLabel"></strong></p>
+                            <button type="button" class="subtle" id="copyInviteButton" hidden>招待リンクをコピー</button>
+                            <a class="back-link" id="joinLink" target="_blank" rel="noopener">招待リンクを開く</a>
+                            <p class="status-line" id="inviteStatus" role="status" hidden></p>
+                        </div>
+                    </div>
                 </div>
                 <a class="back-link" id="lobbyQuitLink" href="#" hidden>← やめて戻る</a>
             </div>
 
             <!-- 回答中: 全員が「書き終えた」になったら一斉公開。書かずに済ませてもよい -->
-            <div id="writingBody" hidden class="question-stage">
-                <div id="answerArea">
+            <div id="writingBody" hidden class="card question-stage">
+                <div id="answerEditor">
                     <label class="field-label" for="answerInput">あなたの意見</label>
                     <textarea id="answerInput" maxlength="1000"
-                              placeholder="思ったことを自由に書いてください。短くて大丈夫です。"></textarea>
-                    <p class="char-count"><span id="charCount">0</span>/1000</p>
-                    <div class="actions-row">
-                        <button type="button" class="primary" id="submitAnswerButton">書き終えた</button>
-                        <button type="button" class="subtle" id="skipAnswerButton">書かずに済ませる</button>
-                        <button type="button" class="subtle" id="editAnswerButton" hidden>編集する</button>
-                    </div>
+                              placeholder="ひと言でも大丈夫です" aria-describedby="charCountLabel"></textarea>
+                    <p class="char-count" id="charCountLabel"><span id="charCount">0</span> / 1000文字</p>
                 </div>
-                <p class="status-line" id="writeStatusLabel"></p>
+                <div id="submittedAnswer" hidden>
+                    <h2 class="section-title">あなたの意見</h2>
+                    <p class="submitted-text" id="submittedText"></p>
+                </div>
+                <p class="status-line" id="writeStatusLabel" role="status" tabindex="-1"></p>
+                <div class="actions-row">
+                    <button type="button" class="primary" id="submitAnswerButton">書き終えた</button>
+                    <button type="button" class="subtle" id="skipAnswerButton">書かずに済ませる</button>
+                    <button type="button" class="subtle" id="editAnswerButton" hidden>送った意見を編集する</button>
+                </div>
             </div>
 
             <!-- 公開後: 全員が「次へ」にチェックしたら進む。最後の問いなら対話が終わる -->
-            <div id="revealedBody" hidden class="question-stage">
+            <div id="revealedBody" hidden class="card question-stage">
+                <h2 class="section-title" id="revealHeading" tabindex="-1">みんなの意見</h2>
                 <p class="prompt">なぜそう思った？　誰の意見が一番予想と違った？</p>
                 <ul class="answers" id="answersList"></ul>
+                <p class="status-line" id="nextStatusLabel" role="status" tabindex="-1"></p>
                 <div class="actions-row">
-                    <button type="button" class="primary" id="nextCheckButton">次へ</button>
+                    <button type="button" class="primary" id="nextCheckButton">次の問いへ</button>
                 </div>
-                <p class="status-line" id="nextStatusLabel"></p>
+            </div>
+
+            <div class="room-actions" id="roomActions" hidden>
+                <button type="button" class="subtle" id="endRoomButton">全員の対話を終える</button>
             </div>
 
             <!-- 終了 -->
-            <div id="endedBody" hidden>
-                <h1 class="page-title">対話を終えました</h1>
+            <div class="card" id="endedBody" hidden>
+                <h1 class="page-title" id="endedHeading" tabindex="-1">対話を終えました</h1>
                 <p class="muted">おつかれさまでした。このルームの保存データはすべて削除されました。参加者の画面やスクリーンショット、ブラウザのキャッシュなどに残る場合があります。</p>
                 <a class="back-link" id="endedBackLink" href="/">← トップページへ</a>
             </div>
@@ -190,7 +204,8 @@
 
     </main>
 
-    <script src="/qrcode.js"></script>
-    <script src="/room.js"></script>
+    <script src="/qrcode.js" defer></script>
+    <script src="/reading-assets/budoux-ja.js" defer></script>
+    <script type="module" src="/room.js"></script>
 </body>
 </html>
