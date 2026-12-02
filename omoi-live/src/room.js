@@ -43,11 +43,12 @@ export class RoomDO {
     }
 
     async destroy() {
+        await this.state.storage.deleteAll();
+        if (this.room?.phase === "ended") this.broadcast();
+        this.room = null;
         for (const ws of this.state.getWebSockets()) {
             try { ws.close(1000, "room ended"); } catch (e) { /* ignore */ }
         }
-        this.room = null;
-        await this.state.storage.deleteAll();
     }
 
     // 進行の判定対象は「接続中の参加者」。離脱した人はチェック待ちから外れる。
@@ -58,11 +59,9 @@ export class RoomDO {
     }
 
     // チェック状況から、自動で進められるものを進める。
-    // connected を明示された場合はそれを判定対象にする（切断処理中は
-    // 閉じつつあるソケットが getWebSockets に残るため、除外した集合を渡す）
-    async evaluate(connectedOverride) {
+    evaluate() {
         const room = this.room;
-        const connected = connectedOverride ?? this.connectedParticipants();
+        const connected = this.connectedParticipants();
         if (connected.length === 0) return;
         if (room.phase === "lobby") {
             if (connected.every(p => p.lobbyReady)) {
@@ -91,22 +90,29 @@ export class RoomDO {
         }
     }
 
-    // 変更を進行判定に反映し、保存・全員へ配信する。
-    // 対話が終わっていたら、全員へ終了を届けたあとで storage ごと消す
+    // 終了時は保存済みの回答を削除してから、参加者へ終了を通知する。
     async applyAndBroadcast() {
-        await this.evaluate();
-        await this.save();
-        await this.broadcast();
-        if (this.room && this.room.phase === "ended") {
+        this.evaluate();
+        if (this.room.phase === "ended") {
             await this.destroy();
+            return;
         }
+        await this.save();
+        this.broadcast();
+    }
+
+    participantFor(attachment) {
+        const pid = attachment?.pid;
+        if (!pid) return null;
+        return this.room?.participants.find(p => p.id === pid && p.offline !== true) ?? null;
     }
 
     // 接続ごとに見せないものを除いたスナップショット。
     // participants には各自のチェック状況も載せる（全員が同じ情報を持つ）
     snapshotFor(attachment) {
+        const me = this.participantFor(attachment);
+        if (!me) return null;
         const room = this.room;
-        const me = attachment?.pid ? room.participants.find(p => p.id === attachment.pid) ?? null : null;
         const qIndex = room.qIndex;
         const answers = room.answers[qIndex] ?? {};
         const nextOk = room.nextOk[qIndex] ?? {};
@@ -130,7 +136,7 @@ export class RoomDO {
                 nextOk: nextOk[p.id] === true
             })),
             revealed: Boolean(room.revealed[qIndex]),
-            myAnswer: me ? (typeof answers[me.id] === "string" ? answers[me.id] : null) : null,
+            myAnswer: typeof answers[me.id] === "string" ? answers[me.id] : null,
             // 公開済みのときだけ全員の回答を見せる。未記入は null
             answers: room.revealed[qIndex]
                 ? room.participants.map(p => ({
@@ -142,11 +148,12 @@ export class RoomDO {
         };
     }
 
-    async broadcast() {
+    broadcast() {
         for (const ws of this.state.getWebSockets()) {
-            const attachment = ws.deserializeAttachment();
             try {
-                ws.send(JSON.stringify({ t: "state", state: this.snapshotFor(attachment) }));
+                if (ws.readyState !== WebSocket.OPEN) continue;
+                const snapshot = this.snapshotFor(ws.deserializeAttachment());
+                if (snapshot) ws.send(JSON.stringify({ t: "state", state: snapshot }));
             } catch (e) { /* 切断済みは次のイベントで処理される */ }
         }
     }
@@ -190,7 +197,7 @@ export class RoomDO {
 
             const room = await this.ensureRoom();
             this.state.acceptWebSocket(server);
-            if (!room) {
+            if (!room || room.phase === "ended") {
                 await this.sendError(server, "ルームが見つかりません。コードを確認してください。");
                 try { server.close(1008, "not found"); } catch (e) { /* ignore */ }
             }
@@ -202,7 +209,7 @@ export class RoomDO {
 
     async webSocketMessage(ws, message) {
         const room = await this.ensureRoom();
-        if (!room) {
+        if (!room || room.phase === "ended") {
             await this.sendError(ws, "ルームは終了しました。");
             ws.close(1008, "gone");
             return;
@@ -216,7 +223,7 @@ export class RoomDO {
         }
         if (!data || typeof data !== "object") return;
         const attachment = ws.deserializeAttachment();
-        const me = attachment?.pid ? room.participants.find(p => p.id === attachment.pid) : null;
+        const me = this.participantFor(attachment);
         switch (data.t) {
             case "hello": return await this.handleHello(ws, data, attachment);
             case "ready": return await this.handleReady(ws, me);
@@ -230,22 +237,25 @@ export class RoomDO {
 
     async handleHello(ws, data, attachment) {
         const room = this.room;
-        const rawName = typeof data.name === "string" ? data.name.trim() : "";
-        if (!rawName || rawName.length > NAME_MAX) {
-            await this.sendError(ws, "ニックネームは1〜20文字で入力してください。");
-            return;
-        }
-
         const prevId = typeof data.prevId === "string" ? data.prevId : null;
         const prevToken = typeof data.token === "string" ? data.token : null;
         const resumed = prevId && prevToken
             ? room.participants.find(p => p.id === prevId && p.token === prevToken) ?? null
             : null;
+        const name = resumed
+            ? resumed.name
+            : (typeof data.name === "string" ? data.name.trim() : "");
 
         // 新規参加者には Turnstile 検証を要求する（再接続時はスキップ）。
         // シークレット未設定は fail-closed（テストモードのみ明示的にスキップ）
         if (!resumed) {
+            if (!name || name.length > NAME_MAX) {
+                await this.sendError(ws, "ニックネームは1〜20文字で入力してください。");
+                return;
+            }
             const check = await verifyTurnstile(this.env, data.turnstileToken, null);
+            // 入室確認中にルームが終了したり、接続が閉じたりすることがある。
+            if (this.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN) return;
             if (!check.ok) {
                 const message = check.reason === "turnstile-not-configured"
                     ? "入室の確認をする設定が完了していません。管理者にお問い合わせください。"
@@ -266,13 +276,13 @@ export class RoomDO {
             if (previous) previous.offline = true;
         }
         if (resumed) {
-            resumed.name = rawName;
             resumed.offline = false;
             // 前の接続が残っていれば閉じる（切断の検出が遅れても別人にならないように）
             for (const other of this.state.getWebSockets()) {
                 if (other === ws) continue;
                 try {
                     if (other.deserializeAttachment()?.pid !== pid) continue;
+                    other.serializeAttachment(null);
                     other.send(JSON.stringify({ t: "superseded" }));
                     other.close(4001, "superseded");
                 } catch (e) { /* 閉じ済みなどは無視する */ }
@@ -281,23 +291,31 @@ export class RoomDO {
             room.participants.push({
                 id: pid,
                 token,
-                name: rawName,
+                name,
                 offline: false,
                 lobbyReady: false,
                 joinedAt: Date.now()
             });
         }
         ws.serializeAttachment({ pid });
-        await this.evaluate();
+        this.evaluate();
+        if (room.phase === "ended") {
+            await this.destroy();
+            return;
+        }
         await this.save();
         try {
-            ws.send(JSON.stringify({
-                t: "welcome",
-                you: { id: pid, token, name: rawName },
-                state: this.snapshotFor({ pid })
-            }));
+            const currentAttachment = ws.deserializeAttachment();
+            const snapshot = currentAttachment?.pid === pid ? this.snapshotFor(currentAttachment) : null;
+            if (snapshot) {
+                ws.send(JSON.stringify({
+                    t: "welcome",
+                    you: { id: pid, token, name },
+                    state: snapshot
+                }));
+            }
         } catch (e) { /* ignore */ }
-        await this.broadcast();
+        this.broadcast();
     }
 
     // ロビーの「準備できた」。全員（接続中）が付けたら自動で始まる
@@ -363,7 +381,7 @@ export class RoomDO {
         if (!room) return;
         const pids = new Set();
         for (const other of this.state.getWebSockets()) {
-            if (other === ws) continue;
+            if (other === ws || other.readyState !== WebSocket.OPEN) continue;
             try {
                 const attachment = other.deserializeAttachment();
                 if (attachment?.pid) pids.add(attachment.pid);
@@ -372,8 +390,6 @@ export class RoomDO {
         for (const p of room.participants) {
             p.offline = !pids.has(p.id);
         }
-        await this.evaluate();
-        await this.save();
-        await this.broadcast();
+        await this.applyAndBroadcast();
     }
 }
