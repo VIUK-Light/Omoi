@@ -215,6 +215,10 @@ for (const fileName of questionFiles) {
             addFinding("error", "invalid_question", "question must be a non-empty string.", record);
         }
 
+        if (entry.opening !== undefined && entry.opening !== true) {
+            addFinding("error", "invalid_opening", "opening must be true when present.", record);
+        }
+
         if (!Number.isInteger(entry.level) || !activeLevels.includes(entry.level)) {
             addFinding("error", "invalid_level", "level must be one of the active integers 2, 3, or 4.", record);
         } else if (entry.level !== expectedLevel) {
