@@ -883,9 +883,12 @@ rt {
     font-size: clamp(36px, 5.5vw, 60px);
 }
 
-.question-screen.text-size-large .question-content #questionText:has(ruby),
-.question-screen.classroom-mode .question-content #questionText:has(ruby) {
+.question-screen.text-size-large .question-content #questionText:has(ruby) {
     line-height: 2.15;
+}
+
+.question-screen.classroom-mode .question-content #questionText:has(ruby) {
+    line-height: 1.9;
 }
 
 .question-screen.classroom-mode .scenario-label {
@@ -894,6 +897,25 @@ rt {
 
 .question-screen.classroom-mode .scenario-text {
     font-size: 19px;
+}
+
+/* 投影時も、スマホの質問画面と同じ改行候補を使う。 */
+.question-screen.classroom-mode :is(#questionText, .scenario-text):has(wbr) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-break: strict;
+    text-wrap: balance;
+}
+
+.question-screen.classroom-mode :is(#questionText, .scenario-text) wbr {
+    display: inline;
+}
+
+.question-screen.classroom-mode .classroom-phrase {
+    display: inline-block;
+    max-inline-size: 100%;
+    word-break: normal;
+    overflow-wrap: anywhere;
 }
 
 .question-screen.classroom-mode .question-summary > h2,
@@ -932,7 +954,7 @@ rt {
 }
 
 .question-screen.classroom-mode {
-    padding: 60px 32px 24px;
+    padding: 60px clamp(16px, 3.125vw, 32px) 24px;
 }
 
 .question-screen.classroom-mode .back-link,
@@ -962,7 +984,7 @@ rt {
 
 .question-screen.classroom-mode .question-content {
     flex: 1 1 auto;
-    max-width: 1200px;
+    max-width: 1440px;
     max-height: none;
     display: flex;
     flex-direction: column;
@@ -974,6 +996,10 @@ rt {
     width: 100%;
     max-width: 900px;
     margin: 0 auto 24px;
+}
+
+.question-screen.classroom-mode .scenario-block[aria-hidden="true"] {
+    display: none;
 }
 
 .question-screen.classroom-mode .question-footer {
