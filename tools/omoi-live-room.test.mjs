@@ -106,3 +106,46 @@ test("a disconnect that finishes the final question deletes the room before noti
     assert.equal(remaining.messages[0].state.phase, "ended");
     assert.equal(await new RoomDO(state, {}).ensureRoom(), null);
 });
+
+test("classroom duplicate joins and teacher key recovery retain the original seats", async () => {
+    const student = socket(null);
+    const teacher = socket(null);
+    const replacement = socket(null);
+    const state = {
+        getWebSockets: () => [student, teacher, replacement],
+        storage: { get: async () => undefined, put: async () => {}, setAlarm: async () => {} }
+    };
+    const room = new RoomDO(state, { OMOI_LIVE_LOCAL_TEST_BYPASS: "1" });
+    const hostKey = "test-teacher-key";
+    const setup = await room.fetch(new Request("https://room/setup", {
+        method: "POST",
+        body: JSON.stringify({ mode: "classroom", hostKey, questions: [{ question: "テスト用の問い" }] })
+    }));
+    assert.ok(setup.ok);
+    const send = (ws, data) => room.webSocketMessage(ws, JSON.stringify(data));
+
+    await Promise.all([
+        send(student, { t: "hello", name: "生徒" }),
+        send(student, { t: "hello", name: "重複入室" })
+    ]);
+    await send(teacher, { t: "hello", hostKey, name: "先生" });
+    await send(teacher, { t: "start" });
+
+    const firstTeacher = teacher.messages.find(message => message.t === "welcome");
+    await send(replacement, { t: "hello", hostKey });
+    const recovered = replacement.messages.find(message => message.t === "welcome");
+    assert.deepEqual(recovered.you, firstTeacher.you);
+    assert.equal(recovered.state.phase, "active");
+    assert.deepEqual(recovered.state.participants.map(person => person.role), ["student", "teacher"]);
+    assert.equal(student.messages.filter(message => message.t === "welcome").length, 1);
+    assert.equal(teacher.messages.at(-1).t, "superseded");
+    assert.equal(teacher.deserializeAttachment(), null);
+
+    await send(replacement, { t: "answer", qIndex: 0, visibilityEpoch: 0, text: "教師のテスト回答" });
+    assert.equal(replacement.messages.at(-1).code, "student-only");
+    await send(student, { t: "answer", qIndex: 0, visibilityEpoch: 0, text: "回答" });
+    await send(replacement, { t: "spotlight", qIndex: 0, participantId: student.deserializeAttachment().pid });
+    assert.equal(replacement.messages.at(-1).state.spotlightId, student.deserializeAttachment().pid);
+    await send(student, { t: "answer", qIndex: 0, visibilityEpoch: 0, text: "" });
+    assert.equal(replacement.messages.at(-1).state.spotlightId, null);
+});

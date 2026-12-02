@@ -1,14 +1,21 @@
 # Omoi Live
 
-Omoi の対話モード（各自のスマホで意見を書いて一斉に見る）のルーム同期サーバー。
+Omoi の対話モードと授業モードのルーム同期サーバー。
 Cloudflare Workers + Durable Objects で動く。UI は `public/`、API と WebSocket は `src/`。
 
 ## 揮発性の設計
 
 - 入力された意見はこの DO の storage にだけ存在する
-- ホストの「ここで終える」で storage 全削除 + 全接続切断
+- ルームの終了時に storage 全削除 + 全接続切断
 - 3時間無操作のルームはアラームで storage 全削除
 - ルームごとに `RoomDO` インスタンス（`idFromName(code)`）
+- 授業モードでは次の問いに進むと前の回答を削除
+
+## 授業モード
+
+`POST /api/rooms` に `mode: "classroom"` を付けると、児童・生徒40名と教師1名のルームを作成します。作成レスポンスの教師用リンクで授業を進行し、参加者用リンクとコードを児童・生徒に配ります。再接続時は元の参加枠を使います。
+
+回答は教師の画面に集まります。教師は授業中に公開範囲を変更でき、「クラス全員」に切り替えた後に初めて送信された回答を公開できます。公開範囲は WebSocket の受信者ごとにサーバーで判定します。教師が回答を拡大すると、回答を閲覧できる画面だけに拡大表示を送ります。
 
 ## ローカル開発
 
@@ -16,6 +23,8 @@ Cloudflare Workers + Durable Objects で動く。UI は `public/`、API と WebS
 npm run dev:live
 # http://localhost:8787/
 ```
+
+起動後に `BASE=http://localhost:8787 node omoi-live/flow-test.mjs` で、通常の対話と授業の WebSocket フローを検証できます。
 
 リポジトリのルートで実行します。開発用の `.dev.vars` がなければ作成し、Worker がテストモードで起動した場合は、ルーム作成と入室時の外部 Turnstile の読み込みを省略します。
 

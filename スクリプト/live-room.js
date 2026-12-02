@@ -88,9 +88,7 @@
         const scrim = display && Number.isFinite(Number(display.scrim))
             ? Math.round(Number(display.scrim))
             : 55;
-        return "&t=" + encodeURIComponent(theme) +
-            "&b=" + encodeURIComponent(background) +
-            "&s=" + String(scrim);
+        return { t: theme, b: background, s: String(scrim) };
     }
 
 
@@ -227,11 +225,14 @@
         const roomOrigin = origin();
         const testMode = await localWorkerTestMode(roomOrigin);
         const turnstileToken = testMode ? null : await getTurnstileToken();
-        const ordered = options && options.shuffle === false ? cards.slice() : shuffleCards(cards.slice());
+        const classroom = options?.mode === "classroom";
+        const ordered = options?.shuffle === false ? cards.slice() : shuffleCards(cards.slice());
+        const body = { questions: ordered, turnstileToken, clientId: clientId() };
+        if (classroom) body.mode = "classroom";
         const response = await fetch(roomOrigin + "/api/rooms", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ questions: ordered, turnstileToken, clientId: clientId() })
+            body: JSON.stringify(body)
         });
         if (!response.ok) {
             let detail = "";
@@ -239,13 +240,21 @@
             throw new Error("ルームを作成できませんでした (" + response.status + ")" + (detail ? ": " + detail.slice(0, 200) : ""));
         }
         const data = await response.json();
-        if (typeof data.code !== "string" || typeof data.joinUrl !== "string") {
+        const path = classroom ? data?.hostUrl : data?.joinUrl;
+        if (typeof data?.code !== "string" || typeof path !== "string") {
             throw new Error("ルーム情報が不正です。");
         }
-        // 作成者も参加者と同じURL（/r/<code>）に入る。全員が平等で、QRはそのURLを指す。
-        // joinUrl にはクエリがないので、表示設定は ? で始めて付ける
-        const query = liveDisplayParams().replace(/^&/, "?");
-        return { code: data.code, hostUrl: roomOrigin + data.joinUrl + query };
+        // 通常ルームでは作成者も参加者URLへ、授業ルームでは教師用URLへ入る。
+        const roomUrl = new URL(path, roomOrigin);
+        if (roomUrl.origin !== new URL(roomOrigin).origin ||
+            (classroom && (data.mode !== "classroom" || roomUrl.pathname !== `/host/${data.code}` || roomUrl.searchParams.has("k") ||
+                !new URLSearchParams(roomUrl.hash.slice(1)).get("k")))) {
+            throw new Error("ルーム情報が不正です。");
+        }
+        for (const [key, value] of Object.entries(liveDisplayParams())) {
+            roomUrl.searchParams.set(key, value);
+        }
+        return { code: data.code, hostUrl: roomUrl.href };
     }
 
     // 要点は text / bullets の配列。Live でも通常画面と同じ情報を渡す
@@ -372,7 +381,9 @@
             const created = await createRoom(await cards, options);
             // 元のページ（モード選択・警告画面など）への戻り先を部屋に渡す。
             // 部屋は別オリジンなので、ここから明示的に渡す
-            window.location.href = created.hostUrl + "&r=" + encodeURIComponent(window.location.href);
+            const roomUrl = new URL(created.hostUrl);
+            roomUrl.searchParams.set("r", window.location.href);
+            window.location.href = roomUrl.href;
         } catch (error) {
             console.warn("Omoi: 対話モードのルーム作成に失敗しました。", error);
             button.disabled = false;

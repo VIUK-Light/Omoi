@@ -20,6 +20,13 @@
     line-height: 1.4;
 }
 
+.student-preview-live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
 .student-preview-list-head {
     display: flex;
     align-items: baseline;
@@ -242,6 +249,7 @@
     }
 
     .custom-action-bar,
+    .student-preview-live,
     .page-background,
     .theme-control {
         display: none !important;
