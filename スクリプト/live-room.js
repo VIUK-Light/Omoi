@@ -7,6 +7,8 @@
     // デプロイ済みの Omoi Live のURL。デプロイ時に差し替える。
     const DEFAULT_ORIGIN = "https://omoi-live.omoi-live.workers.dev";
     const OVERRIDE_KEY = "omoiLiveOrigin";
+    const LOCAL_HOSTNAME = /^(?:localhost|127\.0\.0\.1|(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2})$/;
+    const localPage = LOCAL_HOSTNAME.test(window.location.hostname);
     // Cloudflare Turnstile のサイトキー（公開してよい値）。localhost/127.0.0.1 でも有効。
     const TURNSTILE_SITEKEY = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
         ? "1x00000000000000000000AA"
@@ -31,13 +33,35 @@
             }
             // LAN内の別端末（スマホ等）から開いた場合も、同じホストの
             // ローカル Worker を使う（開発・実験用）
-            if (/^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(host)) {
+            if (LOCAL_HOSTNAME.test(host)) {
                 return "http://" + host + ":8787";
             }
         } catch (error) {
             /* window が使えない環境では既定値を使う */
         }
         return DEFAULT_ORIGIN;
+    }
+
+    async function localWorkerTestMode(roomOrigin) {
+        if (!localPage || !LOCAL_HOSTNAME.test(new URL(roomOrigin).hostname)) return false;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        let health;
+        try {
+            const response = await fetch(roomOrigin + "/api/health", { cache: "no-store", signal: controller.signal });
+            if (response.status === 404) return false;
+            // テストモードではヘルスチェックが HTTP 503 を返す。判定には本文の設定値を使う。
+            health = await response.json();
+        } catch (error) {
+            throw new Error("ローカルのOmoi Liveに接続できません。Omoiのフォルダで npm run dev:live を起動してください。");
+        } finally {
+            clearTimeout(timeout);
+        }
+        if (health?.testMode === true) return true;
+        if (health?.turnstileConfigured === false) {
+            throw new Error("ローカルの入室確認が未設定です。omoi-live/.dev.vars の開発用設定を確認してください。");
+        }
+        return false;
     }
 
     // 通常モードと同じ並び方。ルームごとに問いの順番をシャッフルする
@@ -130,8 +154,11 @@
 
     async function getTurnstileToken() {
         if (!TURNSTILE_SITEKEY) return null;
-        // ローカル開発では Turnstile をスキップする（本番のみ検証）
-        const loaded = await loadTurnstileScript();
+        let loadTimeout;
+        const loaded = await Promise.race([
+            loadTurnstileScript(),
+            new Promise(resolve => { loadTimeout = setTimeout(() => resolve(false), 8000); })
+        ]).finally(() => clearTimeout(loadTimeout));
         if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function") return null;
         if (!turnstileContainer) {
             turnstileContainer = document.createElement("div");
@@ -197,9 +224,11 @@
         if (!Array.isArray(cards) || cards.length === 0) {
             throw new Error("問いが選ばれていません。");
         }
-        const turnstileToken = await getTurnstileToken();
+        const roomOrigin = origin();
+        const testMode = await localWorkerTestMode(roomOrigin);
+        const turnstileToken = testMode ? null : await getTurnstileToken();
         const ordered = options && options.shuffle === false ? cards.slice() : shuffleCards(cards.slice());
-        const response = await fetch(origin() + "/api/rooms", {
+        const response = await fetch(roomOrigin + "/api/rooms", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ questions: ordered, turnstileToken, clientId: clientId() })
@@ -216,7 +245,7 @@
         // 作成者も参加者と同じURL（/r/<code>）に入る。全員が平等で、QRはそのURLを指す。
         // joinUrl にはクエリがないので、表示設定は ? で始めて付ける
         const query = liveDisplayParams().replace(/^&/, "?");
-        return { code: data.code, hostUrl: origin() + data.joinUrl + query };
+        return { code: data.code, hostUrl: roomOrigin + data.joinUrl + query };
     }
 
     // 要点は text / bullets の配列。Live でも通常画面と同じ情報を渡す
@@ -335,6 +364,8 @@
         if (button.dataset && button.dataset.liveBusy === "1") return;
         const originalLabel = button.textContent;
         button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.setAttribute("aria-disabled", "true");
         if (button.dataset) button.dataset.liveBusy = "1";
         button.textContent = busyLabel ?? "ルームを作っています…";
         try {
@@ -345,6 +376,8 @@
         } catch (error) {
             console.warn("Omoi: 対話モードのルーム作成に失敗しました。", error);
             button.disabled = false;
+            button.removeAttribute("aria-busy");
+            button.removeAttribute("aria-disabled");
             if (button.dataset) button.dataset.liveBusy = "0";
             button.textContent = originalLabel;
             alert("対話モードを開始できませんでした。\n" + (error && error.message ? error.message : "ネットワークを確認して、もう一度お試しください。"));
@@ -352,7 +385,7 @@
     }
 
     // ページ読み込み時に Turnstile スクリプトを先読みしておく（クリック時の待ち時間を減らす）
-    if (TURNSTILE_SITEKEY) loadTurnstileScript();
+    if (TURNSTILE_SITEKEY && !localPage) loadTurnstileScript();
 
     window.OmoiLive = { origin, clientId, createRoom, cardsForLevel, cardsForPickup, cardsForIds, startLiveMode };
 })();
