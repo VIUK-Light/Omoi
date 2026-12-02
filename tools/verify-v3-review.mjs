@@ -9,15 +9,12 @@ import { isDeepStrictEqual } from "node:util";
 export const REVIEW_BASE_COMMIT = "3eeff5a9618ba1503d2716c6fe89d47d30bd710d";
 export const ACTIVE_LEVELS = Object.freeze([2, 3, 4]);
 const helperFields = new Set(["summary", "hints", "detail", "terms"]);
-const presentationMetadata = new Set(["labels", "opening"]);
-const nonContentFields = new Set([...helperFields, ...presentationMetadata]);
+const nonContentFields = new Set([...helperFields, "labels"]);
 const nonEmpty = value => typeof value === "string" && value.trim() !== "";
 const core = record => Object.fromEntries(Object.entries(record).filter(([key]) => !nonContentFields.has(key)));
-const withoutPresentationMetadata = record => Object.fromEntries(
-    Object.entries(record).filter(([key]) => !presentationMetadata.has(key))
-);
+const withoutLabels = record => Object.fromEntries(Object.entries(record).filter(([key]) => key !== "labels"));
 export const fingerprintQuestion = record => createHash("sha256")
-    .update(JSON.stringify(withoutPresentationMetadata(record))).digest("hex");
+    .update(JSON.stringify(withoutLabels(record))).digest("hex");
 
 export function validateV3Review({ review, currentByLevel, baseByLevel, currentRaw }) {
     const errors = [];
@@ -61,7 +58,7 @@ export function validateV3Review({ review, currentByLevel, baseByLevel, currentR
                     approvedCoreChanges.filter(change => change?.id === record.id)
                         .map(change => [change.field, change])
                 );
-                const reviewedFields = level === 2 ? withoutPresentationMetadata : core;
+                const reviewedFields = level === 2 ? withoutLabels : core;
                 const beforeContent = reviewedFields(original);
                 const afterContent = reviewedFields(record);
                 const fields = new Set([...Object.keys(beforeContent), ...Object.keys(afterContent)]);

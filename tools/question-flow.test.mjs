@@ -222,39 +222,13 @@ test('loading blocks navigation, then all cards finish once', async () => {
     assert.equal(app.storage.getItem('omoi-progress'), null);
 });
 
-for (const { marked, expected } of [
-    { marked: [1, 2, 3, 4], expected: [1, 2, 3, 0, 4] },
-    { marked: [1, 3], expected: [1, 3, 0, 2, 4] },
-    { marked: [], expected: [0, 1, 2, 3, 4] }
-]) {
-    test(`a new level session starts with up to three of ${marked.length} opening questions`, async () => {
-        const deck = cards.map((card, index) => marked.includes(index) ? { ...card, opening: true } : card);
-        const app = setup();
-        app.respond(deck);
-        await flush();
-
-        const progress = JSON.parse(app.storage.getItem('omoi-progress'));
-        assert.deepEqual(progress.ids, expected.map(index => cards[index].id));
-        assert.equal(app.element('questionText').textContent, cards[expected[0]].question);
-
-        app.element('nextQuestionButton').click();
-        const second = cards[expected[1]];
-        const resumed = setup(`?level=2&id=${second.id}&session=${progress.token}`, app.storage);
-        resumed.respond(deck);
-        await flush();
-        assert.equal(resumed.element('questionText').textContent, second.question);
-        assert.deepEqual(JSON.parse(app.storage.getItem('omoi-progress')).ids, progress.ids);
-    });
-}
-
 test('pickup starts in low-to-high file order without shuffling', async () => {
     const byLevel = Object.fromEntries([2, 3, 4].map(level => [
         level,
         Array.from({ length: 10 }, (_, index) => ({
             id: `pickup-${level}-${index}`,
             level,
-            question: `Pickup ${level}-${index}`,
-            ...(index === 1 ? { opening: true } : {})
+            question: `Pickup ${level}-${index}`
         }))
     ]));
     const app = setup('?mode=all&pickup=1');
