@@ -10,3 +10,4 @@ omoi-live/.wrangler/
 
 # wrangler local secrets
 omoi-live/.dev.vars
+omoi-live/public/reading-assets/

@@ -1,8 +1,6 @@
-// Omoi Live ルーム画面。全員が同じURL・同じ画面で、チェックマークを付けて進める。
-// ホスト/参加者の区別はない。
-// 進行は全員のチェックで自動: ロビー「準備できた」→ 書く「書き終えた」（空欄可）→
-// 一斉公開 → 「次へ」→ …最後の問いのチェックで対話が終わる。
-// 離脱した人は判定から外れ、再接続すれば復帰する。
+// 接続中の全員が準備、回答、次の問いへの確認を済ませると、自動で進む。
+import { readingAssetKey, renderReadingText } from "./reading-text.js";
+
 (function () {
     "use strict";
 
@@ -133,11 +131,23 @@
     let pendingName = null;
     let pendingTurnstileToken = null;
     let editing = false;
+    let pendingAnswer = null;
     let reconnectTimer = null;
     let reconnectAttempts = 0;
+    let connected = false;
     let roomEnded = false;
     let superseded = false;
-    let helperQIndex = null;
+    let renderedStage = null;
+    let currentQuestion = null;
+
+    const readingSettings = $("readingSettings");
+    const readingPreferenceKey = "omoiLiveReading";
+    let readingPreferences = {};
+    try {
+        readingPreferences = JSON.parse(window.localStorage.getItem(readingPreferenceKey)) || {};
+    } catch (error) { /* 既定の表示で続ける */ }
+    let furiganaEnabled = readingPreferences.furigana === true;
+    let largeText = readingPreferences.largeText === true;
 
     const sessionKey = "omoiLive:" + (code ?? "");
     // ホストURLから引き継いだ表示設定(t/b/s)。参加者への招待リンクとQRにも載せる
@@ -151,6 +161,7 @@
         const query = carry.toString();
         return query ? `?${query}` : "";
     })();
+    const joinUrl = window.location.origin + "/r/" + code + carryParams;
     // 元のページ（モード選択・警告画面など）。ルーム作成時に r= で受け取る。
     // 外部サイトへの誘導に使われないよう、同一ホスト・許可ホスト・ローカル/LAN だけを許す
     const returnUrl = (() => {
@@ -195,6 +206,16 @@
         $("errorBox").hidden = true;
     }
 
+    function updateStatus(id, message) {
+        const element = $(id);
+        if (element.textContent !== message) element.textContent = message;
+    }
+
+    function showStatus(id, message) {
+        $(id).hidden = !message;
+        updateStatus(id, message);
+    }
+
     function readSession() {
         try {
             const raw = window.sessionStorage.getItem(sessionKey);
@@ -237,7 +258,6 @@
         const isCurrent = () => ws === socket;
         socket.addEventListener("open", () => {
             if (!isCurrent()) return;
-            reconnectAttempts = 0;
             const session = readSession();
             socket.send(JSON.stringify({
                 t: "hello",
@@ -256,6 +276,7 @@
         socket.addEventListener("close", (event) => {
             if (!isCurrent()) return;
             if (roomEnded || superseded) return;
+            setConnected(false);
             if (event.code === 4001) {
                 showSuperseded();
                 return;
@@ -269,19 +290,33 @@
         if (roomEnded || superseded) return;
         reconnectAttempts += 1;
         if (reconnectAttempts > 8) {
+            showStatus("connectionStatus", "");
             showError("接続できませんでした。ネットワークを確認して、ページを再読み込みしてください。");
             return;
         }
-        $("roomView").querySelectorAll("button").forEach(b => { b.disabled = true; });
+        setConnected(false);
+        showStatus("connectionStatus", "ルームに再接続しています…");
         const delay = Math.min(1000 * reconnectAttempts, 5000);
         reconnectTimer = setTimeout(connect, delay);
+    }
+
+    function setConnected(value) {
+        connected = value;
+        if (!connected) {
+            pendingAnswer = null;
+            $("answerInput").readOnly = false;
+        }
+        for (const id of ["readyButton", "submitAnswerButton", "skipAnswerButton", "nextCheckButton", "endRoomButton"]) {
+            $(id).disabled = !connected;
+        }
     }
 
     // 同じ参加者として別の画面から入り直されたとき。
     // ここで再接続すると奪い返して交互に繰り返すので、再読み込みまで待機する
     function showSuperseded() {
         superseded = true;
-        $("roomView").querySelectorAll("button").forEach(b => { b.disabled = true; });
+        setConnected(false);
+        showStatus("connectionStatus", "");
         showError("同じ参加者として別の画面から入り直されたため、この画面の接続を終了しました。この画面で続けるときは、ページを再読み込みして入室し直してください。");
     }
 
@@ -294,6 +329,11 @@
                 pendingTurnstileToken = null;
                 pendingName = null;
                 hideError();
+                reconnectAttempts = 0;
+                setConnected(true);
+                showStatus("connectionStatus", "");
+                state = data.state;
+                render();
                 break;
             case "state":
                 state = data.state;
@@ -301,10 +341,24 @@
                 break;
             case "error":
                 if (typeof data.message === "string" && data.message.includes("見つかりません")) {
+                    showStatus("connectionStatus", "");
                     showView("invalid");
+                    readingSettings.hidden = true;
                     roomEnded = true;
                     try { ws.close(); } catch (e) { /* ignore */ }
                     return;
+                }
+                if (!myId) {
+                    const rejected = ws;
+                    ws = null;
+                    rejected?.close();
+                    showView("join");
+                    $("joinButton").disabled = false;
+                    showStatus("connectionStatus", "");
+                }
+                if (pendingAnswer !== null) {
+                    pendingAnswer = null;
+                    renderWriting();
                 }
                 showError(data.message);
                 break;
@@ -317,8 +371,9 @@
     }
 
     function send(payload) {
-        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        if (!connected || ws?.readyState !== WebSocket.OPEN) return false;
         ws.send(JSON.stringify(payload));
+        return true;
     }
 
     // ------- 描画 -------
@@ -326,130 +381,174 @@
     function render() {
         if (!state) return;
         hideError();
-        // 再接続などで一時的に無効化されたボタンを戻す（個別の無効化は各描画で上書き）
-        $("roomView").querySelectorAll("button").forEach(b => { b.disabled = false; });
-        if (state.phase === "ended") {
+        const active = state.phase === "active";
+        const stage = active ? (state.revealed ? "revealed" : "writing") : state.phase;
+        const stageChanged = renderedStage !== stage;
+        renderedStage = stage;
+        showView("room");
+        for (const [key, body] of Object.entries(bodies)) body.hidden = key !== stage;
+        $("questionProgress").hidden = !active;
+        $("roomActions").hidden = !active;
+        readingSettings.hidden = stage === "ended";
+
+        if (stage === "ended") {
             roomEnded = true;
-            showView("room");
-            for (const el of Object.values(bodies)) el.hidden = true;
-            bodies.ended.hidden = false;
-            $("progressLabel").textContent = "";
+            currentQuestion = null;
+            pendingAnswer = null;
+            $("answersList").replaceChildren();
+            $("submittedText").textContent = "";
+            $("answerInput").value = "";
             $("qScenario").hidden = true;
             $("qText").hidden = true;
             $("helperTools").hidden = true;
+            showStatus("readingStatus", "");
             setHintsPanelOpen(false);
             setDetailPanelOpen(false);
+            if (stageChanged) $("endedHeading").focus();
+            state = null;
             return;
         }
-        showView("room");
-        for (const el of Object.values(bodies)) el.hidden = true;
 
-        renderQuestion();
-        renderParticipants();
-        if (state.phase === "lobby") renderLobby();
-        else if (state.phase === "active") {
-            state.revealed ? renderRevealed() : renderWriting();
+        if (stage === "lobby") {
+            renderLobby();
+            if (stageChanged) $("lobbyHeading").focus();
+            return;
         }
-        renderHelpers();
+
+        const newQuestion = currentQuestion?.index !== state.qIndex;
+        if (newQuestion) {
+            currentQuestion = {
+                index: state.qIndex,
+                question: state.question?.trim() ?? "",
+                scenario: state.scenario?.trim() ?? ""
+            };
+            editing = false;
+            pendingAnswer = null;
+            $("answerInput").value = state.myAnswer ?? "";
+            setHintsPanelOpen(false);
+            setDetailPanelOpen(false);
+            $("progressLabel").textContent = `問い ${state.qIndex + 1} / ${state.total}`;
+            $("progressBar").max = state.total;
+            $("progressBar").value = state.qIndex + 1;
+            refreshQuestionReadings();
+        }
+
+        if (stage === "writing") renderWriting();
+        if (stage === "revealed") renderRevealed();
+        if (stageChanged && stage === "revealed") {
+            $("revealHeading").focus();
+        } else if (newQuestion) {
+            $("qText").focus({ preventScroll: true });
+            window.scrollTo(0, 0);
+        }
     }
 
-    // 場面と問い。回答中も公開後も表示し続ける
-    function renderQuestion() {
-        const showQuestion = state.phase === "active";
-        $("qScenario").hidden = !showQuestion || !state.scenario;
-        $("scenarioText").textContent = state.scenario ?? "";
-        $("qText").hidden = !showQuestion || !state.question;
-        $("qText").textContent = state.question ?? "";
+    function renderQuestionText() {
+        const { question, scenario } = currentQuestion;
+        const readings = furiganaEnabled ? currentQuestion.readings : null;
+        $("qScenario").hidden = !scenario;
+        $("qText").hidden = !question;
+        renderReadingText($("scenarioText"), scenario, readings?.scenario, true);
+        renderReadingText($("qText"), question, readings?.question, true);
+        renderHelpers(readings ?? {});
+    }
+
+    async function loadQuestionReadings() {
+        const card = currentQuestion;
+        showStatus("readingStatus", "ふりがなを読み込んでいます…");
+        if (card.loading) return;
+        card.loading = true;
+        try {
+            const key = readingAssetKey(card.question, card.scenario);
+            const response = await fetch(`/reading-assets/${key}.json`);
+            if (response.status === 404) {
+                card.readings = {};
+            } else {
+                if (!response.ok) throw new Error("読み込みに失敗しました。");
+                const matches = await response.json();
+                const match = matches.find(entry => entry.question === card.question && entry.scenario === card.scenario);
+                card.readings = match?.readings ?? {};
+            }
+        } catch (error) {
+            if (currentQuestion === card && furiganaEnabled) {
+                showStatus("readingStatus", "ふりがなを読み込めませんでした。もう一度切り替えると再試行できます。");
+            }
+            return;
+        } finally {
+            card.loading = false;
+        }
+        if (currentQuestion === card && furiganaEnabled) {
+            refreshQuestionReadings();
+        }
+    }
+
+    function refreshQuestionReadings() {
+        if (!currentQuestion) return;
+        renderQuestionText();
+        if (furiganaEnabled && !currentQuestion.readings) {
+            loadQuestionReadings();
+            return;
+        }
+        const missing = furiganaEnabled && Object.keys(currentQuestion.readings).length === 0;
+        showStatus("readingStatus", missing ? "この問いのふりがなはありません。" : "");
     }
 
     function renderParticipants() {
         const chips = state.participants.map(p => {
             const mine = p.id === myId;
-            const offline = p.connected ? "" : "（オフライン）";
-            return `<li${mine ? ' class="me"' : ""}>${escapeHtml(p.name)}${offline}${mine ? "（あなた）" : ""}</li>`;
+            const status = p.connected ? (p.lobbyReady ? "・準備済み" : "") : "・オフライン";
+            return `<li${mine ? ' class="me"' : ""}>${escapeHtml(p.name)}${mine ? "（あなた）" : ""}${status}</li>`;
         });
         $("lobbyParticipants").innerHTML = chips.join("");
     }
 
     function renderLobby() {
-        bodies.lobby.hidden = false;
-        $("progressLabel").textContent = "";
-        $("lobbyCountLabel").textContent = `${state.participants.length}人が入室しています・全${state.total}問`;
-
-        const connected = connectedParticipants();
-        const readyCount = connected.filter(p => p.lobbyReady).length;
-        const mine = me();
-        const ready = mine?.lobbyReady === true;
-        $("readyButton").disabled = ready;
-        $("readyButton").textContent = ready ? "準備OK！" : "準備できた";
-        $("readyStatusLabel").textContent = ready
-            ? "他のみんなのチェックを待っています。"
-            : `${readyCount}/${connected.length}人が準備できました。`;
-
-        // 招待用のQRは全員が見られる（_equal: 誰が追加で招いてもよい）
-        $("qrCard").hidden = false;
-        const joinUrl = window.location.origin + "/r/" + code + carryParams;
-        $("joinLink").href = joinUrl;
-        $("joinLink").textContent = joinUrl;
-        $("codeLabel").textContent = code;
-        const box = $("qrBox");
-        box.innerHTML = "";
-        try {
-            const qr = window.qrcode(0, "M");
-            qr.addData(joinUrl);
-            qr.make();
-            box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 6, scalable: true });
-        } catch (e) {
-            box.textContent = "QRコードを作成できませんでした。リンクを直接共有してください。";
-        }
-
-        $("lobbyQuitLink").hidden = !returnUrl;
+        renderParticipants();
+        const participants = connectedParticipants();
+        const readyCount = participants.filter(p => p.lobbyReady).length;
+        const ready = me()?.lobbyReady === true;
+        const button = $("readyButton");
+        const moveFocus = ready && document.activeElement === button;
+        updateStatus("lobbyCountLabel", `接続中 ${participants.length}人・全${state.total}問`);
+        button.disabled = ready || !connected;
+        button.textContent = ready ? "準備済み" : "準備できた";
+        updateStatus("readyStatusLabel", ready
+            ? `ほかの人の準備を待っています（${readyCount} / ${participants.length}人）。`
+            : `全員が準備できたら始まります（${readyCount} / ${participants.length}人）。`);
+        if (moveFocus) $("readyStatusLabel").focus({ preventScroll: true });
     }
 
-    let lastQIndex = null;
-
     function renderWriting() {
-        bodies.writing.hidden = false;
-        $("progressLabel").textContent = `問い ${state.qIndex + 1}/${state.total}`;
-
-        const connected = connectedParticipants();
-        const submittedCount = connected.filter(p => p.submitted).length;
-        const mine = me();
-        const submitted = mine?.submitted === true;
-
-        const input = $("answerInput");
-        const isNewQuestion = state.qIndex !== lastQIndex;
-        if (isNewQuestion) {
+        if (pendingAnswer !== null && state.myAnswer === pendingAnswer) {
             editing = false;
-            lastQIndex = state.qIndex;
-            $("submitAnswerButton").textContent = "書き終えた";
+            pendingAnswer = null;
         }
-        $("answerArea").hidden = false;
-        if (isNewQuestion) {
-            input.value = state.myAnswer ?? "";
-        } else if (!editing && submitted) {
-            input.value = state.myAnswer ?? "";
-        }
-        input.disabled = submitted && !editing;
-        $("submitAnswerButton").hidden = submitted && !editing;
+        const participants = connectedParticipants();
+        const submittedCount = participants.filter(p => p.submitted).length;
+        const submitted = me()?.submitted === true;
+        const waiting = submitted && !editing;
+        $("answerEditor").hidden = waiting;
+        $("submittedAnswer").hidden = !waiting;
+        if (waiting) $("submittedText").textContent = state.myAnswer || "書かずに済ませました。";
+        $("submitAnswerButton").hidden = waiting;
         $("skipAnswerButton").hidden = submitted || editing;
-        $("editAnswerButton").hidden = !(submitted && !editing);
+        $("editAnswerButton").hidden = !waiting;
+        const sending = pendingAnswer !== null;
+        $("answerInput").readOnly = sending;
+        $("submitAnswerButton").disabled = sending || !connected;
+        $("skipAnswerButton").disabled = sending || !connected;
         updateCharCount();
-        updateSubmitButtonState();
 
-        $("writeStatusLabel").textContent = submitted
-            ? `${submittedCount}/${connected.length}人が書き終えました。`
-            : `${submittedCount}/${connected.length}人が書き終えました。書かない人は「書かずに済ませる」を押してください。`;
+        const count = `${submittedCount}/${participants.length}人`;
+        const status = waiting ? `送信済み。ほかの人の回答待ち（${count}）。`
+            : `回答がそろうと公開します（${count}）。`;
+        updateStatus("writeStatusLabel", sending ? "意見を送信しています…" : status);
     }
 
     function renderRevealed() {
-        bodies.revealed.hidden = false;
-        $("progressLabel").textContent = `問い ${state.qIndex + 1}/${state.total}`;
-
-        const connected = connectedParticipants();
-        const nextCount = connected.filter(p => p.nextOk).length;
-        const mine = me();
-        const checked = mine?.nextOk === true;
+        const participants = connectedParticipants();
+        const nextCount = participants.filter(p => p.nextOk).length;
+        const checked = me()?.nextOk === true;
         const last = state.qIndex + 1 >= state.total;
 
         const list = $("answersList");
@@ -466,12 +565,15 @@
             </li>`;
         }).join("");
 
-        $("nextCheckButton").disabled = checked;
-        $("nextCheckButton").textContent = checked ? "チェック済み" : "次へ";
-        $("nextStatusLabel").textContent = checked
-            ? "他のみんなのチェックを待っています。"
-            : `${nextCount}/${connected.length}人が次へにチェックしました。` +
-              (last ? "全員がチェックすると対話が終わります。" : "全員がチェックすると次の問いに進みます。");
+        const button = $("nextCheckButton");
+        const moveFocus = checked && document.activeElement === button;
+        button.disabled = checked || !connected;
+        button.textContent = checked ? "確認済み" : last ? "最後の問いを終える" : "次の問いへ";
+        const count = `${nextCount} / ${participants.length}人`;
+        updateStatus("nextStatusLabel", checked
+            ? `ほかの人の確認を待っています（${count}）。`
+            : `全員が確認すると${last ? "対話を終えます" : "次の問いへ進みます"}（${count}）。`);
+        if (moveFocus) $("nextStatusLabel").focus({ preventScroll: true });
     }
 
     // ------- 助け舟（会話のヒント/問いの背景） -------
@@ -488,69 +590,70 @@
         if (isOpen) setHintsPanelOpen(false);
         $("detailPanel").hidden = !isOpen;
         $("detailButton").setAttribute("aria-expanded", String(isOpen));
-        $("detailButtonLabel").textContent = isOpen ? "背景を閉じる" : "問いの背景";
     }
 
-    function renderHelpers() {
-        // ロビーと終了後は出さない。回答中も公開後も使える（本流の質問画面と同じ）
-        if (state.phase !== "active") {
-            $("helperTools").hidden = true;
-            setHintsPanelOpen(false);
-            setDetailPanelOpen(false);
-            return;
-        }
-        $("helperTools").hidden = false;
-        if (state.qIndex !== helperQIndex) {
-            helperQIndex = state.qIndex;
-            setHintsPanelOpen(false);
-            setDetailPanelOpen(false);
-            // スマホの「その他」メニューも閉じる（デスクトップは常に開いている）
-            if (!toolGroupDesktopQuery.matches) {
-                const group = document.querySelector(".question-tool-group");
-                if (group) group.open = false;
-            }
-        }
-        const hints = Array.isArray(state.hints)
-            ? state.hints.filter(hint => typeof hint === "string" && hint)
-            : [];
-        const summary = Array.isArray(state.summary) ? state.summary : [];
-        const detail = typeof state.detail === "string" ? state.detail : "";
-        const sources = Array.isArray(state.sources)
-            ? state.sources.filter(source => source && typeof source.title === "string" && typeof source.url === "string")
-            : [];
-        const terms = Array.isArray(state.terms)
-            ? state.terms.filter(term => term && typeof term.term === "string")
-            : [];
+    function renderHelpers(readings) {
+        const { hints = [], summary = [], detail = "", sources = [], terms = [] } = state;
         const hasHints = hints.length > 0;
-        const hasDetail = summary.length > 0 || detail !== "" || terms.length > 0 || sources.length > 0;
+        const detailText = detail.trim();
+        const hasDetail = summary.length > 0 || detailText !== "" || terms.length > 0 || sources.length > 0;
+        $("helperTools").hidden = !hasHints && !hasDetail;
         $("hintButton").hidden = !hasHints;
         $("detailButton").hidden = !hasDetail;
-        // 「対話を終える」は常にあるので、回答中は「…」自体を出す
-        $("helperTools").hidden = false;
-        $("endRoomButton").hidden = false;
-        $("hintsList").innerHTML = hints.map(hint => `<li>${escapeHtml(hint)}</li>`).join("");
+
+        const append = (parent, tag, text, path) => {
+            const element = document.createElement(tag);
+            renderReadingText(element, text, readings[path]);
+            parent.append(element);
+            return element;
+        };
+        const hintsList = $("hintsList");
+        hintsList.replaceChildren();
+        hints.forEach((hint, index) => append(hintsList, "li", hint, `hints.${index}`));
+
         $("summarySection").hidden = summary.length === 0;
-        $("summaryList").innerHTML = summary.map(block => {
-            if (block && block.type === "text" && typeof block.text === "string") {
-                return `<p>${escapeHtml(block.text)}</p>`;
+        const summaryList = $("summaryList");
+        summaryList.replaceChildren();
+        summary.forEach((block, index) => {
+            const path = `summary.${index}`;
+            if (block.type === "text") {
+                append(summaryList, "p", block.text, `${path}.text`);
+            } else {
+                const list = document.createElement("ul");
+                for (const [itemIndex, item] of block.items.entries()) {
+                    const li = document.createElement("li");
+                    const itemPath = `${path}.items.${itemIndex}`;
+                    if (item.label) {
+                        append(li, "strong", item.label, `${itemPath}.label`);
+                        li.append(" ");
+                    }
+                    append(li, "span", item.text, `${itemPath}.text`);
+                    list.append(li);
+                }
+                summaryList.append(list);
             }
-            if (block && block.type === "bullets" && Array.isArray(block.items)) {
-                return `<ul>${block.items.map(item =>
-                    `<li>${item && item.label ? `<strong>${escapeHtml(item.label)}</strong> ` : ""}${escapeHtml(item && item.text ? item.text : "")}</li>`
-                ).join("")}</ul>`;
-            }
-            return "";
-        }).join("");
-        $("detailText").textContent = detail;
-        $("detailText").hidden = detail === "";
+        });
+        renderReadingText($("detailText"), detailText, readings["detail.text"]);
+        $("detailText").hidden = detailText === "";
         $("termsSection").hidden = terms.length === 0;
-        $("termsList").innerHTML = terms.map(term =>
-            `<dt>${escapeHtml(term.term)}</dt><dd>${escapeHtml(typeof term.definition === "string" ? term.definition : "")}</dd>`
-        ).join("");
+        const termsList = $("termsList");
+        termsList.replaceChildren();
+        terms.forEach((term, index) => {
+            append(termsList, "dt", term.term, `terms.${index}.term`);
+            append(termsList, "dd", term.definition, `terms.${index}.definition`);
+        });
+
         $("sourcesSection").hidden = sources.length === 0;
-        $("sourcesList").innerHTML = sources.map(source =>
-            `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a></li>`
-        ).join("");
+        const sourcesList = $("sourcesList");
+        sourcesList.replaceChildren();
+        sources.forEach((source, index) => {
+            const item = document.createElement("li");
+            const link = append(item, "a", source.title, `detail.sources.${index}.title`);
+            link.href = source.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            sourcesList.append(item);
+        });
     }
 
     function updateCharCount() {
@@ -568,66 +671,65 @@
 
     // ------- イベント -------
 
-    $("joinButton").addEventListener("click", async () => {
+    $("joinForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = $("joinButton");
+        if (button.disabled) return;
         const name = $("nameInput").value.trim();
         if (!name || name.length > NAME_MAX) {
             showError("ニックネームは1〜20文字で入力してください。");
+            $("nameInput").focus();
             return;
         }
         hideError();
+        button.disabled = true;
+        showStatus("connectionStatus", "ルームに接続しています…");
         pendingName = name;
         pendingTurnstileToken = await getTurnstileToken();
         showView("room");
         connect();
     });
 
-    $("nameInput").addEventListener("keydown", (event) => {
-        if (event.key === "Enter") $("joinButton").click();
-    });
-
-    function updateSubmitButtonState() {
-        const button = $("submitAnswerButton");
-        if (!button) return;
-        // 空欄でも「書き終えた」で確認のうえ送信できるようにする
-        button.disabled = false;
+    function submitAnswer(text) {
+        if (pendingAnswer !== null || !send({ t: "answer", text })) return;
+        pendingAnswer = text.trim();
+        renderWriting();
+        $("writeStatusLabel").focus({ preventScroll: true });
     }
-    $("answerInput").addEventListener("input", () => {
-        updateCharCount();
-        updateSubmitButtonState();
-    });
-    updateSubmitButtonState();
+
+    $("answerInput").addEventListener("input", updateCharCount);
 
     $("submitAnswerButton").addEventListener("click", () => {
         const text = $("answerInput").value;
         if (!text.trim()) {
             if (!window.confirm("空欄のまま送信します。よろしいですか？")) return;
         }
-        editing = false;
-        send({ t: "answer", text });
+        submitAnswer(text);
     });
 
     // 書かずに済ませる: 空欄のまま「書き終えた」扱いになる
     $("skipAnswerButton").addEventListener("click", () => {
         if (!window.confirm("空欄のまま送信します。よろしいですか？")) return;
-        send({ t: "answer", text: "" });
+        submitAnswer("");
     });
 
     $("editAnswerButton").addEventListener("click", () => {
         editing = true;
-        $("answerInput").disabled = false;
-        $("editAnswerButton").hidden = true;
-        $("submitAnswerButton").hidden = false;
-        updateSubmitButtonState();
+        $("answerInput").value = state.myAnswer ?? "";
+        renderWriting();
         $("answerInput").focus();
     });
 
     $("readyButton").addEventListener("click", () => send({ t: "ready" }));
     $("nextCheckButton").addEventListener("click", () => send({ t: "advance" }));
 
-    // ロビーの「やめて戻る」。個人の離脱で、部屋は3時間後に自動で消える
-    $("lobbyQuitLink").addEventListener("click", (event) => {
-        event.preventDefault();
-        if (returnUrl) window.location.href = returnUrl;
+    $("copyInviteButton").addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(joinUrl);
+            showStatus("inviteStatus", "招待リンクをコピーしました。");
+        } catch (error) {
+            showStatus("inviteStatus", "「招待リンクを開く」からURLをコピーできます。");
+        }
     });
 
     $("hintButton").addEventListener("click", () => setHintsPanelOpen($("hintsPanel").hidden));
@@ -640,35 +742,44 @@
         }
     });
 
-    // 「その他」メニュー(details)。デスクトップでは常に開いてボタンを直接並べ、
-    // スマホでは … ボタンで開閉する。スマホでメニューを閉じたら、そこから開いた
-    // パネル（ヒント/背景）も一緒に閉じる。外側クリックと Escape でも閉じる。
-    // いずれも本流の質問画面と同じ
-    const toolGroup = document.querySelector(".question-tool-group");
-    const toolGroupDesktopQuery = window.matchMedia("(min-width: 600px)");
-    const syncToolGroup = () => {
-        if (toolGroup) toolGroup.open = toolGroupDesktopQuery.matches;
-    };
-    syncToolGroup();
-    toolGroupDesktopQuery.addEventListener("change", syncToolGroup);
-    if (toolGroup) {
-        toolGroup.addEventListener("toggle", () => {
-            if (toolGroupDesktopQuery.matches || toolGroup.open) return;
-            setHintsPanelOpen(false);
-            setDetailPanelOpen(false);
-        });
-        document.addEventListener("click", (event) => {
-            if (toolGroupDesktopQuery.matches) return;
-            if (toolGroup.open && !toolGroup.contains(event.target)) toolGroup.open = false;
-        });
-        toolGroup.addEventListener("keydown", (event) => {
-            if (toolGroupDesktopQuery.matches) return;
-            if (event.key === "Escape" && toolGroup.open) {
-                toolGroup.open = false;
-                toolGroup.querySelector("summary")?.focus();
-            }
+    function renderReadingSettings() {
+        document.querySelector("main.app").classList.toggle("large-text", largeText);
+        $("standardTextButton").setAttribute("aria-pressed", String(!largeText));
+        $("largeTextButton").setAttribute("aria-pressed", String(largeText));
+        $("furiganaToggle").setAttribute("aria-pressed", String(furiganaEnabled));
+        $("furiganaState").textContent = furiganaEnabled ? "オン" : "オフ";
+    }
+
+    function saveReadingSettings() {
+        try {
+            window.localStorage.setItem(readingPreferenceKey, JSON.stringify({ furigana: furiganaEnabled, largeText }));
+        } catch (error) { /* この画面の表示には反映する */ }
+        renderReadingSettings();
+    }
+
+    $("furiganaToggle").addEventListener("click", () => {
+        furiganaEnabled = !furiganaEnabled;
+        saveReadingSettings();
+        refreshQuestionReadings();
+    });
+
+    for (const [id, isLarge] of [["standardTextButton", false], ["largeTextButton", true]]) {
+        $(id).addEventListener("click", () => {
+            largeText = isLarge;
+            saveReadingSettings();
         });
     }
+
+    document.addEventListener("click", event => {
+        if (!readingSettings.contains(event.target)) readingSettings.open = false;
+    });
+
+    readingSettings.addEventListener("keydown", event => {
+        if (event.key === "Escape" && readingSettings.open) {
+            readingSettings.open = false;
+            readingSettings.querySelector("summary").focus();
+        }
+    });
 
     // ------- 起動 -------
 
@@ -678,6 +789,8 @@
             const link = $(id);
             if (link) { link.href = returnUrl; link.textContent = "← 戻る"; }
         }
+        $("lobbyQuitLink").href = returnUrl;
+        $("lobbyQuitLink").hidden = false;
     }
 
     if (!code || !VALID_CODE.test(code)) {
@@ -685,6 +798,18 @@
         return;
     }
     $("joinCodeLabel").textContent = code;
+    $("codeLabel").textContent = code;
+    $("joinLink").href = joinUrl;
+    $("copyInviteButton").hidden = !navigator.clipboard?.writeText;
+    try {
+        const qr = window.qrcode(0, "M");
+        qr.addData(joinUrl);
+        qr.make();
+        $("qrBox").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+    } catch (error) {
+        $("qrBox").hidden = true;
+    }
+    renderReadingSettings();
     const session = readSession();
     if (session?.name) {
         const nameInput = $("nameInput");
