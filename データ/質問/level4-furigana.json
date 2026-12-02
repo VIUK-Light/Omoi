@@ -46052,61 +46052,51 @@
   "media-l4-001": {
     "hints.0": [
       {
-        "reading": "みもと",
-        "ruby": "身元"
+        "ruby": "店",
+        "reading": "みせ"
       },
       {
-        "text": "の"
+        "text": "に"
       },
       {
-        "reading": "こうかい",
-        "ruby": "公開"
+        "ruby": "知らせる",
+        "reading": "しらせる"
       },
       {
-        "text": "は"
+        "ruby": "場合",
+        "reading": "ばあい"
       },
       {
-        "text": "、"
+        "text": "と、SNSで"
       },
       {
-        "reading": "めいわく",
-        "ruby": "迷惑"
+        "ruby": "広める",
+        "reading": "ひろめる"
       },
       {
-        "reading": "こうい",
-        "ruby": "行為"
+        "ruby": "場合",
+        "reading": "ばあい"
       },
       {
-        "text": "へ"
+        "text": "で、"
       },
       {
-        "text": "の"
+        "ruby": "必要",
+        "reading": "ひつよう"
       },
       {
-        "reading": "たいおう",
-        "ruby": "対応"
+        "text": "な"
       },
       {
-        "text": "と"
+        "ruby": "情報",
+        "reading": "じょうほう"
       },
       {
-        "text": "し"
+        "text": "はどう"
       },
       {
-        "text": "て"
-      },
-      {
-        "text": "どんな"
-      },
-      {
-        "reading": "こうか",
-        "ruby": "効果"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "ある"
+        "ruby": "変わる",
+        "reading": "かわる"
       },
       {
         "text": "？"
@@ -46167,103 +46157,89 @@
     ],
     "question": [
       {
-        "reading": "うりもの",
-        "ruby": "売り物"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "しょくひん",
-        "ruby": "食品"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "むだん",
-        "ruby": "無断"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "reading": "かいふう",
-        "ruby": "開封"
-      },
-      {
-        "text": "し"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "もどし",
-        "ruby": "戻し"
-      },
-      {
-        "text": "た"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "なら"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "なまえ",
-        "ruby": "名前"
+        "ruby": "動画",
+        "reading": "どうが"
       },
       {
         "text": "や"
       },
       {
-        "reading": "がっこう",
-        "ruby": "学校"
+        "ruby": "本人",
+        "reading": "ほんにん"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "名前",
+        "reading": "なまえ"
       },
       {
         "text": "、"
       },
       {
-        "reading": "きんむ",
-        "ruby": "勤務"
+        "ruby": "学校",
+        "reading": "がっこう"
       },
       {
-        "reading": "さき",
-        "ruby": "先"
+        "text": "、"
       },
       {
-        "text": "を"
+        "ruby": "勤務",
+        "reading": "きんむ"
       },
       {
-        "text": "ネット"
+        "ruby": "先",
+        "reading": "さき"
       },
       {
-        "text": "で"
+        "text": "を、どこまでネットで"
       },
       {
-        "reading": "さらし",
-        "ruby": "晒し"
+        "ruby": "広め",
+        "reading": "ひろめ"
       },
       {
-        "text": "て"
+        "text": "てよいと"
       },
       {
-        "text": "も"
+        "ruby": "思う",
+        "reading": "おもう"
       },
       {
-        "text": "よい"
+        "text": "？　"
       },
       {
-        "text": "と"
+        "ruby": "拡散",
+        "reading": "かくさん"
       },
       {
-        "reading": "おもう",
-        "ruby": "思う"
+        "text": "する"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "目的",
+        "reading": "もくてき"
+      },
+      {
+        "text": "によって、その"
+      },
+      {
+        "ruby": "範囲",
+        "reading": "はんい"
+      },
+      {
+        "text": "は"
+      },
+      {
+        "ruby": "変わる",
+        "reading": "かわる"
       },
       {
         "text": "？"
@@ -46271,190 +46247,227 @@
     ],
     "scenario": [
       {
-        "reading": "みせ",
-        "ruby": "店"
+        "ruby": "店",
+        "reading": "みせ"
       },
       {
-        "text": "で"
+        "text": "で、"
       },
       {
-        "text": "、"
-      },
-      {
-        "reading": "うりもの",
-        "ruby": "売り物"
+        "ruby": "売り物",
+        "reading": "うりもの"
       },
       {
         "text": "の"
       },
       {
-        "reading": "しょくひん",
-        "ruby": "食品"
+        "ruby": "食品",
+        "reading": "しょくひん"
       },
       {
         "text": "を"
       },
       {
-        "reading": "かわ",
-        "ruby": "買わ"
+        "ruby": "買わ",
+        "reading": "かわ"
       },
       {
-        "text": "ず"
+        "text": "ずに"
       },
       {
-        "text": "に"
+        "ruby": "開封",
+        "reading": "かいふう"
       },
       {
-        "reading": "かいふう",
-        "ruby": "開封"
+        "text": "して"
       },
       {
-        "text": "し"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "たな",
-        "ruby": "棚"
+        "ruby": "棚",
+        "reading": "たな"
       },
       {
         "text": "に"
       },
       {
-        "reading": "もどし",
-        "ruby": "戻し"
+        "ruby": "戻し",
+        "reading": "もどし"
       },
       {
         "text": "た"
       },
       {
-        "reading": "ひと",
-        "ruby": "人"
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
         "text": "の"
       },
       {
-        "reading": "どうが",
-        "ruby": "動画"
+        "ruby": "動画",
+        "reading": "どうが"
       },
       {
         "text": "が"
       },
       {
-        "reading": "ひろがり",
-        "ruby": "広がり"
+        "ruby": "広がり",
+        "reading": "ひろがり"
       },
       {
-        "text": "、"
+        "text": "、その"
       },
       {
-        "text": "その"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
         "text": "の"
       },
       {
-        "reading": "なまえ",
-        "ruby": "名前"
+        "ruby": "名前",
+        "reading": "なまえ"
       },
       {
         "text": "や"
       },
       {
-        "reading": "がっこう",
-        "ruby": "学校"
+        "ruby": "学校",
+        "reading": "がっこう"
       },
       {
         "text": "、"
       },
       {
-        "reading": "きんむ",
-        "ruby": "勤務"
+        "ruby": "勤務",
+        "reading": "きんむ"
       },
       {
-        "reading": "さき",
-        "ruby": "先"
+        "ruby": "先",
+        "reading": "さき"
       },
       {
         "text": "まで"
       },
       {
-        "reading": "とくてい",
-        "ruby": "特定"
+        "ruby": "特定",
+        "reading": "とくてい"
       },
       {
-        "text": "さ"
+        "text": "された。"
       },
       {
-        "text": "れ"
+        "ruby": "拡散",
+        "reading": "かくさん"
       },
       {
-        "text": "た"
+        "text": "を"
       },
       {
-        "text": "。"
+        "ruby": "支持",
+        "reading": "しじ"
       },
       {
-        "reading": "なん",
-        "ruby": "何"
+        "text": "する"
       },
       {
-        "reading": "まん",
-        "ruby": "万"
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
-        "reading": "にん",
-        "ruby": "人"
+        "text": "からは「"
       },
       {
-        "text": "も"
+        "ruby": "同じ",
+        "reading": "おなじ"
       },
       {
-        "text": "の"
+        "text": "ことを"
       },
       {
-        "reading": "ひはん",
-        "ruby": "批判"
+        "ruby": "防ぎ",
+        "reading": "ふせぎ"
       },
       {
-        "text": "が"
+        "text": "たい」「"
       },
       {
-        "reading": "あつまり",
-        "ruby": "集まり"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "その"
-      },
-      {
-        "reading": "じょうほう",
-        "ruby": "情報"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "text": "ネット"
+        "ruby": "本人",
+        "reading": "ほんにん"
       },
       {
         "text": "に"
       },
       {
-        "reading": "のこり",
-        "ruby": "残り"
+        "ruby": "責任",
+        "reading": "せきにん"
       },
       {
-        "reading": "つづける",
-        "ruby": "続ける"
+        "text": "を"
+      },
+      {
+        "ruby": "取らせ",
+        "reading": "とらせ"
+      },
+      {
+        "text": "たい」という"
+      },
+      {
+        "ruby": "声",
+        "reading": "こえ"
+      },
+      {
+        "text": "が"
+      },
+      {
+        "ruby": "出",
+        "reading": "で"
+      },
+      {
+        "text": "ている。"
+      },
+      {
+        "ruby": "何",
+        "reading": "なん"
+      },
+      {
+        "ruby": "万",
+        "reading": "まん"
+      },
+      {
+        "ruby": "人",
+        "reading": "にん"
+      },
+      {
+        "text": "もの"
+      },
+      {
+        "ruby": "批判",
+        "reading": "ひはん"
+      },
+      {
+        "text": "が"
+      },
+      {
+        "ruby": "集まり",
+        "reading": "あつまり"
+      },
+      {
+        "text": "、その"
+      },
+      {
+        "ruby": "情報",
+        "reading": "じょうほう"
+      },
+      {
+        "text": "はネットに"
+      },
+      {
+        "ruby": "残り",
+        "reading": "のこり"
+      },
+      {
+        "ruby": "続ける",
+        "reading": "つづける"
       },
       {
         "text": "。"
@@ -46462,252 +46475,233 @@
     ],
     "detail.text": [
       {
-        "reading": "もんだい",
-        "ruby": "問題"
+        "ruby": "迷惑",
+        "reading": "めいわく"
       },
       {
-        "reading": "こうどう",
-        "ruby": "行動"
+        "ruby": "行為",
+        "reading": "こうい"
       },
       {
         "text": "を"
       },
       {
-        "reading": "きろく",
-        "ruby": "記録"
+        "ruby": "繰り返し",
+        "reading": "くりかえし"
       },
       {
-        "text": "し"
+        "text": "てほしくない"
       },
       {
-        "text": "て"
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
-        "reading": "しゃかい",
-        "ruby": "社会"
+        "text": "もいれば、その"
+      },
+      {
+        "ruby": "行為",
+        "reading": "こうい"
+      },
+      {
+        "text": "をした"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
         "text": "に"
       },
       {
-        "reading": "しらせる",
-        "ruby": "知らせる"
+        "ruby": "責任",
+        "reading": "せきにん"
       },
       {
-        "text": "こと"
+        "text": "を"
       },
       {
-        "text": "に"
+        "ruby": "取っ",
+        "reading": "とっ"
+      },
+      {
+        "text": "てほしい"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "もいます。"
+      },
+      {
+        "ruby": "何",
+        "reading": "なに"
+      },
+      {
+        "text": "のために"
+      },
+      {
+        "ruby": "知らせる",
+        "reading": "しらせる"
+      },
+      {
+        "text": "かによって、"
+      },
+      {
+        "ruby": "必要",
+        "reading": "ひつよう"
+      },
+      {
+        "text": "だと"
+      },
+      {
+        "ruby": "考える",
+        "reading": "かんがえる"
+      },
+      {
+        "ruby": "情報",
+        "reading": "じょうほう"
       },
       {
         "text": "は"
       },
       {
-        "text": "、"
+        "ruby": "変わり",
+        "reading": "かわり"
       },
       {
-        "reading": "さいはつ",
-        "ruby": "再発"
+        "text": "ます。"
       },
       {
-        "reading": "ぼうし",
-        "ruby": "防止"
+        "ruby": "広まっ",
+        "reading": "ひろまっ"
       },
       {
-        "text": "や"
+        "text": "た"
       },
       {
-        "reading": "せきにん",
-        "ruby": "責任"
-      },
-      {
-        "reading": "ついきゅう",
-        "ruby": "追及"
-      },
-      {
-        "text": "という"
-      },
-      {
-        "reading": "いみ",
-        "ruby": "意味"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "reading": "いっぽう",
-        "ruby": "一方"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "ネット"
-      },
-      {
-        "reading": "じょう",
-        "ruby": "上"
+        "ruby": "身元",
+        "reading": "みもと"
       },
       {
         "text": "の"
       },
       {
-        "reading": "せいさい",
-        "ruby": "制裁"
+        "ruby": "情報",
+        "reading": "じょうほう"
+      },
+      {
+        "text": "は、"
+      },
+      {
+        "ruby": "投稿",
+        "reading": "とうこう"
+      },
+      {
+        "text": "した"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "が"
+      },
+      {
+        "ruby": "消し",
+        "reading": "けし"
+      },
+      {
+        "text": "たあとも、"
+      },
+      {
+        "ruby": "転載",
+        "reading": "てんさい"
+      },
+      {
+        "text": "などで"
+      },
+      {
+        "ruby": "残る",
+        "reading": "のこる"
+      },
+      {
+        "text": "ことがあります。\n\n"
+      },
+      {
+        "ruby": "誰",
+        "reading": "だれ"
+      },
+      {
+        "text": "がどんな"
+      },
+      {
+        "ruby": "目的",
+        "reading": "もくてき"
+      },
+      {
+        "text": "で"
+      },
+      {
+        "ruby": "広め",
+        "reading": "ひろめ"
+      },
+      {
+        "text": "、"
+      },
+      {
+        "ruby": "誰",
+        "reading": "だれ"
       },
       {
         "text": "に"
       },
       {
-        "text": "は"
+        "ruby": "影響",
+        "reading": "えいきょう"
       },
       {
-        "reading": "きかん",
-        "ruby": "期間"
+        "text": "が"
       },
       {
-        "text": "や"
+        "ruby": "及ぶ",
+        "reading": "およぶ"
       },
       {
-        "reading": "ていど",
-        "ruby": "程度"
+        "text": "かを"
+      },
+      {
+        "ruby": "踏まえ",
+        "reading": "ふまえ"
+      },
+      {
+        "text": "て、"
+      },
+      {
+        "ruby": "公開",
+        "reading": "こうかい"
+      },
+      {
+        "text": "してよい"
+      },
+      {
+        "ruby": "範囲",
+        "reading": "はんい"
       },
       {
         "text": "を"
       },
       {
-        "reading": "きめる",
-        "ruby": "決める"
+        "ruby": "考える",
+        "reading": "かんがえる"
       },
       {
-        "reading": "しくみ",
-        "ruby": "仕組み"
+        "ruby": "問い",
+        "reading": "とい"
       },
       {
-        "text": "が"
-      },
-      {
-        "text": "なく"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "こうしき",
-        "ruby": "公式"
-      },
-      {
-        "text": "な"
-      },
-      {
-        "reading": "しょぶん",
-        "ruby": "処分"
-      },
-      {
-        "reading": "いじょう",
-        "ruby": "以上"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "えいきょう",
-        "ruby": "影響"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "reading": "ながく",
-        "ruby": "長く"
-      },
-      {
-        "reading": "つづく",
-        "ruby": "続く"
-      },
-      {
-        "reading": "ばあい",
-        "ruby": "場合"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "text": "\n\n"
-      },
-      {
-        "reading": "しゃかい",
-        "ruby": "社会"
-      },
-      {
-        "reading": "てき",
-        "ruby": "的"
-      },
-      {
-        "text": "な"
-      },
-      {
-        "reading": "こくはつ",
-        "ruby": "告発"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "しゅうだん",
-        "ruby": "集団"
-      },
-      {
-        "text": "による"
-      },
-      {
-        "reading": "しけい",
-        "ruby": "私刑"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "きょうかい",
-        "ruby": "境界"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "かんがえる",
-        "ruby": "考える"
-      },
-      {
-        "reading": "とい",
-        "ruby": "問い"
-      },
-      {
-        "text": "です"
-      },
-      {
-        "text": "。"
+        "text": "です。"
       }
     ]
   },
@@ -186632,336 +186626,266 @@
     ],
     "question": [
       {
-        "text": "この"
-      },
-      {
-        "reading": "あつかい",
-        "ruby": "扱い"
+        "ruby": "二つ",
+        "reading": "ふたつ"
       },
       {
         "text": "の"
       },
       {
-        "reading": "さ",
-        "ruby": "差"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "reading": "こうへい",
-        "ruby": "公平"
-      },
-      {
-        "text": "だ"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "reading": "おもう",
-        "ruby": "思う"
-      },
-      {
-        "text": "？"
-      }
-    ],
-    "scenario": [
-      {
-        "text": "ある"
-      },
-      {
-        "text": "SNS"
-      },
-      {
-        "reading": "じょう",
-        "ruby": "上"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "やゆ",
-        "ruby": "揶揄"
-      },
-      {
-        "text": "する"
-      },
-      {
-        "reading": "よびな",
-        "ruby": "呼び名"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "し"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "じょせい",
-        "ruby": "女性"
-      },
-      {
-        "text": "へ"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "text": "「"
-      },
-      {
-        "text": "み"
-      },
-      {
-        "text": "い"
-      },
-      {
-        "text": "ちゃん"
-      },
-      {
-        "text": "」"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "reading": "さべつ",
-        "ruby": "差別"
-      },
-      {
-        "text": "だ"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "reading": "ひはん",
-        "ruby": "批判"
-      },
-      {
-        "text": "さ"
-      },
-      {
-        "text": "れ"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "だんせい",
-        "ruby": "男性"
-      },
-      {
-        "text": "へ"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "text": "「"
-      },
-      {
-        "text": "チー"
-      },
-      {
-        "reading": "ぎゅう",
-        "ruby": "牛"
-      },
-      {
-        "text": "」"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "reading": "じょうだん",
-        "ruby": "冗談"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "し"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "うけいれ",
-        "ruby": "受け入れ"
-      },
-      {
-        "text": "られ"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "text": "い"
-      },
-      {
-        "text": "た"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "する"
-      },
-      {
-        "text": "。"
-      }
-    ],
-    "summary.0.text": [
-      {
-        "text": "この"
-      },
-      {
-        "text": "SNS"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "じょせい",
-        "ruby": "女性"
-      },
-      {
-        "text": "へ"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "よびな",
-        "ruby": "呼び名"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "reading": "さべつ",
-        "ruby": "差別"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "reading": "ひはん",
-        "ruby": "批判"
-      },
-      {
-        "text": "さ"
-      },
-      {
-        "text": "れ"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "だんせい",
-        "ruby": "男性"
-      },
-      {
-        "text": "へ"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "よびな",
-        "ruby": "呼び名"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "reading": "じょうだん",
-        "ruby": "冗談"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "し"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "うけいれ",
-        "ruby": "受け入れ"
-      },
-      {
-        "text": "られ"
-      },
-      {
-        "text": "た"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "いう"
-      },
-      {
-        "reading": "せってい",
-        "ruby": "設定"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "reading": "あつかい",
-        "ruby": "扱い"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "さ",
-        "ruby": "差"
+        "ruby": "言葉",
+        "reading": "ことば"
       },
       {
         "text": "が"
       },
       {
-        "reading": "こうへい",
-        "ruby": "公平"
+        "ruby": "何",
+        "reading": "なに"
       },
       {
-        "text": "か"
+        "text": "をからかうために"
       },
       {
-        "text": "を"
+        "ruby": "使わ",
+        "reading": "つかわ"
       },
       {
-        "reading": "かんがえる",
-        "ruby": "考える"
+        "text": "れていたかを"
+      },
+      {
+        "ruby": "踏まえ",
+        "reading": "ふまえ"
+      },
+      {
+        "text": "、あなたはこの"
+      },
+      {
+        "ruby": "扱い",
+        "reading": "あつかい"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "差",
+        "reading": "さ"
+      },
+      {
+        "text": "をどう"
+      },
+      {
+        "ruby": "判断",
+        "reading": "はんだん"
+      },
+      {
+        "text": "する？"
+      }
+    ],
+    "scenario": [
+      {
+        "text": "あるSNSで、"
+      },
+      {
+        "ruby": "知的",
+        "reading": "ちてき"
+      },
+      {
+        "ruby": "障害",
+        "reading": "しょうがい"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "発達",
+        "reading": "はったつ"
+      },
+      {
+        "ruby": "特性",
+        "reading": "とくせい"
+      },
+      {
+        "text": "があると"
+      },
+      {
+        "ruby": "見なし",
+        "reading": "みなし"
+      },
+      {
+        "text": "た"
+      },
+      {
+        "ruby": "女性",
+        "reading": "じょせい"
+      },
+      {
+        "text": "を「みいちゃん」と"
+      },
+      {
+        "ruby": "呼ん",
+        "reading": "よん"
+      },
+      {
+        "text": "でからかう"
+      },
+      {
+        "ruby": "投稿",
+        "reading": "とうこう"
+      },
+      {
+        "text": "は、"
+      },
+      {
+        "ruby": "差別",
+        "reading": "さべつ"
+      },
+      {
+        "text": "だと"
+      },
+      {
+        "ruby": "批判",
+        "reading": "ひはん"
+      },
+      {
+        "text": "された。"
+      },
+      {
+        "ruby": "一方",
+        "reading": "いっぽう"
+      },
+      {
+        "text": "、"
+      },
+      {
+        "ruby": "容姿",
+        "reading": "ようし"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "雰囲気",
+        "reading": "ふんいき"
+      },
+      {
+        "text": "をからかって"
+      },
+      {
+        "ruby": "男性",
+        "reading": "だんせい"
+      },
+      {
+        "text": "を「チー"
+      },
+      {
+        "ruby": "牛",
+        "reading": "ぎゅう"
+      },
+      {
+        "text": "」と"
+      },
+      {
+        "ruby": "呼ぶ",
+        "reading": "よぶ"
+      },
+      {
+        "ruby": "投稿",
+        "reading": "とうこう"
+      },
+      {
+        "text": "は、"
+      },
+      {
+        "ruby": "冗談",
+        "reading": "じょうだん"
+      },
+      {
+        "text": "として"
+      },
+      {
+        "ruby": "受け入れ",
+        "reading": "うけいれ"
+      },
+      {
+        "text": "られたとする。"
+      }
+    ],
+    "summary.0.text": [
+      {
+        "ruby": "知的",
+        "reading": "ちてき"
+      },
+      {
+        "ruby": "障害",
+        "reading": "しょうがい"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "発達",
+        "reading": "はったつ"
+      },
+      {
+        "ruby": "特性",
+        "reading": "とくせい"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "結び付け",
+        "reading": "むすびつけ"
+      },
+      {
+        "text": "たからかいは"
+      },
+      {
+        "ruby": "差別",
+        "reading": "さべつ"
+      },
+      {
+        "text": "と"
+      },
+      {
+        "ruby": "批判",
+        "reading": "ひはん"
+      },
+      {
+        "text": "され、"
+      },
+      {
+        "ruby": "容姿",
+        "reading": "ようし"
+      },
+      {
+        "text": "などをからかう"
+      },
+      {
+        "ruby": "投稿",
+        "reading": "とうこう"
+      },
+      {
+        "text": "は"
+      },
+      {
+        "ruby": "冗談",
+        "reading": "じょうだん"
+      },
+      {
+        "text": "として"
+      },
+      {
+        "ruby": "受け入れ",
+        "reading": "うけいれ"
+      },
+      {
+        "text": "られた、という"
+      },
+      {
+        "ruby": "設定",
+        "reading": "せってい"
       },
       {
         "text": "。"
@@ -187176,58 +187100,50 @@
   "stigma-001": {
     "hints.0": [
       {
-        "reading": "こんなん",
-        "ruby": "困難"
+        "ruby": "友人",
+        "reading": "ゆうじん"
       },
       {
-        "text": "を"
+        "text": "が"
       },
       {
-        "reading": "きょうゆう",
-        "ruby": "共有"
+        "ruby": "付け",
+        "reading": "つけ"
       },
       {
-        "text": "する"
+        "text": "た「いいね」の"
       },
       {
-        "text": "ため"
+        "ruby": "意味",
+        "reading": "いみ"
       },
       {
-        "text": "の"
+        "text": "を、"
       },
       {
-        "reading": "よびな",
-        "ruby": "呼び名"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "じんぶつ",
-        "ruby": "人物"
-      },
-      {
-        "text": "へ"
+        "ruby": "家賃",
+        "reading": "やちん"
       },
       {
         "text": "の"
       },
       {
-        "reading": "きめつけ",
-        "ruby": "決めつけ"
+        "ruby": "話",
+        "reading": "はなし"
       },
       {
-        "text": "は"
+        "text": "をする"
       },
       {
-        "text": "どう"
+        "ruby": "前",
+        "reading": "まえ"
       },
       {
-        "reading": "ちがう",
-        "ruby": "違う"
+        "text": "に"
+      },
+      {
+        "ruby": "聞く",
+        "reading": "きく"
       },
       {
         "text": "？"
@@ -187235,436 +187151,341 @@
     ],
     "hints.1": [
       {
-        "reading": "ほんにん",
-        "ruby": "本人"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "じじょう",
-        "ruby": "事情"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "つたえる",
-        "ruby": "伝える"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "どんな"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
+        "ruby": "支払い",
+        "reading": "しはらい"
       },
       {
         "text": "が"
       },
       {
-        "text": "よい"
+        "ruby": "迫る",
+        "reading": "せまる"
       },
       {
-        "text": "と"
+        "ruby": "中",
+        "reading": "なか"
       },
       {
-        "reading": "おもう",
-        "ruby": "思う"
+        "text": "で、この"
       },
       {
-        "text": "？"
+        "ruby": "友人",
+        "reading": "ゆうじん"
+      },
+      {
+        "text": "のほかに"
+      },
+      {
+        "ruby": "頼れ",
+        "reading": "たよれ"
+      },
+      {
+        "text": "そうな"
+      },
+      {
+        "ruby": "相手",
+        "reading": "あいて"
+      },
+      {
+        "text": "は"
+      },
+      {
+        "ruby": "誰",
+        "reading": "だれ"
+      },
+      {
+        "text": "だろう？"
       }
     ],
     "question": [
       {
-        "text": "「"
+        "ruby": "家賃",
+        "reading": "やちん"
       },
       {
-        "reading": "じゃくしゃ",
-        "ruby": "弱者"
+        "text": "のことを、あなたならこの"
       },
       {
-        "reading": "だんせい",
-        "ruby": "男性"
+        "ruby": "友人",
+        "reading": "ゆうじん"
       },
       {
-        "text": "」"
+        "text": "にどこまで"
       },
       {
-        "text": "と"
+        "ruby": "打ち明ける",
+        "reading": "うちあける"
       },
       {
-        "text": "いう"
+        "text": "？　あの"
       },
       {
-        "reading": "ことば",
-        "ruby": "言葉"
+        "ruby": "返信",
+        "reading": "へんしん"
       },
       {
-        "text": "は"
+        "text": "と「いいね」は、その"
       },
       {
-        "reading": "こんなん",
-        "ruby": "困難"
+        "ruby": "判断",
+        "reading": "はんだん"
       },
       {
-        "text": "を"
+        "text": "にどう"
       },
       {
-        "reading": "つたえる",
-        "ruby": "伝える"
+        "ruby": "影響",
+        "reading": "えいきょう"
       },
       {
-        "text": "の"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "reading": "やくだつ",
-        "ruby": "役立つ"
-      },
-      {
-        "text": "？"
-      },
-      {
-        "text": "それ"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "も"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "みくだす",
-        "ruby": "見下す"
-      },
-      {
-        "reading": "よび",
-        "ruby": "呼び"
-      },
-      {
-        "reading": "かた",
-        "ruby": "方"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "text": "なる"
-      },
-      {
-        "text": "？"
+        "text": "する？"
       }
     ],
     "scenario": [
       {
-        "text": "SNS"
+        "text": "あなたは"
       },
       {
-        "text": "で"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "しゅうにゅう",
-        "ruby": "収入"
-      },
-      {
-        "text": "や"
-      },
-      {
-        "reading": "ゆうじん",
-        "ruby": "友人"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "れんあい",
-        "ruby": "恋愛"
-      },
-      {
-        "reading": "けいけん",
-        "ruby": "経験"
+        "ruby": "仕事",
+        "reading": "しごと"
       },
       {
         "text": "が"
       },
       {
-        "reading": "すくない",
-        "ruby": "少ない"
-      },
-      {
-        "reading": "だんせい",
-        "ruby": "男性"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "text": "「"
-      },
-      {
-        "reading": "じゃくしゃ",
-        "ruby": "弱者"
-      },
-      {
-        "reading": "だんせい",
-        "ruby": "男性"
-      },
-      {
-        "text": "」"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "reading": "よん",
-        "ruby": "呼ん"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "reading": "わらう",
-        "ruby": "笑う"
-      },
-      {
-        "reading": "とうこう",
-        "ruby": "投稿"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "み",
-        "ruby": "見"
-      },
-      {
-        "text": "た"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "text": "この"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "は"
+        "ruby": "減り",
+        "reading": "へり"
       },
       {
         "text": "、"
       },
       {
-        "reading": "だんせい",
-        "ruby": "男性"
+        "ruby": "来月",
+        "reading": "らいげつ"
       },
       {
         "text": "の"
       },
       {
-        "reading": "こどく",
-        "ruby": "孤独"
+        "ruby": "家賃",
+        "reading": "やちん"
       },
       {
-        "text": "や"
+        "text": "が"
       },
       {
-        "reading": "ひんこん",
-        "ruby": "貧困"
+        "ruby": "払え",
+        "reading": "はらえ"
       },
       {
-        "text": "を"
+        "text": "そうにない。SNSに「"
       },
       {
-        "reading": "しゃかい",
-        "ruby": "社会"
+        "ruby": "誰",
+        "reading": "だれ"
       },
       {
-        "reading": "もんだい",
-        "ruby": "問題"
+        "text": "か"
       },
       {
-        "text": "と"
-      },
-      {
-        "text": "し"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "つたえる",
-        "ruby": "伝える"
-      },
-      {
-        "text": "ため"
+        "ruby": "相談",
+        "reading": "そうだん"
       },
       {
         "text": "に"
       },
       {
-        "text": "も"
+        "ruby": "乗っ",
+        "reading": "のっ"
       },
       {
-        "reading": "つかわ",
-        "ruby": "使わ"
+        "text": "てほしい」と"
       },
       {
-        "text": "れ"
+        "ruby": "書く",
+        "reading": "かく"
       },
       {
-        "text": "て"
+        "text": "と、「"
       },
       {
-        "text": "いる"
+        "ruby": "弱者",
+        "reading": "じゃくしゃ"
       },
       {
-        "text": "。"
+        "ruby": "男性",
+        "reading": "だんせい"
+      },
+      {
+        "text": "じゃん」と"
+      },
+      {
+        "ruby": "笑う",
+        "reading": "わらう"
+      },
+      {
+        "ruby": "返信",
+        "reading": "へんしん"
+      },
+      {
+        "text": "がついた。"
+      },
+      {
+        "ruby": "投稿",
+        "reading": "とうこう"
+      },
+      {
+        "text": "を"
+      },
+      {
+        "ruby": "消し",
+        "reading": "けし"
+      },
+      {
+        "text": "たあと、"
+      },
+      {
+        "ruby": "友人",
+        "reading": "ゆうじん"
+      },
+      {
+        "text": "から「"
+      },
+      {
+        "ruby": "何",
+        "reading": "なに"
+      },
+      {
+        "text": "かあった？」と"
+      },
+      {
+        "ruby": "連絡",
+        "reading": "れんらく"
+      },
+      {
+        "text": "が"
+      },
+      {
+        "ruby": "来",
+        "reading": "き"
+      },
+      {
+        "text": "た。その"
+      },
+      {
+        "ruby": "友人",
+        "reading": "ゆうじん"
+      },
+      {
+        "text": "は、あの"
+      },
+      {
+        "ruby": "返信",
+        "reading": "へんしん"
+      },
+      {
+        "text": "に「いいね」を"
+      },
+      {
+        "ruby": "付け",
+        "reading": "つけ"
+      },
+      {
+        "text": "ていた。"
       }
     ],
     "terms.0.definition": [
       {
-        "reading": "こどく",
-        "ruby": "孤独"
+        "text": "SNSなどで"
+      },
+      {
+        "ruby": "男性",
+        "reading": "だんせい"
+      },
+      {
+        "text": "を"
+      },
+      {
+        "ruby": "見下す",
+        "reading": "みくだす"
+      },
+      {
+        "ruby": "呼び名",
+        "reading": "よびな"
+      },
+      {
+        "text": "として"
+      },
+      {
+        "ruby": "使わ",
+        "reading": "つかわ"
+      },
+      {
+        "text": "れることがある。"
+      },
+      {
+        "ruby": "仕事",
+        "reading": "しごと"
       },
       {
         "text": "や"
       },
       {
-        "reading": "ひんこん",
-        "ruby": "貧困"
+        "ruby": "生活",
+        "reading": "せいかつ"
       },
       {
-        "text": "など"
+        "text": "で"
       },
       {
-        "text": "の"
+        "ruby": "不利",
+        "reading": "ふり"
       },
       {
-        "reading": "こんなん",
-        "ruby": "困難"
+        "text": "な"
+      },
+      {
+        "ruby": "立場",
+        "reading": "たちば"
+      },
+      {
+        "text": "にいると"
+      },
+      {
+        "ruby": "感じる",
+        "reading": "かんじる"
+      },
+      {
+        "ruby": "男性",
+        "reading": "だんせい"
+      },
+      {
+        "text": "が、"
+      },
+      {
+        "ruby": "自分",
+        "reading": "じぶん"
       },
       {
         "text": "を"
       },
       {
-        "reading": "かかえる",
-        "ruby": "抱える"
-      },
-      {
-        "reading": "だんせい",
-        "ruby": "男性"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "さし",
-        "ruby": "指し"
+        "ruby": "指し",
+        "reading": "さし"
       },
       {
         "text": "て"
       },
       {
-        "reading": "つかわ",
-        "ruby": "使わ"
+        "ruby": "使う",
+        "reading": "つかう"
       },
       {
-        "text": "れる"
+        "ruby": "例",
+        "reading": "れい"
       },
       {
-        "text": "こと"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "ある"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "ひとくくり",
-        "ruby": "一括り"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "reading": "みくだす",
-        "ruby": "見下す"
-      },
-      {
-        "reading": "よびな",
-        "ruby": "呼び名"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "し"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "つかわ",
-        "ruby": "使わ"
-      },
-      {
-        "text": "れる"
-      },
-      {
-        "text": "こと"
-      },
-      {
-        "text": "も"
-      },
-      {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
+        "text": "もある。"
       }
     ],
     "terms.0.term": [
@@ -187679,454 +187500,212 @@
     ],
     "detail.text": [
       {
-        "reading": "しゃかい",
-        "ruby": "社会"
+        "text": "この"
+      },
+      {
+        "ruby": "場面",
+        "reading": "ばめん"
+      },
+      {
+        "text": "では、「"
+      },
+      {
+        "ruby": "弱者",
+        "reading": "じゃくしゃ"
+      },
+      {
+        "ruby": "男性",
+        "reading": "だんせい"
+      },
+      {
+        "text": "」と"
+      },
+      {
+        "ruby": "呼ん",
+        "reading": "よん"
+      },
+      {
+        "text": "で"
+      },
+      {
+        "ruby": "笑う",
+        "reading": "わらう"
+      },
+      {
+        "ruby": "返信",
+        "reading": "へんしん"
+      },
+      {
+        "text": "が"
+      },
+      {
+        "ruby": "来",
+        "reading": "き"
+      },
+      {
+        "text": "たあと、"
+      },
+      {
+        "ruby": "本人",
+        "reading": "ほんにん"
+      },
+      {
+        "text": "は"
+      },
+      {
+        "ruby": "相談",
+        "reading": "そうだん"
       },
       {
         "text": "の"
       },
       {
-        "reading": "なか",
-        "ruby": "中"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "reading": "こんなん",
-        "ruby": "困難"
+        "ruby": "投稿",
+        "reading": "とうこう"
       },
       {
         "text": "を"
       },
       {
-        "reading": "かかえる",
-        "ruby": "抱える"
+        "ruby": "消し",
+        "reading": "けし"
       },
       {
-        "reading": "しゅうだん",
-        "ruby": "集団"
+        "text": "ています。"
       },
       {
-        "text": "に"
+        "ruby": "友人",
+        "reading": "ゆうじん"
       },
       {
-        "reading": "なまえ",
-        "ruby": "名前"
+        "text": "が"
       },
       {
-        "text": "を"
+        "ruby": "返信",
+        "reading": "へんしん"
       },
       {
-        "reading": "つける",
-        "ruby": "付ける"
+        "text": "に「いいね」を"
       },
       {
-        "text": "こと"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "それ"
-      },
-      {
-        "text": "まで"
-      },
-      {
-        "reading": "みえ",
-        "ruby": "見え"
-      },
-      {
-        "text": "にくかっ"
+        "ruby": "付け",
+        "reading": "つけ"
       },
       {
         "text": "た"
       },
       {
-        "reading": "もんだい",
-        "ruby": "問題"
+        "ruby": "理由",
+        "reading": "りゆう"
       },
       {
-        "text": "を"
+        "text": "は"
       },
       {
-        "reading": "ぎろん",
-        "ruby": "議論"
+        "ruby": "分かり",
+        "reading": "わかり"
       },
       {
-        "text": "し"
+        "text": "ません。"
       },
       {
-        "text": "やすく"
-      },
-      {
-        "text": "なる"
-      },
-      {
-        "reading": "ばあい",
-        "ruby": "場合"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "reading": "いっぽう",
-        "ruby": "一方"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "その"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "reading": "ほんにん",
-        "ruby": "本人"
+        "ruby": "家賃",
+        "reading": "やちん"
       },
       {
         "text": "の"
       },
       {
-        "reading": "じじょう",
-        "ruby": "事情"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "せつめい",
-        "ruby": "説明"
-      },
-      {
-        "text": "する"
-      },
-      {
-        "text": "もの"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "text": "なく"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "のうりょく",
-        "ruby": "能力"
-      },
-      {
-        "text": "や"
-      },
-      {
-        "reading": "じんかく",
-        "ruby": "人格"
-      },
-      {
-        "text": "まで"
-      },
-      {
-        "text": "まとめ"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "ひょうか",
-        "ruby": "評価"
-      },
-      {
-        "text": "する"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "として"
-      },
-      {
-        "reading": "つかわ",
-        "ruby": "使わ"
-      },
-      {
-        "text": "れる"
-      },
-      {
-        "text": "こと"
-      },
-      {
-        "text": "も"
-      },
-      {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "text": "\n\n"
-      },
-      {
-        "reading": "とくに",
-        "ruby": "特に"
-      },
-      {
-        "text": "「"
-      },
-      {
-        "reading": "じゃくしゃ",
-        "ruby": "弱者"
-      },
-      {
-        "text": "」"
-      },
-      {
-        "text": "という"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "しえん",
-        "ruby": "支援"
+        "ruby": "支払い",
+        "reading": "しはらい"
       },
       {
         "text": "が"
       },
       {
-        "reading": "ひつよう",
-        "ruby": "必要"
+        "ruby": "迫る",
+        "reading": "せまる"
       },
       {
-        "text": "な"
+        "ruby": "中",
+        "reading": "なか"
       },
       {
-        "reading": "じょうたい",
-        "ruby": "状態"
+        "text": "で、"
       },
       {
-        "text": "を"
-      },
-      {
-        "reading": "あらわす",
-        "ruby": "表す"
-      },
-      {
-        "reading": "いみ",
-        "ruby": "意味"
-      },
-      {
-        "text": "だけ"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "text": "なく"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "として"
-      },
-      {
-        "reading": "おとっ",
-        "ruby": "劣っ"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "text": "いる"
-      },
-      {
-        "text": "という"
-      },
-      {
-        "reading": "いんしょう",
-        "ruby": "印象"
+        "ruby": "力",
+        "reading": "ちから"
       },
       {
         "text": "を"
       },
       {
-        "reading": "あたえる",
-        "ruby": "与える"
+        "ruby": "貸し",
+        "reading": "かし"
       },
       {
-        "reading": "かのう",
-        "ruby": "可能"
+        "text": "てほしい"
       },
       {
-        "reading": "せい",
-        "ruby": "性"
+        "ruby": "気持ち",
+        "reading": "きもち"
       },
       {
-        "text": "が"
+        "text": "や、"
       },
       {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "text": "\n\n"
-      },
-      {
-        "reading": "もんだい",
-        "ruby": "問題"
+        "ruby": "事情",
+        "reading": "じじょう"
       },
       {
         "text": "を"
       },
       {
-        "reading": "かし",
-        "ruby": "可視"
+        "ruby": "話す",
+        "reading": "はなす"
       },
       {
-        "reading": "か",
-        "ruby": "化"
+        "text": "とまた"
       },
       {
-        "text": "する"
+        "ruby": "笑わ",
+        "reading": "わらわ"
       },
       {
-        "text": "ため"
+        "text": "れるかもしれないという"
       },
       {
-        "text": "に"
-      },
-      {
-        "reading": "しゅうだん",
-        "ruby": "集団"
+        "ruby": "不安",
+        "reading": "ふあん"
       },
       {
         "text": "を"
       },
       {
-        "reading": "なづける",
-        "ruby": "名付ける"
+        "ruby": "抱え",
+        "reading": "かかえ"
       },
       {
-        "text": "こと"
+        "text": "、どこまで"
       },
       {
-        "text": "と"
+        "ruby": "相談",
+        "reading": "そうだん"
       },
       {
-        "text": "、"
+        "text": "するかを"
       },
       {
-        "text": "その"
+        "ruby": "考える",
+        "reading": "かんがえる"
       },
       {
-        "reading": "しゅうだん",
-        "ruby": "集団"
+        "ruby": "問い",
+        "reading": "とい"
       },
       {
-        "text": "に"
-      },
-      {
-        "reading": "ぞくする",
-        "ruby": "属する"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "さ"
-      },
-      {
-        "text": "れ"
-      },
-      {
-        "text": "た"
-      },
-      {
-        "reading": "こじん",
-        "ruby": "個人"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "きめつける",
-        "ruby": "決めつける"
-      },
-      {
-        "text": "こと"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "reading": "おなじ",
-        "ruby": "同じ"
-      },
-      {
-        "text": "な"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "text": "でしょ"
-      },
-      {
-        "text": "う"
-      },
-      {
-        "text": "か"
-      },
-      {
-        "text": "。"
+        "text": "です。"
       }
     ]
   },
@@ -188911,55 +188490,68 @@
   "stigma-003": {
     "hints.0": [
       {
-        "reading": "しえん",
-        "ruby": "支援"
+        "ruby": "学習",
+        "reading": "がくしゅう"
       },
       {
-        "text": "に"
+        "text": "や"
       },
       {
-        "reading": "つかわ",
-        "ruby": "使わ"
+        "ruby": "生活",
+        "reading": "せいかつ"
       },
       {
-        "text": "れる"
+        "text": "の"
       },
       {
-        "reading": "ことば",
-        "ruby": "言葉"
+        "ruby": "支援",
+        "reading": "しえん"
+      },
+      {
+        "text": "について"
+      },
+      {
+        "ruby": "話す",
+        "reading": "はなす"
+      },
+      {
+        "text": "ときに"
+      },
+      {
+        "ruby": "同じ",
+        "reading": "おなじ"
+      },
+      {
+        "ruby": "言葉",
+        "reading": "ことば"
       },
       {
         "text": "を"
       },
       {
-        "reading": "わるぐち",
-        "ruby": "悪口"
+        "ruby": "聞い",
+        "reading": "きい"
       },
       {
-        "text": "に"
+        "text": "たことがある"
       },
       {
-        "text": "する"
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
-        "text": "と"
+        "text": "は、この"
       },
       {
-        "text": "、"
+        "ruby": "投稿",
+        "reading": "とうこう"
       },
       {
-        "reading": "だれ",
-        "ruby": "誰"
+        "text": "をどう"
       },
       {
-        "text": "に"
-      },
-      {
-        "reading": "えいきょう",
-        "ruby": "影響"
-      },
-      {
-        "text": "する"
+        "ruby": "受け止める",
+        "reading": "うけとめる"
       },
       {
         "text": "？"
@@ -188967,52 +188559,50 @@
     ],
     "hints.1": [
       {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "いみ",
-        "ruby": "意味"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "つかっ",
-        "ruby": "使っ"
-      },
-      {
-        "text": "た"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "いと",
-        "ruby": "意図"
+        "ruby": "返信",
+        "reading": "へんしん"
       },
       {
         "text": "を"
       },
       {
-        "text": "どう"
+        "ruby": "書い",
+        "reading": "かい"
       },
       {
-        "reading": "ひょうか",
-        "ruby": "評価"
+        "text": "た"
       },
       {
-        "text": "する"
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "が「"
+      },
+      {
+        "ruby": "冗談",
+        "reading": "じょうだん"
+      },
+      {
+        "text": "だった」と"
+      },
+      {
+        "ruby": "言っ",
+        "reading": "いっ"
+      },
+      {
+        "text": "たら、その"
+      },
+      {
+        "ruby": "意図",
+        "reading": "いと"
+      },
+      {
+        "text": "をどう"
+      },
+      {
+        "ruby": "考える",
+        "reading": "かんがえる"
       },
       {
         "text": "？"
@@ -189023,75 +188613,61 @@
         "text": "「"
       },
       {
-        "reading": "きょうかい",
-        "ruby": "境界"
+        "ruby": "境界",
+        "reading": "きょうかい"
       },
       {
-        "reading": "ちのう",
-        "ruby": "知能"
+        "ruby": "知能",
+        "reading": "ちのう"
       },
       {
-        "text": "」"
+        "text": "」と「バカ」、どちらでからかわれたかによって、"
+      },
+      {
+        "ruby": "本人",
+        "reading": "ほんにん"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "投稿",
+        "reading": "とうこう"
       },
       {
         "text": "を"
       },
       {
-        "reading": "わるぐち",
-        "ruby": "悪口"
+        "ruby": "見",
+        "reading": "み"
       },
       {
-        "text": "に"
+        "text": "た"
       },
       {
-        "reading": "つかう",
-        "ruby": "使う"
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
-        "text": "こと"
+        "text": "への"
+      },
+      {
+        "ruby": "影響",
+        "reading": "えいきょう"
       },
       {
         "text": "は"
       },
       {
-        "text": "、"
-      },
-      {
-        "reading": "たんに",
-        "ruby": "単に"
-      },
-      {
-        "text": "「"
-      },
-      {
-        "text": "バカ"
-      },
-      {
-        "text": "」"
+        "ruby": "変わる",
+        "reading": "かわる"
       },
       {
         "text": "と"
       },
       {
-        "reading": "いう",
-        "ruby": "言う"
-      },
-      {
-        "text": "より"
-      },
-      {
-        "reading": "もんだい",
-        "ruby": "問題"
-      },
-      {
-        "text": "だ"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "reading": "おもう",
-        "ruby": "思う"
+        "ruby": "思う",
+        "reading": "おもう"
       },
       {
         "text": "？"
@@ -189099,638 +188675,386 @@
     ],
     "scenario": [
       {
-        "text": "SNS"
+        "text": "SNSで、"
       },
       {
-        "text": "で"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "はなし",
-        "ruby": "話"
+        "ruby": "説明",
+        "reading": "せつめい"
       },
       {
         "text": "を"
       },
       {
-        "reading": "りかい",
-        "ruby": "理解"
-      },
-      {
-        "text": "でき"
-      },
-      {
-        "text": "ない"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "text": "「"
-      },
-      {
-        "reading": "きょうかい",
-        "ruby": "境界"
-      },
-      {
-        "reading": "ちのう",
-        "ruby": "知能"
-      },
-      {
-        "text": "」"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "reading": "よん",
-        "ruby": "呼ん"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "reading": "わらう",
-        "ruby": "笑う"
-      },
-      {
-        "reading": "とうこう",
-        "ruby": "投稿"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "み",
-        "ruby": "見"
+        "ruby": "聞き返し",
+        "reading": "ききかえし"
       },
       {
         "text": "た"
       },
       {
-        "text": "。"
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
-        "reading": "はっしん",
-        "ruby": "発信"
+        "text": "に「"
       },
       {
-        "reading": "しゃ",
-        "ruby": "者"
+        "ruby": "境界",
+        "reading": "きょうかい"
       },
       {
-        "text": "は"
+        "ruby": "知能",
+        "reading": "ちのう"
       },
       {
-        "text": "ただ"
+        "text": "じゃん」と"
       },
       {
-        "text": "の"
+        "ruby": "返信",
+        "reading": "へんしん"
       },
       {
-        "reading": "わるぐち",
-        "ruby": "悪口"
+        "text": "がついた。"
       },
       {
-        "text": "だ"
+        "ruby": "笑う",
+        "reading": "わらう"
       },
       {
-        "text": "と"
+        "text": "コメントが"
       },
       {
-        "reading": "いう",
-        "ruby": "言う"
+        "ruby": "続き",
+        "reading": "つづき"
       },
       {
-        "text": "が"
+        "text": "、その"
       },
       {
-        "text": "、"
-      },
-      {
-        "text": "この"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
+        "ruby": "人",
+        "reading": "ひと"
       },
       {
         "text": "は"
       },
       {
-        "reading": "しえん",
-        "ruby": "支援"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "text": "つい"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "reading": "はなす",
-        "ruby": "話す"
-      },
-      {
-        "text": "とき"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "text": "も"
-      },
-      {
-        "reading": "つかわ",
-        "ruby": "使わ"
-      },
-      {
-        "text": "れる"
-      },
-      {
-        "text": "。"
-      }
-    ],
-    "detail.text": [
-      {
-        "reading": "いりょう",
-        "ruby": "医療"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "ふくし",
-        "ruby": "福祉"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "しんり",
-        "ruby": "心理"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "きょういく",
-        "ruby": "教育"
-      },
-      {
-        "text": "など"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "reading": "つかわ",
-        "ruby": "使わ"
-      },
-      {
-        "text": "れる"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "ネット"
-      },
-      {
-        "reading": "じょう",
-        "ruby": "上"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "reading": "たにん",
-        "ruby": "他人"
+        "ruby": "書き込み",
+        "reading": "かきこみ"
       },
       {
         "text": "を"
       },
       {
-        "reading": "ばか",
-        "ruby": "馬鹿"
+        "ruby": "消し",
+        "reading": "けし"
       },
       {
-        "text": "に"
+        "text": "た。あとであなたに「また"
       },
       {
-        "text": "する"
-      },
-      {
-        "text": "ため"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "ひょうげん",
-        "ruby": "表現"
-      },
-      {
-        "text": "として"
-      },
-      {
-        "reading": "つかわ",
-        "ruby": "使わ"
-      },
-      {
-        "text": "れる"
-      },
-      {
-        "text": "こと"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "text": "\n\n"
-      },
-      {
-        "reading": "せんもん",
-        "ruby": "専門"
-      },
-      {
-        "reading": "てき",
-        "ruby": "的"
-      },
-      {
-        "text": "な"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "わるぐち",
-        "ruby": "悪口"
-      },
-      {
-        "text": "として"
-      },
-      {
-        "reading": "ひろく",
-        "ruby": "広く"
-      },
-      {
-        "reading": "つかえ",
-        "ruby": "使え"
-      },
-      {
-        "text": "ば"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "その"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "reading": "じっさい",
-        "ruby": "実際"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "reading": "かんけい",
-        "ruby": "関係"
-      },
-      {
-        "text": "する"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "まで"
-      },
-      {
-        "text": "「"
-      },
-      {
-        "reading": "のうりょく",
-        "ruby": "能力"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "reading": "ひくい",
-        "ruby": "低い"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "」"
-      },
-      {
-        "text": "「"
-      },
-      {
-        "reading": "ばか",
-        "ruby": "馬鹿"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "text": "し"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "text": "よい"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "」"
-      },
-      {
-        "text": "という"
-      },
-      {
-        "reading": "いんしょう",
-        "ruby": "印象"
-      },
-      {
-        "text": "と"
-      },
-      {
-        "reading": "むすびつけ",
-        "ruby": "結び付け"
-      },
-      {
-        "text": "られる"
-      },
-      {
-        "reading": "かのう",
-        "ruby": "可能"
-      },
-      {
-        "reading": "せい",
-        "ruby": "性"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "text": "\n\n"
-      },
-      {
-        "reading": "いっぽう",
-        "ruby": "一方"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "ぶじょく",
-        "ruby": "侮辱"
-      },
-      {
-        "text": "として"
-      },
-      {
-        "reading": "つかわ",
-        "ruby": "使わ"
-      },
-      {
-        "text": "れ"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "text": "いる"
-      },
-      {
-        "reading": "じてん",
-        "ruby": "時点"
-      },
-      {
-        "text": "で"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "どの"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "reading": "つかっ",
-        "ruby": "使っ"
-      },
-      {
-        "text": "て"
-      },
-      {
-        "text": "も"
-      },
-      {
-        "reading": "ほんしつ",
-        "ruby": "本質"
-      },
-      {
-        "reading": "てき",
-        "ruby": "的"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "text": "は"
-      },
-      {
-        "reading": "おなじ",
-        "ruby": "同じ"
-      },
-      {
-        "text": "だ"
-      },
-      {
-        "text": "という"
-      },
-      {
-        "reading": "かんがえ",
-        "ruby": "考え"
-      },
-      {
-        "text": "も"
-      },
-      {
-        "text": "あり"
-      },
-      {
-        "text": "ます"
-      },
-      {
-        "text": "。"
-      },
-      {
-        "text": "\n\n"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "ほんらい",
-        "ruby": "本来"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "いみ",
-        "ruby": "意味"
-      },
-      {
-        "text": "や"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "text": "その"
-      },
-      {
-        "reading": "ことば",
-        "ruby": "言葉"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "reading": "かんけい",
-        "ruby": "関係"
-      },
-      {
-        "text": "する"
-      },
-      {
-        "reading": "ひと",
-        "ruby": "人"
-      },
-      {
-        "text": "へ"
-      },
-      {
-        "text": "の"
-      },
-      {
-        "reading": "えいきょう",
-        "ruby": "影響"
-      },
-      {
-        "text": "まで"
-      },
-      {
-        "text": "、"
-      },
-      {
-        "reading": "つかう",
-        "ruby": "使う"
-      },
-      {
-        "reading": "がわ",
-        "ruby": "側"
-      },
-      {
-        "text": "に"
-      },
-      {
-        "reading": "せきにん",
-        "ruby": "責任"
-      },
-      {
-        "text": "が"
-      },
-      {
-        "text": "ある"
-      },
-      {
-        "text": "の"
+        "ruby": "何",
+        "reading": "なに"
       },
       {
         "text": "か"
       },
       {
+        "ruby": "聞い",
+        "reading": "きい"
+      },
+      {
+        "text": "たら、"
+      },
+      {
+        "ruby": "同じ",
+        "reading": "おなじ"
+      },
+      {
+        "text": "ように"
+      },
+      {
+        "ruby": "笑わ",
+        "reading": "わらわ"
+      },
+      {
+        "text": "れそう」と"
+      },
+      {
+        "ruby": "話し",
+        "reading": "はなし"
+      },
+      {
+        "text": "た。「"
+      },
+      {
+        "ruby": "境界",
+        "reading": "きょうかい"
+      },
+      {
+        "ruby": "知能",
+        "reading": "ちのう"
+      },
+      {
+        "text": "」は、"
+      },
+      {
+        "ruby": "学習",
+        "reading": "がくしゅう"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "生活",
+        "reading": "せいかつ"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "支援",
+        "reading": "しえん"
+      },
+      {
+        "text": "について"
+      },
+      {
+        "ruby": "話す",
+        "reading": "はなす"
+      },
+      {
+        "text": "ときにも"
+      },
+      {
+        "ruby": "使わ",
+        "reading": "つかわ"
+      },
+      {
+        "text": "れる"
+      },
+      {
+        "ruby": "言葉",
+        "reading": "ことば"
+      },
+      {
+        "text": "だ。"
+      }
+    ],
+    "detail.text": [
+      {
+        "ruby": "医療",
+        "reading": "いりょう"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "福祉",
+        "reading": "ふくし"
+      },
+      {
+        "text": "、"
+      },
+      {
+        "ruby": "教育",
+        "reading": "きょういく"
+      },
+      {
+        "text": "などで"
+      },
+      {
+        "ruby": "支援",
+        "reading": "しえん"
+      },
+      {
+        "text": "について"
+      },
+      {
+        "ruby": "話す",
+        "reading": "はなす"
+      },
+      {
+        "text": "ときに"
+      },
+      {
+        "ruby": "使わ",
+        "reading": "つかわ"
+      },
+      {
+        "text": "れる"
+      },
+      {
+        "ruby": "言葉",
+        "reading": "ことば"
+      },
+      {
+        "text": "が、ネット"
+      },
+      {
+        "ruby": "上",
+        "reading": "じょう"
+      },
+      {
+        "text": "で"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "をからかうために"
+      },
+      {
+        "ruby": "使わ",
+        "reading": "つかわ"
+      },
+      {
+        "text": "れることがあります。\n\n"
+      },
+      {
+        "ruby": "同じ",
+        "reading": "おなじ"
+      },
+      {
+        "ruby": "言葉",
+        "reading": "ことば"
+      },
+      {
         "text": "を"
       },
       {
-        "reading": "かんがえ",
-        "ruby": "考え"
+        "ruby": "見聞き",
+        "reading": "みきき"
       },
       {
-        "text": "ます"
+        "text": "した"
       },
       {
-        "text": "。"
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "中",
+        "reading": "なか"
+      },
+      {
+        "text": "には、"
+      },
+      {
+        "ruby": "自分",
+        "reading": "じぶん"
+      },
+      {
+        "text": "も"
+      },
+      {
+        "ruby": "笑われる",
+        "reading": "わらわれる"
+      },
+      {
+        "text": "かもしれないと"
+      },
+      {
+        "ruby": "感じ",
+        "reading": "かんじ"
+      },
+      {
+        "text": "て、"
+      },
+      {
+        "ruby": "質問",
+        "reading": "しつもん"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "相談",
+        "reading": "そうだん"
+      },
+      {
+        "text": "をためらう"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "もいるかもしれません。"
+      },
+      {
+        "ruby": "発言",
+        "reading": "はつげん"
+      },
+      {
+        "text": "した"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "意図",
+        "reading": "いと"
+      },
+      {
+        "text": "と、"
+      },
+      {
+        "ruby": "言わ",
+        "reading": "いわ"
+      },
+      {
+        "text": "れた"
+      },
+      {
+        "ruby": "本人",
+        "reading": "ほんにん"
+      },
+      {
+        "text": "や"
+      },
+      {
+        "ruby": "周囲",
+        "reading": "しゅうい"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "に"
+      },
+      {
+        "ruby": "届く",
+        "reading": "とどく"
+      },
+      {
+        "ruby": "影響",
+        "reading": "えいきょう"
+      },
+      {
+        "text": "を"
+      },
+      {
+        "ruby": "考える",
+        "reading": "かんがえる"
+      },
+      {
+        "ruby": "問い",
+        "reading": "とい"
+      },
+      {
+        "text": "です。"
       }
     ]
   },
