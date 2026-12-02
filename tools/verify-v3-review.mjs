@@ -9,22 +9,14 @@ import { isDeepStrictEqual } from "node:util";
 export const REVIEW_BASE_COMMIT = "3eeff5a9618ba1503d2716c6fe89d47d30bd710d";
 export const ACTIVE_LEVELS = Object.freeze([2, 3, 4]);
 const helperFields = new Set(["summary", "hints", "detail", "terms"]);
-// labels は表示・絞り込み用のメタデータで、カード本文のレビュー対象ではない。
 const nonContentFields = new Set([...helperFields, "labels"]);
 const nonEmpty = value => typeof value === "string" && value.trim() !== "";
 const core = record => Object.fromEntries(Object.entries(record).filter(([key]) => !nonContentFields.has(key)));
 const withoutLabels = record => Object.fromEntries(Object.entries(record).filter(([key]) => key !== "labels"));
-export const fingerprintQuestion = record => createHash("sha256").update(JSON.stringify(withoutLabels(record))).digest("hex");
-const labelFreeRaw = raw => {
-    try {
-        const rows = JSON.parse(raw);
-        return JSON.stringify(Array.isArray(rows) ? rows.map(withoutLabels) : rows);
-    } catch {
-        return raw;
-    }
-};
+export const fingerprintQuestion = record => createHash("sha256")
+    .update(JSON.stringify(withoutLabels(record))).digest("hex");
 
-export function validateV3Review({ review, currentByLevel, baseByLevel, currentRaw, baseRaw }) {
+export function validateV3Review({ review, currentByLevel, baseByLevel, currentRaw }) {
     const errors = [];
     const add = (code, message, id) => errors.push({ code, message, ...(id ? { id } : {}) });
     if (!review || review.version !== 1 || review.baseCommit !== REVIEW_BASE_COMMIT || !isDeepStrictEqual(review.activeLevels, ACTIVE_LEVELS) || !Array.isArray(review.records)) {
@@ -38,6 +30,7 @@ export function validateV3Review({ review, currentByLevel, baseByLevel, currentR
 
     const current = new Map();
     const eligible = new Map();
+    const approvedCoreChanges = Array.isArray(review.approvedCoreChanges) ? review.approvedCoreChanges : [];
     let total = 0;
     for (const level of ACTIVE_LEVELS) {
         const before = baseByLevel[level];
@@ -47,11 +40,8 @@ export function validateV3Review({ review, currentByLevel, baseByLevel, currentR
             continue;
         }
         total += after.length;
-        if (after.length < before.length) add("changed_card_count", `Level ${level} card count changed.`);
-        if (level === 2 && (typeof currentRaw[level] !== "string" ||
-            typeof baseRaw[level] !== "string" ||
-            labelFreeRaw(currentRaw[level]) !== labelFreeRaw(baseRaw[level]))) {
-            add("changed_lower_level_file", `Level ${level} must remain unchanged except for labels.`);
+        if (after.length < before.length || (level === 2 && after.length !== before.length)) {
+            add("changed_card_count", `Level ${level} card count changed.`);
         }
         const originals = new Map(before.map(record => [record.id, record]));
         const beforeIds = before.map(record => record.id);
@@ -63,25 +53,29 @@ export function validateV3Review({ review, currentByLevel, baseByLevel, currentR
             if (current.has(record.id)) add("duplicate_card_id", "Card ID appears more than once.", record.id);
             current.set(record.id, record);
             const original = originals.get(record.id);
-            if (!original) {
-                // Newly added cards are allowed when appended and reviewed as eligible Level 3/4 cards.
-            } else {
+            if (original) {
                 const approvedChanges = new Map(
-                    (Array.isArray(review.approvedCoreChanges) ? review.approvedCoreChanges : [])
-                        .filter(change => change && change.id === record.id)
+                    approvedCoreChanges.filter(change => change?.id === record.id)
                         .map(change => [change.field, change])
                 );
-                const diffFields = Object.keys(core(record)).filter(field =>
-                    !isDeepStrictEqual(core(original)[field], core(record)[field]));
-                const disallowed = diffFields.filter(field => {
+                const reviewedFields = level === 2 ? withoutLabels : core;
+                const beforeContent = reviewedFields(original);
+                const afterContent = reviewedFields(record);
+                const fields = new Set([...Object.keys(beforeContent), ...Object.keys(afterContent)]);
+                const disallowed = [...fields].filter(field => {
+                    if (isDeepStrictEqual(beforeContent[field], afterContent[field])) return false;
+                    if (level === 2 && field !== "question") return true;
                     const change = approvedChanges.get(field);
-                    if (!change) return true;
-                    if (change.after !== record[field]) return true;
-                    if (change.before !== undefined && change.before !== original[field]) return true;
-                    return false;
+                    return change?.before !== (beforeContent[field] ?? null) ||
+                        change?.after !== (afterContent[field] ?? null);
                 });
                 if (disallowed.length > 0) {
-                    add("changed_core_content", "Only summary, hints, detail and terms may change; question, scenario and metadata must match the base.", record.id);
+                    const fieldNames = disallowed.join(", ");
+                    if (level === 2) {
+                        add("changed_lower_level_file", `Level 2 allows only approved question wording changes. Unexpected changes: ${fieldNames}.`, record.id);
+                    } else {
+                        add("changed_core_content", `Core content changes require matching approval. Unexpected changes: ${fieldNames}.`, record.id);
+                    }
                 }
             }
             if (level >= 3) eligible.set(record.id, record);
@@ -122,12 +116,12 @@ export function validateV3Review({ review, currentByLevel, baseByLevel, currentR
 
 export function verifyRepository(repositoryRoot) {
     const review = JSON.parse(fs.readFileSync(path.join(repositoryRoot, "資料/v3-content-review.json"), "utf8"));
-    const currentRaw = {}, baseRaw = {}, currentByLevel = {}, baseByLevel = {};
+    const currentRaw = {}, currentByLevel = {}, baseByLevel = {};
     for (const level of [1, 2, 3, 4]) {
-        baseRaw[level] = execFileSync("git", ["show", `${REVIEW_BASE_COMMIT}:level${level}.json`], {
+        const raw = execFileSync("git", ["show", `${REVIEW_BASE_COMMIT}:level${level}.json`], {
             cwd: repositoryRoot, encoding: "utf8", maxBuffer: 10 * 1024 * 1024
         });
-        baseByLevel[level] = JSON.parse(baseRaw[level]);
+        baseByLevel[level] = JSON.parse(raw);
     }
     for (const level of ACTIVE_LEVELS) {
         currentRaw[level] = fs.readFileSync(path.join(repositoryRoot, `データ/質問/level${level}.json`), "utf8");
@@ -141,7 +135,7 @@ export function verifyRepository(repositoryRoot) {
         activeLevels: [...ACTIVE_LEVELS],
         totalCards: Object.values(currentByLevel).reduce((sum, rows) => sum + rows.length, 0),
         reviewedCards: review.records?.length ?? 0,
-        findings: validateV3Review({ review, currentByLevel, baseByLevel, currentRaw, baseRaw })
+        findings: validateV3Review({ review, currentByLevel, baseByLevel, currentRaw })
     };
 }
 
