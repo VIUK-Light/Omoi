@@ -23,7 +23,22 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
 
     const NAME_MAX = 20;
     const VALID_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
+    const LOCAL_HOSTNAME = /^(?:localhost|127\.0\.0\.1|(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2})$/;
 
+    async function localWorkerTestMode() {
+        if (!LOCAL_HOSTNAME.test(window.location.hostname)) return false;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        try {
+            const response = await fetch("/api/health", { cache: "no-store", signal: controller.signal });
+            // テストモードではレスポンスが 503 でも、本文で設定を確認できる。
+            return (await response.json())?.testMode === true;
+        } catch (error) {
+            return false;
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
 
     const TURNSTILE_SITEKEY = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
         ? "1x00000000000000000000AA"
@@ -78,8 +93,12 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
 
     async function getTurnstileToken() {
         if (!TURNSTILE_SITEKEY) return null;
-        // ローカル開発では Turnstile をスキップする（本番のみ検証）
-        const loaded = await loadTurnstileScript();
+        if (await localWorkerTestMode()) return null;
+        let loadTimeout;
+        const loaded = await Promise.race([
+            loadTurnstileScript(),
+            new Promise(resolve => { loadTimeout = setTimeout(() => resolve(false), 8000); })
+        ]).finally(() => clearTimeout(loadTimeout));
         if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function") return null;
         if (!turnstileContainer) {
             turnstileContainer = document.createElement("div");

@@ -13,14 +13,16 @@ Cloudflare Workers + Durable Objects で動く。UI は `public/`、API と WebS
 ## ローカル開発
 
 ```sh
-npx wrangler dev
+npm run dev:live
 # http://localhost:8787/
 ```
+
+リポジトリのルートで実行します。開発用の `.dev.vars` がなければ作成し、Worker がテストモードで起動した場合は、ルーム作成と入室時の外部 Turnstile の読み込みを省略します。
 
 `wrangler dev` と `wrangler deploy` は本流の質問・ふりがなデータから `public/reading-assets/` を生成します。
 
 本流 Omoi からローカルのルームサーバーを使って確認するときは、
-`npx wrangler dev --port 8787` を起動してから Live Server(5501等)で開く。
+`npm run dev:live` を起動してから Live Server(5501等)で開く。
 localhost / 127.0.0.1 から開いた場合は自動的に http://127.0.0.1:8787 を使うため、
 localStorage の設定は不要。本番URLを使いたい場合は `omoiLiveOrigin` を上書きする。
 
