@@ -256,7 +256,7 @@ test('pickup waits for its data, then continues through the warning screen', asy
     const app = setupLevelSelect();
     assert.equal(app.pickupInput.disabled, true);
     await waitFor(() => app.pickupInput.disabled === false);
-    assert.match(app.pickupSummary.textContent, /2026年11月・30問/);
+    assert.match(app.pickupSummary.textContent, /2026年12月・30問/);
     assert.match(app.pickupSummary.textContent, /低10・中10・高10/);
 
     app.choose('pickup');
