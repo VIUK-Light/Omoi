@@ -13,7 +13,7 @@
   {
     "id": "support-001",
     "category": "school_and_youth",
-    "question": "友達が、学校で使用禁止の時間にスマホで遊んでいる。その場で注意する？別の方法を選ぶ？何で決める？",
+    "question": "自習中、スマホをしまう決まりなのに、隣の友達が動画を見ている。あなたなら、その場で声をかける？　休み時間まで待つ？",
     "level": 2,
     "sensitivity": 1,
     "topic": "support",
@@ -26,7 +26,7 @@
   {
     "id": "support-002",
     "category": "school_and_youth",
-    "question": "友達に嫌なあだ名で呼ばれ続けている。別の人に相談するのをためらうなら、何が気になる？",
+    "question": "同じグループの友達から、嫌なあだ名で呼ばれ続けている。相談したい人は、その友達とも仲がいい。あなたなら、相談するかを何で決める？",
     "level": 2,
     "sensitivity": 1,
     "topic": "support",
@@ -39,7 +39,7 @@
   {
     "id": "support-003",
     "category": "school_and_youth",
-    "question": "友達に貸した物が返ってこない。二人で話し合うのと、先生などに間に入ってもらうのは、どう使い分ける？",
+    "question": "来週の小テストで使うノートを友達に貸した。二度頼んでも、まだ返ってこない。あなたなら、もう一度本人に話す？ 先生に間に入ってもらう？",
     "level": 2,
     "sensitivity": 1,
     "topic": "support",
@@ -52,7 +52,7 @@
   {
     "id": "support-004",
     "category": "school_and_youth",
-    "question": "友達からの注意をありがたいと思うのは、どんなとき？ 負担に感じるのはどんなとき？",
+    "question": "班の発表練習で、友達から「少し早口で聞き取れない」と言われた。みんなの前で言われるのと、後で二人のときに聞くのとでは、受け止め方はどう違う？",
     "level": 2,
     "sensitivity": 1,
     "topic": "support",
@@ -65,7 +65,7 @@
   {
     "id": "support-005",
     "category": "school_and_youth",
-    "question": "友達との約束を忘れて相手を待たせてしまった。自分で気づいていなくても、友達に指摘してほしい？",
+    "question": "待ち合わせの日を勘違いして、友達を待たせたことに気づいていない。友達がそのことを話すか迷っていたら、あなたなら伝えてほしい？",
     "level": 2,
     "sensitivity": 1,
     "topic": "support",
@@ -91,7 +91,7 @@
   {
     "id": "bullying-001",
     "category": "school_and_youth",
-    "question": "いじりといじめの違いは？",
+    "question": "宿題を忘れたとき、ある同級生だけが毎回「またか」と笑われる。ほかの人が忘れた日は話題にのぼらない。あなたなら、いじりといじめの境目を何で判断する？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -104,7 +104,7 @@
   {
     "id": "bullying-002",
     "category": "school_and_youth",
-    "question": "冗談でも言ってはいけないことはある？",
+    "question": "発表を前に緊張している友達に、「また言い間違えそうだね」と冗談を言って場を和ませようと思った。言わない方がいい冗談かどうか、あなたなら何で判断する？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -117,7 +117,7 @@
   {
     "id": "bullying-003",
     "category": "school_and_youth",
-    "question": "友達を傷つける言葉を言った人が「ノリだった」と説明したら、その説明をどこまで受け入れられる？",
+    "question": "班の発表で読み間違えた友達をまねして笑った人がいた。友達がやめてと頼むと、相手は「ノリだった」と答えた。その説明をどこまで受け入れられる？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -156,7 +156,7 @@
   {
     "id": "bullying-006",
     "category": "school_and_youth",
-    "question": "友達同士なら多少きついことを言ってもいいと思う？",
+    "question": "二人きりなら遠慮なく話せる友達が、みんなの前で「いつも空気読めないよね」と言った。友達同士の言い方として、あなたはどう受け取る？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -169,7 +169,7 @@
   {
     "id": "boundaries-001",
     "category": "relationships_and_communication",
-    "question": "下ネタは話しても平気？苦手？",
+    "question": "友達が下ネタで盛り上がっている。聞いているだけのときと、「あなたも話してよ」と言われたときでは、平気かどうかは変わる？",
     "level": 2,
     "sensitivity": 2,
     "topic": "boundaries",
@@ -191,7 +191,7 @@
   {
     "id": "boundaries-003",
     "category": "relationships_and_communication",
-    "question": "性に関する話題を友達と話すことに、抵抗はある？",
+    "question": "休み時間に、友達から「性のこと、少し話してもいい？」と聞かれた。あなたなら、その場で話すかどうかを何で決める？",
     "level": 2,
     "sensitivity": 2,
     "topic": "boundaries",
@@ -202,7 +202,7 @@
   {
     "id": "boundaries-004",
     "category": "relationships_and_communication",
-    "question": "恋人でも聞かれたくないことはある？",
+    "question": "恋人に「家族とけんかした理由、聞いてもいい？」と聞かれた。時間がたてば話せそう？　今後も聞かないでほしいなら、恋人にどう伝える？",
     "level": 2,
     "sensitivity": 2,
     "topic": "boundaries",
@@ -213,7 +213,7 @@
   {
     "id": "boundaries-006",
     "category": "relationships_and_communication",
-    "question": "冗談でも苦手な話題はある？",
+    "question": "友達同士が冗談で盛り上がっているとき、聞いているだけでも話題を変えてほしいと思うことはある？ あるとしたら、どんな話？",
     "level": 2,
     "sensitivity": 2,
     "topic": "boundaries",
@@ -224,7 +224,7 @@
   {
     "id": "friendship-016",
     "category": "relationships_and_communication",
-    "question": "いじりと悪口の違いは何だと思う？",
+    "question": "友達が本人に「また忘れ物？」と笑って言った。本人が帰ったあとにも、同じ話をして笑っていた。あなたは、いじりと悪口を何で見分ける？",
     "level": 2,
     "sensitivity": 2,
     "topic": "friendship",
@@ -246,7 +246,7 @@
   {
     "id": "support-008",
     "category": "school_and_youth",
-    "question": "友達がほかの人の持ち物を隠している。先生へ伝えることを「チクる」と責められたら、助けを求めることとの違いをどう説明する？",
+    "question": "友達が、同級生が次の授業で使う筆箱を隠した。「あとで返す」と言うけれど、同級生はもう探している。あなたならどうする？　先生に知らせて「チクった」と責められたら、知らせた理由をどう話す？",
     "level": 2,
     "sensitivity": 2,
     "topic": "support",
@@ -259,7 +259,7 @@
   {
     "id": "support-011",
     "category": "school_and_youth",
-    "question": "あまり話したことのない同級生が、グループから無視されている。自分に直接の被害がなくても、先生などに相談する？",
+    "question": "班で、あまり話したことのない同級生が発言するたび、誰も返事をしない。ほかの人の発言には返事がある。自分は無視されていなくても、授業のあとに先生に相談する？",
     "level": 2,
     "sensitivity": 2,
     "topic": "support",
@@ -272,7 +272,7 @@
   {
     "id": "support-012",
     "category": "school_and_youth",
-    "question": "誰かが悪口を言われていたら止める？",
+    "question": "休み時間、同じ班の人たちが、近くにいる同級生に聞こえそうな声でその子の悪口を言っている。あなたなら、その場で話を止める？",
     "level": 2,
     "sensitivity": 2,
     "topic": "support",
@@ -285,7 +285,7 @@
   {
     "id": "support-015",
     "category": "school_and_youth",
-    "question": "授業中にスマホで遊んだ人より、それを先生に伝えた人が仲間から責められた。この責め方をどう思う？",
+    "question": "授業中に、ある同級生がスマホで遊んでいた。何人かの友達は、その人には何も言わず、先生に伝えた同級生だけを「わざわざ先生に言うなんて」と責めた。この責め方を、あなたはどう思う？",
     "level": 2,
     "sensitivity": 2,
     "topic": "support",
@@ -311,7 +311,7 @@
   {
     "id": "bullying-007",
     "category": "school_and_youth",
-    "question": "友達が誰かの悪口を言い始めたら、あなたはその場でどうする？",
+    "question": "放課後、仲のいい友達が、休んでいる同級生を「あの人がいない方がやりやすい」と言い出した。少し気まずくなりそうなとき、あなたなら何て返す？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -324,7 +324,7 @@
   {
     "id": "bullying-008",
     "category": "school_and_youth",
-    "question": "友達が誰かを仲間外れにしていたらどうする？",
+    "question": "昼休み、友達はいつも一緒に過ごす一人だけを誘わずに集まっていた。あなたなら、誰にどう関わる？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -337,7 +337,7 @@
   {
     "id": "bullying-009",
     "category": "school_and_youth",
-    "question": "誰かがからかわれて笑っているけれど、嫌そうに見えるとき、どう声をかける？",
+    "question": "みんながある子の話し方をまねして笑った。本人も笑っていたけれど、そのあと話さなくなった。あなたなら、あとでどんな声をかける？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -350,7 +350,7 @@
   {
     "id": "bullying-011",
     "category": "school_and_youth",
-    "question": "グループで一人だけ無視されていたら声をかける？",
+    "question": "班の話し合いで、一人が何度か発言しても誰も返事をせず、別の話が続いている。あなたなら、その場でその同級生に声をかける？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -363,7 +363,7 @@
   {
     "id": "bullying-012",
     "category": "school_and_youth",
-    "question": "友達がSNSで誰かをバカにしていたら注意する？",
+    "question": "友達がSNSに、同級生の発表の言い間違いを面白がる投稿をした。何人も「いいね」を押している。あなたなら、その友達に何か言う？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -376,7 +376,7 @@
   {
     "id": "bullying-015",
     "category": "school_and_youth",
-    "question": "友達が誰かをからかい、相手が嫌そうに見えたら、「やめよう」と言える？言いにくいとしたら、何が気になる？",
+    "question": "仲のいい友達が、昨日あなたも笑った冗談を、また同じ人に言った。今日は言われた人がうつむいた。「やめよう」と言うかどうか、あなたなら何で決める？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -389,7 +389,7 @@
   {
     "id": "bullying-016",
     "category": "school_and_youth",
-    "question": "友達が誰かを傷つけているとき、友達としてどこまで関わるべきだと思う？",
+    "question": "友達の冗談が嫌だったと言う同級生から、話を聞いてほしいと頼まれた。あなたなら、話を聞くところまでにする？　冗談を言った友達にも声をかける？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -415,7 +415,7 @@
   {
     "id": "jealousy-013",
     "category": "relationships_and_communication",
-    "question": "交際中、異性の友達との距離感について、恋人とどんなルールを決めたい？ ルールを設けないという選び方もありだと思う？",
+    "question": "異性の友達と二人で出かけることがあると伝えたら、恋人から「二人で会う日は、先に教えて」と頼まれた。あなたなら、先に知らせる約束をする？　ルールを決めずに付き合うなら、恋人にどう伝える？",
     "level": 2,
     "sensitivity": 1,
     "topic": "jealousy",
@@ -439,7 +439,7 @@
   {
     "id": "jealousy-015",
     "category": "relationships_and_communication",
-    "question": "過去の恋愛話はどこまで話していい？",
+    "question": "友達から、みんなの前で以前付き合っていた人との話を聞かれた。自分の思い出だけど、相手の事情も含まれる。あなたなら、話す範囲をどう決める？",
     "level": 2,
     "sensitivity": 1,
     "topic": "jealousy",
@@ -463,7 +463,7 @@
   {
     "id": "jealousy-017",
     "category": "relationships_and_communication",
-    "question": "恋人に隠し事をするのは、どこまでなら許される？",
+    "question": "欲しかったゲームを買った。生活費は別々に管理しているけど、恋人は前に「ゲームにお金を使いすぎ」と言っていた。あなたなら、買ったことを話さずにいる？",
     "level": 2,
     "sensitivity": 1,
     "topic": "jealousy",
@@ -475,7 +475,7 @@
   {
     "id": "jealousy-018",
     "category": "relationships_and_communication",
-    "question": "恋人が異性の友達と仲良くしていたらどう思う？",
+    "question": "恋人が異性の友達から来たメッセージを見て笑い、「この人と話すといつも盛り上がる」と言った。あなたは、その言葉をどう受け止める？",
     "level": 2,
     "sensitivity": 1,
     "topic": "jealousy",
@@ -509,7 +509,7 @@
   {
     "id": "ethics-004",
     "category": "ethics_and_decision_making",
-    "question": "友達が満足している発表資料に分かりにくい点がある。自信をなくすかもしれなくても、頼まれていなくても伝える？",
+    "question": "明日発表する友達が「やっと発表に自信が持てた」と話した。あなたは、資料の説明の順番を変えると分かりやすくなりそうだと思った。言うと友達の自信が揺らぐかもしれなくても、聞かれていない意見を伝える？",
     "level": 2,
     "sensitivity": 1,
     "topic": "ethics",
@@ -531,7 +531,7 @@
   {
     "id": "ethics-006",
     "category": "ethics_and_decision_making",
-    "question": "同じ結果を出した二人がいる。得意で短時間でできた人と、苦手でも練習してできるようになった人。評価するならどちらを高く見る？",
+    "question": "体育の水泳テストで二人が同じタイムを出した。一人は前から得意で、もう一人は苦手だったが練習して追いついた。成績には、そこまでの練習も反映した方がいいと思う？",
     "level": 2,
     "sensitivity": 1,
     "topic": "ethics",
@@ -542,7 +542,7 @@
   {
     "id": "ethics-007",
     "category": "ethics_and_decision_making",
-    "question": "冗談で言ったことに友達が傷ついていたと後から分かった。悪気がなくても、どこまで謝り、行動を変えるべき？",
+    "question": "友達に冗談でつけたあだ名を、周りも使い始めた。友達から「ずっと嫌だった」と聞いた。そのあと何をするところまでが自分の責任だと思う？",
     "level": 2,
     "sensitivity": 1,
     "topic": "ethics",
@@ -554,7 +554,7 @@
     "id": "bridge-001",
     "category": "relationships_and_communication",
     "topic": "group_decision_making",
-    "question": "友達4人で遊ぶ日を決めている。今月は3人しか集まれないけど、来月なら4人とも会えそう。あなたなら、いつ集まることにする？",
+    "question": "友達4人で出かける予定を一つ決める。3人が楽しみにしている催しは今月で終わる。でも、4人そろうのは来月だ。あなたなら、今月3人でその催しに行く？　来月、4人で別の予定を立てる？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -565,7 +565,7 @@
     "id": "bridge-002",
     "category": "relationships_and_communication",
     "topic": "reply_expectations",
-    "question": "返事が遅い友達に、心配していることを伝えるのと催促することの境界はどこだと思う？",
+    "question": "少し元気のなかった友達に、明日会えるか聞いた。半日返事がなく、待ち合わせも決まっていない。あなたなら、もう一度連絡する？　連絡するなら何て書く？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -587,7 +587,7 @@
     "id": "bridge-004",
     "category": "relationships_and_communication",
     "topic": "value_differences",
-    "question": "あなたは遊ぶ予定を先に決めたいが、友達は当日の気分で変えたいと言う。考えが違っても、どこまで分かり合おうとする？",
+    "question": "休日に友達と出かける。あなたは混む店の席を予約したいが、友達は当日歩いて店を見つけたいと言う。あなたなら、相手の希望をどこまで取り入れて予定を決める？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -598,7 +598,7 @@
     "id": "bridge-005",
     "category": "technology_media_and_privacy",
     "topic": "sharing_screenshots",
-    "question": "友達との個人的なやり取りを、相談のために別の人へスクリーンショットで見せるのはあり？",
+    "question": "あなたが誘いを断ると、友達からそっけない返事が来た。どう返すかを別の友達に相談したい。名前を隠したスクリーンショットなら見せる？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
@@ -610,7 +610,7 @@
     "id": "bridge-006",
     "category": "relationships_and_communication",
     "topic": "borrowing_and_returning",
-    "question": "友達に貸した物をなかなか返してもらえない。関係を悪くせず返してほしいと伝えるには、どうする？",
+    "question": "貸したゲームを週末に使いたい。友達は「今度持ってくる」と言ったまま、まだ返してくれない。また頼むと気まずくなりそうなとき、次に会ったらどう伝える？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -621,7 +621,7 @@
     "id": "bridge-007",
     "category": "relationships_and_communication",
     "topic": "helping_limits",
-    "question": "友達の相談を聞きたいけれど自分にも余裕がないとき、手伝える範囲をどう伝える？",
+    "question": "明日の試験勉強をしているとき、友達から「今から電話で相談していい？」と連絡が来た。話を聞きたいけど、今日は時間を取りにくい。あなたなら、手伝える範囲をどう伝える？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
@@ -632,7 +632,7 @@
     "id": "bridge-008",
     "category": "relationships_and_communication",
     "topic": "declining_requests",
-    "question": "頼み事を断ったあとに相手が残念そうだったら、断った自分が悪いと思う？",
+    "question": "翌朝に予定があるので、友達から頼まれた夜の発表練習を断った。友達は「ほかに頼める人がいないんだよね」と困った顔をした。あなたなら、断ったことをどう受け止める？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -665,7 +665,7 @@
     "id": "bridge-011",
     "category": "school_and_youth",
     "topic": "group_work_fairness",
-    "question": "グループ作業で、仕事が一人に偏っていると気づいたら、その場で分担を見直そうと提案する？終わった後に話す？",
+    "question": "発表は明日。下書きを進めているのは一人だけで、ほかの人はその人に任せている。あなたなら、分担の話をいつ切り出す？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -679,7 +679,7 @@
     "id": "bridge-012",
     "category": "relationships_and_communication",
     "topic": "correcting_in_public",
-    "question": "友達がみんなの前で好きな漫画を紹介していて、主人公の名前を言い間違えた。あなたなら、その場で訂正する？",
+    "question": "友達がみんなの前で好きな漫画を紹介していて、主人公の名前を言い間違えた。あなたなら、その場で訂正する？　紹介が終わってから本人に伝える？　何を考えて選ぶ？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -702,7 +702,7 @@
     "id": "bridge-014",
     "category": "relationships_and_communication",
     "topic": "starting_an_apology",
-    "question": "けんかでどちらにも言い分があるとき、先に謝る人だけが損をすると思う？",
+    "question": "お互いに係の仕事を相手がやると思い込み、友達とけんかした。先に謝ると、自分だけが悪かったと思われそう。あなたなら先に謝る？　謝るなら、何をどう伝える？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -713,7 +713,7 @@
     "id": "bridge-015",
     "category": "technology_media_and_privacy",
     "topic": "rumor_sharing",
-    "question": "本当か分からない話を『聞いただけだけど』と広めることに責任はあると思う？",
+    "question": "ある人が、本人に確かめずに「聞いただけだけど、あの子、部活をやめるらしい」と友達に送った。話は本人にも届いた。送った人にはどんな責任があると思う？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
@@ -726,7 +726,7 @@
     "id": "bridge-016",
     "category": "relationships_and_communication",
     "topic": "chronic_lateness",
-    "question": "いつも遅れてくる友達を待つことと、時間を守ってほしいと伝えることは両立できる？",
+    "question": "映画に行くたび、遅れてくる友達を入口で待っている。上映に間に合わなかったこともある。次の待ち合わせを決めるとき、あなたならどんな約束を提案する？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -737,7 +737,7 @@
     "id": "bridge-017",
     "category": "school_and_youth",
     "topic": "credit_for_group_work",
-    "question": "グループの成果を先生が一人ずつ評価するとき、役割の違いをどこまで説明するべきだと思う？",
+    "question": "班の発表で、あなたは資料を集め、友達が話した。先生は発表を見て一人ずつ成績をつけるという。あなたなら、成績がつく前に役割の違いをどこまで先生に伝える？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -751,7 +751,7 @@
     "id": "bridge-018",
     "category": "school_and_youth",
     "topic": "welcoming_newcomers",
-    "question": "部活の休み時間、みんなで話していたら、新しく入った人が一人で座っていた。誰が声をかけると、その人も話に入りやすいと思う？",
+    "question": "部活の休み時間、みんなで話していたら、新しく入った人が一人で座っていた。すでに部にいる人のうち、最初に声をかけるのは誰の役目だと思う？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -777,7 +777,7 @@
     "id": "bridge-020",
     "category": "technology_media_and_privacy",
     "topic": "account_privacy",
-    "question": "親しい友達でも、スマホやアカウントを見せたくないと思うことは信頼不足だと思う？",
+    "question": "親友にスマホの写真フォルダを見せてと言われた。見せたくないと言うと「信じてないの？」と返された。その返事をあなたはどう受け止める？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
@@ -789,7 +789,7 @@
     "id": "bridge-021",
     "category": "relationships_and_communication",
     "topic": "personal_boundaries",
-    "question": "友達に「そのあだ名、やめて」と言ったのに、次の日もみんなの前で呼ばれた。友達は「冗談じゃん」と言う。次に遊びに誘われたら、あなたならどうする？",
+    "question": "友達に「そのあだ名、やめて」と伝えても、友達は「冗談じゃん」と言って、みんなの前で何度もそのあだ名で呼ぶ。次に遊びに誘われたら、これからも今までどおり付き合う？　しばらく距離を置くかは、何を基準に決める？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
@@ -838,7 +838,7 @@
     "id": "bridge-025",
     "category": "relationships_and_communication",
     "topic": "gift_expectations",
-    "question": "贈り物をもらったら、同じくらいのお返しをするのが礼儀だと思う？",
+    "question": "友達から値段の高そうな誕生日プレゼントをもらった。次はその友達の誕生日だけど、同じくらいの品は予算を超える。あなたなら、どんなお返しを選ぶ？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -849,7 +849,7 @@
     "id": "bridge-026",
     "category": "relationships_and_communication",
     "topic": "gossip_exclusion",
-    "question": "悪口のグループに誘われたとき、参加しないことをどう伝えたらいいと思う？",
+    "question": "仲のいい友達に、同級生の悪口が続いているグループチャットへ誘われた。誘った友達とは明日も顔を合わせる。参加したくないとき、あなたなら何て返す？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
@@ -861,7 +861,7 @@
     "id": "bridge-027",
     "category": "relationships_and_communication",
     "topic": "inclusive_language",
-    "question": "『みんなそう思っている』と言われたとき、本当にそうか確かめるのは空気を読めないことだと思う？",
+    "question": "行事の出し物を決める前に、友達から「みんな動画がいいって」と聞いた。まだ意見を言っていない人もいる。聞き直すと空気を読めないと思われそうでも、「みんなって、誰に聞いたの？」と確かめる？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -872,7 +872,7 @@
     "id": "bridge-028",
     "category": "school_and_youth",
     "topic": "informal_leadership",
-    "question": "グループで一番声が大きい人が決める流れになったら、ほかの人が意見を言えるように何ができる？",
+    "question": "班の話し合いで、案を出すたびに「反対はないよね」と先へ進める人がいる。まだ意見を言っていない人もいる。あなたなら、みんなが話せるように何て言う？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -895,7 +895,7 @@
     "id": "bridge-030",
     "category": "school_and_youth",
     "topic": "speaking_up_in_meetings",
-    "question": "話し合いで意見がまとまりそうなとき、納得できないことがあれば最後に伝える？",
+    "question": "班の発表内容が決まりそうだが、自分は別の案の方がいいと思う。今から見直すと、みんなが用意した下書きも直すことになる。あなたなら、決まる前に異論を伝える？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
@@ -907,7 +907,7 @@
     "id": "bridge-031",
     "category": "relationships_and_communication",
     "topic": "unintended_harm",
-    "question": "自分の言葉で誰かが傷ついたと知ったら、意図がなかったことを最初に説明する？",
+    "question": "友達の発表に「楽そうでいいね」と言ったら、あとで「準備の苦労を軽く見られた気がした」と言われた。あなたに傷つけるつもりはなかった。まずそのことを説明する？　友達がそう感じたことに、どう応える？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
@@ -940,7 +940,7 @@
     "id": "bridge-034",
     "category": "ethics_and_decision_making",
     "topic": "queue_fairness",
-    "question": "急いでいる人が列の前に入りたいと言ったら、事情を聞いて譲るのは公平だと思う？",
+    "question": "売店の列で「電車が来るから前に入れて」と頼まれた。自分の後ろにも人が並んでいる。あなたなら、前に入れていいかを何で決める？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
