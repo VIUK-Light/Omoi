@@ -6,6 +6,10 @@
   "name": "omoi-live",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "node build-reading-assets.mjs",
+    "watch_dir": ["./src", "../データ/質問", "../スクリプト/vendor/budoux"]
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

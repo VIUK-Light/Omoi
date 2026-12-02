@@ -9,35 +9,26 @@
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/theme.css">
 </head>
-<body>
+<body class="live-ui">
     <main class="app">
-        <p class="app-title">Omoi Live</p>
+        <header class="app-header"><p class="app-title">Omoi Live</p></header>
 
-        <div class="card">
-            <p class="muted">
-                対話モードは、Omoiの問いについて各自のスマホで意見を書き、
-                全員の意見を同時に見るためのページです。
-            </p>
-            <p class="muted">
-                ルームの作成は Omoi の「すべてから選ぶ」「自分で選ぶ」から
-                対話モードにチェックを入れて始めます。ここから入れるのは、
-                ホストが配ったコードを持っているときです。
-            </p>
-        </div>
-
-        <div class="card">
+        <form class="card" id="roomCodeForm">
+            <h1 class="page-title">ルームに入る</h1>
             <label class="field-label" for="joinCode">ルームコード（6文字）</label>
             <input type="text" id="joinCode" maxlength="6" autocapitalize="characters"
-                   autocomplete="off" spellcheck="false" placeholder="ABC234" inputmode="latin">
+                   autocomplete="off" spellcheck="false" placeholder="ABC234" aria-describedby="joinError">
+            <p class="status-line" id="joinError" role="alert" hidden></p>
             <div class="actions-row">
-                <button type="button" class="primary" id="joinButton">ルームに入る</button>
+                <button type="submit" class="primary" id="joinButton">ニックネーム入力へ</button>
             </div>
-            <p class="tiny" id="joinError" role="alert" hidden></p>
-        </div>
+        </form>
+
+        <p class="muted entry-help">ルームを作るには、Omoi の「すべてから選ぶ」か「自分で選ぶ」で対話モードをオンにしてください。</p>
 
         <p class="note">
             書いた意見は、全員に表示するためだけにサーバー上で一時的に保持され、ルームの終了時と3時間無操作後に削除されます。参加者の画面やスクリーンショットに残る場合があります。
-            また、ルームには重い内容の問いが含まれる場合があります。書きたくないときは空欄のまま待っても、次へ進めます。
+            重い内容の問いもあります。意見を書かずに参加することもできます。
         </p>
 
         <a class="back-link" href="https://omoi.viuk-light.org/">← Omoi のトップページへ</a>

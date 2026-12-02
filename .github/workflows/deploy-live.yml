@@ -8,6 +8,9 @@ on:
       - 'omoi-live/**'
       - 'スタイル/theme.css'
       - 'スクリプト/theme.js'
+      - 'スクリプト/vendor/budoux/**'
+      - 'データ/質問/level[234].json'
+      - 'データ/質問/level[234]-furigana.json'
       - '.github/workflows/deploy-live.yml'
   workflow_dispatch:
 
