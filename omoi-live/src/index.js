@@ -318,6 +318,10 @@ export default {
             if (!turnstile.ok) {
                 return json({ error: "turnstile verification failed", reason: turnstile.reason }, 403);
             }
+            const mode = body?.mode ?? "standard";
+            if (mode !== "standard" && mode !== "classroom") {
+                return json({ error: "invalid room mode" }, 400);
+            }
             let questions;
             try {
                 questions = normalizeQuestions(body);
@@ -331,15 +335,16 @@ export default {
                 const stub = env.ROOM.get(id);
                 const setup = await stub.fetch("https://room/setup", {
                     method: "POST",
-                    body: JSON.stringify({ questions, hostKey })
+                    body: JSON.stringify({ questions, hostKey, mode })
                 });
                 if (setup.status === 409) continue; // コード重複。付け直す
                 if (!setup.ok) return json({ error: "room setup failed" }, 500);
                 return json({
                     code,
                     hostKey,
-                    hostUrl: `/host/${code}?k=${encodeURIComponent(hostKey)}`,
-                    joinUrl: `/r/${code}`
+                    hostUrl: `/host/${code}${mode === "classroom" ? "#" : "?"}k=${encodeURIComponent(hostKey)}`,
+                    joinUrl: `/r/${code}`,
+                    ...(mode === "classroom" ? { mode } : {})
                 });
             }
             return json({ error: "could not allocate room code" }, 500);

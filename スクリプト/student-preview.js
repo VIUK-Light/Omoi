@@ -9,6 +9,8 @@
     const previewTotal = document.getElementById("previewTotal");
     const previewBreakdown = document.getElementById("previewBreakdown");
     const startButton = document.getElementById("startButton");
+    const classroomLive = document.getElementById("classroomLive");
+    const classroomLiveStart = document.getElementById("classroomLiveStart");
     const shareButton = document.getElementById("shareButton");
     const printButton = document.getElementById("printButton");
     const previewShareStatus = document.getElementById("previewShareStatus");
@@ -64,6 +66,7 @@
     const countParam = parseCountParameter(params.get("count"));
     const heavy = params.get("heavy") === "1" || params.get("heavy") === "true";
     const classroom = params.get("classroom") === "1" || params.get("classroom") === "true";
+    const canStartClassroomLive = classroom && role === "teacher";
     const selectionIds = parseIdList(params.get("ids"));
     const selectionIndices = !selectionIds.length && params.has("sel") && window.OmoiShare
         ? window.OmoiShare.decodeSharePayload(params.get("sel") ?? "")
@@ -267,6 +270,9 @@
                 : "問いがありません。設定に戻って選び直してください。";
         }
         if (startButton) startButton.disabled = count === 0;
+        if (classroomLiveStart) {
+            classroomLiveStart.disabled = !canStartClassroomLive || count === 0 || classroomLiveStart.dataset.liveBusy === "1";
+        }
         if (shareButton) shareButton.disabled = count === 0;
         if (printButton) printButton.disabled = count === 0;
     }
@@ -323,6 +329,23 @@
         startButton.addEventListener("click", () => {
             if (startButton.disabled || deck.length === 0) return;
             window.location.href = buildQuestionUrl();
+        });
+    }
+
+    if (canStartClassroomLive && classroomLive && classroomLiveStart) {
+        classroomLive.hidden = false;
+        classroomLiveStart.addEventListener("click", async () => {
+            if (classroomLiveStart.disabled || deck.length === 0) return;
+            const ids = deck.map(question => question.id);
+            const cards = window.OmoiLive.cardsForIds(ids).then(loadedCards => {
+                if (loadedCards.length !== ids.length) throw new Error("選んだ問いをすべて読み込めませんでした。");
+                return loadedCards;
+            });
+            await window.OmoiLive.startLiveMode(classroomLiveStart, cards, undefined, {
+                mode: "classroom",
+                shuffle: false
+            });
+            renderAction();
         });
     }
 
