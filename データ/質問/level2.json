@@ -554,12 +554,13 @@
     "id": "bridge-001",
     "category": "relationships_and_communication",
     "topic": "group_decision_making",
-    "question": "みんなで予定を決めるとき、一人だけ希望が通らなかったら、ほかの人はどこまで合わせるべき？",
+    "question": "友達4人で遊ぶ日を決めている。今月は3人しか集まれないけど、来月なら4人とも会えそう。あなたなら、いつ集まることにする？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
       "friendship"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-002",
@@ -643,12 +644,13 @@
     "id": "bridge-009",
     "category": "relationships_and_communication",
     "topic": "conflicting_confidences",
-    "question": "仲たがいした二人から、それぞれ「相手に悪口を言われた。誰にも言わないで」と相談された。どちらの味方にもならずに話を聞ける？",
+    "question": "けんかした友達二人から、別々に「悪口を言われた。誰にも言わないで」と相談された。一人に「私の味方だよね？」と聞かれたら、何て答える？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
       "friendship"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-010",
@@ -679,12 +681,13 @@
     "id": "bridge-012",
     "category": "relationships_and_communication",
     "topic": "correcting_in_public",
-    "question": "友達がみんなの前で、好きな作品の登場人物の名前を言い間違えた。その場で訂正する？後で本人に伝える？どう使い分ける？",
+    "question": "友達がみんなの前で好きな漫画を紹介していて、主人公の名前を言い間違えた。あなたなら、その場で訂正する？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
       "friendship"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-013",
@@ -751,27 +754,29 @@
     "id": "bridge-018",
     "category": "school_and_youth",
     "topic": "welcoming_newcomers",
-    "question": "新しく入った人がグループになじめていないとき、最初に声をかけるのは誰の役目だと思う？",
+    "question": "部活の休み時間、みんなで話していたら、新しく入った人が一人で座っていた。誰が声をかけると、その人も話に入りやすいと思う？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
       "student",
       "school",
       "friendship"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-019",
     "category": "technology_media_and_privacy",
     "topic": "photo_consent",
-    "question": "集合写真をSNSに載せる前に、写っている人全員へ確認するのはどこまで必要だと思う？",
+    "question": "集合写真をSNSで友達だけに公開したい。写っている全員に聞いたけど、一人だけ返事がない。あなたなら、その人の返事を待つ？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
       "sexuality",
       "technology",
       "privacy"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-020",
@@ -789,12 +794,13 @@
     "id": "bridge-021",
     "category": "relationships_and_communication",
     "topic": "personal_boundaries",
-    "question": "「そのあだ名で呼ばないで」と伝えても、友達が冗談だと言って呼び続ける。どんな場合に距離を置く？",
+    "question": "友達に「そのあだ名、やめて」と言ったのに、次の日もみんなの前で呼ばれた。友達は「冗談じゃん」と言う。次に遊びに誘われたら、あなたならどうする？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
       "friendship"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-022",
@@ -812,27 +818,29 @@
     "id": "bridge-023",
     "category": "society_public_policy_and_environment",
     "topic": "everyday_environmental_choices",
-    "question": "ごみを減らすため、買い物では毎回マイバッグを持つよう友達に求めてよいと思う？少し手間が増えても？",
+    "question": "買い物の帰りに、友達が「マイバッグは荷物になるから持ち歩かない」と言った。ごみを減らしたいあなたは、次から持ってきてと頼む？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
       "health",
       "politics",
       "environment"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-024",
     "category": "work_and_economy",
     "topic": "lending_money_to_friends",
-    "question": "友達がお金を貸してほしいと困っていたら、返ってこないかもしれなくても貸す？",
+    "question": "友達に「通学の交通費が足りない。3千円貸して」と頼まれた。いつ返せるか聞くと、「まだ分からない」と言う。あなたなら貸す？",
     "level": 2,
     "sensitivity": 2,
     "labels": [
       "friendship",
       "work",
       "money"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-025",
@@ -929,12 +937,13 @@
     "id": "bridge-033",
     "category": "justice_safety_and_crime",
     "topic": "everyday_safety_rules",
-    "question": "友達が、車が来ていないからと赤信号で道路を渡ろうとしている。嫌がられても止めるべきだと思う？",
+    "question": "帰り道、赤信号なのに友達が「車も来てないし、先に行くね」と横断歩道に踏み出した。前に止めたときは嫌がられた。あなたなら、また呼び止める？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
       "crime"
-    ]
+    ],
+    "opening": true
   },
   {
     "id": "bridge-034",
@@ -951,11 +960,12 @@
     "id": "bridge-035",
     "category": "self_and_values",
     "topic": "changing_your_mind",
-    "question": "前に強く言った意見を変えることは、ぶれていることだと思う？",
+    "question": "クラスで合唱を強く勧めた友達が、準備を始めたみんなに「歌が苦手な人もいるし、劇にしない？」と言った。意見が変わったことをどう受け止める？",
     "level": 2,
     "sensitivity": 1,
     "labels": [
       "values"
-    ]
+    ],
+    "opening": true
   }
 ]
