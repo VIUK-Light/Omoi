@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const level4Questions = require('../データ/質問/level4.json');
 
 test('furigana settings open at the top right and preserve the original question text', async ({ page }) => {
   await page.goto('/画面/対話/question.html?level=2');
@@ -35,8 +36,9 @@ test('furigana settings open at the top right and preserve the original question
 });
 
 test('furigana keeps a clear gap from the body text with smaller readings', async ({ page }) => {
-  await page.goto('/画面/対話/question.html?level=4&id=youth-pregnancy-025');
-  await expect(page.locator('#questionText')).toContainText('それでも理由を聞きたいと思う？');
+  const card = level4Questions.find(question => question.id === 'youth-pregnancy-025');
+  await page.goto(`/画面/対話/question.html?level=4&id=${card.id}`);
+  await expect(page.locator('#questionText')).toHaveText(card.question);
 
   await page.locator('.furigana-settings > summary').click();
   await page.locator('#furiganaToggle').click();
