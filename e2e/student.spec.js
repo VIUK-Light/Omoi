@@ -65,6 +65,7 @@ test('category, level, count, heavy and classroom settings reach the question UR
   await expect(page.getByRole('heading', { name: 'セットの確認' })).toBeVisible();
   await expect(page.locator('#previewTotal')).toHaveText('5問');
   await expect(page.locator('.student-preview-item')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Omoi Liveで授業を始める' })).toBeEnabled();
 
   await page.locator('#startButton').click();
   await expect(page).toHaveURL(/\/question\.html\?mode=student/);
@@ -106,6 +107,7 @@ test('individual question selection starts an exact deck and survives a reload',
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/student-preview\.html\?mode=student/);
   await expect(page.locator('.student-preview-item')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Omoi Liveで授業を始める' })).toBeHidden();
   await page.locator('#startButton').click();
   await expect(page).toHaveURL(/\/question\.html\?mode=student/);
   await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);

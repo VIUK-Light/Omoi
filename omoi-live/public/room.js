@@ -1,4 +1,4 @@
-// 接続中の全員が準備、回答、次の問いへの確認を済ませると、自動で進む。
+// 通常の対話と教師が進行する授業ルームの WebSocket 画面。
 import { readingAssetKey, renderReadingText } from "./reading-text.js";
 
 (function () {
@@ -18,8 +18,13 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         lobby: $("lobbyBody"),
         writing: $("writingBody"),
         revealed: $("revealedBody"),
+        teacher: $("classroomTeacherBody"),
         ended: $("endedBody")
     };
+    const classroomControls = [
+        "classroomStartButton", "teacherOnlyVisibilityButton", "classVisibilityButton",
+        "classroomRevealButton", "classroomNextButton", "spotlightCloseButton"
+    ];
 
     const NAME_MAX = 20;
     const VALID_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
@@ -151,6 +156,7 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
     let pendingTurnstileToken = null;
     let editing = false;
     let pendingAnswer = null;
+    let visibilityChanged = false;
     let reconnectTimer = null;
     let reconnectAttempts = 0;
     let connected = false;
@@ -158,6 +164,8 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
     let superseded = false;
     let renderedStage = null;
     let currentQuestion = null;
+    let renderedSpotlightId = null;
+    let renderedTeacherAnswers = null;
 
     const readingSettings = $("readingSettings");
     const readingPreferenceKey = "omoiLiveReading";
@@ -168,7 +176,16 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
     let furiganaEnabled = readingPreferences.furigana === true;
     let largeText = readingPreferences.largeText === true;
 
-    const sessionKey = "omoiLive:" + (code ?? "");
+    const roomStorageKey = "omoiLive:" + (code ?? "");
+    const classroomHostKeyStorage = roomStorageKey + ":host-key";
+    const classroomHostPath = hostMatch && VALID_CODE.test(code);
+    const fragmentHostKey = classroomHostPath ? new URLSearchParams(window.location.hash.slice(1)).get("k") : null;
+    let classroomHostKey = fragmentHostKey;
+    if (classroomHostPath && !fragmentHostKey) {
+        try { classroomHostKey = window.sessionStorage.getItem(classroomHostKeyStorage); }
+        catch (error) { /* 保存領域が使えない場合はリンクから入室する */ }
+    }
+    const sessionKey = classroomHostKey ? roomStorageKey + ":teacher" : roomStorageKey;
     // ホストURLから引き継いだ表示設定(t/b/s)。参加者への招待リンクとQRにも載せる
     const carryParams = (() => {
         const incoming = new URLSearchParams(window.location.search);
@@ -256,6 +273,14 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         return state?.participants.filter(p => p.connected) ?? [];
     }
 
+    function isClassroom() {
+        return state?.mode === "classroom";
+    }
+
+    function isTeacher() {
+        return isClassroom() && state.role === "teacher";
+    }
+
     function connect() {
         if (roomEnded || superseded) return;
         clearTimeout(reconnectTimer);
@@ -278,13 +303,15 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         socket.addEventListener("open", () => {
             if (!isCurrent()) return;
             const session = readSession();
-            socket.send(JSON.stringify({
+            const hello = {
                 t: "hello",
                 name: pendingName ?? session?.name ?? "",
                 prevId: session?.pid ?? null,
                 token: session?.token ?? null,
                 turnstileToken: pendingTurnstileToken
-            }));
+            };
+            if (classroomHostKey) hello.hostKey = classroomHostKey;
+            socket.send(JSON.stringify(hello));
         });
         socket.addEventListener("message", (event) => {
             if (!isCurrent()) return;
@@ -328,6 +355,12 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         for (const id of ["readyButton", "submitAnswerButton", "skipAnswerButton", "nextCheckButton", "endRoomButton"]) {
             $(id).disabled = !connected;
         }
+        for (const id of classroomControls) $(id).disabled = !connected;
+        for (const button of $("teacherAnswersList").querySelectorAll("button")) button.disabled = !connected;
+        if (!connected && isClassroom() && state.phase === "active" && !isTeacher()) {
+            renderSpotlight(false);
+            if (state.revealed) renderRevealed();
+        }
     }
 
     // 同じ参加者として別の画面から入り直されたとき。
@@ -352,6 +385,13 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
                 setConnected(true);
                 showStatus("connectionStatus", "");
                 state = data.state;
+                if (isTeacher() && fragmentHostKey) {
+                    try {
+                        // 教師として入室できたキーを同じタブに保存し、アドレス欄から取り除く。
+                        window.sessionStorage.setItem(classroomHostKeyStorage, fragmentHostKey);
+                        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+                    } catch (error) { /* 保存できない場合はフラグメントを残す */ }
+                }
                 render();
                 break;
             case "state":
@@ -374,6 +414,12 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
                     showView("join");
                     $("joinButton").disabled = false;
                     showStatus("connectionStatus", "");
+                }
+                if (data.code === "visibility-changed" && renderedStage === "writing") {
+                    pendingAnswer = null;
+                    visibilityChanged = true;
+                    renderWriting();
+                    return;
                 }
                 if (pendingAnswer !== null) {
                     pendingAnswer = null;
@@ -401,13 +447,18 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         if (!state) return;
         hideError();
         const active = state.phase === "active";
-        const stage = active ? (state.revealed ? "revealed" : "writing") : state.phase;
+        const teacher = isTeacher();
+        const stage = active ? (teacher ? "teacher" : state.revealed ? "revealed" : "writing") : state.phase;
         const stageChanged = renderedStage !== stage;
         renderedStage = stage;
         showView("room");
         for (const [key, body] of Object.entries(bodies)) body.hidden = key !== stage;
+        $("appTitle").textContent = isClassroom() ? "Omoi Live · 授業モード" : "Omoi Live";
         $("questionProgress").hidden = !active;
-        $("roomActions").hidden = !active;
+        $("roomActions").hidden = isClassroom() ? !teacher || stage === "ended" : !active;
+        $("endRoomButton").textContent = isClassroom() ? "授業を終える" : "全員の対話を終える";
+        $("inviteCard").hidden = isClassroom() ? !teacher || stage === "ended" : stage !== "lobby";
+        $("lobbyQuitLink").hidden = stage !== "lobby" || !returnUrl || teacher;
         readingSettings.hidden = stage === "ended";
 
         if (stage === "ended") {
@@ -415,6 +466,9 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
             currentQuestion = null;
             pendingAnswer = null;
             $("answersList").replaceChildren();
+            $("teacherAnswersList").replaceChildren();
+            renderedTeacherAnswers = null;
+            renderSpotlight(false);
             $("submittedText").textContent = "";
             $("answerInput").value = "";
             $("qScenario").hidden = true;
@@ -423,6 +477,13 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
             showStatus("readingStatus", "");
             setHintsPanelOpen(false);
             setDetailPanelOpen(false);
+            if (isClassroom()) {
+                $("endedHeading").textContent = "授業を終えました";
+                try {
+                    window.sessionStorage.removeItem(sessionKey);
+                    if (classroomHostKey) window.sessionStorage.removeItem(classroomHostKeyStorage);
+                } catch (error) { /* 保存領域が使えない場合も終了を表示する */ }
+            }
             if (stageChanged) $("endedHeading").focus();
             state = null;
             return;
@@ -443,7 +504,12 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
             };
             editing = false;
             pendingAnswer = null;
+            visibilityChanged = false;
             $("answerInput").value = state.myAnswer ?? "";
+            if (isClassroom()) {
+                $("answersList").replaceChildren();
+                $("submittedText").textContent = "";
+            }
             setHintsPanelOpen(false);
             setDetailPanelOpen(false);
             $("progressLabel").textContent = `問い ${state.qIndex + 1} / ${state.total}`;
@@ -453,9 +519,11 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         }
 
         if (stage === "writing") renderWriting();
+        if (stage === "teacher") renderTeacher();
         if (stage === "revealed") renderRevealed();
+        renderSpotlight(teacher);
         if (stageChanged && stage === "revealed") {
-            $("revealHeading").focus();
+            $(renderedSpotlightId ? "spotlightHeading" : "revealHeading").focus();
         } else if (newQuestion) {
             $("qText").focus({ preventScroll: true });
             window.scrollTo(0, 0);
@@ -516,7 +584,8 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         const chips = state.participants.map(p => {
             const mine = p.id === myId;
             const status = p.connected ? (p.lobbyReady ? "・準備済み" : "") : "・オフライン";
-            return `<li${mine ? ' class="me"' : ""}>${escapeHtml(p.name)}${mine ? "（あなた）" : ""}${status}</li>`;
+            const role = p.role === "teacher" ? "（教師）" : "";
+            return `<li${mine ? ' class="me"' : ""}>${escapeHtml(p.name)}${role}${mine ? "（あなた）" : ""}${status}</li>`;
         });
         $("lobbyParticipants").innerHTML = chips.join("");
     }
@@ -524,13 +593,27 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
     function renderLobby() {
         renderParticipants();
         const participants = connectedParticipants();
+        const readyButton = $("readyButton");
+        const startButton = $("classroomStartButton");
+        readyButton.hidden = isClassroom();
+        startButton.hidden = !isTeacher();
+        if (isClassroom()) {
+            const students = state.participants.filter(p => p.role === "student");
+            const connectedCount = students.filter(p => p.connected).length;
+            $("lobbyHeading").textContent = isTeacher() ? "授業を始める準備" : "授業の開始待ち";
+            updateStatus("lobbyCountLabel", `児童・生徒 ${students.length} / ${state.studentLimit}名・接続中 ${connectedCount}名・全${state.total}問`);
+            updateStatus("readyStatusLabel", isTeacher()
+                ? "入室を確認できたら授業を始めてください。"
+                : "教師が授業を始めるまでお待ちください。");
+            startButton.disabled = !connected;
+            return;
+        }
         const readyCount = participants.filter(p => p.lobbyReady).length;
         const ready = me()?.lobbyReady === true;
-        const button = $("readyButton");
-        const moveFocus = ready && document.activeElement === button;
+        const moveFocus = ready && document.activeElement === readyButton;
         updateStatus("lobbyCountLabel", `接続中 ${participants.length}人・全${state.total}問`);
-        button.disabled = ready || !connected;
-        button.textContent = ready ? "準備済み" : "準備できた";
+        readyButton.disabled = ready || !connected;
+        readyButton.textContent = ready ? "準備済み" : "準備できた";
         updateStatus("readyStatusLabel", ready
             ? `ほかの人の準備を待っています（${readyCount} / ${participants.length}人）。`
             : `全員が準備できたら始まります（${readyCount} / ${participants.length}人）。`);
@@ -558,6 +641,16 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         $("skipAnswerButton").disabled = sending || !connected;
         updateCharCount();
 
+        if (isClassroom()) {
+            const visibility = state.myAnswerVisibility ?? state.visibility;
+            const audience = visibility === "class" ? "教師が公開するとクラス全員に表示されます。" : "教師のみに表示されます。";
+            showStatus("answerVisibilityNote", `この回答は${audience}`);
+            const status = waiting ? "送信済み。教師が回答を締め切るまで編集できます。" : "書き終えたら送信してください。";
+            updateStatus("writeStatusLabel", sending ? "意見を送信しています…" : visibilityChanged
+                ? "公開範囲が変更されました。表示を確認して、もう一度送信してください。"
+                : status);
+            return;
+        }
         const count = `${submittedCount}/${participants.length}人`;
         const status = waiting ? `送信済み。ほかの人の回答待ち（${count}）。`
             : `回答がそろうと公開します（${count}）。`;
@@ -565,13 +658,10 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
     }
 
     function renderRevealed() {
-        const participants = connectedParticipants();
-        const nextCount = participants.filter(p => p.nextOk).length;
-        const checked = me()?.nextOk === true;
-        const last = state.qIndex + 1 >= state.total;
-
+        const classroom = isClassroom();
+        const answers = classroom && !connected ? [] : state.answers;
         const list = $("answersList");
-        list.innerHTML = state.answers.map(a => {
+        list.innerHTML = answers.map(a => {
             const notWritten = a.text === null;
             const skipped = a.text === "";
             const mineAnswer = a.id === myId;
@@ -585,6 +675,17 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         }).join("");
 
         const button = $("nextCheckButton");
+        button.hidden = classroom;
+        if (classroom) {
+            $("revealHeading").textContent = answers.length > 0 ? "クラスに公開された回答" : "回答の受付を終了しました";
+            $("revealPrompt").hidden = answers.length === 0;
+            updateStatus("nextStatusLabel", "教師が次の問いに進むまでお待ちください。");
+            return;
+        }
+        const participants = connectedParticipants();
+        const nextCount = participants.filter(p => p.nextOk).length;
+        const checked = me()?.nextOk === true;
+        const last = state.qIndex + 1 >= state.total;
         const moveFocus = checked && document.activeElement === button;
         button.disabled = checked || !connected;
         button.textContent = checked ? "確認済み" : last ? "最後の問いを終える" : "次の問いへ";
@@ -593,6 +694,82 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
             ? `ほかの人の確認を待っています（${count}）。`
             : `全員が確認すると${last ? "対話を終えます" : "次の問いへ進みます"}（${count}）。`);
         if (moveFocus) $("nextStatusLabel").focus({ preventScroll: true });
+    }
+
+    function renderTeacher() {
+        const students = state.participants.filter(p => p.role === "student");
+        const connectedCount = students.filter(p => p.connected).length;
+        const submittedCount = students.filter(p => p.submitted).length;
+        updateStatus("classroomAnswerCount", `回答 ${submittedCount} / ${students.length}名・接続中 ${connectedCount} / ${state.studentLimit}名`);
+
+        const classVisibility = state.visibility === "class";
+        $("teacherOnlyVisibilityButton").setAttribute("aria-pressed", String(!classVisibility));
+        $("classVisibilityButton").setAttribute("aria-pressed", String(classVisibility));
+        updateStatus("classroomVisibilityStatus", classVisibility
+            ? "切り替え後に初めて提出された回答が公開対象です。"
+            : "回答は教師の画面に表示されます。");
+
+        const reveal = $("classroomRevealButton");
+        const next = $("classroomNextButton");
+        const closeHadFocus = document.activeElement === reveal;
+        reveal.hidden = state.revealed;
+        reveal.textContent = classVisibility ? "回答を公開する" : "回答を締め切る";
+        next.hidden = !state.revealed || state.qIndex + 1 >= state.total;
+        if (closeHadFocus && state.revealed) (next.hidden ? $("endRoomButton") : next).focus({ preventScroll: true });
+
+        const list = $("teacherAnswersList");
+        const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.spotlightId : null;
+        const markup = state.answers.map(answer => {
+            const id = escapeHtml(answer.id);
+            const name = escapeHtml(answer.name);
+            const visibility = answer.visibility === "class"
+                ? state.revealed ? "クラスに公開中" : "クラスに公開予定"
+                : "教師のみ";
+            const text = escapeHtml(answer.text || "（書かずに済ませました）");
+            return `<li>
+                <p class="who">${name}</p>
+                <p class="answer-audience">${visibility}</p>
+                <p class="text${answer.text ? "" : " empty"}">${text}</p>
+                ${answer.text ? `<button type="button" class="subtle answer-zoom" data-spotlight-id="${id}"
+                    aria-label="${name}の回答を拡大" aria-pressed="${answer.id === state.spotlightId}"
+                    ${connected ? "" : "disabled"}>拡大</button>` : ""}
+            </li>`;
+        }).join("");
+        if (renderedTeacherAnswers === markup) return;
+        list.innerHTML = markup;
+        renderedTeacherAnswers = markup;
+        if (focusedId) focusSpotlightButton(focusedId);
+    }
+
+    function focusSpotlightButton(id) {
+        const button = Array.from($("teacherAnswersList").querySelectorAll("button"))
+            .find(item => item.dataset.spotlightId === id);
+        (button ?? $("teacherAnswersHeading")).focus({ preventScroll: true });
+    }
+
+    function renderSpotlight(teacher) {
+        const panel = $("spotlightPanel");
+        const answer = connected && isClassroom() && state.phase === "active"
+            ? state.answers?.find(item => item.id === state.spotlightId)
+            : null;
+        const previous = renderedSpotlightId;
+        renderedSpotlightId = answer?.id ?? null;
+        const moveFocus = panel.contains(document.activeElement);
+        panel.hidden = !answer;
+        $("spotlightActions").hidden = !teacher;
+        updateStatus("spotlightName", answer?.name ?? "");
+        updateStatus("spotlightText", answer?.text ?? "");
+        if (renderedSpotlightId === previous) return;
+        if (!teacher) {
+            if (answer) $("spotlightHeading").focus();
+            else if (moveFocus && state?.phase === "active" && state.revealed) $("revealHeading").focus({ preventScroll: true });
+            return;
+        }
+        if (answer && $("teacherAnswersList").contains(document.activeElement)) {
+            $("spotlightHeading").focus();
+        } else if (!answer && moveFocus && previous) {
+            focusSpotlightButton(previous);
+        }
     }
 
     // ------- 助け舟（会話のヒント/問いの背景） -------
@@ -704,14 +881,20 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         button.disabled = true;
         showStatus("connectionStatus", "ルームに接続しています…");
         pendingName = name;
-        pendingTurnstileToken = await getTurnstileToken();
+        pendingTurnstileToken = classroomHostKey ? null : await getTurnstileToken();
         showView("room");
         connect();
     });
 
     function submitAnswer(text) {
-        if (pendingAnswer !== null || !send({ t: "answer", text })) return;
+        const payload = { t: "answer", text };
+        if (isClassroom()) {
+            payload.qIndex = state.qIndex;
+            payload.visibilityEpoch = state.visibilityEpoch;
+        }
+        if (pendingAnswer !== null || !send(payload)) return;
         pendingAnswer = text.trim();
+        visibilityChanged = false;
         renderWriting();
         $("writeStatusLabel").focus({ preventScroll: true });
     }
@@ -741,6 +924,24 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
 
     $("readyButton").addEventListener("click", () => send({ t: "ready" }));
     $("nextCheckButton").addEventListener("click", () => send({ t: "advance" }));
+    $("classroomStartButton").addEventListener("click", () => send({ t: "start" }));
+
+    function sendTeacherAction(t, fields = {}) {
+        if (isTeacher() && state.phase === "active") send({ t, qIndex: state.qIndex, ...fields });
+    }
+
+    for (const [id, visibility] of [["teacherOnlyVisibilityButton", "teacher"], ["classVisibilityButton", "class"]]) {
+        $(id).addEventListener("click", () => {
+            sendTeacherAction("visibility", { visibility });
+        });
+    }
+    $("classroomRevealButton").addEventListener("click", () => sendTeacherAction("reveal"));
+    $("classroomNextButton").addEventListener("click", () => sendTeacherAction("advance"));
+    $("teacherAnswersList").addEventListener("click", event => {
+        const id = event.target.closest("button[data-spotlight-id]")?.dataset.spotlightId;
+        if (id) sendTeacherAction("spotlight", { participantId: state.spotlightId === id ? null : id });
+    });
+    $("spotlightCloseButton").addEventListener("click", () => sendTeacherAction("spotlight", { participantId: null }));
 
     $("copyInviteButton").addEventListener("click", async () => {
         try {
@@ -756,7 +957,8 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
 
     // 「対話を終える」。全員の意見が削除されるので、確認のうえ
     $("endRoomButton").addEventListener("click", () => {
-        if (window.confirm("対話を終えると、書かれた意見はすべて削除されます。よろしいですか？")) {
+        const subject = isClassroom() ? "授業" : "対話";
+        if (window.confirm(`${subject}を終えると、書かれた意見はすべて削除されます。よろしいですか？`)) {
             send({ t: "end" });
         }
     });
@@ -809,7 +1011,6 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
             if (link) { link.href = returnUrl; link.textContent = "← 戻る"; }
         }
         $("lobbyQuitLink").href = returnUrl;
-        $("lobbyQuitLink").hidden = false;
     }
 
     if (!code || !VALID_CODE.test(code)) {
@@ -829,6 +1030,10 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
         $("qrBox").hidden = true;
     }
     renderReadingSettings();
+    if (classroomHostKey) {
+        $("appTitle").textContent = "Omoi Live · 授業モード";
+        $("joinHeading").textContent = "教師としてルームに入る";
+    }
     const session = readSession();
     if (session?.name) {
         const nameInput = $("nameInput");

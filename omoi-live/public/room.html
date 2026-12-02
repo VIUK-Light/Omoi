@@ -37,7 +37,7 @@
 <body class="live-ui">
     <main class="app">
         <header class="app-header">
-            <p class="app-title">Omoi Live</p>
+            <p class="app-title" id="appTitle">Omoi Live</p>
             <details class="furigana-settings" id="readingSettings" hidden>
                 <summary aria-label="読みやすさ設定" aria-controls="readingMenu" title="読みやすさ設定">あ</summary>
                 <div class="reading-menu" id="readingMenu" role="group" aria-label="読みやすさ設定">
@@ -66,7 +66,7 @@
         <!-- 入室（ニックネーム入力） -->
         <section id="joinView" hidden>
             <div class="card">
-                <h1 class="page-title">ルームに入る</h1>
+                <h1 class="page-title" id="joinHeading">ルームに入る</h1>
                 <p class="code-display"><span>ルームコード</span><strong class="room-code" id="joinCodeLabel"></strong></p>
                 <form id="joinForm">
                     <label class="field-label" for="nameInput">ニックネーム（1〜20文字）</label>
@@ -77,7 +77,7 @@
                 </form>
             </div>
             <p class="note">
-                書いた意見は、全員に表示するためだけにサーバー上で一時的に保持され、ルームの終了時と3時間無操作後に削除されます。参加者の画面やスクリーンショットに残る場合があります。<br>
+                書いた意見は、ルーム内で表示するためにサーバー上で一時的に保持され、ルームを終了するか3時間無操作が続くと削除されます。閲覧した人の画面やスクリーンショットに残る場合があります。<br>
                 ルームには重い内容の問いが含まれる場合があります。無理に書く必要はありません。
             </p>
             <a class="back-link" id="joinBackLink" href="/">← 戻る</a>
@@ -133,7 +133,7 @@
                 </div>
             </div>
 
-            <!-- 開始前: 全員が「準備できた」にチェックしたら始まる -->
+            <!-- 開始前 -->
             <div id="lobbyBody" hidden>
                 <div class="card">
                     <h1 class="page-title" id="lobbyHeading" tabindex="-1">対話を始める準備</h1>
@@ -142,29 +142,27 @@
                     <p class="status-line" id="readyStatusLabel" role="status" tabindex="-1"></p>
                     <div class="actions-row">
                         <button type="button" class="primary" id="readyButton">準備できた</button>
+                        <button type="button" class="primary" id="classroomStartButton" hidden>授業を始める</button>
                     </div>
                 </div>
-                <div class="card invite-card">
-                    <h2 class="section-title">招待する</h2>
-                    <div class="invite-content">
-                        <div class="qr-box" id="qrBox" aria-hidden="true"></div>
-                        <div>
-                            <p class="code-display"><span>ルームコード</span><strong class="room-code" id="codeLabel"></strong></p>
-                            <button type="button" class="subtle" id="copyInviteButton" hidden>招待リンクをコピー</button>
-                            <a class="back-link" id="joinLink" target="_blank" rel="noopener">招待リンクを開く</a>
-                            <p class="status-line" id="inviteStatus" role="status" hidden></p>
-                        </div>
-                    </div>
-                </div>
-                <a class="back-link" id="lobbyQuitLink" href="#" hidden>← やめて戻る</a>
             </div>
 
-            <!-- 回答中: 全員が「書き終えた」になったら一斉公開。書かずに済ませてもよい -->
+            <section class="card question-stage answer-spotlight" id="spotlightPanel" aria-labelledby="spotlightHeading" hidden>
+                <h2 class="section-title" id="spotlightHeading" tabindex="-1">拡大表示中の回答</h2>
+                <p class="spotlight-name" id="spotlightName"></p>
+                <p class="spotlight-text" id="spotlightText"></p>
+                <div class="actions-row" id="spotlightActions" hidden>
+                    <button type="button" class="subtle" id="spotlightCloseButton">拡大を解除</button>
+                </div>
+            </section>
+
+            <!-- 回答中 -->
             <div id="writingBody" hidden class="card question-stage">
+                <p class="answer-visibility" id="answerVisibilityNote" role="status" hidden></p>
                 <div id="answerEditor">
                     <label class="field-label" for="answerInput">あなたの意見</label>
                     <textarea id="answerInput" maxlength="1000"
-                              placeholder="ひと言でも大丈夫です" aria-describedby="charCountLabel"></textarea>
+                              placeholder="ひと言でも大丈夫です" aria-describedby="answerVisibilityNote charCountLabel"></textarea>
                     <p class="char-count" id="charCountLabel"><span id="charCount">0</span> / 1000文字</p>
                 </div>
                 <div id="submittedAnswer" hidden>
@@ -179,16 +177,49 @@
                 </div>
             </div>
 
-            <!-- 公開後: 全員が「次へ」にチェックしたら進む。最後の問いなら対話が終わる -->
+            <!-- 授業の進行と回答確認 -->
+            <section id="classroomTeacherBody" class="card question-stage" aria-labelledby="teacherAnswersHeading" hidden>
+                <h2 class="section-title" id="teacherAnswersHeading" tabindex="-1">授業の回答</h2>
+                <p class="status-line" id="classroomAnswerCount" role="status"></p>
+                <div class="classroom-visibility">
+                    <p id="classroomVisibilityHeading" class="reading-label">回答の公開範囲</p>
+                    <div class="actions-row" role="group" aria-labelledby="classroomVisibilityHeading">
+                        <button type="button" class="subtle" id="teacherOnlyVisibilityButton" aria-pressed="true">教師のみ</button>
+                        <button type="button" class="subtle" id="classVisibilityButton" aria-pressed="false">クラス全員</button>
+                    </div>
+                    <p class="status-line" id="classroomVisibilityStatus" role="status"></p>
+                </div>
+                <div class="actions-row">
+                    <button type="button" class="primary" id="classroomRevealButton">回答を締め切る</button>
+                    <button type="button" class="primary" id="classroomNextButton" hidden>次の問いへ</button>
+                </div>
+                <ul class="answers" id="teacherAnswersList"></ul>
+            </section>
+
+            <!-- 公開後 -->
             <div id="revealedBody" hidden class="card question-stage">
                 <h2 class="section-title" id="revealHeading" tabindex="-1">みんなの意見</h2>
-                <p class="prompt">なぜそう思った？　誰の意見が一番予想と違った？</p>
+                <p class="prompt" id="revealPrompt">なぜそう思った？　誰の意見が一番予想と違った？</p>
                 <ul class="answers" id="answersList"></ul>
                 <p class="status-line" id="nextStatusLabel" role="status" tabindex="-1"></p>
                 <div class="actions-row">
                     <button type="button" class="primary" id="nextCheckButton">次の問いへ</button>
                 </div>
             </div>
+
+            <div class="card invite-card" id="inviteCard" hidden>
+                <h2 class="section-title">招待する</h2>
+                <div class="invite-content">
+                    <div class="qr-box" id="qrBox" aria-hidden="true"></div>
+                    <div>
+                        <p class="code-display"><span>ルームコード</span><strong class="room-code" id="codeLabel"></strong></p>
+                        <button type="button" class="subtle" id="copyInviteButton" hidden>招待リンクをコピー</button>
+                        <a class="back-link" id="joinLink" target="_blank" rel="noopener">招待リンクを開く</a>
+                        <p class="status-line" id="inviteStatus" role="status" hidden></p>
+                    </div>
+                </div>
+            </div>
+            <a class="back-link" id="lobbyQuitLink" href="#" hidden>← やめて戻る</a>
 
             <div class="room-actions" id="roomActions" hidden>
                 <button type="button" class="subtle" id="endRoomButton">全員の対話を終える</button>
