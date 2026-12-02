@@ -581,24 +581,72 @@ function validateSummary(summary) {
     }
 }
 
+// 行頭に置かない文字と、行末に置かない文字（簡易的な禁則処理）。
+const noLineStart = "、。，．！？!?ー〜」』】）〕｝〉》…‥・：；ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ";
+const noLineEnd = "「『【（〔｛〈《";
+
+function appendTextWithBreaks(element, text, breaks, offset = 0) {
+    let start = 0;
+    for (const boundary of breaks) {
+        const end = boundary - offset;
+        if (end < 0) continue;
+        if (end >= text.length) break;
+        if (end > start) element.appendChild(document.createTextNode(text.slice(start, end)));
+        element.appendChild(document.createElement("wbr"));
+        start = end;
+    }
+    if (start < text.length) element.appendChild(document.createTextNode(text.slice(start)));
+}
+
 function drawFuriganaText(element, text, fieldPath, suffix = "") {
     const segments = currentFurigana[fieldPath];
+    const breaks = fieldPath === "question" || fieldPath === "scenario"
+        ? (window.OmoiJapaneseLineBreaks?.(text) ?? []).filter(offset =>
+            !noLineStart.includes(text[offset]) && !noLineEnd.includes(text[offset - 1]))
+        : [];
+
     if (!furiganaEnabled || !segments) {
-        element.textContent = text + suffix;
+        const content = text + suffix;
+        const clauses = fieldPath === "question" && !/[\r\n]/u.test(content)
+            ? content.match(/[^、]*、[、。！？）」』】]*|[^、]+$/gu)
+            : null;
+        // 短い前置きだけが一行に残らないよう、長さの近い二節をまとめる。
+        if (clauses?.length === 2 &&
+            clauses.every(clause => clause.length <= 21 && clause.trim().length * 3 >= content.length)) {
+            element.replaceChildren();
+            let offset = 0;
+            for (const clause of clauses) {
+                const part = document.createElement("span");
+                part.className = "question-clause";
+                appendTextWithBreaks(part, clause, breaks, offset);
+                element.appendChild(part);
+                offset += clause.length;
+            }
+        } else if (breaks.length > 0) {
+            element.replaceChildren();
+            appendTextWithBreaks(element, content, breaks);
+        } else {
+            element.textContent = content;
+        }
         return;
     }
 
     element.replaceChildren();
+    let offset = 0;
     for (const segment of segments) {
         if (typeof segment.text === "string") {
-            element.appendChild(document.createTextNode(segment.text));
+            appendTextWithBreaks(element, segment.text, breaks, offset);
+            offset += segment.text.length;
         } else {
+            // ルビのまとまりはそのままにし、本文の境界にだけ改行候補を入れる。
+            if (breaks.includes(offset)) element.appendChild(document.createElement("wbr"));
             const ruby = document.createElement("ruby");
             ruby.appendChild(document.createTextNode(segment.ruby));
             const reading = document.createElement("rt");
             reading.textContent = segment.reading;
             ruby.appendChild(reading);
             element.appendChild(ruby);
+            offset += segment.ruby.length;
         }
     }
     if (suffix) element.appendChild(document.createTextNode(suffix));
@@ -1638,10 +1686,6 @@ async function drawCardBackground(context, image) {
     return true;
 }
 
-
-// 行頭に置かない文字と、行末に置かない文字（簡易的な禁則処理）。
-const noLineStart = "、。，．！？!?ー〜」』】）〕｝〉》…‥・：；ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ";
-const noLineEnd = "「『【（〔｛〈《";
 
 function wrapCardText(context, text, maxWidth) {
     const lines = [];

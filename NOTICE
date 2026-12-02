@@ -60,3 +60,10 @@ License: https://creativecommons.org/licenses/by-sa/4.0/
 Quotes and adaptations of that content retain its applicable attribution and
 share-alike requirements; they are not converted to noncommercial-only terms
 by this preview.
+
+3. BudouX Japanese line breaking
+
+The Japanese parser and model bundled in スクリプト/vendor/budoux/budoux-ja.js
+are from BudouX 0.10.5. Copyright 2021 Google LLC.
+Source: https://github.com/google/budoux/tree/v0.10.5
+License: Apache License 2.0, included in スクリプト/vendor/budoux/LICENSE.
