@@ -216,7 +216,7 @@ body {
 
 .question-content {
     width: 100%;
-    max-width: 680px;
+    max-width: 760px;
     /* 枠が伸縮して問いが途切れないようにする。長い問いはページごとスクロールする */
     flex: 1 1 auto;
     max-height: none;
@@ -278,6 +278,7 @@ body {
     font-size: 15px;
     line-height: 1.8;
     white-space: pre-line;
+    text-wrap: pretty;
 }
 
 .scenario-text:has(ruby) {
@@ -317,9 +318,37 @@ body {
     }
 }
 
+#questionText:has(> .question-clause) {
+    container: question-heading / inline-size;
+}
+
+/* 21文字分の幅があるときだけ、二つのまとまりで折り返す。 */
+@container question-heading (min-width: 21em) {
+    #questionText > .question-clause {
+        display: inline-block;
+        max-inline-size: 100%;
+        vertical-align: top;
+    }
+}
+
+:is(#questionText, .scenario-text) wbr {
+    display: none;
+}
+
 @media (max-width: 699px) {
     #questionText {
         text-wrap: pretty;
+    }
+
+    :is(#questionText, .scenario-text):has(wbr) {
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        line-break: strict;
+        text-wrap: balance;
+    }
+
+    :is(#questionText, .scenario-text) wbr {
+        display: inline;
     }
 
     .question-topbar {
