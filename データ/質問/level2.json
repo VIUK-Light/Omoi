@@ -559,8 +559,7 @@
     "sensitivity": 1,
     "labels": [
       "friendship"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-002",
@@ -649,8 +648,7 @@
     "sensitivity": 2,
     "labels": [
       "friendship"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-010",
@@ -686,8 +684,7 @@
     "sensitivity": 1,
     "labels": [
       "friendship"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-013",
@@ -761,8 +758,7 @@
       "student",
       "school",
       "friendship"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-019",
@@ -775,8 +771,7 @@
       "sexuality",
       "technology",
       "privacy"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-020",
@@ -799,8 +794,7 @@
     "sensitivity": 2,
     "labels": [
       "friendship"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-022",
@@ -825,8 +819,7 @@
       "health",
       "politics",
       "environment"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-024",
@@ -839,8 +832,7 @@
       "friendship",
       "work",
       "money"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-025",
@@ -942,8 +934,7 @@
     "sensitivity": 1,
     "labels": [
       "crime"
-    ],
-    "opening": true
+    ]
   },
   {
     "id": "bridge-034",
@@ -965,7 +956,6 @@
     "sensitivity": 1,
     "labels": [
       "values"
-    ],
-    "opening": true
+    ]
   }
 ]

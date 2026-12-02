@@ -54,12 +54,11 @@ test('missing, duplicated, self-reviewed and unexplained entries fail the public
     }
 });
 
-test('presentation metadata and formatting do not change the reviewed content', () => {
+test('labels and formatting do not change the reviewed content', () => {
     const labels = fixture();
     labels.currentByLevel[2][0].labels = ['school'];
-    labels.currentByLevel[2][0].opening = true;
     labels.currentRaw[2] = JSON.stringify(labels.currentByLevel[2]);
-    labels.currentByLevel[3][0].opening = true;
+    labels.currentByLevel[3][0].labels = ['school'];
     assert.deepEqual(validateV3Review(labels), []);
 
     // 内容が同じなら、整形の違いだけではレビューを無効にしない。
