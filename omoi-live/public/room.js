@@ -686,6 +686,11 @@
     }
     $("joinCodeLabel").textContent = code;
     const session = readSession();
-    if (session?.name) $("nameInput").value = session.name;
+    if (session?.name) {
+        const nameInput = $("nameInput");
+        nameInput.value = session.name;
+        nameInput.readOnly = Boolean(session.pid && session.token);
+        if (nameInput.readOnly) $("joinButton").textContent = "再入室する";
+    }
     showView("join");
 })();
