@@ -146,8 +146,7 @@ test('the question picker filters by words and level and keeps a selected list',
   await page.locator('[data-level-filter="all"]').click();
   await search.fill('血のつながり');
   await expect(page.locator('#questionPickerStatus')).not.toHaveAttribute('data-empty', 'true');
-  await expect(page.locator('#questionPicker .question-pick-question')
-    .filter({ hasText: 'それでも、その子を育て続けたい？' })).toHaveCount(1);
+  await expect(page.locator('#questionPicker input[data-question-id="l4-relationship-002"]')).toHaveCount(1);
 
   await search.fill('存在しない語句xyz');
   await expect(page.locator('#questionPickerStatus')).toHaveAttribute('data-empty', 'true');
