@@ -1196,6 +1196,7 @@
             const url = new URL("../対話/question.html", window.location.href);
             url.search = "";
             url.searchParams.set("mode", "student");
+            if (avoidHeavy) url.searchParams.set("heavy", "1");
             if (classroom) url.searchParams.set("classroom", "1");
             redirect(url);
         });
