@@ -1,14 +1,13 @@
 import { verifyTurnstile } from "./turnstile.js";
 
 // RoomDO: 対話モードのルーム1つぶんの状態とWebSocket同期を担う。
-// ホスト/参加者の役割はなく、全員が同じ画面でチェックマークを付けて進める。
-// チェックの成立条件は常に「接続中の参加者全員」。離脱した人は判定から外れ、
-// 再接続すれば復帰する（タブを閉じた人についていちいち待たない）。
+// 通常の対話は接続中の全員のチェックで進み、授業では教師が進行を担当する。
 // 揮発性の設計:
 // - 入力内容はこのDOのstorageにだけ存在する（他の保存先はない）
 // - 誰も接続しなくなって3時間で storage 全削除（アラーム）
 const NAME_MAX = 20;
 const ANSWER_MAX = 1000;
+const CLASSROOM_STUDENT_LIMIT = 40;
 const INACTIVITY_MS = 3 * 60 * 60 * 1000;
 
 
@@ -61,6 +60,7 @@ export class RoomDO {
     // チェック状況から、自動で進められるものを進める。
     evaluate() {
         const room = this.room;
+        if (room.classroom) return;
         const connected = this.connectedParticipants();
         if (connected.length === 0) return;
         if (room.phase === "lobby") {
@@ -116,7 +116,7 @@ export class RoomDO {
         const qIndex = room.qIndex;
         const answers = room.answers[qIndex] ?? {};
         const nextOk = room.nextOk[qIndex] ?? {};
-        return {
+        const snapshot = {
             phase: room.phase,
             total: room.questions.length,
             qIndex,
@@ -130,6 +130,7 @@ export class RoomDO {
             participants: room.participants.map(p => ({
                 id: p.id,
                 name: p.name,
+                ...(room.classroom ? { role: p.role } : {}),
                 connected: p.offline !== true,
                 lobbyReady: p.lobbyReady,
                 submitted: typeof answers[p.id] === "string",
@@ -137,14 +138,41 @@ export class RoomDO {
             })),
             revealed: Boolean(room.revealed[qIndex]),
             myAnswer: typeof answers[me.id] === "string" ? answers[me.id] : null,
-            // 公開済みのときだけ全員の回答を見せる。未記入は null
-            answers: room.revealed[qIndex]
-                ? room.participants.map(p => ({
-                    id: p.id,
-                    name: p.name,
-                    text: typeof answers[p.id] === "string" ? answers[p.id] : null
-                }))
-                : null
+            answers: null
+        };
+        if (room.classroom) return this.classroomSnapshot(snapshot, me, answers);
+        if (snapshot.revealed) {
+            snapshot.answers = room.participants.map(p => ({
+                id: p.id,
+                name: p.name,
+                text: typeof answers[p.id] === "string" ? answers[p.id] : null
+            }));
+        }
+        return snapshot;
+    }
+
+    classroomSnapshot(snapshot, me, answers) {
+        const room = this.room;
+        const classroom = room.classroom;
+        const teacher = me.role === "teacher";
+        const answerVisibility = pid => classroom.visibility === "class" &&
+            classroom.answerEpochs[pid] === classroom.visibilityEpoch ? "class" : "teacher";
+        const visibleAnswers = room.phase === "active" && (teacher || snapshot.revealed)
+            ? room.participants
+                .filter(p => typeof answers[p.id] === "string" && (teacher || answerVisibility(p.id) === "class"))
+                .map(p => ({ id: p.id, name: p.name, text: answers[p.id], visibility: answerVisibility(p.id) }))
+            : null;
+        return {
+            ...snapshot,
+            mode: "classroom",
+            role: me.role,
+            studentLimit: CLASSROOM_STUDENT_LIMIT,
+            visibility: classroom.visibility,
+            visibilityEpoch: classroom.visibilityEpoch,
+            myAnswerVisibility: snapshot.myAnswer === null ? null : answerVisibility(me.id),
+            spotlightId: visibleAnswers?.some(answer => answer.id === classroom.spotlightId)
+                ? classroom.spotlightId : null,
+            answers: visibleAnswers
         };
     }
 
@@ -158,8 +186,8 @@ export class RoomDO {
         }
     }
 
-    async sendError(ws, message) {
-        try { ws.send(JSON.stringify({ t: "error", message })); } catch (e) { /* ignore */ }
+    sendError(ws, message, code) {
+        try { ws.send(JSON.stringify({ t: "error", message, code })); } catch (e) { /* ignore */ }
     }
 
     async fetch(request) {
@@ -185,6 +213,15 @@ export class RoomDO {
                 nextOk: {},
                 revealed: {}
             };
+            if (body.mode === "classroom") {
+                this.room.classroom = {
+                    hostKey: body.hostKey,
+                    visibility: "teacher",
+                    visibilityEpoch: 0,
+                    answerEpochs: {},
+                    spotlightId: null
+                };
+            }
             await this.save();
             return new Response(JSON.stringify({ ok: true }), { status: 200 });
         }
@@ -227,8 +264,12 @@ export class RoomDO {
         switch (data.t) {
             case "hello": return await this.handleHello(ws, data, attachment);
             case "ready": return await this.handleReady(ws, me);
+            case "start": return await this.handleStart(ws, me);
+            case "visibility": return await this.handleVisibility(ws, me, data);
             case "answer": return await this.handleAnswer(ws, me, data);
-            case "advance": return await this.handleAdvance(ws, me);
+            case "reveal": return await this.handleReveal(ws, me, data);
+            case "spotlight": return await this.handleSpotlight(ws, me, data);
+            case "advance": return await this.handleAdvance(ws, me, data);
             case "end": return await this.handleEnd(ws, me);
             case "ping": try { ws.send(JSON.stringify({ t: "pong" })); } catch (e) { /* ignore */ } return;
             default: return;
@@ -237,22 +278,27 @@ export class RoomDO {
 
     async handleHello(ws, data, attachment) {
         const room = this.room;
+        const classroom = room.classroom;
+        const hasHostKey = Boolean(classroom && data.hostKey != null);
+        if (hasHostKey && data.hostKey !== classroom.hostKey) {
+            return this.sendError(ws, "教師用リンクを確認してください。", "invalid-host-key");
+        }
+        if (classroom && attachment?.pid) return;
         const prevId = typeof data.prevId === "string" ? data.prevId : null;
         const prevToken = typeof data.token === "string" ? data.token : null;
-        const resumed = prevId && prevToken
-            ? room.participants.find(p => p.id === prevId && p.token === prevToken) ?? null
-            : null;
+        const resumed = hasHostKey
+            ? room.participants.find(p => p.role === "teacher")
+            : prevId && prevToken && room.participants.find(p => p.id === prevId && p.token === prevToken);
         const name = resumed
             ? resumed.name
             : (typeof data.name === "string" ? data.name.trim() : "");
 
-        // 新規参加者には Turnstile 検証を要求する（再接続時はスキップ）。
+        if (!resumed && (!name || name.length > NAME_MAX)) {
+            return this.sendError(ws, "ニックネームは1〜20文字で入力してください。");
+        }
+        // 新規参加者には Turnstile 検証を要求する（再接続と教師用リンクからの入室はスキップ）。
         // シークレット未設定は fail-closed（テストモードのみ明示的にスキップ）
-        if (!resumed) {
-            if (!name || name.length > NAME_MAX) {
-                await this.sendError(ws, "ニックネームは1〜20文字で入力してください。");
-                return;
-            }
+        if (!resumed && !hasHostKey) {
             const check = await verifyTurnstile(this.env, data.turnstileToken, null);
             // 入室確認中にルームが終了したり、接続が閉じたりすることがある。
             if (this.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN) return;
@@ -265,8 +311,18 @@ export class RoomDO {
                 return;
             }
         }
-        const pid = resumed ? resumed.id : crypto.randomUUID().slice(0, 8);
+        if (classroom) {
+            // 検証から戻るまでに同じ接続や他の参加者の入室が完了している場合がある。
+            if (ws.readyState !== WebSocket.OPEN || ws.deserializeAttachment()?.pid) return;
+            if (!resumed && !hasHostKey &&
+                room.participants.filter(p => p.role === "student").length >= CLASSROOM_STUDENT_LIMIT) {
+                return this.sendError(ws, "この授業は生徒40名に達しました。", "room-full");
+            }
+        }
+        const id = resumed ? resumed.id : crypto.randomUUID();
+        const pid = resumed || classroom ? id : id.slice(0, 8);
         const token = resumed ? resumed.token : crypto.randomUUID();
+        const role = resumed?.role ?? (hasHostKey ? "teacher" : "student");
         // このソケットが以前つながっていた別の参加者（ID引き継ぎに失敗したときなど）
         // はオフラインにする。ソケットが新参加者に付いたことで、古い記録が
         // 「接続中」のまま残って進行を止めるのを防ぐ
@@ -292,6 +348,7 @@ export class RoomDO {
                 id: pid,
                 token,
                 name,
+                ...(classroom ? { role } : {}),
                 offline: false,
                 lobbyReady: false,
                 joinedAt: Date.now()
@@ -310,7 +367,7 @@ export class RoomDO {
             if (snapshot) {
                 ws.send(JSON.stringify({
                     t: "welcome",
-                    you: { id: pid, token, name },
+                    you: { id: pid, token, name, ...(classroom ? { role } : {}) },
                     state: snapshot
                 }));
             }
@@ -321,7 +378,7 @@ export class RoomDO {
     // ロビーの「準備できた」。全員（接続中）が付けたら自動で始まる
     async handleReady(ws, me) {
         const room = this.room;
-        if (!me || room.phase !== "lobby") {
+        if (room.classroom || !me || room.phase !== "lobby") {
             await this.sendError(ws, "いまは準備を受け付けられません。");
             return;
         }
@@ -329,14 +386,61 @@ export class RoomDO {
         await this.applyAndBroadcast();
     }
 
+    requireTeacher(ws, me) {
+        if (this.room.classroom && me?.role === "teacher") return true;
+        this.sendError(ws, "この操作は教師だけができます。", "teacher-only");
+        return false;
+    }
+
+    matchesQuestion(ws, data) {
+        if (data.qIndex === this.room.qIndex) return true;
+        this.sendError(ws, "表示中の問いが切り替わりました。", "stale-question");
+        return false;
+    }
+
+    canManageQuestion(ws, me, data) {
+        if (!this.requireTeacher(ws, me) || !this.matchesQuestion(ws, data)) return false;
+        if (this.room.phase === "active") return true;
+        this.sendError(ws, "いまは問いを操作できません。");
+        return false;
+    }
+
+    async handleStart(ws, me) {
+        if (!this.requireTeacher(ws, me)) return;
+        if (this.room.phase !== "lobby") return;
+        this.room.phase = "active";
+        await this.applyAndBroadcast();
+    }
+
+    async handleVisibility(ws, me, data) {
+        if (!this.canManageQuestion(ws, me, data)) return;
+        if (data.visibility !== "teacher" && data.visibility !== "class") {
+            return this.sendError(ws, "回答の公開先を確認してください。");
+        }
+        const classroom = this.room.classroom;
+        if (classroom.visibility === data.visibility) return;
+        classroom.visibility = data.visibility;
+        classroom.visibilityEpoch += 1;
+        classroom.spotlightId = null;
+        await this.applyAndBroadcast();
+    }
+
     // 「書き終えた」。空欄のままでも受け付ける（書かずに済ませる）。
-    // 全員（接続中）が付けたら一斉公開
+    // 通常の対話は接続中の全員が提出すると公開し、授業では教師が公開する。
     async handleAnswer(ws, me, data) {
         const room = this.room;
         const qIndex = room.qIndex;
+        const classroom = room.classroom;
+        if (me && classroom) {
+            if (me.role !== "student") return this.sendError(ws, "回答は生徒だけが提出できます。", "student-only");
+            if (!this.matchesQuestion(ws, data)) return;
+        }
         if (!me || room.phase !== "active" || room.revealed[qIndex]) {
             await this.sendError(ws, "いまは回答を受け付けられません。");
             return;
+        }
+        if (classroom && data.visibilityEpoch !== classroom.visibilityEpoch) {
+            return this.sendError(ws, "回答の公開先が変わりました。確認してから送信してください。", "visibility-changed");
         }
         const text = typeof data.text === "string" ? data.text.trim() : "";
         if (text.length > ANSWER_MAX) {
@@ -344,29 +448,74 @@ export class RoomDO {
             return;
         }
         // 空文字も「書かずに済ませた」として記録する
-        (room.answers[qIndex] ??= {})[me.id] = text;
+        const answers = (room.answers[qIndex] ??= {});
+        // 後から編集しても、最初に提出したときの公開先を引き継ぐ。
+        if (classroom && !Object.hasOwn(answers, me.id)) {
+            classroom.answerEpochs[me.id] = classroom.visibility === "class" ? classroom.visibilityEpoch : null;
+        }
+        answers[me.id] = text;
+        if (classroom?.spotlightId === me.id && !text) classroom.spotlightId = null;
         await this.applyAndBroadcast();
     }
 
-    // 公開後の「次へ」。全員（接続中）が付けたら次の問いへ。最後なら対話を終える
-    async handleAdvance(ws, me) {
+    async handleReveal(ws, me, data) {
+        if (!this.canManageQuestion(ws, me, data)) return;
+        const room = this.room;
+        if (room.revealed[room.qIndex]) return;
+        room.revealed[room.qIndex] = true;
+        await this.applyAndBroadcast();
+    }
+
+    async handleSpotlight(ws, me, data) {
+        if (!this.canManageQuestion(ws, me, data)) return;
+        const room = this.room;
+        const pid = data.participantId;
+        const answers = room.answers[room.qIndex];
+        if (pid !== null && (typeof pid !== "string" || !answers || !Object.hasOwn(answers, pid) || !answers[pid])) {
+            return this.sendError(ws, "拡大する回答を確認してください。");
+        }
+        room.classroom.spotlightId = pid;
+        await this.applyAndBroadcast();
+    }
+
+    // 公開後の「次へ」。通常の対話では全員、授業では教師が次の問いに進める。
+    async handleAdvance(ws, me, data) {
         const room = this.room;
         const qIndex = room.qIndex;
+        if (room.classroom && !this.canManageQuestion(ws, me, data)) return;
         if (!me || room.phase !== "active" || !room.revealed[qIndex]) {
             await this.sendError(ws, "いまは次へを受け付けられません。");
+            return;
+        }
+        if (room.classroom) {
+            if (qIndex + 1 === room.questions.length) return this.handleEnd(ws, me);
+            // 完了した問いを再表示する機能はないので、回答を残さない。
+            delete room.answers[qIndex];
+            delete room.revealed[qIndex];
+            room.classroom.answerEpochs = {};
+            room.classroom.spotlightId = null;
+            room.qIndex += 1;
+            await this.applyAndBroadcast();
             return;
         }
         (room.nextOk[qIndex] ??= {})[me.id] = true;
         await this.applyAndBroadcast();
     }
 
-    // 「対話を終える」。どの参加者も、確認のうえ対話を終えられる。
+    // 通常の対話は全員、授業は教師が終了できる。
     // 終了すると全員の意見は削除される
     async handleEnd(ws, me) {
         const room = this.room;
+        if (room.classroom && !this.requireTeacher(ws, me)) return;
         if (!me || room.phase === "ended") {
             await this.sendError(ws, "いまは対話を終えられません。");
             return;
+        }
+        if (room.classroom) {
+            room.answers = {};
+            room.revealed = {};
+            room.classroom.answerEpochs = {};
+            room.classroom.spotlightId = null;
         }
         room.phase = "ended";
         await this.applyAndBroadcast();
@@ -378,7 +527,7 @@ export class RoomDO {
     // そのソケットを除いた集合が「いま接続中」の正になる
     async webSocketClose(ws) {
         const room = await this.ensureRoom();
-        if (!room) return;
+        if (!room || room.phase === "ended") return;
         const pids = new Set();
         for (const other of this.state.getWebSockets()) {
             if (other === ws || other.readyState !== WebSocket.OPEN) continue;

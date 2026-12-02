@@ -3,13 +3,12 @@
 //   cd omoi-live && npx wrangler dev
 //   BASE=http://localhost:8787 node omoi-live/flow-test.mjs
 // Node.js >= 22（グローバル WebSocket）が必要。
-// 全員平等・チェック進行型: ホスト/参加者の役割はない。
 const BASE = process.env.BASE ?? "http://localhost:8787";
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 class RoomSocket {
-  constructor(code, { hostKey = "", label = "" } = {}) {
+  constructor(code, { label = "" } = {}) {
     this.label = label;
     this.messages = [];
     this.from = 0; // mark() 以降のメッセージだけを見る
@@ -57,11 +56,11 @@ function expectOrThrow(condition, message) {
 async function makeRoom(questions = [
   { question: "問い1", scenario: "" },
   { question: "問い2", scenario: "" }
-]) {
+], options = {}) {
   const response = await fetch(BASE + "/api/rooms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ questions, turnstileToken: "test" })
+    body: JSON.stringify({ questions, turnstileToken: "test", ...options })
   });
   expectOrThrow(response.ok, "ルームが作れない");
   return response.json();
@@ -303,7 +302,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   });
   expectOrThrow(response.ok, "助け舟つきのルームが作れない");
   const info = await response.json();
-  const host = new RoomSocket(info.code, { hostKey: info.hostKey, label: "helpers" });
+  const host = new RoomSocket(info.code, { label: "helpers" });
   await host.open(); host.listen();
   host.send({ t: "hello", name: "ホスト太郎" , turnstileToken: "test" });
   const welcome = await host.next(m => m.t === "welcome");
@@ -334,7 +333,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   const response = await post(Array.from({ length: total }, (_, i) => ({ question: `問い${i + 1}`, scenario: "" })));
   expectOrThrow(response.ok, `${total}問のルームが作れない`);
   const info = await response.json();
-  const host = new RoomSocket(info.code, { hostKey: info.hostKey, label: "host-all" });
+  const host = new RoomSocket(info.code, { label: "host-all" });
   await host.open(); host.listen();
   host.send({ t: "hello", name: "ホスト太郎" , turnstileToken: "test" });
   const welcome = await host.next(m => m.t === "welcome");
@@ -346,6 +345,154 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   const tooLarge = await post(Array.from({ length: 250 }, () => ({ question: "問い", scenario: "あ".repeat(3000) })));
   expectOrThrow(tooLarge.status === 400, "合計サイズの上限超過が拒否されていない");
   console.log(`all ${total} questions accepted; over-limit requests rejected`);
+}
+
+async function openSocket(code, label) {
+  const socket = new RoomSocket(code, { label });
+  socket.listen();
+  await socket.open();
+  return socket;
+}
+
+function joinClassroom(socket, name, credentials = {}) {
+  socket.mark();
+  socket.send({ t: "hello", name, turnstileToken: "test", ...credentials });
+  return socket.next(m => m.t === "welcome" || m.t === "error", 12000);
+}
+
+function nextState(socket, predicate) {
+  return socket.next(m => m.t === "state" && predicate(m.state)).then(m => m.state);
+}
+
+// 7. 授業の進行権限と、端末ごとの回答公開・拡大範囲
+{
+  const info = await makeRoom(undefined, { mode: "classroom" });
+  expectOrThrow(info.mode === "classroom" && info.hostUrl === `/host/${info.code}#k=${info.hostKey}` &&
+    info.joinUrl === `/r/${info.code}`, "授業用の教師リンクまたは招待リンクが不正");
+  const [teacher, privateStudent, publicStudent, invalidTeacher] = await Promise.all(
+    ["教師", "児童A", "児童B", "無効な教師キー"].map(label => openSocket(info.code, label))
+  );
+  const [teacherWelcome, privateWelcome, publicWelcome, invalidWelcome] = await Promise.all([
+    joinClassroom(teacher, "教師", { hostKey: info.hostKey }),
+    joinClassroom(privateStudent, "児童A"),
+    joinClassroom(publicStudent, "児童B"),
+    joinClassroom(invalidTeacher, "児童C", { hostKey: "incorrect" })
+  ]);
+  expectOrThrow(teacherWelcome.state?.role === "teacher" && privateWelcome.state?.role === "student" &&
+    invalidWelcome.t === "error" && teacherWelcome.state.studentLimit === 40 &&
+    teacherWelcome.state.visibility === "teacher", "授業に入室した端末の初期状態が不正");
+  invalidTeacher.close();
+
+  privateStudent.mark();
+  privateStudent.send({ t: "start" });
+  await privateStudent.next(m => m.t === "error");
+  teacher.mark();
+  teacher.send({ t: "start" });
+  const started = await nextState(teacher, state => state.phase === "active");
+  const qIndex = started.qIndex;
+  const privateAnswer = "教師にだけ届く回答";
+  const editedPrivateAnswer = "編集後も教師だけに届く回答";
+  const publicAnswer = "クラスに公開する回答";
+  const privateId = privateWelcome.you.id;
+  const publicId = publicWelcome.you.id;
+
+  privateStudent.send({ t: "answer", qIndex, visibilityEpoch: started.visibilityEpoch, text: privateAnswer });
+  await nextState(teacher, state => state.answers?.some(a => a.text === privateAnswer));
+  teacher.send({ t: "spotlight", qIndex, participantId: privateId });
+  await nextState(teacher, state => state.spotlightId === privateId);
+  teacher.send({ t: "visibility", qIndex, visibility: "class" });
+  const classState = await nextState(teacher, state => state.visibility === "class");
+  expectOrThrow(classState.spotlightId === null, "公開範囲の変更後も拡大表示が残っている");
+
+  publicStudent.mark();
+  publicStudent.send({ t: "answer", qIndex, visibilityEpoch: started.visibilityEpoch, text: "古い設定で送った回答" });
+  await publicStudent.next(m => m.t === "error" && m.code === "visibility-changed");
+  privateStudent.send({ t: "answer", qIndex, visibilityEpoch: classState.visibilityEpoch, text: editedPrivateAnswer });
+  publicStudent.send({ t: "answer", qIndex, visibilityEpoch: classState.visibilityEpoch, text: publicAnswer });
+  const collected = await nextState(teacher, state => state.answers?.some(a => a.text === editedPrivateAnswer) &&
+    state.answers.some(a => a.text === publicAnswer));
+  expectOrThrow(collected.answers.find(a => a.id === privateId)?.visibility === "teacher" &&
+    !collected.answers.some(a => a.text === "古い設定で送った回答"), "提出時の公開範囲が守られていない");
+  expectOrThrow(!JSON.stringify(privateStudent.messages).includes(publicAnswer), "公開前の回答が参加者に届いた");
+
+  publicStudent.mark();
+  publicStudent.send({ t: "reveal", qIndex });
+  await publicStudent.next(m => m.t === "error");
+  teacher.send({ t: "reveal", qIndex });
+  const revealed = await nextState(privateStudent, state => state.revealed);
+  expectOrThrow(revealed.answers?.length === 1 && revealed.answers[0].text === publicAnswer,
+    "公開対象外の回答が含まれている");
+  teacher.send({ t: "spotlight", qIndex, participantId: publicId });
+  await Promise.all([
+    nextState(privateStudent, state => state.spotlightId === publicId),
+    nextState(publicStudent, state => state.spotlightId === publicId)
+  ]);
+  publicStudent.mark();
+  teacher.send({ t: "spotlight", qIndex, participantId: privateId });
+  await nextState(teacher, state => state.spotlightId === privateId);
+  await nextState(publicStudent, state => state.revealed && state.spotlightId === null);
+
+  const lateStudent = await openSocket(info.code, "途中参加");
+  const late = await joinClassroom(lateStudent, "途中参加");
+  expectOrThrow(late.state?.qIndex === qIndex && late.state.answers?.[0]?.text === publicAnswer &&
+    late.state.spotlightId === null, "途中参加時の公開状態が不正");
+
+  lateStudent.mark();
+  teacher.send({ t: "visibility", qIndex, visibility: "teacher" });
+  const hidden = await nextState(lateStudent, state => state.visibility === "teacher");
+  expectOrThrow(!hidden.answers?.length && hidden.spotlightId === null, "教師のみへの変更で公開表示が消えない");
+  lateStudent.mark();
+  teacher.send({ t: "visibility", qIndex, visibility: "class" });
+  const switchedBack = await nextState(lateStudent, state => state.visibility === "class");
+  expectOrThrow(!switchedBack.answers?.length, "切り替え前の回答が再公開された");
+
+  const resumedSocket = await openSocket(info.code, "再接続");
+  const resumed = await joinClassroom(resumedSocket, "児童B", { prevId: publicId, token: publicWelcome.you.token });
+  expectOrThrow(resumed.you?.id === publicId && resumed.state?.myAnswer === publicAnswer &&
+    !resumed.state.answers?.length, "再接続で回答の公開範囲か本人の回答が変わった");
+  for (const guest of [publicStudent, lateStudent, resumedSocket]) {
+    const received = JSON.stringify(guest.messages);
+    expectOrThrow(!received.includes(privateAnswer) && !received.includes(editedPrivateAnswer),
+      "教師限定の回答がほかの児童の WebSocket に届いた");
+  }
+
+  teacher.send({ t: "advance", qIndex });
+  const advanced = await nextState(teacher, state => state.qIndex === qIndex + 1);
+  expectOrThrow(!advanced.answers?.length && advanced.spotlightId === null, "次の問いに以前の回答が残っている");
+  teacher.mark();
+  teacher.send({ t: "reveal", qIndex });
+  await teacher.next(m => m.t === "error" && m.code === "stale-question");
+  teacher.send({ t: "end" });
+  const ended = await nextState(lateStudent, state => state.phase === "ended");
+  expectOrThrow(!ended.answers?.length, "終了通知に回答が含まれている");
+  const afterEnd = await openSocket(info.code, "終了後");
+  await afterEnd.next(m => m.t === "error" && m.message.includes("見つかりません"));
+  for (const socket of [teacher, privateStudent, publicStudent, lateStudent, resumedSocket, afterEnd]) socket.close();
+  console.log("classroom progress, answer visibility and spotlight ok");
+}
+
+// 8. 児童・生徒40名と別枠の教師1名。同時入室と満員時の再接続
+{
+  const info = await makeRoom(undefined, { mode: "classroom" });
+  const students = await Promise.all(Array.from({ length: 41 }, (_, i) => openSocket(info.code, `児童 ${i + 1}`)));
+  const admissions = await Promise.all(students.map((socket, i) => joinClassroom(socket, `児童 ${i + 1}`)));
+  const admitted = admissions.filter(m => m.t === "welcome");
+  expectOrThrow(admitted.length === 40 && admissions.filter(m => m.t === "error").length === 1,
+    `同時入室で ${admitted.length} 名の児童が入室した`);
+
+  const teacher = await openSocket(info.code, "満員時の教師");
+  const teacherWelcome = await joinClassroom(teacher, "教師", { hostKey: info.hostKey });
+  expectOrThrow(teacherWelcome.state?.role === "teacher", "満員時に教師が入室できない");
+  const resumedSocket = await openSocket(info.code, "満員時の再接続");
+  const first = admitted[0].you;
+  const resumed = await joinClassroom(resumedSocket, first.name, { prevId: first.id, token: first.token });
+  expectOrThrow(resumed.you?.id === first.id, "満員時に元の参加枠で再接続できない");
+  teacher.send({ t: "start" });
+  await nextState(resumedSocket, state => state.phase === "active");
+  teacher.send({ t: "end" });
+  await nextState(resumedSocket, state => state.phase === "ended");
+  for (const socket of [...students, teacher, resumedSocket]) socket.close();
+  console.log("40 concurrent student admissions and the dedicated teacher seat ok");
 }
 
 console.log("ALL FLOW OK");

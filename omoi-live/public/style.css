@@ -228,7 +228,7 @@ button.subtle:hover:not(:disabled) { background: var(--omoi-hover, #eee); }
     font-size: .9375rem;
     text-underline-offset: 3px;
 }
-.app > .back-link, #joinView > .back-link, #lobbyBody > .back-link { margin-top: 8px; }
+.app > .back-link, #joinView > .back-link, #lobbyQuitLink { margin-top: 8px; }
 
 .error-box, .connection-status {
     margin: 0 0 16px;
@@ -290,6 +290,7 @@ button.subtle:hover:not(:disabled) { background: var(--omoi-hover, #eee); }
     gap: 14px;
     margin-top: 12px;
 }
+.invite-card { margin-top: 16px; }
 
 .qr-box {
     display: grid;
@@ -415,6 +416,35 @@ rt { font-size: .55em; font-weight: 500; }
 .question-stage .field-label { margin-top: 0; font-size: var(--reading-size); }
 .question-stage .actions-row .primary { flex-basis: auto; }
 
+.answer-visibility, .classroom-visibility {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--omoi-border, #b7b7b7);
+    background: var(--omoi-surface, #f7f7f7);
+}
+
+.answer-visibility { margin: 0 0 12px; }
+.classroom-visibility { margin-top: 14px; }
+.classroom-visibility .actions-row { margin-top: 8px; }
+.classroom-visibility button[aria-pressed="true"], .answer-zoom[aria-pressed="true"] {
+    color: var(--omoi-on-primary, #fff);
+    background: var(--omoi-primary, #111);
+    border-color: var(--omoi-primary, #111);
+}
+
+.answer-spotlight {
+    border-color: var(--omoi-link, #24566b);
+    border-width: 2px;
+}
+
+.spotlight-name { margin: 8px 0 0; font-weight: 650; }
+.spotlight-text {
+    margin: 8px 0 0;
+    font-size: max(1.5rem, var(--question-size));
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
 .char-count {
     margin: 4px 0 0;
     text-align: right;
@@ -450,6 +480,12 @@ rt { font-size: .55em; font-weight: 500; }
 }
 .submitted-text { margin-top: 8px; }
 .answers .text.empty { color: var(--omoi-muted, #666); }
+.answer-audience {
+    margin: 0 0 6px;
+    color: var(--omoi-muted, #666);
+    font-size: .875rem;
+}
+.answer-zoom { margin-top: 8px; }
 
 .room-actions {
     display: flex;
