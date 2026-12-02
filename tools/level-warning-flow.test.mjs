@@ -67,7 +67,7 @@ function setupSelect() {
 
 const pickupDocument = {
     version: 1,
-    month: '2026-11',
+    month: '2026-12',
     title: '今月のピックアップ質問',
     levels: Object.fromEntries(['2', '3', '4'].map(level => [
         level,
