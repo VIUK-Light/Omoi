@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const level4Questions = require('../データ/質問/level4.json');
 
 test.setTimeout(90_000);
 
@@ -54,7 +55,8 @@ test('database selection supports three fixed card sizes and matching paper orie
   await termQuestion.locator('.db-card-check').check();
   await page.getByRole('button', { name: '選択した問いの印刷レイアウトへ' }).click();
 
-  const printDetailCard = page.locator('.print-card').filter({ hasText: 'この扱いの差は公平だと思う' });
+  const detailQuestion = level4Questions.find(question => question.id === 'social-media-003');
+  const printDetailCard = page.locator('.print-card').filter({ hasText: detailQuestion.question });
   await page.locator('#optDetail').check();
   await expect(page.locator('#printOverflowWarning')).toBeVisible();
   await expect(page.locator('#printOverflowWarning')).toContainText('一部のカードで内容がはみ出る可能性');
