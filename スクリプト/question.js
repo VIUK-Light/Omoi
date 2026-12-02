@@ -598,9 +598,43 @@ function appendTextWithBreaks(element, text, breaks, offset = 0) {
     if (start < text.length) element.appendChild(document.createTextNode(text.slice(start)));
 }
 
+function removeRedundantKanaFromReadings(segments) {
+    return segments.flatMap(segment => {
+        const suffix = segment.ruby?.match(/[ぁ-ゖ]+$/u)?.[0];
+        if (!suffix || !segment.reading.endsWith(suffix) || segment.reading.length === suffix.length) {
+            return [segment];
+        }
+        return [
+            { ruby: segment.ruby.slice(0, -suffix.length), reading: segment.reading.slice(0, -suffix.length) },
+            { text: suffix }
+        ];
+    });
+}
+
+function groupRubyPhrases(element) {
+    const content = document.createDocumentFragment();
+    let phrase = null;
+    for (const node of [...element.childNodes]) {
+        if (node.nodeName === "WBR" || (node.nodeType === Node.TEXT_NODE && /[\r\n]/u.test(node.data))) {
+            content.append(node);
+            phrase = null;
+            continue;
+        }
+        if (!phrase) {
+            phrase = document.createElement("span");
+            phrase.className = "classroom-phrase";
+            content.append(phrase);
+        }
+        phrase.append(node);
+    }
+    element.replaceChildren(content);
+}
+
 function drawFuriganaText(element, text, fieldPath, suffix = "") {
     const segments = currentFurigana[fieldPath];
-    const breaks = fieldPath === "question" || fieldPath === "scenario"
+    const wrapsAsPhrases = fieldPath === "question" || fieldPath === "scenario";
+    const classroomPhrases = classroomModeEnabled && wrapsAsPhrases;
+    const breaks = wrapsAsPhrases
         ? (window.OmoiJapaneseLineBreaks?.(text) ?? []).filter(offset =>
             !noLineStart.includes(text[offset]) && !noLineEnd.includes(text[offset - 1]))
         : [];
@@ -633,7 +667,9 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
 
     element.replaceChildren();
     let offset = 0;
-    for (const segment of segments) {
+    // 送り仮名の読みが本文と同じ場合は、漢字に必要な読みだけを添える。
+    const annotated = classroomPhrases ? removeRedundantKanaFromReadings(segments) : segments;
+    for (const segment of annotated) {
         if (typeof segment.text === "string") {
             appendTextWithBreaks(element, segment.text, breaks, offset);
             offset += segment.text.length;
@@ -650,6 +686,8 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
         }
     }
     if (suffix) element.appendChild(document.createTextNode(suffix));
+    // ブラウザーはルビの前後でも改行できるので、同じ文節の本文とルビをまとめる。
+    if (classroomPhrases && breaks.length > 0) groupRubyPhrases(element);
 }
 
 function renderFuriganaText(element, text, fieldPath, suffix = "") {
@@ -2105,7 +2143,8 @@ function animateQuestionSwitch(direction) {
     if (typeof questionContent?.animate !== "function") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // 次へは右から、戻るは左から。場面文→問いの順にわずかに遅らせて階差をつける。
-    const fromX = direction === "previous" ? -36 : 36;
+    const distance = classroomModeEnabled ? 0 : 36;
+    const fromX = direction === "previous" ? -distance : distance;
     const easing = "cubic-bezier(0.16, 1, 0.3, 1)";
     [
         [scenarioBlock, 0],
@@ -2360,6 +2399,7 @@ function setClassroomMode(enabled) {
         setDetailPanelOpen(false);
     }
     updateDisplayModes();
+    if (furiganaEnabled) refreshFuriganaText();
     saveProgress();
 }
 
