@@ -425,6 +425,9 @@ function validateQuestions(questions, expectedLevel) {
                 question.labels.some(label => typeof label !== "string" || !label.trim()))) {
             throw new Error("Invalid question labels.");
         }
+        if (question.opening !== undefined && question.opening !== true) {
+            throw new Error("Invalid opening question flag.");
+        }
         if (questionIds.has(question.id)) {
             throw new Error("Duplicate question id.");
         }
@@ -965,7 +968,7 @@ async function loadQuestions() {
             startNewSession(pool, { newToken: false });
             window.OmoiProgress?.clearSelection();
         } else {
-            startNewSession(allQuestions);
+            startNewSession(allQuestions, { prioritizeOpening: true });
         }
         showQuestion();
         setState("ready");
@@ -1010,6 +1013,11 @@ function shuffle(array) {
 function startNewSession(questions, options = {}) {
     if (options.shuffle !== false) {
         shuffle(questions);
+    }
+    if (options.prioritizeOpening) {
+        const opening = questions.filter(question => question.opening === true).slice(0, 3);
+        const openingQuestions = new Set(opening);
+        questions = [...opening, ...questions.filter(question => !openingQuestions.has(question))];
     }
     const limit = Number.isInteger(options.limit) && options.limit > 0
         ? options.limit

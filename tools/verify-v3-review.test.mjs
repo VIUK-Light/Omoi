@@ -54,21 +54,52 @@ test('missing, duplicated, self-reviewed and unexplained entries fail the public
     }
 });
 
-test('Level 2 stays unchanged except for navigation labels', () => {
+test('presentation metadata and formatting do not change the reviewed content', () => {
     const labels = fixture();
     labels.currentByLevel[2][0].labels = ['school'];
+    labels.currentByLevel[2][0].opening = true;
     labels.currentRaw[2] = JSON.stringify(labels.currentByLevel[2]);
+    labels.currentByLevel[3][0].opening = true;
     assert.deepEqual(validateV3Review(labels), []);
 
     // 内容が同じなら、整形の違いだけではレビューを無効にしない。
     const formatting = fixture();
     formatting.currentRaw[2] += '\n';
     assert.deepEqual(validateV3Review(formatting), []);
+});
 
+test('Level 2 accepts only a question change with an exact approval', () => {
     const content = fixture();
-    content.currentByLevel[2][0].question = 'Changed';
-    content.currentRaw[2] = JSON.stringify(content.currentByLevel[2]);
+    const card = content.currentByLevel[2][0];
+    const before = card.question;
+    card.question = 'Changed';
     assert.ok(validateV3Review(content).some(error => error.code === 'changed_lower_level_file'));
+
+    const approval = { id: card.id, field: 'question', before, after: card.question };
+    content.review.approvedCoreChanges = [approval];
+    assert.deepEqual(validateV3Review(content), []);
+
+    approval.before = 'Different baseline';
+    assert.ok(validateV3Review(content).some(error => error.code === 'changed_lower_level_file'));
+    approval.before = before;
+    approval.after = 'Different edit';
+    assert.ok(validateV3Review(content).some(error => error.code === 'changed_lower_level_file'));
+    approval.after = card.question;
+    delete card.scenario;
+    content.review.approvedCoreChanges.push({ id: card.id, field: 'scenario', before: 'Original situation', after: null });
+    assert.ok(validateV3Review(content).some(error => error.code === 'changed_lower_level_file'));
+});
+
+test('a new Level 3 scenario requires exact approval and a fresh review', () => {
+    const input = fixture();
+    const card = input.currentByLevel[3][0];
+    delete input.baseByLevel[3][0].scenario;
+    assert.ok(validateV3Review(input).some(error => error.code === 'changed_core_content'));
+    input.review.approvedCoreChanges = [{ id: card.id, field: 'scenario', before: null, after: card.scenario }];
+    assert.deepEqual(validateV3Review(input), []);
+    card.scenario = 'A different situation';
+    assert.ok(validateV3Review(input).some(error => error.code === 'changed_core_content'));
+    assert.ok(validateV3Review(input).some(error => error.code === 'stale_review'));
 });
 
 test('retired Level 1 data is rejected even when active cards and reviews are unchanged', () => {
