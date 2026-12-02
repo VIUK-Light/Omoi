@@ -186,3 +186,16 @@ test('the student settings screen fits 320px and keeps the action bar visible', 
   await expect(page.locator('#nextButton')).toBeEnabled();
   await expect(actionBar).toBeVisible();
 });
+
+test('classroom quick start honors the avoid-heavy option', async ({ page }) => {
+  await openSettings(page);
+  await page.locator('#classroomStart').check();
+  await expect(page.locator('#avoidHeavy')).toBeChecked();
+  await page.locator('#quickStartButton').click();
+  await expect(page).toHaveURL(/\/question\.html\?mode=student/);
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  const url = new URL(page.url());
+  expect(url.searchParams.get('classroom')).toBe('1');
+  expect(url.searchParams.get('heavy')).toBe('1');
+  await expect(page.locator('#questionProgress')).toHaveText('1 / 51');
+});
