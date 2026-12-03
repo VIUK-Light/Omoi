@@ -15,6 +15,15 @@ const GROUP_MESSAGE_MAX = 500;
 const GROUP_HISTORY_LIMIT = 100;
 const INACTIVITY_MS = 3 * 60 * 60 * 1000;
 
+function normalizeRosterNumber(value) {
+    if (typeof value === "string") {
+        const digits = value.trim();
+        if (!/^[0-9０-９]+$/.test(digits)) return null;
+        value = Number(digits.normalize("NFKC"));
+    }
+    return Number.isInteger(value) && value >= 1 && value <= 999 ? value : null;
+}
+
 function classroomAnswerVisibility(classroom, participantId) {
     if (classroom.groupCodes?.length) return "group";
     return classroom.visibility === "class" && classroom.answerEpochs[participantId] === classroom.visibilityEpoch
@@ -147,6 +156,8 @@ export class RoomDO {
                 id: p.id,
                 name: p.name,
                 ...(room.classroom ? { role: p.role } : {}),
+                ...(classroom?.rosterNumberRequired && me.role === "teacher" && p.rosterNumber != null
+                    ? { rosterNumber: p.rosterNumber } : {}),
                 ...(p.group && (me.role === "teacher" || p.group === me.group) ? { group: p.group } : {}),
                 connected: p.offline !== true,
                 lobbyReady: p.lobbyReady,
@@ -172,6 +183,7 @@ export class RoomDO {
         const classroom = this.room.classroom;
         const teacher = me.role === "teacher";
         const groupCount = classroom.groupCodes?.length ?? 0;
+        const discussionOpen = groupCount > 0 && snapshot.phase === "active" && snapshot.revealed;
         const visibleAnswers = this.classroomAnswers(answers, snapshot.revealed, me);
         return {
             ...snapshot,
@@ -181,11 +193,13 @@ export class RoomDO {
             mode: "classroom",
             role: me.role,
             passwordRequired: Boolean(classroom.passwordVerifier),
+            ...(classroom.rosterNumberRequired ? { rosterNumberRequired: true } : {}),
             studentLimit: CLASSROOM_STUDENT_LIMIT,
             groupCount,
             group: me.group ?? null,
             ...(teacher ? { groupCodes: classroom.groupCodes ?? [], waitForAll: Boolean(classroom.waitForAll) } : {}),
-            ...(!teacher && groupCount && me.group && snapshot.phase === "active" && snapshot.revealed
+            ...(teacher && discussionOpen ? { teacherGroupMessages: classroom.groupMessages ?? {} } : {}),
+            ...(!teacher && discussionOpen && me.group
                 ? { groupMessages: classroom.groupMessages?.[me.group] ?? [] } : {}),
             visibility: classroom.visibility,
             visibilityEpoch: classroom.visibilityEpoch,
@@ -230,7 +244,10 @@ export class RoomDO {
             try {
                 if (ws.readyState !== WebSocket.OPEN) continue;
                 const attachment = ws.deserializeAttachment();
-                if (group && this.participantFor(attachment)?.group !== group) continue;
+                if (group) {
+                    const participant = this.participantFor(attachment);
+                    if (participant?.role !== "teacher" && participant?.group !== group) continue;
+                }
                 const snapshot = this.snapshotFor(attachment);
                 if (snapshot) ws.send(JSON.stringify({ t: "state", state: snapshot }));
             } catch (e) { /* 切断済みは次のイベントで処理される */ }
@@ -268,6 +285,7 @@ export class RoomDO {
                 this.room.classroom = {
                     hostKey: body.hostKey,
                     passwordVerifier: body.passwordVerifier ?? null,
+                    rosterNumberRequired: body.rosterNumberRequired === true,
                     visibility: "teacher",
                     visibilityEpoch: 0,
                     answerEpochs: {},
@@ -284,7 +302,8 @@ export class RoomDO {
             if (!room || room.phase === "ended") return new Response(null, { status: 404, headers });
             return Response.json({
                 passwordRequired: Boolean(room.classroom?.passwordVerifier),
-                ...(room.classroom ? { mode: "classroom" } : {})
+                ...(room.classroom ? { mode: "classroom" } : {}),
+                ...(room.classroom?.rosterNumberRequired ? { rosterNumberRequired: true } : {})
             }, { headers });
         }
 
@@ -373,14 +392,21 @@ export class RoomDO {
             : (typeof data.name === "string" ? data.name.trim() : "");
 
         if (!resumed && (!name || name.length > NAME_MAX)) {
-            return this.sendError(ws, "ニックネームは1〜20文字で入力してください。");
+            return this.sendError(ws, classroom ? "名前は1〜20文字で入力してください。" : "ニックネームは1〜20文字で入力してください。");
         }
+        let rosterNumber = null;
         // 新規参加者には Turnstile 検証を要求する（再接続と教師用リンクからの入室はスキップ）。
         // シークレット未設定は fail-closed（テストモードのみ明示的にスキップ）
         if (!resumed && !hasHostKey) {
             const passwordVerifier = classroom?.passwordVerifier;
             if (passwordVerifier && !data.password) {
                 return this.sendError(ws, "先生から受け取ったパスワードを入力してください。", "password-required");
+            }
+            if (classroom?.rosterNumberRequired) {
+                rosterNumber = normalizeRosterNumber(data.rosterNumber);
+                if (rosterNumber === null) {
+                    return this.sendError(ws, "名簿番号は1〜999の数字で入力してください。", "invalid-roster-number");
+                }
             }
             const check = await verifyTurnstile(this.env, data.turnstileToken, null);
             // 入室確認中にルームが終了したり、接続が閉じたりすることがある。
@@ -437,6 +463,7 @@ export class RoomDO {
                 token,
                 name,
                 ...(classroom ? { role } : {}),
+                ...(rosterNumber === null ? {} : { rosterNumber }),
                 offline: false,
                 lobbyReady: false,
                 joinedAt: Date.now()
@@ -543,16 +570,22 @@ export class RoomDO {
 
     async handleGroupMessage(ws, me, data) {
         const { classroom, phase, qIndex, revealed } = this.room;
-        if (me?.role !== "student" || !me.group || !classroom?.groupCodes?.length) return;
+        const groupCount = classroom?.groupCodes?.length ?? 0;
+        const teacher = me?.role === "teacher";
+        if (!groupCount || (!teacher && (me?.role !== "student" || !me.group))) return;
         if (!this.matchesQuestion(ws, data)) return;
         if (phase !== "active" || !revealed[qIndex]) {
             return this.sendError(ws, "先生が討議を始めるまでお待ちください。", "discussion-not-open");
+        }
+        const group = teacher ? data.group : me.group;
+        if (!Number.isInteger(group) || group < 1 || group > groupCount) {
+            return this.sendError(ws, "送信先のグループを選んでください。", "invalid-group");
         }
         const text = typeof data.text === "string" ? data.text.trim() : "";
         if (typeof data.id !== "string" || data.id.length === 0 || data.id.length > 64 || !text || text.length > GROUP_MESSAGE_MAX) {
             return this.sendError(ws, `メッセージは1〜${GROUP_MESSAGE_MAX}文字で入力してください。`, "invalid-group-message");
         }
-        const history = ((classroom.groupMessages ??= {})[me.group] ??= []);
+        const history = classroom.groupMessages?.[group] ?? [];
         if (history.some(message => message.authorId === me.id && message.id === data.id)) {
             try { ws.send(JSON.stringify({ t: "group-message-sent", id: data.id })); } catch (error) { /* 切断済み */ }
             return;
@@ -562,11 +595,12 @@ export class RoomDO {
             return this.sendError(ws, "少し待ってからもう一度送信してください。", "group-message-rate");
         }
         me.lastGroupMessageAt = now;
-        history.push({ id: data.id, authorId: me.id, name: me.name, text });
+        history.push({ id: data.id, authorId: me.id, name: me.name, text, ...(teacher ? { role: "teacher" } : {}) });
         if (history.length > GROUP_HISTORY_LIMIT) history.shift();
+        (classroom.groupMessages ??= {})[group] = history;
         await this.save();
         if (this.room?.phase !== "active" || this.room.qIndex !== qIndex) return;
-        this.broadcast(me.group);
+        this.broadcast(group);
         try { ws.send(JSON.stringify({ t: "group-message-sent", id: data.id })); } catch (error) { /* 切断済み */ }
     }
 
