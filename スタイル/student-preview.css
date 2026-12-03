@@ -47,6 +47,27 @@
     font-size: 1rem;
 }
 
+.student-preview-roster {
+    flex: 1 0 100%;
+}
+
+.student-preview-roster label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.student-preview-roster input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--omoi-primary, #111);
+}
+
 .student-preview-list-head {
     display: flex;
     align-items: baseline;

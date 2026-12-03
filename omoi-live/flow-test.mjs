@@ -87,6 +87,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   a.listen(); b.listen();
   const wa = await hello(a, "Aさん");
   const wb = await hello(b, "Bさん");
+  expectOrThrow(!Object.hasOwn(wa.state, "rosterNumberRequired"), "通常の対話ルームに名簿番号の設定が追加された");
 
   // 1人だけのチェックでは始まらない
   a.mark();
@@ -447,6 +448,8 @@ function nextState(socket, predicate) {
   teacher.send({ t: "reveal", qIndex });
   const revealed = await nextState(privateStudent, state => state.revealed);
   const projectedReveal = await nextState(projection, state => state.revealed);
+  const teacherReveal = await nextState(teacher, state => state.revealed);
+  expectOrThrow(!Object.hasOwn(teacherReveal, "teacherGroupMessages"), "グループ討議なしの授業に先生向けの会話履歴が追加された");
   expectOrThrow(projectedReveal.answers.length === 1 && projectedReveal.answers[0].text === publicAnswer &&
     !projectedReveal.answers[0].id, "投影画面の公開回答に不要な情報が含まれた");
   expectOrThrow(revealed.answers?.length === 1 && revealed.answers[0].text === publicAnswer,
@@ -548,7 +551,8 @@ function nextState(socket, predicate) {
   const incorrect = await joinClassroom(student, "生徒", { password: "wrong-password" });
   expectOrThrow(missing.code === "password-required" && incorrect.code === "invalid-password", "パスワードなしで入室できた");
   const welcome = await joinClassroom(student, "生徒", { password });
-  expectOrThrow(welcome.you?.role === "student" && welcome.state.participants.length === 1, "有効なパスワードで入室できない");
+  expectOrThrow(welcome.you?.role === "student" && welcome.state.participants.length === 1 &&
+    !Object.hasOwn(welcome.state, "rosterNumberRequired"), "名簿番号なしの授業に有効なパスワードで入室できない");
 
   const teacher = await openSocket(info.code, "教師");
   const teacherWelcome = await joinClassroom(teacher, "教師", { hostKey: info.hostKey });
@@ -625,24 +629,71 @@ function nextState(socket, predicate) {
   await a.next(message => message.code === "group-locked");
   a.send({ t: "group-message", id: "early", qIndex: 0, text: "討議開始前" });
   await a.next(message => message.code === "discussion-not-open");
+  teacher.mark();
+  teacher.send({ t: "group-message", id: "teacher-early", qIndex: 0, group: 1, text: "先生から討議開始前" });
+  await teacher.next(message => message.code === "discussion-not-open");
   answer(a, "グループ1だけの回答");
   answer(peer, "グループ1の別の回答");
   answer(other, "グループ2だけの回答");
-  await nextState(teacher, state => state.answers?.length === 3);
+  const collecting = await nextState(teacher, state => state.answers?.length === 3);
+  expectOrThrow(!Object.hasOwn(collecting, "teacherGroupMessages"), "討議開始前の教師に会話履歴が渡った");
   teacher.mark();
   teacher.send({ t: "reveal", qIndex: 0 });
   await teacher.next(message => message.code === "answers-pending");
   answer(late, "");
   await nextState(teacher, state => state.answers?.length === 4);
   teacher.send({ t: "reveal", qIndex: 0 });
-  const [one, two, projected] = await Promise.all([a, other, projection].map(socket => nextState(socket, state => state.revealed)));
+  const [one, two, projected, teacherDiscussion] = await Promise.all(
+    [a, other, projection, teacher].map(socket => nextState(socket, state => state.revealed))
+  );
   expectOrThrow(one.answers.length === 2 && one.answers.every(answer => answer.group === 1) &&
     two.answers.length === 2 && two.answers.every(answer => answer.group === 2) && !projected.answers.length,
   "グループの回答が別のグループか投影画面に届いた");
+  expectOrThrow(teacherDiscussion.teacherGroupMessages && !Object.hasOwn(teacherDiscussion, "groupMessages"),
+    "教師にグループ別の閲覧用履歴が渡らない");
 
-  const message = { t: "group-message", id: "message-one", qIndex: 0, text: "グループ1だけの会話" };
+  // 生徒は別グループ番号を送っても、所属グループにだけ配信される。
+  const message = { t: "group-message", id: "message-one", qIndex: 0, group: 2, text: "グループ1だけの会話" };
+  const secondMessage = { ...message, id: "message-two", text: "グループ2だけの会話" };
   a.send(message);
-  await nextState(peer, state => state.groupMessages?.[0]?.text === message.text);
+  const [peerChat, teacherFirstChat] = await Promise.all([
+    nextState(peer, state => state.groupMessages?.[0]?.text === message.text),
+    nextState(teacher, state => state.teacherGroupMessages?.[1]?.[0]?.text === message.text)
+  ]);
+  expectOrThrow(JSON.stringify(teacherFirstChat.teacherGroupMessages[1]) === JSON.stringify(peerChat.groupMessages) &&
+    !Object.hasOwn(peerChat.groupMessages[0], "role"), "グループ1の会話か生徒の発言表示が不正");
+  other.send(secondMessage);
+  const [secondGroupChat, teacherBothChats] = await Promise.all([
+    nextState(late, state => state.groupMessages?.[0]?.text === secondMessage.text),
+    nextState(teacher, state => state.teacherGroupMessages?.[2]?.[0]?.text === secondMessage.text)
+  ]);
+  expectOrThrow(JSON.stringify(teacherBothChats.teacherGroupMessages[1]) === JSON.stringify(peerChat.groupMessages) &&
+    JSON.stringify(teacherBothChats.teacherGroupMessages[2]) === JSON.stringify(secondGroupChat.groupMessages),
+    "先生が両グループの会話を同時に確認できない");
+  const invalidTeacherMessage = { ...message, id: "teacher-invalid-group", text: "無効な宛先への先生の会話" };
+  for (const group of [undefined, 0, 3, "2"]) {
+    teacher.mark();
+    teacher.send({ ...invalidTeacherMessage, group });
+    await teacher.next(reply => reply.code === "invalid-group");
+  }
+
+  const teacherMessage = { ...message, id: "teacher-message", group: 2, text: "先生からグループ2への返信" };
+  teacher.mark();
+  teacher.send(teacherMessage);
+  const [targetChat, teacherChat] = await Promise.all([
+    nextState(late, state => state.groupMessages?.some(item => item.id === teacherMessage.id)),
+    nextState(teacher, state => state.teacherGroupMessages?.[2]?.some(item => item.id === teacherMessage.id))
+  ]);
+  await teacher.next(reply => reply.t === "group-message-sent" && reply.id === teacherMessage.id);
+  const teacherReply = targetChat.groupMessages.find(item => item.id === teacherMessage.id);
+  expectOrThrow(teacherReply.role === "teacher" && teacherReply.authorId === teacherWelcome.you.id &&
+    teacherReply.name === teacherWelcome.you.name && teacherReply.text === teacherMessage.text &&
+    JSON.stringify(teacherChat.teacherGroupMessages[2]) === JSON.stringify(targetChat.groupMessages),
+    "先生の返信が指定したグループへ正しい役割で届かない");
+
+  teacher.mark();
+  teacher.send(teacherMessage);
+  await teacher.next(reply => reply.t === "group-message-sent" && reply.id === teacherMessage.id);
   a.mark();
   a.send(message);
   await a.next(reply => reply.t === "group-message-sent" && reply.id === message.id);
@@ -650,21 +701,110 @@ function nextState(socket, predicate) {
   const again = await joinClassroom(resumed, "一班B", { prevId: peerWelcome.you.id, token: peerWelcome.you.token });
   expectOrThrow(again.state.group === 1 && again.state.groupMessages?.length === 1, "再入室でグループか会話を失った、または二重送信された");
 
-  teacher.send({ t: "advance", qIndex: 0 });
-  const advanced = await nextState(resumed, state => state.qIndex === 1);
+  const resumedTeacher = await openSocket(info.code, "グループ授業の教師の再入室");
+  const teacherAgain = await joinClassroom(resumedTeacher, "教師", { hostKey: info.hostKey });
+  expectOrThrow(teacherAgain.you?.id === teacherWelcome.you.id &&
+    JSON.stringify(teacherAgain.state.teacherGroupMessages) === JSON.stringify(teacherChat.teacherGroupMessages) &&
+    teacherAgain.state.teacherGroupMessages[2].filter(item => item.id === teacherMessage.id).length === 1,
+    "教師の再入室で会話履歴が変わったか、再送が二重に記録された");
+
+  resumedTeacher.send({ t: "advance", qIndex: 0 });
+  const [advanced, teacherAdvanced] = await Promise.all(
+    [resumed, resumedTeacher].map(socket => nextState(socket, state => state.qIndex === 1))
+  );
   expectOrThrow(advanced.group === 1 && !advanced.groupMessages, "次の問いに以前の会話が残ったかグループを失った");
+  expectOrThrow(!Object.hasOwn(teacherAdvanced, "teacherGroupMessages"), "次の問いに先生向けの以前の会話が残った");
   resumed.send({ ...message, id: "stale" });
   await resumed.next(reply => reply.code === "stale-question");
-  teacher.send({ t: "end" });
+  resumedTeacher.send({ ...teacherMessage, id: "stale-teacher" });
+  await resumedTeacher.next(reply => reply.code === "stale-question");
+  resumedTeacher.send({ t: "end" });
   await nextState(projection, state => state.phase === "ended");
-  for (const socket of [teacher, other, late, projection]) {
+  for (const socket of [a, peer, other, late, projection, resumed]) {
+    expectOrThrow(!socket.messages.some(reply => reply.state && Object.hasOwn(reply.state, "teacherGroupMessages")),
+      "先生向けの会話履歴が生徒か投影画面に届いた");
+    expectOrThrow(!JSON.stringify(socket.messages).includes(invalidTeacherMessage.text), "無効な宛先の会話が配信された");
+  }
+  expectOrThrow(!projection.messages.some(reply => reply.state && Object.hasOwn(reply.state, "groupMessages")),
+    "投影画面にグループの会話履歴が届いた");
+  for (const socket of [other, late, projection]) {
     const received = JSON.stringify(socket.messages);
-    expectOrThrow(!received.includes(message.text), "グループ外に会話が漏れた");
-    if (socket !== teacher) expectOrThrow(!received.includes(groupOne) && !received.includes("グループ1だけの回答"),
+    expectOrThrow(!received.includes(message.text), "グループ1の会話が他グループか投影画面に届いた");
+    expectOrThrow(!received.includes(groupOne) && !received.includes("グループ1だけの回答"),
       "グループ外にグループコードか回答が漏れた");
   }
-  for (const socket of [teacher, a, peer, other, late, projection, resumed]) socket.close();
-  console.log("group codes, submission gate, scoped chat, rejoin and question cleanup ok");
+  for (const socket of [a, peer, resumed, projection]) {
+    const received = JSON.stringify(socket.messages);
+    expectOrThrow(!received.includes(secondMessage.text) && !received.includes(teacherMessage.text),
+      "グループ2の会話か先生の返信が他グループか投影画面に届いた");
+  }
+  for (const socket of [teacher, a, peer, other, late, projection, resumed, resumedTeacher]) socket.close();
+  console.log("group codes, submission gate, scoped chat, teacher replies, rejoin and question cleanup ok");
+}
+
+// 11. 名簿番号つきの授業での入室、教師だけへの共有、再接続
+{
+  const info = await makeRoom(undefined, { mode: "classroom", rosterNumberRequired: true });
+  expectOrThrow(info.rosterNumberRequired === true, "授業作成時に名簿番号の要否が確認できない");
+  const access = await fetch(`${BASE}/api/rooms/${info.code}/access`);
+  const details = await access.json();
+  expectOrThrow(access.ok && details.mode === "classroom" && details.rosterNumberRequired === true,
+    "入室前に名簿番号の要否が確認できない");
+
+  const teacher = await openSocket(info.code, "名簿授業の教師");
+  const teacherWelcome = await joinClassroom(teacher, "教師", { hostKey: info.hostKey });
+  expectOrThrow(teacherWelcome.you?.role === "teacher" && teacherWelcome.state.rosterNumberRequired === true &&
+    !Object.hasOwn(flags(teacherWelcome.state, teacherWelcome.you.id), "rosterNumber"),
+    "教師が名簿番号なしで入室できない");
+
+  const students = await Promise.all(["児童A", "児童B", "児童C"].map(label => openSocket(info.code, label)));
+  for (const rosterNumber of [undefined, 0, 1000, 3.5, "12a"]) {
+    const rejected = await joinClassroom(students[0], students[0].label, { rosterNumber });
+    expectOrThrow(rejected.t === "error" && rejected.code === "invalid-roster-number",
+      `未入力または無効な名簿番号で入室できた: ${JSON.stringify(rosterNumber)}`);
+  }
+  const admissions = await Promise.all([1, "12", "９９９"].map((rosterNumber, i) =>
+    joinClassroom(students[i], students[i].label, { rosterNumber })
+  ));
+  expectOrThrow(admissions.every(reply => reply.you?.role === "student" && reply.state.rosterNumberRequired === true),
+    "数値・半角・全角の有効な名簿番号で入室できない");
+  const roster = await nextState(teacher, state => state.participants.length === admissions.length + 1);
+  expectOrThrow(admissions.every((reply, i) => flags(roster, reply.you.id)?.rosterNumber === [1, 12, 999][i]),
+    "教師の参加者リストに正規化した名簿番号が届かない");
+
+  const projection = await openSocket(info.code, "名簿授業の投影");
+  projection.send({ t: "present", key: teacherWelcome.presentationKey });
+  await nextState(projection, state => state.phase === "lobby");
+  teacher.send({ t: "start" });
+  const { qIndex } = await nextState(teacher, state => state.phase === "active");
+  teacher.send({ t: "visibility", qIndex, visibility: "class" });
+  const { visibilityEpoch } = await nextState(teacher, state => state.visibility === "class");
+  const answer = "クラスに公開する回答（名簿番号なし）";
+  students[0].send({ t: "answer", qIndex, visibilityEpoch, text: answer });
+  await nextState(teacher, state => state.answers?.some(item => item.text === answer));
+  teacher.send({ t: "reveal", qIndex });
+  const [teacherReveal] = await Promise.all([teacher, students[1], projection].map(socket =>
+    nextState(socket, state => state.revealed && state.answers?.some(item => item.text === answer))
+  ));
+  expectOrThrow(teacherReveal.answers.every(item => !Object.hasOwn(item, "rosterNumber")),
+    "教師の回答データに名簿番号が含まれた");
+
+  const rejoining = await openSocket(info.code, "名簿番号なしで再接続");
+  const original = admissions[0].you;
+  teacher.mark();
+  const resumed = await joinClassroom(rejoining, original.name, { prevId: original.id, token: original.token });
+  expectOrThrow(resumed.you?.id === original.id, "入室済みの生徒が名簿番号なしで再接続できない");
+  const resumedRoster = await nextState(teacher, state => flags(state, original.id)?.connected === true);
+  expectOrThrow(flags(resumedRoster, original.id).rosterNumber === 1, "再接続で元の名簿番号を失った");
+
+  teacher.send({ t: "end" });
+  await Promise.all([rejoining, projection].map(socket => nextState(socket, state => state.phase === "ended")));
+  for (const socket of [...students, rejoining, projection]) {
+    expectOrThrow(!JSON.stringify(socket.messages).includes('"rosterNumber"'),
+      "名簿番号が生徒か投影画面に届いた");
+  }
+  for (const socket of [teacher, ...students, rejoining, projection]) socket.close();
+  console.log("roster number admission, private teacher roster and token rejoin ok");
 }
 
 console.log("ALL FLOW OK");

@@ -2,6 +2,7 @@
 import { readingAssetKey, renderReadingText } from "./reading-text.js";
 import { createClassroomTools } from "./classroom-tools.js";
 import { createGroupDiscussion } from "./group-discussion.js";
+import { createTeacherDashboard } from "./teacher-dashboard.js";
 
 (function () {
     "use strict";
@@ -13,6 +14,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
     const $ = (id) => document.getElementById(id);
     const classroomTools = createClassroomTools();
     const groupDiscussion = createGroupDiscussion(send);
+    const teacherDashboard = createTeacherDashboard(send);
     const views = {
         invalid: $("invalidView"),
         join: $("joinView"),
@@ -159,6 +161,8 @@ import { createGroupDiscussion } from "./group-discussion.js";
     let myId = null;
     let pendingName = null;
     let pendingPassword = "";
+    let pendingRosterNumber = null;
+    let joinNameField = "ニックネーム";
     let pendingTurnstileToken = null;
     let editing = false;
     let pendingAnswer = null;
@@ -263,21 +267,33 @@ import { createGroupDiscussion } from "./group-discussion.js";
         $("joinPassword").disabled = false;
     }
 
+    function showJoinRosterNumber() {
+        $("joinRosterNumberField").hidden = false;
+        $("joinRosterNumber").disabled = false;
+    }
+
     function renderRoomBrand(classroom) {
         const name = classroom ? "Omoi Live school" : "Omoi Live";
         updateStatus("appTitle", name);
         if (document.title !== name) document.title = name;
+        joinNameField = classroom ? "名前" : "ニックネーム";
+        updateStatus("joinNameLabel", `${joinNameField}（1〜${NAME_MAX}文字）`);
+        $("nameInput").placeholder = classroom ? "山田 花子" : "ゆき";
     }
 
     async function loadJoinAccess(resuming) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
         try {
-            const response = await fetch(`/api/rooms/${code}/access`, { cache: "no-store" });
+            const response = await fetch(`/api/rooms/${code}/access`, { cache: "no-store", signal: controller.signal });
             if (!response.ok) return;
             const access = await response.json();
             if (myId || roomEnded) return;
             if (access?.mode === "classroom") renderRoomBrand(true);
             if (!resuming && access?.passwordRequired === true) showJoinPassword();
-        } catch (error) { /* 入室時の WebSocket 検証でもパスワードを求める */ }
+            if (!resuming && access?.rosterNumberRequired === true) showJoinRosterNumber();
+        } catch (error) { /* 入室情報は WebSocket でも検証する */ }
+        finally { clearTimeout(timeout); }
     }
 
     function readSession() {
@@ -340,6 +356,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
             };
             if (classroomHostKey) hello.hostKey = classroomHostKey;
             if (pendingPassword) hello.password = pendingPassword;
+            if (pendingRosterNumber !== null) hello.rosterNumber = pendingRosterNumber;
             socket.send(JSON.stringify(hello));
         });
         socket.addEventListener("message", (event) => {
@@ -391,6 +408,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
             if (state.revealed) renderRevealed();
         }
         if (!connected) groupDiscussion.render(state, false, myId);
+        if (!connected && isTeacher()) teacherDashboard.render(state, false, myId);
     }
 
     // 同じ参加者として別の画面から入り直されたとき。
@@ -404,6 +422,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
 
     function handleMessage(data) {
         if (!data || typeof data.t !== "string") return;
+        const discussion = isTeacher() ? teacherDashboard : groupDiscussion;
         switch (data.t) {
             case "welcome":
                 myId = data.you?.id ?? null;
@@ -411,7 +430,9 @@ import { createGroupDiscussion } from "./group-discussion.js";
                 pendingTurnstileToken = null;
                 pendingName = null;
                 pendingPassword = "";
+                pendingRosterNumber = null;
                 $("joinPassword").value = "";
+                $("joinRosterNumber").value = "";
                 hideError();
                 reconnectAttempts = 0;
                 setConnected(true);
@@ -432,7 +453,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
                 render();
                 break;
             case "group-message-sent":
-                groupDiscussion.acknowledge(data.id);
+                discussion.acknowledge(data.id);
                 break;
             case "error":
                 if (typeof data.message === "string" && data.message.includes("見つかりません")) {
@@ -445,6 +466,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
                 }
                 if (!myId) {
                     pendingPassword = "";
+                    pendingRosterNumber = null;
                     const rejected = ws;
                     ws = null;
                     rejected?.close();
@@ -452,11 +474,19 @@ import { createGroupDiscussion } from "./group-discussion.js";
                     $("joinButton").disabled = false;
                     showStatus("connectionStatus", "");
                     if (data.code === "password-required" || data.code === "invalid-password") {
+                        renderRoomBrand(true);
                         showJoinPassword();
                         const password = $("joinPassword");
                         password.setAttribute("aria-invalid", "true");
                         password.focus();
                         password.select();
+                    } else if (data.code === "invalid-roster-number") {
+                        renderRoomBrand(true);
+                        showJoinRosterNumber();
+                        const rosterNumber = $("joinRosterNumber");
+                        rosterNumber.setAttribute("aria-invalid", "true");
+                        rosterNumber.focus();
+                        rosterNumber.select();
                     }
                 }
                 if (data.code === "visibility-changed" && renderedStage === "writing") {
@@ -470,8 +500,8 @@ import { createGroupDiscussion } from "./group-discussion.js";
                     $("groupJoinCode").focus();
                     return;
                 }
-                if (["discussion-not-open", "invalid-group-message", "group-message-rate", "stale-question"].includes(data.code) &&
-                    groupDiscussion.reject(data.message)) return;
+                if (["discussion-not-open", "invalid-group", "invalid-group-message", "group-message-rate", "stale-question"].includes(data.code) &&
+                    discussion.reject(data.message)) return;
                 if (pendingAnswer !== null) {
                     pendingAnswer = null;
                     renderWriting();
@@ -501,7 +531,10 @@ import { createGroupDiscussion } from "./group-discussion.js";
         const teacher = isTeacher();
         const needsGroup = isClassroom() && !teacher && state.groupCount && !state.group;
         const stage = active ? (teacher ? "teacher" : needsGroup ? "group-join" : state.revealed ? "revealed" : "writing") : state.phase;
-        if (teacher) classroomTools.render(state.phase, state.qIndex, state.question);
+        if (teacher) {
+            classroomTools.render(state.phase, state.qIndex, state.question);
+            teacherDashboard.render(state, connected, myId);
+        }
         renderClassroomGroups(teacher, active);
         groupDiscussion.render(state, connected, myId);
         const stageChanged = renderedStage !== stage;
@@ -509,7 +542,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
         showView("room");
         for (const [key, body] of Object.entries(bodies)) body.hidden = key !== stage;
         renderRoomBrand(isClassroom());
-        $("questionProgress").hidden = !active || Boolean(needsGroup);
+        $("questionProgress").hidden = !active || teacher || Boolean(needsGroup);
         $("roomActions").hidden = isClassroom() ? !teacher || stage === "ended" : !active;
         $("endRoomButton").textContent = isClassroom() ? "授業を終える" : "全員の対話を終える";
         const inviteHidden = isClassroom() ? !teacher || stage === "ended" : stage !== "lobby";
@@ -517,6 +550,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
         if (inviteHidden && $("inviteQrDialog").open) $("inviteQrDialog").close();
         $("invitePasswordNote").hidden = !state.passwordRequired;
         $("enlargedPasswordNote").hidden = !state.passwordRequired;
+        $("inviteRosterNumberNote").hidden = !teacher || !state.rosterNumberRequired;
         $("lobbyQuitLink").hidden = stage !== "lobby" || !returnUrl || teacher;
         readingSettings.hidden = stage === "ended";
 
@@ -652,12 +686,17 @@ import { createGroupDiscussion } from "./group-discussion.js";
         showStatus("readingStatus", missing ? "この問いのふりがなはありません。" : "");
     }
 
+    function displayParticipantName(participant) {
+        const { name, rosterNumber } = participant;
+        return isTeacher() && Number.isInteger(rosterNumber) ? `${rosterNumber}番 ${name}` : name;
+    }
+
     function renderParticipants() {
         const chips = state.participants.map(p => {
             const mine = p.id === myId;
             const status = p.connected ? (p.lobbyReady ? "・準備済み" : "") : "・オフライン";
             const role = p.role === "teacher" ? "（教師）" : "";
-            return `<li${mine ? ' class="me"' : ""}>${escapeHtml(p.name)}${role}${mine ? "（あなた）" : ""}${status}</li>`;
+            return `<li${mine ? ' class="me"' : ""}>${escapeHtml(displayParticipantName(p))}${role}${mine ? "（あなた）" : ""}${status}</li>`;
         });
         $("lobbyParticipants").innerHTML = chips.join("");
     }
@@ -712,11 +751,13 @@ import { createGroupDiscussion } from "./group-discussion.js";
                 : "先生から受け取ったグループコードを入力してください。");
         }
         if (!teacher || !groupMode || !inClass) return;
-        $("classroomGroupCodeList").innerHTML = state.groupCodes.map((code, index) => {
+        const list = $("classroomGroupCodeList");
+        const markup = state.groupCodes.map((code, index) => {
             const members = state.participants.filter(p => p.group === index + 1);
             const count = active ? `提出 ${members.filter(p => p.submitted).length} / ${members.length}名` : `参加 ${members.length}名`;
             return `<li><span>グループ ${index + 1}</span><code>${escapeHtml(code)}</code><span class="muted">${count}</span></li>`;
         }).join("");
+        if (list.innerHTML !== markup) list.innerHTML = markup;
     }
 
     function renderWriting() {
@@ -807,7 +848,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
         updateStatus("classroomPendingLabel", `未提出 ${pending.length}名`);
         $("classroomPendingStudents").innerHTML = pending.map(p => {
             const group = state.groupCount ? (p.group ? `・グループ ${p.group}` : "・グループ未参加") : "";
-            return `<li>${escapeHtml(p.name)}${group}${p.connected ? "" : "・オフライン"}</li>`;
+            return `<li>${escapeHtml(displayParticipantName(p))}${group}${p.connected ? "" : "・オフライン"}</li>`;
         }).join("");
         $("classroomWaitForAll").checked = Boolean(state.waitForAll);
 
@@ -833,9 +874,10 @@ import { createGroupDiscussion } from "./group-discussion.js";
         const list = $("teacherAnswersList");
         const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.spotlightId : null;
         const answers = groupMode ? state.answers.slice().sort((a, b) => a.group - b.group) : state.answers;
+        const studentsById = new Map(students.map(student => [student.id, student]));
         const markup = answers.map(answer => {
             const id = escapeHtml(answer.id);
-            const name = escapeHtml(answer.name);
+            const name = escapeHtml(displayParticipantName(studentsById.get(answer.id) ?? answer));
             const visibility = answer.visibility === "group" ? `グループ ${answer.group}${state.revealed ? "に共有中" : "に共有予定"}`
                 : answer.visibility === "class"
                 ? state.revealed ? "クラスに公開中" : "クラスに公開予定"
@@ -988,8 +1030,17 @@ import { createGroupDiscussion } from "./group-discussion.js";
         if (button.disabled) return;
         const name = $("nameInput").value.trim();
         if (!name || name.length > NAME_MAX) {
-            showError("ニックネームは1〜20文字で入力してください。");
+            showError(`${joinNameField}は1〜${NAME_MAX}文字で入力してください。`);
             $("nameInput").focus();
+            return;
+        }
+        const rosterNumberInput = $("joinRosterNumber");
+        const numberText = rosterNumberInput.value.trim().replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xFF10));
+        const rosterNumber = rosterNumberInput.disabled ? null : Number(numberText);
+        if (rosterNumber !== null && (!/^[0-9]{1,3}$/.test(numberText) || rosterNumber === 0)) {
+            showError("名簿番号は1〜999の数字で入力してください。");
+            rosterNumberInput.setAttribute("aria-invalid", "true");
+            rosterNumberInput.focus();
             return;
         }
         hideError();
@@ -997,12 +1048,14 @@ import { createGroupDiscussion } from "./group-discussion.js";
         showStatus("connectionStatus", "ルームに接続しています…");
         pendingName = name;
         pendingPassword = $("joinPassword").disabled ? "" : $("joinPassword").value;
+        pendingRosterNumber = rosterNumber;
         pendingTurnstileToken = classroomHostKey ? null : await getTurnstileToken();
         showView("room");
         connect();
     });
 
     $("joinPassword").addEventListener("input", event => event.target.removeAttribute("aria-invalid"));
+    $("joinRosterNumber").addEventListener("input", event => event.target.removeAttribute("aria-invalid"));
 
     function submitAnswer(text) {
         const payload = { t: "answer", text };
@@ -1181,5 +1234,9 @@ import { createGroupDiscussion } from "./group-discussion.js";
         if (nameInput.readOnly) $("joinButton").textContent = "再入室する";
     }
     showView("join");
-    if (!classroomHostKey) void loadJoinAccess(Boolean(session?.pid && session?.token));
+    if (!classroomHostKey) {
+        const button = $("joinButton");
+        button.disabled = true;
+        void loadJoinAccess(Boolean(session?.pid && session?.token)).finally(() => { button.disabled = false; });
+    }
 })();
