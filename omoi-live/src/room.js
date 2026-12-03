@@ -127,17 +127,22 @@ export class RoomDO {
         const qIndex = room.qIndex;
         const answers = room.answers[qIndex] ?? {};
         const nextOk = room.nextOk[qIndex] ?? {};
+        const classroom = room.classroom;
+        // 生徒には授業開始後、グループ討議では所属確定後に問いを送る。
+        const canReadQuestion = !classroom || me.role === "teacher" ||
+            (room.phase === "active" && (!classroom.groupCodes?.length || me.group));
+        const question = canReadQuestion ? room.questions[qIndex] : null;
         const snapshot = {
             phase: room.phase,
             total: room.questions.length,
             qIndex,
-            question: room.questions[qIndex]?.question ?? null,
-            scenario: room.questions[qIndex]?.scenario ?? "",
-            hints: room.questions[qIndex]?.hints ?? [],
-            summary: room.questions[qIndex]?.summary ?? [],
-            detail: room.questions[qIndex]?.detail ?? "",
-            sources: room.questions[qIndex]?.sources ?? [],
-            terms: room.questions[qIndex]?.terms ?? [],
+            question: question?.question ?? null,
+            scenario: question?.scenario ?? "",
+            hints: question?.hints ?? [],
+            summary: question?.summary ?? [],
+            detail: question?.detail ?? "",
+            sources: question?.sources ?? [],
+            terms: question?.terms ?? [],
             participants: room.participants.map(p => ({
                 id: p.id,
                 name: p.name,
@@ -277,7 +282,10 @@ export class RoomDO {
             const room = await this.ensureRoom();
             const headers = { "Cache-Control": "no-store" };
             if (!room || room.phase === "ended") return new Response(null, { status: 404, headers });
-            return Response.json({ passwordRequired: Boolean(room.classroom?.passwordVerifier) }, { headers });
+            return Response.json({
+                passwordRequired: Boolean(room.classroom?.passwordVerifier),
+                ...(room.classroom ? { mode: "classroom" } : {})
+            }, { headers });
         }
 
         // WebSocket（Workerからは元のパス /api/rooms/:code/ws のまま転送される）

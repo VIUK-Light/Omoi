@@ -263,12 +263,20 @@ import { createGroupDiscussion } from "./group-discussion.js";
         $("joinPassword").disabled = false;
     }
 
-    async function loadJoinAccess() {
+    function renderRoomBrand(classroom) {
+        const name = classroom ? "Omoi Live school" : "Omoi Live";
+        updateStatus("appTitle", name);
+        if (document.title !== name) document.title = name;
+    }
+
+    async function loadJoinAccess(resuming) {
         try {
             const response = await fetch(`/api/rooms/${code}/access`, { cache: "no-store" });
-            if (response.ok && (await response.json())?.passwordRequired === true && !myId && !roomEnded) {
-                showJoinPassword();
-            }
+            if (!response.ok) return;
+            const access = await response.json();
+            if (myId || roomEnded) return;
+            if (access?.mode === "classroom") renderRoomBrand(true);
+            if (!resuming && access?.passwordRequired === true) showJoinPassword();
         } catch (error) { /* 入室時の WebSocket 検証でもパスワードを求める */ }
     }
 
@@ -500,8 +508,8 @@ import { createGroupDiscussion } from "./group-discussion.js";
         renderedStage = stage;
         showView("room");
         for (const [key, body] of Object.entries(bodies)) body.hidden = key !== stage;
-        $("appTitle").textContent = isClassroom() ? "Omoi Live · 授業モード" : "Omoi Live";
-        $("questionProgress").hidden = !active;
+        renderRoomBrand(isClassroom());
+        $("questionProgress").hidden = !active || Boolean(needsGroup);
         $("roomActions").hidden = isClassroom() ? !teacher || stage === "ended" : !active;
         $("endRoomButton").textContent = isClassroom() ? "授業を終える" : "全員の対話を終える";
         const inviteHidden = isClassroom() ? !teacher || stage === "ended" : stage !== "lobby";
@@ -514,7 +522,6 @@ import { createGroupDiscussion } from "./group-discussion.js";
 
         if (stage === "ended") {
             roomEnded = true;
-            currentQuestion = null;
             pendingAnswer = null;
             $("answersList").replaceChildren();
             $("teacherAnswersList").replaceChildren();
@@ -522,12 +529,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
             renderSpotlight(false);
             $("submittedText").textContent = "";
             $("answerInput").value = "";
-            $("qScenario").hidden = true;
-            $("qText").hidden = true;
-            $("helperTools").hidden = true;
-            showStatus("readingStatus", "");
-            setHintsPanelOpen(false);
-            setDetailPanelOpen(false);
+            clearQuestionView();
             if (isClassroom()) {
                 $("endedHeading").textContent = "授業を終えました";
                 try {
@@ -543,6 +545,12 @@ import { createGroupDiscussion } from "./group-discussion.js";
         if (stage === "lobby") {
             renderLobby();
             if (stageChanged) $("lobbyHeading").focus();
+            return;
+        }
+
+        if (stage === "group-join") {
+            clearQuestionView();
+            if (stageChanged) $("groupJoinCode").focus();
             return;
         }
 
@@ -579,6 +587,19 @@ import { createGroupDiscussion } from "./group-discussion.js";
             $("qText").focus({ preventScroll: true });
             window.scrollTo(0, 0);
         }
+    }
+
+    function clearQuestionView() {
+        currentQuestion = null;
+        $("qScenario").hidden = true;
+        $("qText").hidden = true;
+        $("scenarioText").replaceChildren();
+        $("qText").replaceChildren();
+        updateStatus("progressLabel", "");
+        showStatus("readingStatus", "");
+        setHintsPanelOpen(false);
+        setDetailPanelOpen(false);
+        renderHelpers({}, {});
     }
 
     function renderQuestionText() {
@@ -882,8 +903,8 @@ import { createGroupDiscussion } from "./group-discussion.js";
         $("detailButton").setAttribute("aria-expanded", String(isOpen));
     }
 
-    function renderHelpers(readings) {
-        const { hints = [], summary = [], detail = "", sources = [], terms = [] } = state;
+    function renderHelpers(readings, question = state) {
+        const { hints = [], summary = [], detail = "", sources = [], terms = [] } = question;
         const hasHints = hints.length > 0;
         const detailText = detail.trim();
         const hasDetail = summary.length > 0 || detailText !== "" || terms.length > 0 || sources.length > 0;
@@ -1149,7 +1170,7 @@ import { createGroupDiscussion } from "./group-discussion.js";
     }
     renderReadingSettings();
     if (classroomHostKey) {
-        $("appTitle").textContent = "Omoi Live · 授業モード";
+        renderRoomBrand(true);
         $("joinHeading").textContent = "教師としてルームに入る";
     }
     const session = readSession();
@@ -1160,5 +1181,5 @@ import { createGroupDiscussion } from "./group-discussion.js";
         if (nameInput.readOnly) $("joinButton").textContent = "再入室する";
     }
     showView("join");
-    if (!classroomHostKey && !(session?.pid && session?.token)) void loadJoinAccess();
+    if (!classroomHostKey) void loadJoinAccess(Boolean(session?.pid && session?.token));
 })();
