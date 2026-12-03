@@ -244,7 +244,7 @@
         }
         const data = await response.json();
         if (body.password && data?.passwordRequired !== true) {
-            throw new Error("接続先のOmoi Liveはパスワード付きの授業に対応していません。");
+            throw new Error("接続先はパスワード付きのOmoi Live schoolに対応していません。");
         }
         const path = classroom ? data?.hostUrl : data?.joinUrl;
         if (typeof data?.code !== "string" || typeof path !== "string") {
@@ -397,7 +397,7 @@
             button.removeAttribute("aria-disabled");
             if (button.dataset) button.dataset.liveBusy = "0";
             button.textContent = originalLabel;
-            const modeLabel = options?.mode === "classroom" ? "授業モード" : "対話モード";
+            const modeLabel = options?.mode === "classroom" ? "Omoi Live school" : "対話モード";
             alert(`${modeLabel}を開始できませんでした。\n` + (error && error.message ? error.message : "ネットワークを確認して、もう一度お試しください。"));
         }
     }
