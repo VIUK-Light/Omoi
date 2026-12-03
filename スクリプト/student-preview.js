@@ -1,6 +1,8 @@
 (() => {
     const params = new URLSearchParams(window.location.search);
     const role = params.get("role") || "";
+    const purposeParam = params.get("purpose");
+    const purpose = role === "teacher" && ["live", "worksheet"].includes(purposeParam) ? purposeParam : "";
 
     const backLink = document.getElementById("backLink");
     const previewSummary = document.getElementById("previewSummary");
@@ -66,8 +68,8 @@
     const selectedLevels = parseLevelsParameter(params.get("levels"));
     const countParam = parseCountParameter(params.get("count"));
     const heavy = params.get("heavy") === "1" || params.get("heavy") === "true";
-    const classroom = params.get("classroom") === "1" || params.get("classroom") === "true";
-    const canStartClassroomLive = classroom && role === "teacher";
+    const classroom = purpose === "live" || params.get("classroom") === "1" || params.get("classroom") === "true";
+    const canStartClassroomLive = classroom && role === "teacher" && purpose !== "worksheet";
     const selectionIds = parseIdList(params.get("ids"));
     const selectionIndices = !selectionIds.length && params.has("sel") && window.OmoiShare
         ? window.OmoiShare.decodeSharePayload(params.get("sel") ?? "")
@@ -142,6 +144,7 @@
         url.search = "";
         url.searchParams.set("mode", "student");
         if (role) url.searchParams.set("role", role);
+        if (purpose) url.searchParams.set("purpose", purpose);
         if (deck.length > 0) {
             url.searchParams.set("ids", deck.map(q => q.id).join(","));
         }
@@ -164,11 +167,16 @@
         const url = new URL("student-select.html", window.location.href);
         url.search = "";
         if (role) url.searchParams.set("role", role);
+        if (purpose) url.searchParams.set("purpose", purpose);
         // 元の選択条件を引き継いで設定画面に戻る
         const passthrough = ["themes", "levels", "count", "heavy", "classroom", "sel", "ids"];
         for (const key of passthrough) {
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
+        }
+        if (purpose && deck.length && (selectionIds.length || selectionIndices.length)) {
+            url.searchParams.delete("sel");
+            url.searchParams.set("ids", deck.map(question => question.id).join(","));
         }
         return url.toString();
     }
@@ -263,6 +271,7 @@
 
     function renderAction() {
         const count = deck.length;
+        if (backLink) backLink.href = backUrl();
         if (previewCount) previewCount.textContent = count > 0 ? `${count}問` : "0問";
         if (previewTotal) previewTotal.textContent = `${count}問`;
         if (previewBreakdown) {
@@ -279,7 +288,6 @@
     }
 
     async function load() {
-        if (backLink) backLink.href = backUrl();
         renderSummary();
         try {
             const [labelsRes, filterRes, indexRes] = await Promise.all([
@@ -327,6 +335,7 @@
         retryLoadButton.addEventListener("click", () => ensureLoad());
     }
     if (startButton) {
+        startButton.hidden = Boolean(purpose);
         startButton.addEventListener("click", () => {
             if (startButton.disabled || deck.length === 0) return;
             window.location.href = buildQuestionUrl();
@@ -335,6 +344,7 @@
 
     if (canStartClassroomLive && classroomLive && classroomLiveStart) {
         classroomLive.hidden = false;
+        if (purpose === "live") classroomLiveStart.classList.replace("student-preview-secondary-button", "student-preview-primary-button");
         classroomLive.addEventListener("submit", async event => {
             event.preventDefault();
             if (classroomLiveStart.disabled || deck.length === 0) return;
@@ -385,15 +395,22 @@
     }
 
     if (printButton) {
+        if (purpose === "worksheet") {
+            printButton.textContent = "ワークシートを確認する";
+            printButton.classList.replace("student-preview-secondary-button", "student-preview-primary-button");
+        }
         printButton.addEventListener("click", () => {
             if (printButton.disabled || deck.length === 0) return;
             const url = new URL("../対話/worksheet.html", window.location.href);
             url.search = "";
             url.searchParams.set("ids", deck.map(q => q.id).join(","));
-            if (classroom) url.searchParams.set("classroom", "1");
+            if (role === "teacher") url.searchParams.set("role", role);
+            if (purpose) url.searchParams.set("purpose", purpose);
+            selectionParams(url);
             window.location.href = url.toString();
         });
     }
 
+    if (backLink) backLink.href = backUrl();
     ensureLoad();
 })();

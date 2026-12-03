@@ -32,10 +32,14 @@
         const url = new URL("../選択/student-preview.html", window.location.href);
         url.search = "";
         url.searchParams.set("mode", "student");
-        if (params.get("role")) url.searchParams.set("role", params.get("role"));
-        if (params.get("ids")) url.searchParams.set("ids", params.get("ids"));
-        if (params.get("sel")) url.searchParams.set("sel", params.get("sel"));
-        if (params.get("classroom")) url.searchParams.set("classroom", "1");
+        const role = params.get("role");
+        if (role) url.searchParams.set("role", role);
+        const purpose = params.get("purpose");
+        if (role === "teacher" && ["live", "worksheet"].includes(purpose)) url.searchParams.set("purpose", purpose);
+        for (const key of ["ids", "sel", "themes", "levels", "count", "heavy", "classroom"]) {
+            const value = params.get(key);
+            if (value) url.searchParams.set(key, value);
+        }
         return url.toString();
     }
 
