@@ -82,10 +82,10 @@
 .teacher-dashboard-action:hover { background: var(--omoi-hover, #eee); }
 .teacher-dashboard-action:focus-visible { outline: 2px solid var(--omoi-focus, #24566b); outline-offset: 3px; }
 
-.teacher-dashboard-action-primary {
+.teacher-dashboard a.teacher-dashboard-action-primary {
     border-color: transparent;
     background: var(--omoi-primary, #111);
     color: var(--omoi-on-primary, #fff);
 }
 
-.teacher-dashboard-action-primary:hover { background: var(--omoi-primary-hover, #333); }
+.teacher-dashboard a.teacher-dashboard-action-primary:hover { background: var(--omoi-primary-hover, #333); }
