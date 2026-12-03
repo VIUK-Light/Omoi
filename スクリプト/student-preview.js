@@ -14,6 +14,7 @@
     const classroomLive = document.getElementById("classroomLive");
     const classroomLiveStart = document.getElementById("classroomLiveStart");
     const classroomPassword = document.getElementById("classroomPassword");
+    const classroomRosterNumberRequired = document.getElementById("classroomRosterNumberRequired");
     const shareButton = document.getElementById("shareButton");
     const printButton = document.getElementById("printButton");
     const previewShareStatus = document.getElementById("previewShareStatus");
@@ -357,7 +358,8 @@
             await window.OmoiLive.startLiveMode(classroomLiveStart, cards, undefined, {
                 mode: "classroom",
                 shuffle: false,
-                password
+                password,
+                ...(classroomRosterNumberRequired.checked ? { rosterNumberRequired: true } : {})
             });
             renderAction();
         });

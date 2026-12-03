@@ -231,6 +231,7 @@
         if (classroom) {
             body.mode = "classroom";
             if (options.password) body.password = options.password;
+            if (options.rosterNumberRequired === true) body.rosterNumberRequired = true;
         }
         const response = await fetch(roomOrigin + "/api/rooms", {
             method: "POST",
@@ -245,6 +246,9 @@
         const data = await response.json();
         if (body.password && data?.passwordRequired !== true) {
             throw new Error("接続先はパスワード付きのOmoi Live schoolに対応していません。");
+        }
+        if (body.rosterNumberRequired && data?.rosterNumberRequired !== true) {
+            throw new Error("接続先は名簿番号を使うOmoi Live schoolに対応していません。");
         }
         const path = classroom ? data?.hostUrl : data?.joinUrl;
         if (typeof data?.code !== "string" || typeof path !== "string") {

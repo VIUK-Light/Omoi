@@ -33,7 +33,6 @@ export function createClassroomTools() {
 
     function render(phase, index, question) {
         get("classroomPresentationTools").hidden = phase === "ended" || !presentationLink.hasAttribute("href");
-        get("classroomNotes").hidden = phase !== "active";
         get("endedClassroomNotes").hidden = phase !== "ended" || notes.size === 0;
         copyNotesButton.disabled = notes.size === 0;
         if (phase !== "active" || currentQuestion?.index === index) return;

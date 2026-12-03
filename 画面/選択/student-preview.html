@@ -36,6 +36,13 @@
                                pattern=".*\S.*" autocomplete="new-password" aria-describedby="classroomPasswordHelp">
                         <p id="classroomPasswordHelp" class="custom-section-meta">6〜64文字。設定した場合は、パスワードを生徒に別途伝えてください。</p>
                     </div>
+                    <div class="student-preview-roster">
+                        <label>
+                            <input type="checkbox" id="classroomRosterNumberRequired" aria-describedby="classroomRosterNumberHelp">
+                            入室時に名簿番号を入力してもらう
+                        </label>
+                        <p id="classroomRosterNumberHelp" class="custom-section-meta">生徒は1〜999の整数を入力します。名簿番号は教師の画面にのみ表示されます。</p>
+                    </div>
                     <button type="submit" id="classroomLiveStart" class="student-preview-secondary-button"
                             aria-describedby="classroomLiveDescription" disabled>Omoi Live schoolで授業を始める</button>
                     <p id="classroomLiveDescription" class="custom-section-meta">生徒はQRコードかルームコードで参加できます（最大40名）。</p>
