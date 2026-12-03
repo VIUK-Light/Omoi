@@ -228,7 +228,10 @@
         const classroom = options?.mode === "classroom";
         const ordered = options?.shuffle === false ? cards.slice() : shuffleCards(cards.slice());
         const body = { questions: ordered, turnstileToken, clientId: clientId() };
-        if (classroom) body.mode = "classroom";
+        if (classroom) {
+            body.mode = "classroom";
+            if (options.password) body.password = options.password;
+        }
         const response = await fetch(roomOrigin + "/api/rooms", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -240,6 +243,9 @@
             throw new Error("ルームを作成できませんでした (" + response.status + ")" + (detail ? ": " + detail.slice(0, 200) : ""));
         }
         const data = await response.json();
+        if (body.password && data?.passwordRequired !== true) {
+            throw new Error("接続先のOmoi Liveはパスワード付きの授業に対応していません。");
+        }
         const path = classroom ? data?.hostUrl : data?.joinUrl;
         if (typeof data?.code !== "string" || typeof path !== "string") {
             throw new Error("ルーム情報が不正です。");
@@ -391,7 +397,8 @@
             button.removeAttribute("aria-disabled");
             if (button.dataset) button.dataset.liveBusy = "0";
             button.textContent = originalLabel;
-            alert("対話モードを開始できませんでした。\n" + (error && error.message ? error.message : "ネットワークを確認して、もう一度お試しください。"));
+            const modeLabel = options?.mode === "classroom" ? "授業モード" : "対話モード";
+            alert(`${modeLabel}を開始できませんでした。\n` + (error && error.message ? error.message : "ネットワークを確認して、もう一度お試しください。"));
         }
     }
 
