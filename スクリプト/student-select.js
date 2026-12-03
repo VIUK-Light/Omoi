@@ -13,13 +13,17 @@
     const themeSummary = document.getElementById("themeSummary");
     const clearThemesButton = document.getElementById("clearThemes");
     const levelButtons = [...document.querySelectorAll("[data-student-level]")];
-    const roleButtons = [...document.querySelectorAll("[data-student-role]")];
+    const studentRoleButton = document.querySelector('[data-student-role="student"]');
     const countButtons = [...document.querySelectorAll("[data-student-count]")];
     const roleStep = document.getElementById("roleStep");
     const settingsStep = document.getElementById("settingsStep");
     const actionBar = document.getElementById("actionBar");
     const backToSelect = document.getElementById("backToSelect");
     const backToRole = document.getElementById("backToRole");
+    const backToDashboard = document.getElementById("backToDashboard");
+    const studentHeading = document.getElementById("studentHeading");
+    const quickStartSection = document.getElementById("studentQuickStart");
+    const classroomToggle = document.getElementById("classroomToggle");
     const avoidHeavyInput = document.getElementById("avoidHeavy");
     const classroomInput = document.getElementById("classroomStart");
     const questionSearch = document.getElementById("questionSearch");
@@ -108,10 +112,12 @@
     const selectedQuestionIds = new Set();
     let countMode = "10";
     const roleParam = params.get("role");
+    const purposeParam = params.get("purpose");
+    const purpose = roleParam === "teacher" && ["live", "worksheet"].includes(purposeParam) ? purposeParam : "";
     let role = roleParam === "teacher" ? "teacher" : (roleParam === "student" ? "student" : "");
     let roleChosen = role === "teacher" || role === "student";
     let avoidHeavy = false;
-    let classroom = false;
+    let classroom = purpose === "live";
 
     function normalizeSearch(value) {
         return String(value ?? "").normalize("NFKC").toLowerCase();
@@ -323,15 +329,27 @@
         history.replaceState(null, "", url.toString());
     }
 
+    function renderRoleNavigation() {
+        const teacherSettings = roleChosen && role === "teacher";
+        roleStep.hidden = roleChosen;
+        settingsStep.hidden = !roleChosen;
+        actionBar.hidden = !roleChosen;
+        backToSelect.hidden = roleChosen;
+        backToRole.hidden = !roleChosen || teacherSettings;
+        backToDashboard.hidden = !teacherSettings;
+        quickStartSection.hidden = Boolean(purpose);
+        classroomToggle.hidden = Boolean(purpose);
+        if (purpose) {
+            studentHeading.textContent = purpose === "live" ? "Omoi Liveの問いを選ぶ" : "ワークシートの問いを選ぶ";
+            nextButton.textContent = "セットを確認する";
+        }
+    }
+
     function showRoleStep() {
         roleChosen = false;
         role = "";
         syncRoleUrl();
-        if (roleStep) roleStep.hidden = false;
-        if (settingsStep) settingsStep.hidden = true;
-        if (actionBar) actionBar.hidden = true;
-        if (backToSelect) backToSelect.hidden = false;
-        if (backToRole) backToRole.hidden = true;
+        renderRoleNavigation();
     }
 
     function showSettingsStep() {
@@ -345,28 +363,10 @@
         quickStartButton.textContent = isTeacher ? "授業用セットを確認" : "おまかせで始める";
         settingsHeading.textContent = isTeacher ? "教師用の設定" : "自分で設定する";
         syncRoleUrl();
-        if (roleStep) roleStep.hidden = true;
-        if (settingsStep) settingsStep.hidden = false;
-        if (actionBar) actionBar.hidden = false;
-        if (backToSelect) backToSelect.hidden = true;
-        if (backToRole) backToRole.hidden = false;
+        renderRoleNavigation();
         updatePickerToggle();
         updateSelectionUi();
         renderPicker();
-    }
-
-    function setRole(nextRole) {
-        if (!indexReady) return;
-        role = nextRole === 'teacher' ? 'teacher' : 'student';
-        if (role === 'student') {
-            selectedQuestionIds.clear();
-            if (pickerBlock) pickerBlock.hidden = true;
-        } else {
-            if (pickerBlock) pickerBlock.hidden = false;
-            if (pickerBody) pickerBody.hidden = true;
-            if (togglePickerButton) togglePickerButton.textContent = '問いを選ぶ';
-        }
-        showSettingsStep();
     }
 
     function updatePickerToggle() {
@@ -927,6 +927,7 @@
 
             restoreEditSettings();
             restoreFromParams();
+            if (purpose === "live") classroom = true;
 
             indexReady = true;
             indexError = "";
@@ -973,7 +974,10 @@
         const url = new URL(isTeacher ? "student-preview.html" : "../対話/question.html", window.location.href);
         url.search = "";
         url.searchParams.set("mode", "student");
-        if (isTeacher) url.searchParams.set("role", role);
+        if (isTeacher) {
+            url.searchParams.set("role", role);
+            if (purpose) url.searchParams.set("purpose", purpose);
+        }
 
         if (selectedQuestionIds.size > 0) {
             const selectedQuestions = questions.filter(question => selectedQuestionIds.has(question.id));
@@ -1162,20 +1166,11 @@
         });
     }
 
-    roleButtons.forEach(button => {
-        button.addEventListener("click", function () {
-            const next = button.dataset.studentRole || 'student';
-            role = next === 'teacher' ? 'teacher' : 'student';
-            if (role === 'student') {
-                selectedQuestionIds.clear();
-                if (pickerBlock) pickerBlock.hidden = true;
-            } else if (pickerBlock) {
-                pickerBlock.hidden = false;
-                if (pickerBody) pickerBody.hidden = true;
-            }
-            showSettingsStep();
-            if (!indexReady) ensureLoad();
-        });
+    studentRoleButton?.addEventListener("click", function () {
+        role = "student";
+        selectedQuestionIds.clear();
+        showSettingsStep();
+        if (!indexReady) ensureLoad();
     });
 
     if (backToRole) {
@@ -1214,15 +1209,8 @@
         });
     }
 
-    if (roleChosen) {
-        showSettingsStep();
-    } else {
-        if (roleStep) roleStep.hidden = false;
-        if (settingsStep) settingsStep.hidden = true;
-        if (actionBar) actionBar.hidden = true;
-        if (backToSelect) backToSelect.hidden = false;
-        if (backToRole) backToRole.hidden = true;
-    }
+    if (roleChosen) showSettingsStep();
+    else renderRoleNavigation();
     setLoadingState();
     ensureLoad();
     // E2E がクリック可能になるタイミングを判定できるよう、初期化完了を記録する。
