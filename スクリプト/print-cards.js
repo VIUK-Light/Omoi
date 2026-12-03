@@ -261,9 +261,14 @@ function fitPrintCards() {
         // A full sheet holds one card. Recheck at the requested size before adjusting each sheet.
         for (const page of printSheets.querySelectorAll(".print-page")) {
             page.classList.add("print-page-large");
+            page.classList.remove("print-page-tight");
         }
-        for (const content of contents.filter(contentOverflows)) {
-            content.closest(".print-page").classList.remove("print-page-large");
+        const oversizedContents = contents.filter(contentOverflows);
+        for (const content of oversizedContents) {
+            content.closest(".print-page").classList.add("print-page-tight");
+        }
+        for (const content of oversizedContents.filter(contentOverflows)) {
+            content.closest(".print-page").classList.remove("print-page-large", "print-page-tight");
         }
     }
     const compactWithDetail = cardSizeSelect.value === "compact" && optDetail.checked;
