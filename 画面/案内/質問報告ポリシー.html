@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>質問報告ポリシー｜Omoi</title>
+    <meta
+        name="description"
+        content="Omoiの質問に対する報告の扱いについて説明します。"
+    >
+    <link rel="icon" href="../../画像/omoi-icon.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#111111">
+    <link rel="stylesheet" href="../../スタイル/style.css">
+    <script src="../../スクリプト/theme.js"></script>
+    <link rel="stylesheet" href="../../スタイル/theme.css">
+    <style>
+        body {
+            line-height: 1.8;
+        }
+
+        .policy-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: min(100% - 32px, 720px);
+            margin: 0 auto;
+            padding: 24px 0 12px;
+        }
+
+        .policy-brand {
+            color: var(--omoi-ink, #111111);
+            font-size: 18px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .policy-page {
+            width: min(100% - 32px, 720px);
+            margin: 0 auto;
+            padding: 0 0 72px;
+        }
+
+        .policy-article {
+            background: var(--omoi-surface, #ffffff);
+            padding: 0;
+        }
+
+        .policy-article h1 {
+            margin: 0 0 20px;
+            font-size: clamp(1.8rem, 5vw, 2.4rem);
+            line-height: 1.2;
+        }
+
+        .policy-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--omoi-divider, #eeeeee);
+        }
+
+        .policy-article h2 {
+            margin: 0 0 12px;
+            font-size: 1.15rem;
+            line-height: 1.4;
+        }
+
+        .policy-article p,
+        .policy-article li {
+            font-size: 15px;
+            color: var(--omoi-ink, #333333);
+        }
+
+        .policy-article p {
+            margin: 0 0 12px;
+        }
+
+        .policy-article ul {
+            margin: 0 0 16px 1.25rem;
+            padding-left: 1.25rem;
+            list-style: disc;
+        }
+
+        .policy-article a {
+            color: var(--omoi-link, #111111);
+            text-underline-offset: 4px;
+        }
+
+        .policy-meta {
+            margin-top: 32px;
+            color: var(--omoi-muted, #666666);
+            font-size: 14px;
+        }
+
+        @media (max-width: 560px) {
+            .policy-header {
+                padding-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="policy-header">
+        <a href="../../index.html" class="policy-brand" aria-label="Omoiホーム">Omoi</a>
+    </header>
+
+    <main class="policy-page">
+        <article class="policy-article" aria-labelledby="policy-title">
+            <h1 id="policy-title">質問報告ポリシー</h1>
+
+            <p>本サービスの質問に対する報告の扱いについて説明します。報告は質問の改善を目的としており、<a href="terms.html">利用規約</a>の第9条とあわせてご確認ください。</p>
+
+            <section class="policy-section" aria-labelledby="what-to-report">
+                <h2 id="what-to-report">報告できる内容</h2>
+                <ul>
+                    <li>不適切な内容や、特定の立場を一方的に押し付ける表現</li>
+                    <li>誤字・脱字・表現のわかりにくさ</li>
+                    <li>事実誤認や、出典と合わない説明</li>
+                    <li>高リスクな内容に対する安全面の懸念</li>
+                    <li>その他、改善が必要な点</li>
+                </ul>
+            </section>
+
+            <section class="policy-section" aria-labelledby="how-it-works">
+                <h2 id="how-it-works">報告の流れ</h2>
+                <ol>
+                    <li>質問画面から報告を送信します（不正利用防止のため、Turnstile等の確認が行われる場合があります）。</li>
+                    <li>報告内容は GitHub Issue として作成され、公開されます。</li>
+                    <li>運営者が内容を確認し、必要に応じて質問の修正・補足・削除を検討します。</li>
+                    <li>すべての報告に対して個別の返信を行うわけではありません。採用された場合は、該当のIssueやコミットで反映されます。</li>
+                </ol>
+                <p>報告は改善のための情報として扱います。報告内容そのものを長期的に分析したり、利用者の属性と紐付けて保存したりすることはありません。</p>
+            </section>
+
+            <section class="policy-section" aria-labelledby="notes">
+                <h2 id="notes">注意事項</h2>
+                <ul>
+                    <li>報告には個人情報（氏名、連絡先、会話の内容、第三者の情報など）を含めないでください。</li>
+                    <li>報告内容は公開 Issue として扱われる可能性があります。機密情報や、公開したくない内容は記載しないでください。</li>
+                    <li>虚偽の報告、大量の報告、嫌がらせ目的の報告は無視される場合があります。</li>
+                    <li>報告は質問の改善を目的としたものであり、運営者への相談窓口や緊急連絡手段ではありません。緊急時は公的な相談機関をご利用ください。</li>
+                    <li>報告を送信したことで、特定の対応や返信を保証するものではありません。</li>
+                </ul>
+            </section>
+
+            <section class="policy-section" aria-labelledby="related">
+                <h2 id="related">関連情報</h2>
+                <ul>
+                    <li><a href="terms.html">利用規約</a>（特に第9条の個人情報・報告の取扱い）</li>
+                    <li><a href="https://github.com/VIUK-Light/Omoi/issues">GitHub Issues</a>（報告の確認・議論）</li>
+                </ul>
+            </section>
+
+            <p class="policy-meta">最終更新：2026年12月3日</p>
+            <p style="margin-top: 24px;"><a href="../../index.html">ホームへ戻る</a> · <a href="terms.html">利用規約</a></p>
+        </article>
+    </main>
+</body>
+</html>

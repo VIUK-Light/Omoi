@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, follow">
+    <title>Omoi Live - 対話モード</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/theme.css">
+</head>
+<body class="live-ui">
+    <main class="app">
+        <header class="app-header"><p class="app-title">Omoi Live</p></header>
+
+        <form class="card" id="roomCodeForm">
+            <h1 class="page-title">ルームに入る</h1>
+            <label class="field-label" for="joinCode">ルームコード（6文字）</label>
+            <input type="text" id="joinCode" maxlength="6" autocapitalize="characters"
+                   autocomplete="off" spellcheck="false" placeholder="ABC234" aria-describedby="joinError">
+            <p class="status-line" id="joinError" role="alert" hidden></p>
+            <div class="actions-row">
+                <button type="submit" class="primary" id="joinButton">ニックネーム入力へ</button>
+            </div>
+        </form>
+
+        <p class="muted entry-help">対話ルームは Omoi の「すべてから選ぶ」か「自分で選ぶ」から作れます。授業ルームは「学校・若者向け」の教師用セット確認から作れます。</p>
+
+        <p class="note">
+            意見は設定された公開範囲で表示するために一時的に保持します。ルームの終了時と3時間無操作後にサーバーから削除します。公開された意見は参加者の画面やスクリーンショットに残る場合があります。
+            重い内容の問いもあります。意見を書かずに参加することもできます。
+        </p>
+
+        <a class="back-link" href="https://omoi.viuk-light.org/">← Omoi のトップページへ</a>
+    </main>
+
+    <script src="/index.js"></script>
+</body>
+</html>

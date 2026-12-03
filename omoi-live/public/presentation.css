@@ -1,0 +1,37 @@
+body.presentation {
+    --live-content-width: 76rem;
+    background: #edf2f7;
+}
+
+.presentation main.app {
+    --question-size: clamp(1.8rem, 4.3vw, 4.2rem);
+    --reading-size: clamp(1.15rem, 2.65vw, 2rem);
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-inline: max(16px, 3vw);
+}
+
+.presentation-header {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: clamp(16px, 3vw, 28px);
+}
+
+.presentation .card { padding: clamp(16px, 3.6vw, 42px); }
+
+.presentation-progress {
+    margin: 0 0 14px;
+    color: #465d73;
+    font-size: clamp(1rem, 1.65vw, 1.4rem);
+    font-weight: 650;
+}
+
+.presentation-question .scenario-block { margin-bottom: 18px; }
+.presentation .section-title { font-size: clamp(1.2rem, 2vw, 1.65rem); }
+.presentation-status { font-size: var(--reading-size); }
+.presentation-question + .presentation-progress { margin-top: 14px; }
+.presentation .answers .who, .presentation .spotlight-name { font-size: clamp(1rem, 1.8vw, 1.35rem); }
+.presentation .spotlight-text { font-size: clamp(1.45rem, 3.5vw, 3.1rem); }

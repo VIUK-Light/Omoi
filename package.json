@@ -1,8 +1,12 @@
 {
   "scripts": {
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "dev": "python3 tools/serve.py 4173",
+    "dev:live": "cd omoi-live && npm run dev",
+    "dev:all": "python3 tools/serve.py 4173 & cd omoi-live && npm run dev"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.0"
+    "@playwright/test": "^1.64.0",
+    "kuromoji": "^0.1.2"
   }
 }

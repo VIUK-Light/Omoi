@@ -1,0 +1,961 @@
+[
+  {
+    "id": "relationship-001",
+    "category": "relationships_and_communication",
+    "question": "寝坊で遅刻した友達から、ほかの人には「電車が遅れた」と説明してほしいと頼まれた。友達をかばって嘘をつく？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "relationship",
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "support-001",
+    "category": "school_and_youth",
+    "question": "自習中、スマホをしまう決まりなのに、隣の友達が動画を見ている。あなたなら、その場で声をかける？　休み時間まで待つ？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-002",
+    "category": "school_and_youth",
+    "question": "同じグループの友達から、嫌なあだ名で呼ばれ続けている。相談したい人は、その友達とも仲がいい。あなたなら、相談するかを何で決める？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-003",
+    "category": "school_and_youth",
+    "question": "来週の小テストで使うノートを友達に貸した。二度頼んでも、まだ返ってこない。あなたなら、もう一度本人に話す？ 先生に間に入ってもらう？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-004",
+    "category": "school_and_youth",
+    "question": "班の発表練習で、友達から「少し早口で聞き取れない」と言われた。みんなの前で言われるのと、後で二人のときに聞くのとでは、受け止め方はどう違う？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-005",
+    "category": "school_and_youth",
+    "question": "待ち合わせの日を勘違いして、友達を待たせたことに気づいていない。友達がそのことを話すか迷っていたら、あなたなら伝えてほしい？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-006",
+    "category": "school_and_youth",
+    "question": "「靴下は白だけ」という校則に、理由を聞いても納得できない。ルールが変わるまでは守るべきだと思う？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "bullying-001",
+    "category": "school_and_youth",
+    "question": "宿題を忘れたとき、ある同級生だけが毎回「またか」と笑われる。ほかの人が忘れた日は話題にのぼらない。あなたなら、いじりといじめの境目を何で判断する？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-002",
+    "category": "school_and_youth",
+    "question": "発表を前に緊張している友達に、「また言い間違えそうだね」と冗談を言って場を和ませようと思った。言わない方がいい冗談かどうか、あなたなら何で判断する？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-003",
+    "category": "school_and_youth",
+    "question": "班の発表で読み間違えた友達をまねして笑った人がいた。友達がやめてと頼むと、相手は「ノリだった」と答えた。その説明をどこまで受け入れられる？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-004",
+    "category": "school_and_youth",
+    "question": "冗談を言ったら、相手も笑った。次に同じ冗談を言っていいか、あなたなら何を見て決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-005",
+    "category": "school_and_youth",
+    "question": "一人をからかってみんなが笑っているけれど、からかわれた本人は嫌そうに見える。その場でどうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-006",
+    "category": "school_and_youth",
+    "question": "二人きりなら遠慮なく話せる友達が、みんなの前で「いつも空気読めないよね」と言った。友達同士の言い方として、あなたはどう受け取る？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "boundaries-001",
+    "category": "relationships_and_communication",
+    "question": "友達が下ネタで盛り上がっている。聞いているだけのときと、「あなたも話してよ」と言われたときでは、平気かどうかは変わる？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "boundaries",
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "boundaries-002",
+    "category": "relationships_and_communication",
+    "question": "性的な冗談について、笑える話題と避けたい話題はある？ 全般に話したくないという答えでもいい。",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "boundaries",
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "boundaries-003",
+    "category": "relationships_and_communication",
+    "question": "休み時間に、友達から「性のこと、少し話してもいい？」と聞かれた。あなたなら、その場で話すかどうかを何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "boundaries",
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "boundaries-004",
+    "category": "relationships_and_communication",
+    "question": "恋人に「家族とけんかした理由、聞いてもいい？」と聞かれた。時間がたてば話せそう？　今後も聞かないでほしいなら、恋人にどう伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "boundaries",
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "boundaries-006",
+    "category": "relationships_and_communication",
+    "question": "友達同士が冗談で盛り上がっているとき、聞いているだけでも話題を変えてほしいと思うことはある？ あるとしたら、どんな話？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "boundaries",
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "friendship-016",
+    "category": "relationships_and_communication",
+    "question": "友達が本人に「また忘れ物？」と笑って言った。本人が帰ったあとにも、同じ話をして笑っていた。あなたは、いじりと悪口を何で見分ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "friendship",
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "friendship-017",
+    "category": "relationships_and_communication",
+    "question": "冗談でも言われたくないことは？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "friendship",
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "support-008",
+    "category": "school_and_youth",
+    "question": "友達が、同級生が次の授業で使う筆箱を隠した。「あとで返す」と言うけれど、同級生はもう探している。あなたならどうする？　先生に知らせて「チクった」と責められたら、知らせた理由をどう話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-011",
+    "category": "school_and_youth",
+    "question": "班で、あまり話したことのない同級生が発言するたび、誰も返事をしない。ほかの人の発言には返事がある。自分は無視されていなくても、授業のあとに先生に相談する？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-012",
+    "category": "school_and_youth",
+    "question": "休み時間、同じ班の人たちが、近くにいる同級生に聞こえそうな声でその子の悪口を言っている。あなたなら、その場で話を止める？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-015",
+    "category": "school_and_youth",
+    "question": "授業中に、ある同級生がスマホで遊んでいた。何人かの友達は、その人には何も言わず、先生に伝えた同級生だけを「わざわざ先生に言うなんて」と責めた。この責め方を、あなたはどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "support-016",
+    "category": "school_and_youth",
+    "question": "班の仕事が一人に偏っていると気づいた人が、みんなの前で「この分担でいいの？」と聞いた。すると「空気を壊した」と言われた。分担への意見と、みんなの前で尋ねたことを、どう分けて考える？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "support",
+    "labels": [
+      "student",
+      "school",
+      "care"
+    ]
+  },
+  {
+    "id": "bullying-007",
+    "category": "school_and_youth",
+    "question": "放課後、仲のいい友達が、休んでいる同級生を「あの人がいない方がやりやすい」と言い出した。少し気まずくなりそうなとき、あなたなら何て返す？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-008",
+    "category": "school_and_youth",
+    "question": "昼休み、友達はいつも一緒に過ごす一人だけを誘わずに集まっていた。あなたなら、誰にどう関わる？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-009",
+    "category": "school_and_youth",
+    "question": "みんながある子の話し方をまねして笑った。本人も笑っていたけれど、そのあと話さなくなった。あなたなら、あとでどんな声をかける？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-011",
+    "category": "school_and_youth",
+    "question": "班の話し合いで、一人が何度か発言しても誰も返事をせず、別の話が続いている。あなたなら、その場でその同級生に声をかける？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-012",
+    "category": "school_and_youth",
+    "question": "友達がSNSに、同級生の発表の言い間違いを面白がる投稿をした。何人も「いいね」を押している。あなたなら、その友達に何か言う？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-015",
+    "category": "school_and_youth",
+    "question": "仲のいい友達が、昨日あなたも笑った冗談を、また同じ人に言った。今日は言われた人がうつむいた。「やめよう」と言うかどうか、あなたなら何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-016",
+    "category": "school_and_youth",
+    "question": "友達の冗談が嫌だったと言う同級生から、話を聞いてほしいと頼まれた。あなたなら、話を聞くところまでにする？　冗談を言った友達にも声をかける？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bullying-017",
+    "category": "school_and_youth",
+    "question": "友達のからかい方がきついと感じたら、その場で伝える？ 後で二人きりのときに伝える？ どう使い分ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "topic": "bullying",
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "jealousy-013",
+    "category": "relationships_and_communication",
+    "question": "異性の友達と二人で出かけることがあると伝えたら、恋人から「二人で会う日は、先に教えて」と頼まれた。あなたなら、先に知らせる約束をする？　ルールを決めずに付き合うなら、恋人にどう伝える？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "jealousy",
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "jealousy-014",
+    "category": "relationships_and_communication",
+    "question": "恋人がいる人が、異性の友達と二人で遊ぶことをどう思う？ 判断が変わる条件はある？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "jealousy",
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "jealousy-015",
+    "category": "relationships_and_communication",
+    "question": "友達から、みんなの前で以前付き合っていた人との話を聞かれた。自分の思い出だけど、相手の事情も含まれる。あなたなら、話す範囲をどう決める？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "jealousy",
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "jealousy-016",
+    "category": "relationships_and_communication",
+    "question": "恋人は家にいたと言っていたけれど、同じ日に友達と遊んでいたと分かった。話が食い違っているか、まず何を確かめる？　もし遊んだことを隠していたと分かったら、許せるかを何で決める？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "jealousy",
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "jealousy-017",
+    "category": "relationships_and_communication",
+    "question": "欲しかったゲームを買った。生活費は別々に管理しているけど、恋人は前に「ゲームにお金を使いすぎ」と言っていた。あなたなら、買ったことを話さずにいる？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "jealousy",
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "jealousy-018",
+    "category": "relationships_and_communication",
+    "question": "恋人が異性の友達から来たメッセージを見て笑い、「この人と話すといつも盛り上がる」と言った。あなたは、その言葉をどう受け止める？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "jealousy",
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "ethics-001",
+    "category": "ethics_and_decision_making",
+    "question": "親友と、あまり知らない同級生から、同じ締切の宿題を手伝ってほしいと頼まれた。一人しか手伝えないなら、どちらを選ぶ？決め手は何？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "ethics",
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "ethics-003",
+    "category": "ethics_and_decision_making",
+    "question": "発表を控えた友達を安心させるため、失敗するかもしれないのに「絶対うまくいくよ」と言っていい？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "ethics",
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "ethics-004",
+    "category": "ethics_and_decision_making",
+    "question": "明日発表する友達が「やっと発表に自信が持てた」と話した。あなたは、資料の説明の順番を変えると分かりやすくなりそうだと思った。言うと友達の自信が揺らぐかもしれなくても、聞かれていない意見を伝える？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "ethics",
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "ethics-005",
+    "category": "ethics_and_decision_making",
+    "question": "話し合って決めたグループ課題の分担に、友達から「自分の作業が多すぎる」と責められた。自分に落ち度はないと思うが、謝れば話は収まりそう。納得していなくても謝る？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "ethics",
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "ethics-006",
+    "category": "ethics_and_decision_making",
+    "question": "体育の水泳テストで二人が同じタイムを出した。一人は前から得意で、もう一人は苦手だったが練習して追いついた。成績には、そこまでの練習も反映した方がいいと思う？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "ethics",
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "ethics-007",
+    "category": "ethics_and_decision_making",
+    "question": "友達に冗談でつけたあだ名を、周りも使い始めた。友達から「ずっと嫌だった」と聞いた。そのあと何をするところまでが自分の責任だと思う？",
+    "level": 2,
+    "sensitivity": 1,
+    "topic": "ethics",
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-001",
+    "category": "relationships_and_communication",
+    "topic": "group_decision_making",
+    "question": "友達4人で出かける予定を一つ決める。3人が楽しみにしている催しは今月で終わる。でも、4人そろうのは来月だ。あなたなら、今月3人でその催しに行く？　来月、4人で別の予定を立てる？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-002",
+    "category": "relationships_and_communication",
+    "topic": "reply_expectations",
+    "question": "少し元気のなかった友達に、明日会えるか聞いた。半日返事がなく、待ち合わせも決まっていない。あなたなら、もう一度連絡する？　連絡するなら何て書く？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-003",
+    "category": "relationships_and_communication",
+    "topic": "cancelling_plans",
+    "question": "約束の直前に『今日は一人でいたい』と断られたら、理由を聞く？それとも、相手が話したくなるまでそっとしておく？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-004",
+    "category": "relationships_and_communication",
+    "topic": "value_differences",
+    "question": "休日に友達と出かける。あなたは混む店の席を予約したいが、友達は当日歩いて店を見つけたいと言う。あなたなら、相手の希望をどこまで取り入れて予定を決める？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-005",
+    "category": "technology_media_and_privacy",
+    "topic": "sharing_screenshots",
+    "question": "あなたが誘いを断ると、友達からそっけない返事が来た。どう返すかを別の友達に相談したい。名前を隠したスクリーンショットなら見せる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-006",
+    "category": "relationships_and_communication",
+    "topic": "borrowing_and_returning",
+    "question": "貸したゲームを週末に使いたい。友達は「今度持ってくる」と言ったまま、まだ返してくれない。また頼むと気まずくなりそうなとき、次に会ったらどう伝える？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-007",
+    "category": "relationships_and_communication",
+    "topic": "helping_limits",
+    "question": "明日の試験勉強をしているとき、友達から「今から電話で相談していい？」と連絡が来た。話を聞きたいけど、今日は時間を取りにくい。あなたなら、手伝える範囲をどう伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-008",
+    "category": "relationships_and_communication",
+    "topic": "declining_requests",
+    "question": "翌朝に予定があるので、友達から頼まれた夜の発表練習を断った。友達は「ほかに頼める人がいないんだよね」と困った顔をした。あなたなら、断ったことをどう受け止める？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-009",
+    "category": "relationships_and_communication",
+    "topic": "conflicting_confidences",
+    "question": "けんかした友達二人から、別々に「悪口を言われた。誰にも言わないで」と相談された。一人に「私の味方だよね？」と聞かれたら、何て答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-010",
+    "category": "relationships_and_communication",
+    "topic": "constructive_feedback",
+    "question": "友達がSNSに載せた絵を見て、色を変えるともっと見やすくなると思った。頼まれていなくても、感想や改善案を伝える？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-011",
+    "category": "school_and_youth",
+    "topic": "group_work_fairness",
+    "question": "発表は明日。下書きを進めているのは一人だけで、ほかの人はその人に任せている。あなたなら、分担の話をいつ切り出す？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "student",
+      "school",
+      "friendship",
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-012",
+    "category": "relationships_and_communication",
+    "topic": "correcting_in_public",
+    "question": "友達がみんなの前で好きな漫画を紹介していて、主人公の名前を言い間違えた。あなたなら、その場で訂正する？　紹介が終わってから本人に伝える？　何を考えて選ぶ？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-013",
+    "category": "work_and_economy",
+    "topic": "shared_expenses",
+    "question": "友達との食事で、自分は一品だけ、ほかの人は何品も注文した。同額の割り勘と、注文した分だけ払うのでは、どちらが納得できる？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "work",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-014",
+    "category": "relationships_and_communication",
+    "topic": "starting_an_apology",
+    "question": "お互いに係の仕事を相手がやると思い込み、友達とけんかした。先に謝ると、自分だけが悪かったと思われそう。あなたなら先に謝る？　謝るなら、何をどう伝える？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-015",
+    "category": "technology_media_and_privacy",
+    "topic": "rumor_sharing",
+    "question": "ある人が、本人に確かめずに「聞いただけだけど、あの子、部活をやめるらしい」と友達に送った。話は本人にも届いた。送った人にはどんな責任があると思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "bullying",
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-016",
+    "category": "relationships_and_communication",
+    "topic": "chronic_lateness",
+    "question": "映画に行くたび、遅れてくる友達を入口で待っている。上映に間に合わなかったこともある。次の待ち合わせを決めるとき、あなたならどんな約束を提案する？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-017",
+    "category": "school_and_youth",
+    "topic": "credit_for_group_work",
+    "question": "班の発表で、あなたは資料を集め、友達が話した。先生は発表を見て一人ずつ成績をつけるという。あなたなら、成績がつく前に役割の違いをどこまで先生に伝える？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "student",
+      "school",
+      "friendship",
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-018",
+    "category": "school_and_youth",
+    "topic": "welcoming_newcomers",
+    "question": "部活の休み時間、みんなで話していたら、新しく入った人が一人で座っていた。すでに部にいる人のうち、最初に声をかけるのは誰の役目だと思う？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-019",
+    "category": "technology_media_and_privacy",
+    "topic": "photo_consent",
+    "question": "集合写真をSNSで友達だけに公開したい。写っている全員に聞いたけど、一人だけ返事がない。あなたなら、その人の返事を待つ？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "sexuality",
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-020",
+    "category": "technology_media_and_privacy",
+    "topic": "account_privacy",
+    "question": "親友にスマホの写真フォルダを見せてと言われた。見せたくないと言うと「信じてないの？」と返された。その返事をあなたはどう受け止める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-021",
+    "category": "relationships_and_communication",
+    "topic": "personal_boundaries",
+    "question": "友達に「そのあだ名、やめて」と伝えても、友達は「冗談じゃん」と言って、みんなの前で何度もそのあだ名で呼ぶ。次に遊びに誘われたら、これからも今までどおり付き合う？　しばらく距離を置くかは、何を基準に決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-022",
+    "category": "school_and_youth",
+    "topic": "game_rules",
+    "question": "みんなで遊ぶゲームでは、慣れた人だけが強い道具を使える。慣れた人はその道具で遊ぶのを楽しんでいるけれど、初めて来た友達は、勝つ機会がなくて次は参加しにくいと言った。あなたなら、どんなルールで遊ぶ？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-023",
+    "category": "society_public_policy_and_environment",
+    "topic": "everyday_environmental_choices",
+    "question": "買い物の帰りに、友達が「マイバッグは荷物になるから持ち歩かない」と言った。ごみを減らしたいあなたは、次から持ってきてと頼む？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "health",
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-024",
+    "category": "work_and_economy",
+    "topic": "lending_money_to_friends",
+    "question": "友達に「通学の交通費が足りない。3千円貸して」と頼まれた。いつ返せるか聞くと、「まだ分からない」と言う。あなたなら貸す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "work",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-025",
+    "category": "relationships_and_communication",
+    "topic": "gift_expectations",
+    "question": "友達から値段の高そうな誕生日プレゼントをもらった。次はその友達の誕生日だけど、同じくらいの品は予算を超える。あなたなら、どんなお返しを選ぶ？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-026",
+    "category": "relationships_and_communication",
+    "topic": "gossip_exclusion",
+    "question": "仲のいい友達に、同級生の悪口が続いているグループチャットへ誘われた。誘った友達とは明日も顔を合わせる。参加したくないとき、あなたなら何て返す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "bullying",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-027",
+    "category": "relationships_and_communication",
+    "topic": "inclusive_language",
+    "question": "行事の出し物を決める前に、友達から「みんな動画がいいって」と聞いた。まだ意見を言っていない人もいる。聞き直すと空気を読めないと思われそうでも、「みんなって、誰に聞いたの？」と確かめる？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-028",
+    "category": "school_and_youth",
+    "topic": "informal_leadership",
+    "question": "班の話し合いで、案を出すたびに「反対はないよね」と先へ進める人がいる。まだ意見を言っていない人もいる。あなたなら、みんなが話せるように何て言う？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-029",
+    "category": "relationships_and_communication",
+    "topic": "social_energy",
+    "question": "誘いを断る理由を詳しく説明したくないとき、『今は行けない』だけで十分だと思う？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-030",
+    "category": "school_and_youth",
+    "topic": "speaking_up_in_meetings",
+    "question": "班の発表内容が決まりそうだが、自分は別の案の方がいいと思う。今から見直すと、みんなが用意した下書きも直すことになる。あなたなら、決まる前に異論を伝える？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-031",
+    "category": "relationships_and_communication",
+    "topic": "unintended_harm",
+    "question": "友達の発表に「楽そうでいいね」と言ったら、あとで「準備の苦労を軽く見られた気がした」と言われた。あなたに傷つけるつもりはなかった。まずそのことを説明する？　友達がそう感じたことに、どう応える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-032",
+    "category": "relationships_and_communication",
+    "topic": "checking_in",
+    "question": "いつもより元気がない友達に、理由を聞かずにそばにいることは助けになると思う？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-033",
+    "category": "justice_safety_and_crime",
+    "topic": "everyday_safety_rules",
+    "question": "帰り道、赤信号なのに友達が「車も来てないし、先に行くね」と横断歩道に踏み出した。前に止めたときは嫌がられた。あなたなら、また呼び止める？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "crime"
+    ]
+  },
+  {
+    "id": "bridge-034",
+    "category": "ethics_and_decision_making",
+    "topic": "queue_fairness",
+    "question": "売店の列で「電車が来るから前に入れて」と頼まれた。自分の後ろにも人が並んでいる。あなたなら、前に入れていいかを何で決める？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-035",
+    "category": "self_and_values",
+    "topic": "changing_your_mind",
+    "question": "クラスで合唱を強く勧めた友達が、準備を始めたみんなに「歌が苦手な人もいるし、劇にしない？」と言った。意見が変わったことをどう受け止める？",
+    "level": 2,
+    "sensitivity": 1,
+    "labels": [
+      "values"
+    ]
+  }
+]
