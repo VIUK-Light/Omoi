@@ -9,6 +9,7 @@ const readData = async name => JSON.parse(await readFile(new URL(name, dataDir),
 
 // ルームの作成時期にかかわらず、問いと場面が一致するカードの読みを探せるようにする。
 const cards = new Map();
+const catalogSourceUrls = new Map();
 for (const level of [2, 3, 4]) {
     const [questions, readings] = await Promise.all([
         readData(`level${level}.json`),
@@ -22,6 +23,14 @@ for (const level of [2, 3, 4]) {
         const matches = cards.get(key) ?? [];
         matches.push({ question, scenario, readings: readings[card.id] });
         cards.set(key, matches);
+        for (const source of card.detail?.sources ?? []) {
+            const original = source.url.trim();
+            const url = new URL(original);
+            if (url.protocol === "https:" || url.protocol === "http:") {
+                catalogSourceUrls.set(original, url.href);
+                catalogSourceUrls.set(url.href, url.href);
+            }
+        }
     }
 }
 
@@ -31,5 +40,6 @@ for (const [key, matches] of cards) {
 }
 await Promise.all([
     copyFile(new URL("budoux-ja.js", budouXDir), new URL("budoux-ja.js", outputDir)),
-    copyFile(new URL("LICENSE", budouXDir), new URL("LICENSE", outputDir))
+    copyFile(new URL("LICENSE", budouXDir), new URL("LICENSE", outputDir)),
+    writeFile(new URL("source-links.js", outputDir), `export default new Map(${JSON.stringify([...catalogSourceUrls])});\n`)
 ]);
