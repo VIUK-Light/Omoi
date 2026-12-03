@@ -25,6 +25,9 @@
                 <button type="button" class="back-link custom-select-back student-back-button" id="backToRole" hidden>
                     ← 使う人を選び直す
                 </button>
+                <a href="teacher-dashboard.html" class="back-link custom-select-back" id="backToDashboard" hidden>
+                    ← Omoi Live schoolへ
+                </a>
                 <h1 id="studentHeading">学校・若者向けのOmoi</h1>
             </header>
 
@@ -43,15 +46,15 @@
                         <strong>学生</strong>
                         <small>テーマや深さを選んで始めます。</small>
                     </button>
-                    <button type="button" class="student-role-card" data-student-role="teacher">
+                    <a href="teacher-dashboard.html" class="student-role-card" data-student-role="teacher">
                         <strong>教師</strong>
-                        <small>テーマや深さに加えて、問いを個別に選んで授業用のセットを作れます。</small>
-                    </button>
+                        <small>Omoi Live schoolで授業や教材を準備します。</small>
+                    </a>
                 </div>
             </section>
 
             <div id="settingsStep" hidden>
-            <section class="student-quick-start" aria-labelledby="quickStartHeading">
+            <section class="student-quick-start" id="studentQuickStart" aria-labelledby="quickStartHeading">
                 <div class="student-quick-start-text">
                     <h2 id="quickStartHeading">おまかせで始める</h2>
                     <p id="quickStartDescription">学校・若者向けの120問から、毎回シャッフルして出題します。</p>
@@ -142,7 +145,7 @@
                             <small>特に配慮が必要な問いを除きます</small>
                         </span>
                     </label>
-                    <label class="student-toggle">
+                    <label class="student-toggle" id="classroomToggle">
                         <input type="checkbox" id="classroomStart">
                         <span class="student-toggle-body">
                             <strong>授業モードで始める</strong>

@@ -13,6 +13,7 @@ async function openSettings(page, role = 'teacher') {
   await waitForStudentSelect(page);
   await expect(page.locator('[data-student-role="student"]')).toBeVisible(ready);
   await page.locator('[data-student-role="' + role + '"]').click();
+  if (role === 'teacher') await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
   await expect(page.locator('#themeGroups input[name="theme-group"]')).toHaveCount(7, ready);
   await expect(page.locator('#studentTotal')).not.toHaveText('—', ready);
 }
@@ -162,10 +163,70 @@ test('teacher role reveals individual question selection, student role hides it'
   await page.locator('#backToRole').click();
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
   await page.locator('[data-student-role="teacher"]').click();
+  await expect(page.getByRole('heading', { name: 'Omoi Live school', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
   await expect(page.locator('.student-picker-block')).toBeVisible();
   await expect(page.locator('#pickerBody')).toBeHidden();
   await page.locator('#togglePicker').click();
   await expect(page.locator('#pickerBody')).toBeVisible();
+});
+
+test('Omoi Live school links to the question database and official help', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html');
+  await page.locator('[data-student-role="teacher"]').click();
+  const dashboardHeading = page.getByRole('heading', { name: 'Omoi Live school', exact: true });
+  await expect(dashboardHeading).toBeVisible();
+  const help = page.getByRole('link', { name: 'VIUK-Light公式Omoiのドキュメントを開く' });
+  await expect(help).toHaveAttribute('href', 'https://viuk-light.org/omoi-docs.html');
+
+  await page.getByRole('link', { name: '質問データベースを開く' }).click();
+  await expect(page).toHaveURL(/\/database\.html\?from=teacher$/);
+  await expect(page.getByRole('heading', { name: '質問データベース' })).toBeVisible();
+  await expect(page.locator('#dbSearch')).toBeVisible();
+  await page.getByRole('link', { name: /Omoi Live schoolへ/ }).click();
+  await expect(dashboardHeading).toBeVisible();
+});
+
+test('the teacher dashboard opens a worksheet and returns to the same set', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html');
+  await page.locator('[data-student-role="teacher"]').click();
+  await page.getByRole('link', { name: 'ワークシートを印刷する' }).click();
+  await expect(page.getByRole('heading', { name: 'ワークシートの問いを選ぶ' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'セットを確認する' })).toBeEnabled();
+  await page.locator('[data-student-count="5"]').click();
+  await page.getByRole('button', { name: 'セットを確認する' }).click();
+  await expect(page.locator('.student-preview-question')).toHaveCount(5);
+  await page.locator('.student-preview-remove').nth(1).click();
+  const questions = await page.locator('.student-preview-question').allTextContents();
+  await page.getByRole('button', { name: 'ワークシートを確認する' }).click();
+  await expect(page).toHaveURL(/\/worksheet\.html\?.*purpose=worksheet/);
+  await expect(page.locator('.worksheet-question')).toHaveText(questions);
+  await expect(page.getByRole('button', { name: '印刷する', exact: true })).toBeEnabled();
+  await page.getByRole('link', { name: /セットの確認に戻る/ }).click();
+  await expect(page.locator('.student-preview-question')).toHaveText(questions);
+  await expect(page.getByRole('button', { name: 'ワークシートを確認する' })).toBeVisible();
+  await page.getByRole('link', { name: /設定に戻る/ }).click();
+  await expect(page.getByRole('heading', { name: 'ワークシートの問いを選ぶ' })).toBeVisible();
+  await expect(page.locator('#selectedQuestionList li')).toHaveCount(4);
+  await page.getByRole('link', { name: /Omoi Live schoolへ/ }).click();
+  await expect(page.getByRole('heading', { name: 'Omoi Live school', exact: true })).toBeVisible();
+});
+
+test('the teacher dashboard opens card printing through the question database', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html');
+  await page.locator('[data-student-role="teacher"]').click();
+  await page.getByRole('link', { name: '質問カードを印刷する' }).click();
+  await expect(page.getByRole('heading', { name: '質問データベース' })).toBeVisible();
+  await page.locator('.db-card-check').first().check();
+  await page.getByRole('button', { name: '選択した問いの印刷レイアウトへ' }).click();
+  await expect(page).toHaveURL(/\/print-cards\.html\?from=teacher$/);
+  await expect(page.locator('.print-card')).toHaveCount(1);
+  await page.locator('#cardSize').selectOption('full');
+  await expect(page.locator('#fullOrientation')).toBeVisible();
+  await page.getByRole('link', { name: /データベースに戻る/ }).click();
+  await expect(page.locator('.db-card-check').first()).toBeChecked();
+  await page.getByRole('link', { name: /Omoi Live schoolへ/ }).click();
+  await expect(page.getByRole('heading', { name: 'Omoi Live school', exact: true })).toBeVisible();
 });
 
 test('the student settings screen fits 320px and keeps the action bar visible', async ({ page }) => {
@@ -207,6 +268,8 @@ test('teacher quick start opens a Live classroom set after switching from studen
   await expect(page.getByRole('heading', { name: '自分で設定する' })).toBeVisible(ready);
   await page.locator('#backToRole').click();
   await page.locator('[data-student-role="teacher"]').click();
+  await expect(page.getByRole('heading', { name: 'Omoi Live school', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
   await expect(page.getByRole('heading', { name: '教師用の設定' })).toBeVisible();
   await expect(page.locator('#classroomStart')).not.toBeChecked();
   await page.getByRole('button', { name: '授業用セットを確認' }).click();

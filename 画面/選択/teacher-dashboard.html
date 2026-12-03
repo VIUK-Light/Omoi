@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, follow">
+    <title>Omoi Live school</title>
+    <link rel="icon" href="../../画像/omoi-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../スタイル/select.css">
+    <script src="../../スクリプト/theme.js"></script>
+    <link rel="stylesheet" href="../../スタイル/theme.css">
+    <link rel="stylesheet" href="../../スタイル/teacher-dashboard.css">
+</head>
+<body>
+    <main class="select-screen teacher-dashboard">
+        <header class="teacher-dashboard-header">
+            <a href="student-select.html" class="back-link">← 使う人を選び直す</a>
+            <h1>Omoi Live school</h1>
+        </header>
+
+        <nav class="teacher-dashboard-actions" aria-label="Omoi Live schoolのメニュー">
+            <section class="teacher-dashboard-section" aria-labelledby="prepare-heading">
+                <h2 id="prepare-heading">授業の準備</h2>
+                <ul class="teacher-dashboard-list">
+                    <li>
+                        <div>
+                            <h3>Omoi Live</h3>
+                            <p>回答を集め、グループ討議や投影ができる授業を準備します。</p>
+                        </div>
+                        <a class="teacher-dashboard-action teacher-dashboard-action-primary" href="student-select.html?role=teacher&amp;purpose=live&amp;heavy=1" aria-label="Omoi Liveで授業を準備する">準備する</a>
+                    </li>
+                    <li>
+                        <div>
+                            <h3>授業用の問い</h3>
+                            <p>カテゴリーや深さで絞り込んで、問いセットを作ります。</p>
+                        </div>
+                        <a class="teacher-dashboard-action" href="student-select.html?role=teacher" aria-label="授業用の問いを選ぶ">選ぶ</a>
+                    </li>
+                    <li>
+                        <div>
+                            <h3>質問データベース</h3>
+                            <p>問いを探し、場面や背景、会話のヒントを確認します。</p>
+                        </div>
+                        <a class="teacher-dashboard-action" href="../データベース/database.html?from=teacher" aria-label="質問データベースを開く">開く</a>
+                    </li>
+                </ul>
+            </section>
+            <section class="teacher-dashboard-section" aria-labelledby="print-heading">
+                <h2 id="print-heading">印刷</h2>
+                <ul class="teacher-dashboard-list">
+                    <li>
+                        <div>
+                            <h3>ワークシート</h3>
+                            <p>名前欄と回答欄がある配布用プリントを作ります。</p>
+                        </div>
+                        <a class="teacher-dashboard-action" href="student-select.html?role=teacher&amp;purpose=worksheet" aria-label="ワークシートを印刷する">印刷する</a>
+                    </li>
+                    <li>
+                        <div>
+                            <h3>質問カード</h3>
+                            <p>データベースから問いを選び、カードの大きさと用紙を指定します。</p>
+                        </div>
+                        <a class="teacher-dashboard-action" href="../データベース/database.html?from=teacher" aria-label="質問カードを印刷する">印刷する</a>
+                    </li>
+                </ul>
+            </section>
+            <section class="teacher-dashboard-section" aria-labelledby="help-heading">
+                <h2 id="help-heading">ヘルプ</h2>
+                <ul class="teacher-dashboard-list">
+                    <li>
+                        <div>
+                            <h3>Omoiの公式ドキュメント</h3>
+                            <p>VIUK-Light公式サイトで、Omoiの使い方と資料を確認します。</p>
+                        </div>
+                        <a class="teacher-dashboard-action" href="https://viuk-light.org/omoi-docs.html" target="_blank" rel="noopener" aria-label="VIUK-Light公式Omoiのドキュメントを開く">開く <span aria-hidden="true">↗</span></a>
+                    </li>
+                </ul>
+            </section>
+        </nav>
+    </main>
+</body>
+</html>
