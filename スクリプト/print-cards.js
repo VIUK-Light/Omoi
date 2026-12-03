@@ -12,6 +12,10 @@ const largeModeOption = document.getElementById("largeModeOption");
 const optLarge = document.getElementById("optLarge");
 const STORAGE_KEY = "omoi-print-selection";
 
+if (new URLSearchParams(window.location.search).get("from") === "teacher") {
+    document.getElementById("printCardsBackLink").href = "../データベース/database.html?from=teacher";
+}
+
 const optQuestion = document.getElementById("optQuestion");
 const optScenario = document.getElementById("optScenario");
 const optDetail = document.getElementById("optDetail");

@@ -230,7 +230,7 @@
     cursor: not-allowed;
 }
 
-#startButton {
+.student-preview-primary-button {
     min-height: 44px;
     padding: 10px 20px;
 
@@ -245,11 +245,11 @@
     cursor: pointer;
 }
 
-#startButton:hover:not(:disabled) {
+.student-preview-primary-button:hover:not(:disabled) {
     background: var(--omoi-primary-hover, #333333);
 }
 
-#startButton:disabled {
+.student-preview-primary-button:disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }
