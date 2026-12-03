@@ -6,6 +6,9 @@
 
     const nextButton = document.getElementById("nextButton");
     const quickStartButton = document.getElementById("quickStartButton");
+    const quickStartHeading = document.getElementById("quickStartHeading");
+    const quickStartDescription = document.getElementById("quickStartDescription");
+    const settingsHeading = document.getElementById("settingsHeading");
     const themeGroupsElement = document.getElementById("themeGroups");
     const themeSummary = document.getElementById("themeSummary");
     const clearThemesButton = document.getElementById("clearThemes");
@@ -334,6 +337,13 @@
     function showSettingsStep() {
         if (!role) role = "student";
         roleChosen = true;
+        const isTeacher = role === "teacher";
+        quickStartHeading.textContent = isTeacher ? "おまかせで授業用セットを作る" : "おまかせで始める";
+        quickStartDescription.textContent = isTeacher
+            ? "学校・若者向けの問いから、重い内容を除いてセットを作ります。"
+            : "学校・若者向けの120問から、毎回シャッフルして出題します。";
+        quickStartButton.textContent = isTeacher ? "授業用セットを確認" : "おまかせで始める";
+        settingsHeading.textContent = isTeacher ? "教師用の設定" : "自分で設定する";
         syncRoleUrl();
         if (roleStep) roleStep.hidden = true;
         if (settingsStep) settingsStep.hidden = false;
@@ -1193,21 +1203,19 @@
 
     if (quickStartButton) {
         quickStartButton.addEventListener("click", function () {
-            const url = new URL("../対話/question.html", window.location.href);
+            const isTeacher = role === "teacher";
+            const url = new URL(isTeacher ? "student-preview.html" : "../対話/question.html", window.location.href);
             url.search = "";
             url.searchParams.set("mode", "student");
-            if (avoidHeavy) url.searchParams.set("heavy", "1");
-            if (classroom) url.searchParams.set("classroom", "1");
+            if (isTeacher) url.searchParams.set("role", "teacher");
+            if (avoidHeavy || isTeacher) url.searchParams.set("heavy", "1");
+            if (classroom || isTeacher) url.searchParams.set("classroom", "1");
             redirect(url);
         });
     }
 
     if (roleChosen) {
-        if (roleStep) roleStep.hidden = true;
-        if (settingsStep) settingsStep.hidden = false;
-        if (actionBar) actionBar.hidden = false;
-        if (backToSelect) backToSelect.hidden = true;
-        if (backToRole) backToRole.hidden = false;
+        showSettingsStep();
     } else {
         if (roleStep) roleStep.hidden = false;
         if (settingsStep) settingsStep.hidden = true;
