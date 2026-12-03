@@ -71,6 +71,10 @@
                 <form id="joinForm">
                     <label class="field-label" id="joinNameLabel" for="nameInput">ニックネーム（1〜20文字）</label>
                     <input type="text" id="nameInput" maxlength="20" autocomplete="off" placeholder="ゆき">
+                    <div class="note" id="joinClassroomPrivacy" hidden>
+                        <p>授業モードでは、名前は待機画面で参加者に表示されます。公開された回答には名前が付き、クラス全員に公開された回答は投影画面にも表示されます。</p>
+                        <p>グループの会話は同じグループの生徒と先生が読めます。名前・回答・会話はサーバーに一時的に保持され、ルームを終了するか3時間無操作が続くと削除されます。画面やスクリーンショットに残る場合があります。</p>
+                    </div>
                     <div id="joinRosterNumberField" hidden>
                         <label class="field-label" for="joinRosterNumber">名簿番号</label>
                         <input type="text" id="joinRosterNumber" inputmode="numeric" maxlength="3" autocomplete="off"
@@ -89,7 +93,7 @@
                 </form>
             </div>
             <p class="note">
-                書いた意見は、ルーム内で表示するためにサーバー上で一時的に保持され、ルームを終了するか3時間無操作が続くと削除されます。閲覧した人の画面やスクリーンショットに残る場合があります。<br>
+                <span id="joinStandardPrivacy">書いた意見は、ルーム内で表示するためにサーバー上で一時的に保持され、ルームを終了するか3時間無操作が続くと削除されます。閲覧した人の画面やスクリーンショットに残る場合があります。<br></span>
                 ルームには重い内容の問いが含まれる場合があります。無理に書く必要はありません。
             </p>
             <a class="back-link" id="joinBackLink" href="/">← 戻る</a>
