@@ -5,7 +5,7 @@ const fromTeacher = new URLSearchParams(window.location.search).get("from") === 
 if (fromTeacher) {
     const backLink = document.getElementById("databaseBackLink");
     backLink.href = "../選択/teacher-dashboard.html";
-    backLink.textContent = "← Omoi Live schoolへ";
+    backLink.textContent = "← 教師向けダッシュボードへ";
 }
 const dbLevel = document.getElementById("dbLevel");
 const dbCategory = document.getElementById("dbCategory");

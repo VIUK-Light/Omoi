@@ -77,6 +77,10 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
 // 1. 基本フロー: 全員のチェックで開始→公開→次へ→終了
 {
   const info = await makeRoom();
+  const access = await fetch(`${BASE}/api/rooms/${info.code}/access`);
+  const details = await access.json();
+  expectOrThrow(access.ok && details.passwordRequired === false && Object.keys(details).length === 1,
+    "通常の対話ルームの入室情報が変わった");
   const a = new RoomSocket(info.code, { label: "A" });
   const b = new RoomSocket(info.code, { label: "B" });
   await Promise.all([a.open(), b.open()]);
@@ -536,8 +540,8 @@ function nextState(socket, predicate) {
     !Object.hasOwn(info, "password") && !Object.hasOwn(info, "passwordVerifier"), "招待にパスワード情報が含まれた");
   const access = await fetch(`${BASE}/api/rooms/${info.code}/access`);
   const details = await access.json();
-  expectOrThrow(access.ok && details.passwordRequired === true && Object.keys(details).length === 1,
-    "入室前に公開するのはパスワードの要否のみ");
+  expectOrThrow(access.ok && details.passwordRequired === true && details.mode === "classroom" &&
+    Object.keys(details).length === 2, "入室情報には授業モードとパスワードの要否だけを含める");
 
   const student = await openSocket(info.code, "パスワード入力");
   const missing = await joinClassroom(student, "生徒");
@@ -563,19 +567,35 @@ function nextState(socket, predicate) {
 
 // 10. コードで分けるグループと、回答・会話の配信範囲
 {
-  const info = await makeRoom(undefined, { mode: "classroom" });
+  const prompt = {
+    question: "討議用の問い",
+    scenario: "討議用の場面",
+    hints: ["討議用のヒント"],
+    summary: [{ type: "text", text: "討議用の要点" }],
+    detail: "討議用の背景",
+    sources: [{ title: "討議用の出典", url: "https://example.com/group" }],
+    terms: [{ term: "討議用の用語", definition: "用語の説明" }]
+  };
+  const hidesPrompt = state => Object.keys(prompt).every(key =>
+    Array.isArray(state[key]) ? state[key].length === 0 : !state[key]);
+  const showsPrompt = state => Object.entries(prompt).every(([key, value]) =>
+    JSON.stringify(state[key]) === JSON.stringify(value));
+  const info = await makeRoom([prompt, { question: "問い2" }], { mode: "classroom" });
   const teacher = await openSocket(info.code, "グループ授業の教師");
   const teacherWelcome = await joinClassroom(teacher, "教師", { hostKey: info.hostKey });
+  const [a, peer, other, late, projection] = await Promise.all(
+    ["一班A", "一班B", "二班A", "途中参加", "グループ授業の投影"].map(label => openSocket(info.code, label))
+  );
+  const aWelcome = await joinClassroom(a, a.label);
+  expectOrThrow(showsPrompt(teacherWelcome.state) && hidesPrompt(aWelcome.state),
+    "グループ設定前のロビーでの問いの配信範囲が不正");
   teacher.send({ t: "classroom-settings", groupCount: 2, waitForAll: true });
   const configured = await nextState(teacher, state => state.groupCount === 2 && state.waitForAll);
   const [groupOne, groupTwo] = configured.groupCodes;
   expectOrThrow(groupOne !== groupTwo && [groupOne, groupTwo].every(code => code.length === 6), "グループコードが不正");
 
-  const [a, peer, other, late, projection] = await Promise.all(
-    ["一班A", "一班B", "二班A", "途中参加", "グループ授業の投影"].map(label => openSocket(info.code, label))
-  );
-  const [aWelcome, peerWelcome] = await Promise.all([a, peer, other, late].map(socket => joinClassroom(socket, socket.label)));
-  expectOrThrow(!aWelcome.state.groupCodes && aWelcome.state.group === null, "生徒にグループコードが漏れた");
+  const [peerWelcome] = await Promise.all([peer, other].map(socket => joinClassroom(socket, socket.label)));
+  expectOrThrow(!peerWelcome.state.groupCodes && peerWelcome.state.group === null, "生徒にグループコードが漏れた");
   projection.send({ t: "present", key: teacherWelcome.presentationKey });
   await nextState(projection, state => state.phase === "lobby");
   other.send({ t: "group-join", code: "!!!!!!" });
@@ -583,18 +603,24 @@ function nextState(socket, predicate) {
   a.send({ t: "group-join", code: groupOne.toLowerCase() });
   peer.send({ t: "group-join", code: groupOne });
   other.send({ t: "group-join", code: groupTwo });
-  await Promise.all([nextState(a, state => state.group === 1), nextState(peer, state => state.group === 1),
+  const [groupLobby] = await Promise.all([nextState(a, state => state.group === 1), nextState(peer, state => state.group === 1),
     nextState(other, state => state.group === 2)]);
+  expectOrThrow(hidesPrompt(groupLobby), "グループ所属後、授業開始前の生徒に問いが届いた");
 
   teacher.send({ t: "start" });
   const active = await nextState(a, state => state.phase === "active");
+  expectOrThrow(showsPrompt(active), "グループ所属済みの生徒に授業開始時の問いが届かない");
   expectOrThrow(active.participants.length === 2 && active.visibility === "group", "生徒に別グループの名簿が届いた");
-  await nextState(late, state => state.phase === "active");
+  const waiting = (await joinClassroom(late, late.label)).state;
+  expectOrThrow(waiting.phase === "active" && waiting.group === null && hidesPrompt(waiting),
+    "授業開始後、グループ未参加の生徒に問いが届いた");
   const answer = (socket, text) => socket.send({ t: "answer", qIndex: 0, visibilityEpoch: active.visibilityEpoch, text });
   answer(late, "グループ未参加での送信");
   await late.next(message => message.code === "group-required");
   late.send({ t: "group-join", code: groupTwo });
-  await nextState(late, state => state.group === 2);
+  const joinedGroup = await nextState(late, state => state.group === 2);
+  expectOrThrow(joinedGroup.qIndex === waiting.qIndex && showsPrompt(joinedGroup),
+    "グループ参加後に表示中の問いが届かない");
   a.send({ t: "group-join", code: groupTwo });
   await a.next(message => message.code === "group-locked");
   a.send({ t: "group-message", id: "early", qIndex: 0, text: "討議開始前" });
