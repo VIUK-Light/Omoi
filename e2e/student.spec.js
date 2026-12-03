@@ -190,7 +190,7 @@ test('the student settings screen fits 320px and keeps the action bar visible', 
 });
 
 test('classroom quick start honors the avoid-heavy option', async ({ page }) => {
-  await openSettings(page);
+  await openSettings(page, 'student');
   await page.locator('#classroomStart').check();
   await expect(page.locator('#avoidHeavy')).toBeChecked();
   await page.locator('#quickStartButton').click();
@@ -200,4 +200,22 @@ test('classroom quick start honors the avoid-heavy option', async ({ page }) => 
   expect(url.searchParams.get('classroom')).toBe('1');
   expect(url.searchParams.get('heavy')).toBe('1');
   await expect(page.locator('#questionProgress')).toHaveText('1 / 51');
+});
+
+test('teacher quick start opens a Live classroom set after switching from student settings', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html?edit=1&role=student');
+  await expect(page.getByRole('heading', { name: '自分で設定する' })).toBeVisible(ready);
+  await page.locator('#backToRole').click();
+  await page.locator('[data-student-role="teacher"]').click();
+  await expect(page.getByRole('heading', { name: '教師用の設定' })).toBeVisible();
+  await expect(page.locator('#classroomStart')).not.toBeChecked();
+  await page.getByRole('button', { name: '授業用セットを確認' }).click();
+
+  await expect(page.getByRole('heading', { name: 'セットの確認' })).toBeVisible(ready);
+  const url = new URL(page.url());
+  expect(url.searchParams.get('role')).toBe('teacher');
+  expect(url.searchParams.get('classroom')).toBe('1');
+  expect(url.searchParams.get('heavy')).toBe('1');
+  await expect(page.locator('#previewTotal')).toHaveText('51問', ready);
+  await expect(page.getByRole('button', { name: 'Omoi Liveで授業を始める' })).toBeEnabled();
 });

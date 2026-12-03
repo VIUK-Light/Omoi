@@ -1119,9 +1119,9 @@ import { createGroupDiscussion } from "./group-discussion.js";
 
     // ------- 起動 -------
 
-    // 戻り先が分かっているときは、ルームのトップではなく直前の画面へ戻せる
+    // 入室前と開始前は、戻り先が分かっていれば直前の画面へ戻せる。
     if (returnUrl) {
-        for (const id of ["invalidBackLink", "joinBackLink", "endedBackLink"]) {
+        for (const id of ["invalidBackLink", "joinBackLink"]) {
             const link = $(id);
             if (link) { link.href = returnUrl; link.textContent = "← 戻る"; }
         }
