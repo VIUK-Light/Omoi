@@ -9,11 +9,11 @@ import {
     REPORT_CLIENT_LIMIT, REPORT_IP_LIMIT, REPORT_LIMIT, REPORT_WINDOW_MS
 } from "./rate-limit.js";
 import { verifyTurnstile, isTestMode } from "./turnstile.js";
+import { createPasswordVerifier, validClassroomPassword } from "./classroom-password.js";
+import { CODE_LENGTH, randomToken } from "./room-code.js";
 
 export { RoomDO, RateLimiterDO };
 
-const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // 0/O/1/I を除く
-const CODE_LENGTH = 6;
 const MAX_QUESTIONS = 1000; // 本流の全問（level2〜4 の合計 749問）より大きく保つ
 const QUESTION_MAX = 600;
 const SCENARIO_MAX = 3000;
@@ -37,14 +37,6 @@ const NOTE_MAX = 500;
 // ルームの状態は storage の1つの値にまとめて保存するため、問いの合計サイズにも上限を設ける
 // （SQLite backed DO の1値あたりの上限は 8 MiB。回答の分の余裕を残す）
 const MAX_QUESTIONS_BYTES = 2 * 1024 * 1024;
-
-function randomToken(length) {
-    const bytes = new Uint8Array(length);
-    crypto.getRandomValues(bytes);
-    let out = "";
-    for (const b of bytes) out += CODE_ALPHABET[b % CODE_ALPHABET.length];
-    return out;
-}
 
 function corsHeaders() {
     return {
@@ -322,12 +314,18 @@ export default {
             if (mode !== "standard" && mode !== "classroom") {
                 return json({ error: "invalid room mode" }, 400);
             }
+            const password = body?.password;
+            const passwordRequired = password !== undefined && password !== "";
+            if (passwordRequired && (mode !== "classroom" || !validClassroomPassword(password))) {
+                return json({ error: "invalid classroom password" }, 400);
+            }
             let questions;
             try {
                 questions = normalizeQuestions(body);
             } catch (error) {
                 return json({ error: error.message }, 400);
             }
+            const passwordVerifier = passwordRequired ? await createPasswordVerifier(password) : null;
             const hostKey = randomToken(16);
             for (let attempt = 0; attempt < 5; attempt++) {
                 const code = randomToken(CODE_LENGTH);
@@ -335,7 +333,7 @@ export default {
                 const stub = env.ROOM.get(id);
                 const setup = await stub.fetch("https://room/setup", {
                     method: "POST",
-                    body: JSON.stringify({ questions, hostKey, mode })
+                    body: JSON.stringify({ questions, hostKey, mode, passwordVerifier })
                 });
                 if (setup.status === 409) continue; // コード重複。付け直す
                 if (!setup.ok) return json({ error: "room setup failed" }, 500);
@@ -344,7 +342,7 @@ export default {
                     hostKey,
                     hostUrl: `/host/${code}${mode === "classroom" ? "#" : "?"}k=${encodeURIComponent(hostKey)}`,
                     joinUrl: `/r/${code}`,
-                    ...(mode === "classroom" ? { mode } : {})
+                    ...(mode === "classroom" ? { mode, passwordRequired } : {})
                 });
             }
             return json({ error: "could not allocate room code" }, 500);
@@ -399,6 +397,13 @@ export default {
             return json({ ok: true, issueUrl: result.issueUrl, issueNumber: result.issueNumber });
         }
 
+        // 入室前はパスワードが必要かどうかだけを返す。
+        const accessMatch = /^\/api\/rooms\/([A-Z0-9]{6})\/access$/.exec(path);
+        if (accessMatch && request.method === "GET") {
+            const id = env.ROOM.idFromName(accessMatch[1]);
+            return env.ROOM.get(id).fetch("https://room/access");
+        }
+
         // WebSocket 接続は RoomDO へ転送
         const wsMatch = /^\/api\/rooms\/([A-Z0-9]{6})\/ws$/.exec(path);
         if (wsMatch && request.headers.get("Upgrade") === "websocket") {
@@ -407,10 +412,10 @@ export default {
             return stub.fetch(request);
         }
 
-        // /r/:code と /host/:code は room.html を返す
-        const roomMatch = /^\/(r|host)\/([A-Za-z0-9]+)$/.exec(path);
+        // 教師・生徒の画面と投影画面は別の HTML を返す。
+        const roomMatch = /^\/(r|host|present)\/([A-Za-z0-9]+)$/.exec(path);
         if (roomMatch) {
-            const assetUrl = new URL("/room.html", url.origin);
+            const assetUrl = new URL(roomMatch[1] === "present" ? "/presentation.html" : "/room.html", url.origin);
             return await serveAsset(env, new Request(assetUrl, request));
         }
 

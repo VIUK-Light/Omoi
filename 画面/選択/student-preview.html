@@ -29,11 +29,17 @@
             <section class="student-preview-summary" aria-labelledby="summaryHeading">
                 <h2 id="summaryHeading">選択内容</h2>
                 <p id="previewSummary" class="custom-section-meta">読み込み中…</p>
-                <div class="student-preview-live" id="classroomLive" hidden>
-                    <button type="button" id="classroomLiveStart" class="student-preview-secondary-button"
+                <form class="student-preview-live" id="classroomLive" hidden>
+                    <div class="student-preview-password">
+                        <label for="classroomPassword">入室パスワード（任意）</label>
+                        <input type="password" id="classroomPassword" minlength="6" maxlength="64"
+                               pattern=".*\S.*" autocomplete="new-password" aria-describedby="classroomPasswordHelp">
+                        <p id="classroomPasswordHelp" class="custom-section-meta">6〜64文字。設定した場合は、パスワードを生徒に別途伝えてください。</p>
+                    </div>
+                    <button type="submit" id="classroomLiveStart" class="student-preview-secondary-button"
                             aria-describedby="classroomLiveDescription" disabled>Omoi Liveで授業を始める</button>
                     <p id="classroomLiveDescription" class="custom-section-meta">生徒はQRコードかルームコードで参加できます（最大40名）。</p>
-                </div>
+                </form>
             </section>
 
             <section class="student-preview-list-section" aria-labelledby="listHeading">

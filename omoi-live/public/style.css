@@ -157,7 +157,7 @@ body.live-ui .theme-menu {
     font-weight: 650;
 }
 
-input[type="text"], textarea {
+input[type="text"], input[type="password"], textarea {
     display: block;
     width: 100%;
     padding: 10px 12px;
@@ -169,7 +169,7 @@ input[type="text"], textarea {
     font-size: 1rem;
 }
 
-input[type="text"] { min-height: 48px; }
+input[type="text"], input[type="password"] { min-height: 48px; }
 input[readonly] { background: var(--omoi-surface, #f7f7f7); }
 
 textarea {
@@ -229,6 +229,92 @@ button.subtle:hover:not(:disabled) { background: var(--omoi-hover, #eee); }
     text-underline-offset: 3px;
 }
 .app > .back-link, #joinView > .back-link, #lobbyQuitLink { margin-top: 8px; }
+
+.classroom-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.classroom-toolbar > :is(p, label) { flex-basis: 100%; }
+
+.presentation-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: var(--omoi-primary, #111);
+    color: var(--omoi-on-primary, #fff);
+    font-size: .9375rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.presentation-link:hover { background: var(--omoi-primary-hover, #333); }
+
+.classroom-notes summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
+.classroom-notes textarea { font-size: max(1rem, var(--reading-size)); }
+
+.classroom-settings {
+    margin: 18px 0 0;
+    padding: 10px 14px;
+    border: 1px solid var(--omoi-border, #b7b7b7);
+    border-radius: 12px;
+}
+
+.classroom-settings legend, .classroom-pending summary { font-weight: 700; }
+
+.classroom-settings select {
+    width: 100%;
+    max-width: 26rem;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--omoi-border, #b7b7b7);
+    border-radius: 10px;
+    background: var(--omoi-page, #fff);
+    color: inherit;
+    font: inherit;
+}
+
+.classroom-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.classroom-check input { width: 20px; height: 20px; accent-color: var(--omoi-primary, #111); }
+.classroom-pending summary, .classroom-codes summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
+.classroom-group-label { margin: 12px 0; font-weight: 700; }
+.classroom-group-join .actions-row { align-items: center; margin-top: 0; }
+.classroom-group-join input { flex: 1 1 8rem; width: auto; min-width: 0; text-transform: uppercase; }
+
+.classroom-code-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.classroom-code-list li {
+    display: grid;
+    padding: 10px 12px;
+    border: 1px solid var(--omoi-border, #b7b7b7);
+    border-radius: 10px;
+    background: var(--omoi-surface, #f7f7f7);
+}
+
+.classroom-code-list code { font-size: 1.25rem; font-weight: 700; letter-spacing: .08em; }
+.group-messages { max-height: 24rem; overflow-y: auto; overscroll-behavior: contain; }
+.group-messages:empty { display: none; }
+#groupMessageInput { min-height: 72px; }
 
 .error-box, .connection-status {
     margin: 0 0 16px;
@@ -303,7 +389,50 @@ button.subtle:hover:not(:disabled) { background: var(--omoi-hover, #eee); }
 }
 .qr-box svg { display: block; width: 100%; height: auto; }
 
-.invite-content .back-link { display: flex; }
+.invite-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-top: 8px;
+}
+
+.qr-dialog {
+    width: min(36rem, calc(100% - 24px));
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: clamp(12px, 3vw, 24px);
+    overflow: auto;
+    border: 1px solid var(--omoi-border, #b7b7b7);
+    border-radius: 18px;
+    background: var(--omoi-page, #fff);
+    color: var(--omoi-ink, #111);
+}
+
+.qr-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+
+.qr-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.qr-dialog-header h2 { margin: 0; }
+.qr-dialog-header form { flex: none; }
+
+.qr-dialog .qr-box {
+    width: min(100%, 56vh, 28rem);
+    width: min(100%, 56dvh, 28rem);
+    margin-inline: auto;
+}
+
+.qr-dialog > p {
+    justify-content: center;
+    margin: 10px 0 0;
+    text-align: center;
+}
 
 .question-progress {
     display: flex;
