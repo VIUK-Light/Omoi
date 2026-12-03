@@ -11,6 +11,7 @@
     const startButton = document.getElementById("startButton");
     const classroomLive = document.getElementById("classroomLive");
     const classroomLiveStart = document.getElementById("classroomLiveStart");
+    const classroomPassword = document.getElementById("classroomPassword");
     const shareButton = document.getElementById("shareButton");
     const printButton = document.getElementById("printButton");
     const previewShareStatus = document.getElementById("previewShareStatus");
@@ -334,8 +335,10 @@
 
     if (canStartClassroomLive && classroomLive && classroomLiveStart) {
         classroomLive.hidden = false;
-        classroomLiveStart.addEventListener("click", async () => {
+        classroomLive.addEventListener("submit", async event => {
+            event.preventDefault();
             if (classroomLiveStart.disabled || deck.length === 0) return;
+            const password = classroomPassword.value;
             const ids = deck.map(question => question.id);
             const cards = window.OmoiLive.cardsForIds(ids).then(loadedCards => {
                 if (loadedCards.length !== ids.length) throw new Error("選んだ問いをすべて読み込めませんでした。");
@@ -343,7 +346,8 @@
             });
             await window.OmoiLive.startLiveMode(classroomLiveStart, cards, undefined, {
                 mode: "classroom",
-                shuffle: false
+                shuffle: false,
+                password
             });
             renderAction();
         });
