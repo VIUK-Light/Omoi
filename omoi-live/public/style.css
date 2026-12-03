@@ -240,7 +240,7 @@ button.subtle:hover:not(:disabled) { background: var(--omoi-hover, #eee); }
 
 .classroom-toolbar > :is(p, label) { flex-basis: 100%; }
 
-.presentation-link {
+body.live-ui a.presentation-link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -253,7 +253,7 @@ button.subtle:hover:not(:disabled) { background: var(--omoi-hover, #eee); }
     text-decoration: none;
 }
 
-.presentation-link:hover { background: var(--omoi-primary-hover, #333); }
+body.live-ui a.presentation-link:hover { background: var(--omoi-primary-hover, #333); }
 
 .classroom-notes summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 .classroom-notes textarea { font-size: max(1rem, var(--reading-size)); }
