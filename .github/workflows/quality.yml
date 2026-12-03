@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci
       - name: JavaScript syntax
         run: |
           for file in *.js スクリプト/*.js omoi-live/src/*.js omoi-live/public/*.js tools/*.mjs; do

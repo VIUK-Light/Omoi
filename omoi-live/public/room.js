@@ -272,6 +272,15 @@ import { createTeacherDashboard } from "./teacher-dashboard.js";
         $("joinRosterNumber").disabled = false;
     }
 
+    function renderJoinPrivacy(mode) {
+        const notice = $("joinClassroomPrivacy");
+        const nameInput = $("nameInput");
+        notice.hidden = mode === "standard";
+        $("joinStandardPrivacy").hidden = mode === "classroom";
+        if (notice.hidden) nameInput.removeAttribute("aria-describedby");
+        else nameInput.setAttribute("aria-describedby", notice.id);
+    }
+
     function renderRoomBrand(classroom) {
         const name = classroom ? "Omoi Live school" : "Omoi Live";
         updateStatus("appTitle", name);
@@ -279,6 +288,7 @@ import { createTeacherDashboard } from "./teacher-dashboard.js";
         joinNameField = classroom ? "名前" : "ニックネーム";
         updateStatus("joinNameLabel", `${joinNameField}（1〜${NAME_MAX}文字）`);
         $("nameInput").placeholder = classroom ? "山田 花子" : "ゆき";
+        renderJoinPrivacy(classroom ? "classroom" : "standard");
     }
 
     async function loadJoinAccess(resuming) {
@@ -286,14 +296,22 @@ import { createTeacherDashboard } from "./teacher-dashboard.js";
         const timeout = setTimeout(() => controller.abort(), 5000);
         try {
             const response = await fetch(`/api/rooms/${code}/access`, { cache: "no-store", signal: controller.signal });
-            if (!response.ok) return;
+            if (!response.ok) {
+                if (response.status !== 404) renderJoinPrivacy("unknown");
+                return;
+            }
             const access = await response.json();
             if (myId || roomEnded) return;
             if (access?.mode === "classroom") renderRoomBrand(true);
+            else if (access?.mode !== undefined || typeof access?.passwordRequired !== "boolean") {
+                renderJoinPrivacy("unknown");
+            }
             if (!resuming && access?.passwordRequired === true) showJoinPassword();
             if (!resuming && access?.rosterNumberRequired === true) showJoinRosterNumber();
-        } catch (error) { /* 入室情報は WebSocket でも検証する */ }
-        finally { clearTimeout(timeout); }
+        } catch (error) {
+            // 入室情報を取得できなくても WebSocket で検証する。
+            renderJoinPrivacy("unknown");
+        } finally { clearTimeout(timeout); }
     }
 
     function readSession() {
