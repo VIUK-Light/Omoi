@@ -3,6 +3,7 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
 import { createClassroomTools } from "./classroom-tools.js";
 import { createGroupDiscussion } from "./group-discussion.js";
 import { createTeacherDashboard } from "./teacher-dashboard.js";
+import catalogSourceUrls from "./reading-assets/source-links.js";
 
 (function () {
     "use strict";
@@ -864,10 +865,12 @@ import { createTeacherDashboard } from "./teacher-dashboard.js";
         updateStatus("classroomAnswerCount", `回答 ${submittedCount} / ${students.length}名・接続中 ${connectedCount} / ${state.studentLimit}名`);
         $("classroomPending").hidden = pending.length === 0;
         updateStatus("classroomPendingLabel", `未提出 ${pending.length}名`);
-        $("classroomPendingStudents").innerHTML = pending.map(p => {
+        $("classroomPendingStudents").replaceChildren(...pending.map(p => {
             const group = state.groupCount ? (p.group ? `・グループ ${p.group}` : "・グループ未参加") : "";
-            return `<li>${escapeHtml(displayParticipantName(p))}${group}${p.connected ? "" : "・オフライン"}</li>`;
-        }).join("");
+            const item = document.createElement("li");
+            item.textContent = `${displayParticipantName(p)}${group}${p.connected ? "" : "・オフライン"}`;
+            return item;
+        }));
         $("classroomWaitForAll").checked = Boolean(state.waitForAll);
 
         const groupMode = Boolean(state.groupCount);
@@ -893,26 +896,39 @@ import { createTeacherDashboard } from "./teacher-dashboard.js";
         const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.spotlightId : null;
         const answers = groupMode ? state.answers.slice().sort((a, b) => a.group - b.group) : state.answers;
         const studentsById = new Map(students.map(student => [student.id, student]));
-        const markup = answers.map(answer => {
-            const id = escapeHtml(answer.id);
-            const name = escapeHtml(displayParticipantName(studentsById.get(answer.id) ?? answer));
+        const answerRows = answers.map(answer => {
+            const name = displayParticipantName(studentsById.get(answer.id) ?? answer);
             const visibility = answer.visibility === "group" ? `グループ ${answer.group}${state.revealed ? "に共有中" : "に共有予定"}`
                 : answer.visibility === "class"
                 ? state.revealed ? "クラスに公開中" : "クラスに公開予定"
                 : "教師のみ";
-            const text = escapeHtml(answer.text || "（書かずに済ませました）");
-            return `<li>
-                <p class="who">${name}</p>
-                <p class="answer-audience">${visibility}</p>
-                <p class="text${answer.text ? "" : " empty"}">${text}</p>
-                ${answer.text ? `<button type="button" class="subtle answer-zoom" data-spotlight-id="${id}"
-                    aria-label="${name}の回答を拡大" aria-pressed="${answer.id === state.spotlightId}"
-                    ${connected ? "" : "disabled"}>拡大</button>` : ""}
-            </li>`;
-        }).join("");
-        if (renderedTeacherAnswers === markup) return;
-        list.innerHTML = markup;
-        renderedTeacherAnswers = markup;
+            return { id: answer.id, name, visibility, text: answer.text, spotlight: answer.id === state.spotlightId };
+        });
+        const signature = JSON.stringify([connected, answerRows]);
+        if (renderedTeacherAnswers === signature) return;
+        list.replaceChildren(...answerRows.map(({ id, name, visibility, text, spotlight }) => {
+            const item = document.createElement("li");
+            for (const [className, content] of [["who", name], ["answer-audience", visibility],
+                [text ? "text" : "text empty", text || "（書かずに済ませました）"]]) {
+                const line = document.createElement("p");
+                line.className = className;
+                line.textContent = content;
+                item.append(line);
+            }
+            if (text) {
+                const zoom = document.createElement("button");
+                zoom.type = "button";
+                zoom.className = "subtle answer-zoom";
+                zoom.dataset.spotlightId = id;
+                zoom.setAttribute("aria-label", `${name}の回答を拡大`);
+                zoom.setAttribute("aria-pressed", String(spotlight));
+                zoom.disabled = !connected;
+                zoom.textContent = "拡大";
+                item.append(zoom);
+            }
+            return item;
+        }));
+        renderedTeacherAnswers = signature;
         if (focusedId) focusSpotlightButton(focusedId);
     }
 
@@ -1019,10 +1035,16 @@ import { createTeacherDashboard } from "./teacher-dashboard.js";
         sourcesList.replaceChildren();
         sources.forEach((source, index) => {
             const item = document.createElement("li");
-            const link = append(item, "a", source.title, `detail.sources.${index}.title`);
-            link.href = source.url;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
+            // ルームから届いたURLは、配信時に収録した出典に一致するものだけリンクにする。
+            const href = catalogSourceUrls.get(source.url);
+            const element = append(item, href ? "a" : "span", source.title, `detail.sources.${index}.title`);
+            if (href) {
+                element.href = href;
+                element.target = "_blank";
+                element.rel = "noopener noreferrer";
+            } else if (source.url) {
+                item.append(" ", source.url);
+            }
             sourcesList.append(item);
         });
     }
