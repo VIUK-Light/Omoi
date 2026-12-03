@@ -21,7 +21,7 @@
     width: 210mm;
     height: 297mm;
     box-sizing: border-box;
-    padding: 2.86%;
+    padding: 6mm;
     background: #fff;
     box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
     color: #111;
@@ -32,17 +32,14 @@
 .print-page[data-card-size="half"] {
     width: 297mm;
     height: 210mm;
-    padding: 2.02%;
 }
 .print-page[data-card-size="half"][data-orientation="portrait"] {
     width: 210mm;
     height: 297mm;
-    padding: 2.86%;
 }
 .print-page[data-card-size="full"][data-orientation="landscape"] {
     width: 297mm;
     height: 210mm;
-    padding: 2.02%;
 }
 .print-page-grid { display: flex; width: 100%; height: 100%; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 2.02%; row-gap: .7%; }
 .print-card {
@@ -74,6 +71,7 @@
 .print-card-terms dt { margin-top: 1mm; font-weight: 600; }
 .print-card-terms dd { margin: 0 0 1mm; }
 .print-card-footer { padding-top: 1.5mm; border-top: 1px solid #bbb; color: #666; font-size: 8pt; }
+.print-page[data-card-size="compact"] .print-card { padding: 4mm; }
 .print-page[data-card-size="compact"] .print-card-content { padding: 2mm 0; }
 .print-page[data-card-size="half"] .print-page-grid { column-gap: 1.3%; }
 .print-page[data-card-size="half"] .print-card { width: 49.3%; height: 100%; }
@@ -93,6 +91,7 @@
 .print-page[data-card-size="full"] .print-card-label { font-size: 12pt; }
 .print-page[data-card-size="full"] .print-card-copy { font-size: 16pt; line-height: 1.8; }
 .print-page[data-card-size="full"] .print-card-question { font-size: 26pt; line-height: 1.7; }
+.print-page[data-card-size="full"] .print-card-terms { font-size: 12pt; line-height: 1.4; }
 .print-page[data-card-size="full"] .print-card-footer { font-size: 10pt; }
 .print-page[data-card-size="full"].print-page-large .print-card { padding: 4%; }
 .print-page[data-card-size="full"].print-page-large .print-card-header { gap: 3mm; padding-bottom: 4mm; }
@@ -105,7 +104,6 @@
 .print-page[data-card-size="full"].print-page-large .print-card-scenario { margin-bottom: 5mm; padding-left: 4mm; }
 .print-page[data-card-size="full"].print-page-large .print-card-extra { margin-top: 4mm; }
 .print-page[data-card-size="full"].print-page-large .print-card-hints { margin-top: 5mm; }
-.print-page[data-card-size="full"].print-page-large .print-card-terms { line-height: 1.6; }
 .print-page[data-card-size="full"].print-page-large .print-card-terms dt { margin-top: 2mm; }
 .print-page[data-card-size="full"].print-page-large .print-card-terms dd { margin-bottom: 2mm; }
 .print-page[data-card-size="full"].print-page-large .print-card-footer { padding-top: 3mm; font-size: 12pt; }
@@ -115,6 +113,8 @@
 .print-page[data-card-size="full"].print-page-large[data-orientation="landscape"] .print-card-question { font-size: 30pt; line-height: 1.6; }
 .print-page[data-card-size="full"].print-page-large[data-orientation="landscape"] .print-card-scenario { margin-bottom: 3mm; }
 .print-page[data-card-size="full"].print-page-large[data-orientation="landscape"] .print-card-extra { margin-top: 3mm; }
+.print-page[data-card-size="full"].print-page-large .print-card-terms,
+.print-page[data-card-size="full"].print-page-large[data-orientation="landscape"] .print-card-terms { font-size: 15pt; line-height: 1.45; }
 .print-page[data-card-size="half"].print-page-large .print-card { padding: 3.5%; }
 .print-page[data-card-size="half"].print-page-large .print-card-header { gap: 2.5mm; padding-bottom: 3mm; }
 .print-page[data-card-size="half"].print-page-large .print-card-brand { font-size: 18pt; }
@@ -143,9 +143,6 @@
     .print-toolbar-group { gap: 4px 10px; flex: 0 1 auto; }
     .print-option { min-height: 36px; }
     .print-button { width: 100%; }
-    .print-page { padding: 2.86%; }
-    .print-page[data-card-size="half"] { padding: 2.02%; }
-    .print-page[data-card-size="half"][data-orientation="portrait"] { padding: 2.86%; }
     .print-card { border-radius: 2mm; }
 }
 
@@ -168,7 +165,6 @@
         aspect-ratio: auto;
         transform: none;
         margin: 0;
-        padding: 6mm;
         overflow: hidden;
         box-shadow: none;
         page-break-after: auto;

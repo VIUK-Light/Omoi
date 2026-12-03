@@ -218,7 +218,6 @@ function render() {
     const cardSize = cardSizeSelect.value;
     const layout = getActiveLayout();
     const cardsPerPage = layout.cardsPerPage;
-    updateOverflowWarning();
     fullOrientationOption.hidden = cardSize !== "full";
     halfOrientationOption.hidden = cardSize !== "half";
     largeModeOption.hidden = cardSize !== "full" && cardSize !== "half";
@@ -245,16 +244,30 @@ function render() {
     }
 
     updatePreviewScale();
+    fitPrintCards();
     printButton.disabled = chosen.length === 0;
     printStatus.textContent = chosen.length === 0
         ? "印刷する問いが選択されていません。データベースに戻って選択してください。"
         : `${chosen.length}問を${pageCount}ページ（1ページ${cardsPerPage}枚）に印刷します`;
 }
 
-function updateOverflowWarning() {
-    if (printOverflowWarning) {
-        printOverflowWarning.hidden = cardSizeSelect.value !== "compact" || !optDetail.checked;
+function contentOverflows(content) {
+    return content.scrollHeight > content.clientHeight || content.scrollWidth > content.clientWidth;
+}
+
+function fitPrintCards() {
+    const contents = Array.from(printSheets.querySelectorAll(".print-card-content"));
+    if (cardSizeSelect.value === "full" && optLarge.checked) {
+        // A full sheet holds one card. Recheck at the requested size before adjusting each sheet.
+        for (const page of printSheets.querySelectorAll(".print-page")) {
+            page.classList.add("print-page-large");
+        }
+        for (const content of contents.filter(contentOverflows)) {
+            content.closest(".print-page").classList.remove("print-page-large");
+        }
     }
+    const compactWithDetail = cardSizeSelect.value === "compact" && optDetail.checked;
+    printOverflowWarning.hidden = !compactWithDetail && !contents.some(contentOverflows);
 }
 
 if (typeof ResizeObserver !== "undefined") {
@@ -271,19 +284,21 @@ if (optDetail) optDetail.addEventListener("change", async () => {
         render();
         return;
     }
-    updateOverflowWarning();
+    fitPrintCards();
     printStatus.textContent = "背景説明を読み込み中…";
     try {
         await loadQuestionDetails();
         render();
     } catch (error) {
         optDetail.checked = false;
-        updateOverflowWarning();
+        fitPrintCards();
         printStatus.textContent = "背景説明の読み込みに失敗しました。";
         console.error(error);
     }
 });
 if (printButton) printButton.addEventListener("click", () => window.print());
+window.addEventListener("beforeprint", fitPrintCards);
+document.fonts?.addEventListener("loadingdone", fitPrintCards);
 
 loadData().catch(err => {
     printStatus.textContent = "読み込みに失敗しました。";

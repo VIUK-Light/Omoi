@@ -282,7 +282,7 @@ body {
 }
 
 .scenario-text:has(ruby) {
-    line-height: 2.2;
+    line-height: 2.45;
 }
 
 .question-content.long-question {
@@ -305,7 +305,7 @@ body {
 #questionText:has(ruby),
 .question-content.long-question-text #questionText:has(ruby),
 .question-content.long-question:not(.long-question-text) #questionText:has(ruby) {
-    line-height: 2.1;
+    line-height: 2.35;
 }
 
 .question-content.long-question + .question-footer {
@@ -633,7 +633,8 @@ rt {
     font-size: max(var(--furigana-font-size), 6.5px);
     font-weight: var(--furigana-font-weight);
     line-height: 1;
-    margin-bottom: 0.3em;
+    /* 日本語フォントごとの字形の高さを見込み、本文との間に余白を取る。 */
+    margin-block-end: 0.8em;
     color: var(--omoi-muted, currentColor);
     white-space: nowrap;
 }
@@ -644,7 +645,7 @@ rt {
 .hints-panel li:has(ruby),
 #termsList:has(ruby),
 #sourceList li:has(ruby) {
-    line-height: 2.05;
+    line-height: 2.3;
 }
 
 .finish-button:hover:not(:disabled),
@@ -884,11 +885,11 @@ rt {
 }
 
 .question-screen.text-size-large .question-content #questionText:has(ruby) {
-    line-height: 2.15;
+    line-height: 2.4;
 }
 
 .question-screen.classroom-mode .question-content #questionText:has(ruby) {
-    line-height: 1.9;
+    line-height: 2.15;
 }
 
 .question-screen.classroom-mode .scenario-label {

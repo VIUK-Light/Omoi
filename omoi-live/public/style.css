@@ -564,10 +564,17 @@ body.live-ui a.presentation-link:hover { background: var(--omoi-primary-hover, #
 }
 
 ruby { ruby-position: over; ruby-align: center; }
-rt { font-size: .55em; font-weight: 500; }
+rt {
+    font-size: .55em;
+    font-weight: 500;
+    /* 日本語フォントごとの字形の高さを見込み、本文との間に余白を取る。 */
+    margin-block-end: .6em;
+}
 
-.question-text:has(ruby) { line-height: 1.8; }
-.scenario-text:has(ruby), .hints-panel:has(ruby), .detail-panel:has(ruby) { line-height: 2; }
+.question-text:has(ruby),
+.scenario-text:has(ruby),
+.hints-panel:has(ruby),
+.detail-panel:has(ruby) { line-height: 2.45; }
 
 .question-tools {
     display: flex;
