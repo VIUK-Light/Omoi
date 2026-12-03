@@ -115,6 +115,9 @@
 .print-page[data-card-size="full"].print-page-large[data-orientation="landscape"] .print-card-extra { margin-top: 3mm; }
 .print-page[data-card-size="full"].print-page-large .print-card-terms,
 .print-page[data-card-size="full"].print-page-large[data-orientation="landscape"] .print-card-terms { font-size: 15pt; line-height: 1.45; }
+.print-page[data-card-size="full"].print-page-large.print-page-tight .print-card { padding: 5mm; }
+.print-page[data-card-size="full"].print-page-large.print-page-tight .print-card-copy:not(.print-card-terms) { line-height: 1.6; }
+.print-page[data-card-size="full"].print-page-large.print-page-tight .print-card-question { line-height: 1.55; }
 .print-page[data-card-size="half"].print-page-large .print-card { padding: 3.5%; }
 .print-page[data-card-size="half"].print-page-large .print-card-header { gap: 2.5mm; padding-bottom: 3mm; }
 .print-page[data-card-size="half"].print-page-large .print-card-brand { font-size: 18pt; }
