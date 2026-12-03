@@ -150,7 +150,41 @@ test('教師は確認済みの授業用セットを表示順のままパスワ�
 });
 
 test('授業モードの確認URLでも学生にはルームの作成操作を出さない', async ({ page }) => {
-  await page.goto(`/画面/選択/student-preview.html?mode=student&role=student&ids=${level2[0].id}&classroom=1`);
+  await page.goto(`/画面/選択/student-preview.html?mode=student&role=student&ids=${level2[0].id}&classroom=1&purpose=live`);
   await expect(page.locator('.student-preview-question')).toHaveText(level2[0].question);
   await expect(page.getByRole('button', { name: 'Omoi Liveで授業を始める' })).toBeHidden();
+});
+
+test('教師向けダッシュボードで選んだ問いを確認してからLiveを開始する', async ({ page }) => {
+  const localLive = 'http://127.0.0.1:8787';
+  let roomRequest;
+  await page.route(`${localLive}/api/health`, route => route.fulfill({
+    json: { testMode: true },
+    headers: { 'Access-Control-Allow-Origin': '*' }
+  }));
+  await page.route(`${localLive}/api/rooms`, route => {
+    roomRequest = route.request().postDataJSON();
+    return route.fulfill({
+      json: { code: 'CLASS2', mode: 'classroom', hostUrl: '/host/CLASS2#k=HOSTKEY23456789A' },
+      headers: { 'Access-Control-Allow-Origin': '*' }
+    });
+  });
+  await page.route(`${localLive}/host/CLASS2*`, route => route.fulfill({ body: 'Omoi Live' }));
+
+  await page.goto('/画面/選択/student-select.html');
+  await page.locator('[data-student-role="teacher"]').click();
+  await page.getByRole('link', { name: 'Omoi Liveで授業を準備する' }).click();
+  await expect(page.getByRole('heading', { name: 'Omoi Liveの問いを選ぶ' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'おまかせで始める' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'セットを確認する' })).toBeEnabled();
+  await page.locator('[data-student-count="5"]').click();
+  await page.getByRole('button', { name: 'セットを確認する' }).click();
+  await expect(page).toHaveURL(/\/student-preview\.html\?.*purpose=live/);
+  await expect(page.locator('.student-preview-question')).toHaveCount(5);
+  const questions = await page.locator('.student-preview-question').allTextContents();
+  expect(roomRequest).toBeUndefined();
+  await page.getByRole('button', { name: 'Omoi Liveで授業を始める' }).click();
+  await page.waitForURL(`${localLive}/host/CLASS2*`);
+  expect(roomRequest.mode).toBe('classroom');
+  expect(roomRequest.questions.map(card => card.question)).toEqual(questions);
 });
