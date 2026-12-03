@@ -107,7 +107,7 @@ test('自分で選ぶの確認画面からも対話モードで開始できる',
   expect(requestBody.questions.length).toBeGreaterThan(0);
 });
 
-test('教師は確認済みの授業用セットを表示順のままパスワード付きで開始できる', async ({ page }) => {
+test('教師は確認済みの授業用セットを表示順のままパスワードと名簿番号の設定付きで開始できる', async ({ page }) => {
   const localLive = 'http://127.0.0.1:8787';
   const code = 'CLASS2';
   const hostKey = 'HOSTKEY23456789A';
@@ -121,7 +121,10 @@ test('教師は確認済みの授業用セットを表示順のままパスワ�
   await page.route(`${localLive}/api/rooms`, route => {
     requestBody = route.request().postDataJSON();
     return route.fulfill({
-      json: { code, mode: 'classroom', passwordRequired: true, hostUrl: `/host/${code}#k=${hostKey}`, joinUrl: `/r/${code}` },
+      json: {
+        code, mode: 'classroom', passwordRequired: true, rosterNumberRequired: true,
+        hostUrl: `/host/${code}#k=${hostKey}`, joinUrl: `/r/${code}`
+      },
       headers: { 'Access-Control-Allow-Origin': '*' }
     });
   });
@@ -136,6 +139,9 @@ test('教師は確認済みの授業用セットを表示順のままパスワ�
   const previewUrl = page.url();
 
   await page.getByLabel('入室パスワード（任意）').fill(password);
+  const rosterNumberOption = page.getByRole('checkbox', { name: '入室時に名簿番号を入力してもらう' });
+  await expect(rosterNumberOption).not.toBeChecked();
+  await rosterNumberOption.check();
   await page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' }).click();
   await page.waitForURL(`${localLive}/host/${code}*`);
   const hostUrl = new URL(page.url());
@@ -146,6 +152,7 @@ test('教師は確認済みの授業用セットを表示順のままパスワ�
   expect(hostUrl.href).not.toContain(password);
   expect(requestBody.mode).toBe('classroom');
   expect(requestBody.password).toBe(password);
+  expect(requestBody.rosterNumberRequired).toBe(true);
   expect(requestBody.questions.map(question => question.question)).toEqual([questions[0].question, questions[2].question]);
 });
 
@@ -187,5 +194,6 @@ test('教師向けダッシュボードで選んだ問いを確認してからLi
   await page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' }).click();
   await page.waitForURL(`${localLive}/host/CLASS2*`);
   expect(roomRequest.mode).toBe('classroom');
+  expect(roomRequest).not.toHaveProperty('rosterNumberRequired');
   expect(roomRequest.questions.map(card => card.question)).toEqual(questions);
 });

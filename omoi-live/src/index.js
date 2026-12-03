@@ -319,6 +319,11 @@ export default {
             if (passwordRequired && (mode !== "classroom" || !validClassroomPassword(password))) {
                 return json({ error: "invalid classroom password" }, 400);
             }
+            const rosterNumberSetting = body?.rosterNumberRequired;
+            if (mode === "classroom" && rosterNumberSetting !== undefined && typeof rosterNumberSetting !== "boolean") {
+                return json({ error: "invalid classroom roster number setting" }, 400);
+            }
+            const rosterNumberRequired = mode === "classroom" && rosterNumberSetting === true;
             let questions;
             try {
                 questions = normalizeQuestions(body);
@@ -333,7 +338,7 @@ export default {
                 const stub = env.ROOM.get(id);
                 const setup = await stub.fetch("https://room/setup", {
                     method: "POST",
-                    body: JSON.stringify({ questions, hostKey, mode, passwordVerifier })
+                    body: JSON.stringify({ questions, hostKey, mode, passwordVerifier, rosterNumberRequired })
                 });
                 if (setup.status === 409) continue; // コード重複。付け直す
                 if (!setup.ok) return json({ error: "room setup failed" }, 500);
@@ -342,7 +347,8 @@ export default {
                     hostKey,
                     hostUrl: `/host/${code}${mode === "classroom" ? "#" : "?"}k=${encodeURIComponent(hostKey)}`,
                     joinUrl: `/r/${code}`,
-                    ...(mode === "classroom" ? { mode, passwordRequired } : {})
+                    ...(mode === "classroom" ? { mode, passwordRequired } : {}),
+                    ...(rosterNumberRequired ? { rosterNumberRequired } : {})
                 });
             }
             return json({ error: "could not allocate room code" }, 500);
@@ -397,7 +403,7 @@ export default {
             return json({ ok: true, issueUrl: result.issueUrl, issueNumber: result.issueNumber });
         }
 
-        // 入室前はパスワードが必要かどうかだけを返す。
+        // 入室前に、入力が必要な項目を返す。
         const accessMatch = /^\/api\/rooms\/([A-Z0-9]{6})\/access$/.exec(path);
         if (accessMatch && request.method === "GET") {
             const id = env.ROOM.idFromName(accessMatch[1]);
