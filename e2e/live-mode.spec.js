@@ -107,10 +107,11 @@ test('自分で選ぶの確認画面からも対話モードで開始できる',
   expect(requestBody.questions.length).toBeGreaterThan(0);
 });
 
-test('教師は確認済みの授業用セットを表示順のままOmoi Liveで開始できる', async ({ page }) => {
+test('教師は確認済みの授業用セットを表示順のままパスワード付きで開始できる', async ({ page }) => {
   const localLive = 'http://127.0.0.1:8787';
   const code = 'CLASS2';
   const hostKey = 'HOSTKEY23456789A';
+  const password = 'class-2026';
   const questions = [level2[2], level2[1], level2[0]];
   let requestBody;
   await page.route(`${localLive}/api/health`, route => route.fulfill({
@@ -120,7 +121,7 @@ test('教師は確認済みの授業用セットを表示順のままOmoi Live�
   await page.route(`${localLive}/api/rooms`, route => {
     requestBody = route.request().postDataJSON();
     return route.fulfill({
-      json: { code, mode: 'classroom', hostUrl: `/host/${code}#k=${hostKey}`, joinUrl: `/r/${code}` },
+      json: { code, mode: 'classroom', passwordRequired: true, hostUrl: `/host/${code}#k=${hostKey}`, joinUrl: `/r/${code}` },
       headers: { 'Access-Control-Allow-Origin': '*' }
     });
   });
@@ -134,6 +135,7 @@ test('教師は確認済みの授業用セットを表示順のままOmoi Live�
   await expect(page.getByText('最大40名', { exact: false })).toBeVisible();
   const previewUrl = page.url();
 
+  await page.getByLabel('入室パスワード（任意）').fill(password);
   await page.getByRole('button', { name: 'Omoi Liveで授業を始める' }).click();
   await page.waitForURL(`${localLive}/host/${code}*`);
   const hostUrl = new URL(page.url());
@@ -141,7 +143,9 @@ test('教師は確認済みの授業用セットを表示順のままOmoi Live�
   expect(hostUrl.searchParams.has('k')).toBe(false);
   expect(hostUrl.searchParams.get('r')).toBe(previewUrl);
   expect(hostUrl.searchParams.has('t')).toBe(true);
+  expect(hostUrl.href).not.toContain(password);
   expect(requestBody.mode).toBe('classroom');
+  expect(requestBody.password).toBe(password);
   expect(requestBody.questions.map(question => question.question)).toEqual([questions[0].question, questions[2].question]);
 });
 
