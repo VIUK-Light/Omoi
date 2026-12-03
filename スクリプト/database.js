@@ -1,6 +1,12 @@
 const dbList = document.getElementById("dbList");
 const dbCount = document.getElementById("dbCount");
 const dbSearch = document.getElementById("dbSearch");
+const fromTeacher = new URLSearchParams(window.location.search).get("from") === "teacher";
+if (fromTeacher) {
+    const backLink = document.getElementById("databaseBackLink");
+    backLink.href = "../選択/teacher-dashboard.html";
+    backLink.textContent = "← Omoi Live schoolへ";
+}
 const dbLevel = document.getElementById("dbLevel");
 const dbCategory = document.getElementById("dbCategory");
 const dbTheme = document.getElementById("dbTheme");
@@ -334,7 +340,7 @@ function saveSelection() {
 
 function printSelected() {
     saveSelection();
-    window.location.href = "../印刷/print-cards.html";
+    window.location.href = fromTeacher ? "../印刷/print-cards.html?from=teacher" : "../印刷/print-cards.html";
 }
 
 if (selectAllVisibleButton) selectAllVisibleButton.addEventListener("click", () => {
