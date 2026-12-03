@@ -1,0 +1,50 @@
+name: Deploy Omoi Live
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'omoi-live/**'
+      - 'スタイル/theme.css'
+      - 'スクリプト/theme.js'
+      - 'スクリプト/vendor/budoux/**'
+      - 'データ/質問/level[234].json'
+      - 'データ/質問/level[234]-furigana.json'
+      - '.github/workflows/deploy-live.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omoi-live-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # public/theme.css と public/theme.js は本流からのコピーなので、deploy 前に同期する
+      - name: Sync theme
+        working-directory: omoi-live
+        run: npm run sync-theme
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: omoi-live
+          wranglerVersion: '4'
+          command: deploy
+
+      # import 直後に fail-closed / バイパス / DO の状態を確認する
+      - name: Health check
+        run: node omoi-live/health-check.mjs

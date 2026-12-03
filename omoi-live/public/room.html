@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, follow">
+    <title>Omoi Live</title>
+    <link rel="stylesheet" href="/style.css">
+    <script>
+        // ホストURLに載ってきた表示設定(t=テーマ, b=背景, s=背景の濃さ)を、
+        // このオリジンの設定として引き継ぐ。theme.js がそれを読んで
+        // 本家Omoi v3と同じ見た目に整える。パラメータがなければ何もしない
+        // (参加者が表示設定パネルで変えた内容を壊さない)。
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var t = params.get("t");
+            var b = params.get("b");
+            var s = Number(params.get("s"));
+            if (t === null && b === null && params.get("s") === null) return;
+            var THEMES = ["auto", "light", "dark", "sepia", "night", "viuk", "viuk-dark"];
+            var BACKGROUNDS = ["none", "star", "christmas", "sakura", "momiji", "hanabi"];
+            var display = {};
+            try {
+                display = JSON.parse(window.localStorage.getItem("omoi-display") || "{}") || {};
+            } catch (e) { display = {}; }
+            if (THEMES.indexOf(t) >= 0) display.theme = t;
+            if (BACKGROUNDS.indexOf(b) >= 0) display.background = b;
+            if (Number.isFinite(s)) display.scrim = Math.min(100, Math.max(0, Math.round(s)));
+            try {
+                window.localStorage.setItem("omoi-display", JSON.stringify(display));
+            } catch (e) { /* 保存できなくても表示は続く */ }
+        })();
+    </script>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/theme.css">
+</head>
+<body class="live-ui">
+    <main class="app">
+        <header class="app-header">
+            <p class="app-title" id="appTitle">Omoi Live</p>
+            <details class="furigana-settings" id="readingSettings" hidden>
+                <summary aria-label="読みやすさ設定" aria-controls="readingMenu" title="読みやすさ設定">あ</summary>
+                <div class="reading-menu" id="readingMenu" role="group" aria-label="読みやすさ設定">
+                    <p class="reading-label" id="textSizeLabel">文字の大きさ</p>
+                    <div class="text-size-options" role="group" aria-labelledby="textSizeLabel">
+                        <button type="button" class="subtle" id="standardTextButton" aria-pressed="true">標準</button>
+                        <button type="button" class="subtle" id="largeTextButton" aria-pressed="false">大きく</button>
+                    </div>
+                    <button type="button" class="subtle" id="furiganaToggle" aria-pressed="false">
+                        <span>ふりがな</span><span id="furiganaState" aria-hidden="true">オフ</span>
+                    </button>
+                </div>
+            </details>
+        </header>
+
+        <div class="error-box" id="errorBox" hidden role="alert"></div>
+        <p class="connection-status" id="connectionStatus" role="status" hidden></p>
+
+        <!-- コードが無効なとき -->
+        <section id="invalidView" hidden>
+            <h1 class="page-title">ルームを開けませんでした</h1>
+            <p class="muted">URLが正しくないか、ルームがすでに終了しています。ホストにルームコードを確認してください。</p>
+            <a class="back-link" id="invalidBackLink" href="/">← トップページへ</a>
+        </section>
+
+        <!-- 入室 -->
+        <section id="joinView" hidden>
+            <div class="card">
+                <h1 class="page-title" id="joinHeading">ルームに入る</h1>
+                <p class="code-display"><span>ルームコード</span><strong class="room-code" id="joinCodeLabel"></strong></p>
+                <form id="joinForm">
+                    <label class="field-label" id="joinNameLabel" for="nameInput">ニックネーム（1〜20文字）</label>
+                    <input type="text" id="nameInput" maxlength="20" autocomplete="off" placeholder="ゆき">
+                    <div class="note" id="joinClassroomPrivacy" hidden>
+                        <p>授業モードでは、名前は待機画面で参加者に表示されます。公開された回答には名前が付き、クラス全員に公開された回答は投影画面にも表示されます。</p>
+                        <p>グループの会話は同じグループの生徒と先生が読めます。名前・回答・会話はサーバーに一時的に保持され、ルームを終了するか3時間無操作が続くと削除されます。画面やスクリーンショットに残る場合があります。</p>
+                    </div>
+                    <div id="joinRosterNumberField" hidden>
+                        <label class="field-label" for="joinRosterNumber">名簿番号</label>
+                        <input type="text" id="joinRosterNumber" inputmode="numeric" maxlength="3" autocomplete="off"
+                               aria-describedby="joinRosterNumberHelp" required disabled>
+                        <p class="status-line" id="joinRosterNumberHelp">1〜999の番号を入力してください。番号は先生の画面にだけ表示されます。</p>
+                    </div>
+                    <div id="joinPasswordField" hidden>
+                        <label class="field-label" for="joinPassword">入室パスワード</label>
+                        <input type="password" id="joinPassword" maxlength="64" autocomplete="current-password"
+                               autocapitalize="none" spellcheck="false" aria-describedby="joinPasswordHelp" required disabled>
+                        <p class="status-line" id="joinPasswordHelp">先生から受け取ったパスワードを入力してください。</p>
+                    </div>
+                    <div class="actions-row">
+                        <button type="submit" class="primary" id="joinButton">入室する</button>
+                    </div>
+                </form>
+            </div>
+            <p class="note">
+                <span id="joinStandardPrivacy">書いた意見は、ルーム内で表示するためにサーバー上で一時的に保持され、ルームを終了するか3時間無操作が続くと削除されます。閲覧した人の画面やスクリーンショットに残る場合があります。<br></span>
+                ルームには重い内容の問いが含まれる場合があります。無理に書く必要はありません。
+            </p>
+            <a class="back-link" id="joinBackLink" href="/">← 戻る</a>
+        </section>
+
+        <!-- ルーム本体 -->
+        <section id="roomView" hidden>
+            <header class="card teacher-overview" id="teacherOverview" hidden>
+                <div class="teacher-overview-top">
+                    <h1 class="page-title">授業ダッシュボード</h1>
+                    <p class="teacher-phase" id="teacherPhase"></p>
+                </div>
+                <dl class="teacher-stats">
+                    <div><dt>問い</dt><dd id="teacherQuestionCount"></dd></div>
+                    <div><dt>接続中</dt><dd id="teacherConnectedCount"></dd></div>
+                    <div id="teacherSubmissionStat"><dt>提出</dt><dd id="teacherSubmissionCount"></dd></div>
+                </dl>
+                <a class="back-link teacher-tools-jump" href="#roomSide">授業ツールへ</a>
+            </header>
+            <div id="roomMain" tabindex="-1">
+                <div class="question-progress" id="questionProgress" hidden>
+                    <p id="progressLabel"></p>
+                    <progress id="progressBar" aria-labelledby="progressLabel"></progress>
+                </div>
+                <p class="classroom-group-label" id="classroomGroupLabel" hidden></p>
+                <section class="card question-stage" id="studentGroupJoin" aria-labelledby="studentGroupHeading" hidden>
+                    <h2 class="section-title" id="studentGroupHeading">グループに参加する</h2>
+                    <p class="status-line" id="studentGroupStatus" role="status"></p>
+                    <form class="classroom-group-join" id="groupJoinForm">
+                        <label class="field-label" for="groupJoinCode">グループコード（6文字）</label>
+                        <div class="actions-row">
+                            <input id="groupJoinCode" type="text" minlength="6" maxlength="6" required autocapitalize="characters" autocomplete="off" spellcheck="false">
+                            <button type="submit" class="primary" id="groupJoinButton">グループに参加</button>
+                        </div>
+                        <p class="status-line" id="groupJoinError" role="alert" hidden></p>
+                    </form>
+                </section>
+
+                <!-- 場面と問い。本流の質問画面と同じく、回答中も公開後も表示し続ける -->
+                <div class="scenario-block" id="qScenario" hidden>
+                    <p class="scenario-label">こんな場面を想像してください</p>
+                    <p class="scenario-text" id="scenarioText"></p>
+                </div>
+                <h1 class="question-text" id="qText" tabindex="-1" hidden></h1>
+                <p class="reading-status" id="readingStatus" role="status" hidden></p>
+
+                <!-- 助け舟は回答中も公開後も、問いの下から直接開ける -->
+                <div class="question-tools" id="helperTools" hidden>
+                    <button type="button" id="hintButton" class="question-tool" aria-expanded="false" aria-controls="hintsPanel" hidden>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="M8 10h8M8 14h5M5 19l-1 3 4-2h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v9a3 3 0 0 0 2 3Z"/>
+                        </svg>
+                        会話のヒント
+                    </button>
+                    <button type="button" id="detailButton" class="question-tool" aria-expanded="false" aria-controls="detailPanel" hidden>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/>
+                            <path d="M14 3.5v4h4M8 12h8M8 16h8"/>
+                        </svg>
+                        問いの背景
+                    </button>
+                </div>
+                <div id="hintsPanel" class="hints-panel" role="region" aria-label="会話のヒント" tabindex="-1" hidden>
+                    <ul id="hintsList"></ul>
+                </div>
+                <div id="detailPanel" class="detail-panel" role="region" aria-label="質問の背景" tabindex="-1" hidden>
+                    <div id="summarySection" hidden>
+                        <h2>問いの要点</h2>
+                        <div id="summaryList"></div>
+                    </div>
+                    <p id="detailText"></p>
+                    <div id="termsSection" hidden>
+                        <h2>用語</h2>
+                        <dl id="termsList"></dl>
+                    </div>
+                    <div id="sourcesSection" hidden>
+                        <h2>出典</h2>
+                        <ul id="sourcesList"></ul>
+                    </div>
+                </div>
+
+                <!-- 開始前 -->
+                <div id="lobbyBody" hidden>
+                    <div class="card">
+                        <h1 class="page-title" id="lobbyHeading" tabindex="-1">対話を始める準備</h1>
+                        <p class="muted lobby-count" id="lobbyCountLabel"></p>
+                        <ul class="participants" id="lobbyParticipants"></ul>
+                        <p class="status-line" id="readyStatusLabel" role="status" tabindex="-1"></p>
+                        <fieldset class="classroom-settings" id="classroomSetup" hidden>
+                            <legend>授業の進め方</legend>
+                            <label class="field-label" for="classroomActivity">回答・討議の形式</label>
+                            <select id="classroomActivity">
+                                <option value="class">クラス全体で回答を集める</option>
+                                <option value="groups">グループで話し合う</option>
+                            </select>
+                            <div id="classroomGroupCountField" hidden>
+                                <label class="field-label" for="classroomGroupCount">グループ数</label>
+                                <select id="classroomGroupCount">
+                                    <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                                    <option value="5">5</option><option value="6">6</option><option value="7">7</option>
+                                    <option value="8">8</option><option value="9">9</option><option value="10">10</option>
+                                </select>
+                            </div>
+                            <label class="classroom-check"><input type="checkbox" id="lobbyWaitForAll"> 全員の提出を待ってから締め切る</label>
+                        </fieldset>
+                        <div class="actions-row">
+                            <button type="button" class="primary" id="readyButton">準備できた</button>
+                            <button type="button" class="primary" id="classroomStartButton" hidden>授業を始める</button>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="card question-stage answer-spotlight" id="spotlightPanel" aria-labelledby="spotlightHeading" hidden>
+                    <h2 class="section-title" id="spotlightHeading" tabindex="-1">拡大表示中の回答</h2>
+                    <p class="spotlight-name" id="spotlightName"></p>
+                    <p class="spotlight-text" id="spotlightText"></p>
+                    <div class="actions-row" id="spotlightActions" hidden>
+                        <button type="button" class="subtle" id="spotlightCloseButton">拡大を解除</button>
+                    </div>
+                </section>
+
+                <!-- 回答中 -->
+                <div id="writingBody" hidden class="card question-stage">
+                    <p class="answer-visibility" id="answerVisibilityNote" role="status" hidden></p>
+                    <div id="answerEditor">
+                        <label class="field-label" for="answerInput">あなたの意見</label>
+                        <textarea id="answerInput" maxlength="1000"
+                                  placeholder="ひと言でも大丈夫です" aria-describedby="answerVisibilityNote charCountLabel"></textarea>
+                        <p class="char-count" id="charCountLabel"><span id="charCount">0</span> / 1000文字</p>
+                    </div>
+                    <div id="submittedAnswer" hidden>
+                        <h2 class="section-title">あなたの意見</h2>
+                        <p class="submitted-text" id="submittedText"></p>
+                    </div>
+                    <p class="status-line" id="writeStatusLabel" role="status" tabindex="-1"></p>
+                    <div class="actions-row">
+                        <button type="button" class="primary" id="submitAnswerButton">書き終えた</button>
+                        <button type="button" class="subtle" id="skipAnswerButton">書かずに済ませる</button>
+                        <button type="button" class="subtle" id="editAnswerButton" hidden>送った意見を編集する</button>
+                    </div>
+                </div>
+
+                <!-- 授業の進行と回答確認 -->
+                <section id="classroomTeacherBody" class="card question-stage" aria-labelledby="teacherAnswersHeading" hidden>
+                    <h2 class="section-title" id="teacherAnswersHeading" tabindex="-1">授業の回答</h2>
+                    <p class="status-line" id="classroomAnswerCount" role="status"></p>
+                    <details class="classroom-pending" id="classroomPending" hidden>
+                        <summary id="classroomPendingLabel">未提出の生徒</summary>
+                        <ul class="participants" id="classroomPendingStudents"></ul>
+                    </details>
+                    <label class="classroom-check" aria-describedby="classroomWaitHelp"><input type="checkbox" id="classroomWaitForAll"> 全員の提出を待ってから締め切る</label>
+                    <p class="status-line" id="classroomWaitHelp">「書かずに済ませる」も提出として数えます。</p>
+                    <div class="classroom-visibility" id="classroomVisibility">
+                        <p id="classroomVisibilityHeading" class="reading-label">回答の公開範囲</p>
+                        <div class="actions-row" role="group" aria-labelledby="classroomVisibilityHeading">
+                            <button type="button" class="subtle" id="teacherOnlyVisibilityButton" aria-pressed="true">教師のみ</button>
+                            <button type="button" class="subtle" id="classVisibilityButton" aria-pressed="false">クラス全員</button>
+                        </div>
+                        <p class="status-line" id="classroomVisibilityStatus" role="status"></p>
+                    </div>
+                    <div class="actions-row">
+                        <button type="button" class="primary" id="classroomRevealButton">回答を締め切る</button>
+                        <button type="button" class="primary" id="classroomNextButton" hidden>次の問いへ</button>
+                    </div>
+                    <p class="status-line" id="classroomGroupStage" role="status" hidden></p>
+                    <ul class="answers" id="teacherAnswersList"></ul>
+                </section>
+
+                <!-- 公開後 -->
+                <div id="revealedBody" hidden class="card question-stage">
+                    <h2 class="section-title" id="revealHeading" tabindex="-1">みんなの意見</h2>
+                    <p class="prompt" id="revealPrompt">なぜそう思った？　誰の意見が一番予想と違った？</p>
+                    <ul class="answers" id="answersList"></ul>
+                    <p class="status-line" id="nextStatusLabel" role="status" tabindex="-1"></p>
+                    <div class="actions-row">
+                        <button type="button" class="primary" id="nextCheckButton">次の問いへ</button>
+                    </div>
+                </div>
+
+                <section class="card question-stage" id="groupDiscussion" aria-labelledby="groupDiscussionHeading" hidden>
+                    <h2 class="section-title" id="groupDiscussionHeading">グループ内の会話</h2>
+                    <p class="status-line" id="groupDiscussionHelp">メッセージは同じグループの生徒と先生に届きます。</p>
+                    <ol class="answers group-messages" id="groupMessages" role="log" aria-labelledby="groupDiscussionHeading"></ol>
+                    <form id="groupMessageForm" aria-describedby="groupDiscussionHelp">
+                        <label class="field-label" for="groupMessageInput">メッセージ</label>
+                        <textarea id="groupMessageInput" maxlength="500" required rows="2"></textarea>
+                        <div class="actions-row">
+                            <button type="submit" class="primary" id="groupMessageSend">送信する</button>
+                        </div>
+                        <p class="status-line" id="groupMessageStatus" role="status" hidden></p>
+                    </form>
+                </section>
+            </div>
+            <div id="roomSide" tabindex="-1">
+                <div class="teacher-tool-switch" id="teacherToolSwitch" role="group" aria-label="授業ツール" hidden>
+                    <button type="button" class="subtle" aria-controls="teacherSharePanel" aria-pressed="true">招待・投影</button>
+                    <button type="button" class="subtle" aria-controls="teacherDiscussion" aria-pressed="false" hidden>グループの会話</button>
+                    <button type="button" class="subtle" aria-controls="classroomNotes" aria-pressed="false" hidden>授業メモ</button>
+                </div>
+                <div id="teacherSharePanel">
+                    <div class="card classroom-toolbar" id="classroomPresentationTools" hidden>
+                        <h2 class="section-title">投影</h2>
+                        <a class="presentation-link" id="classroomPresentationLink" target="_blank" rel="noopener noreferrer">投影画面を開く</a>
+                        <button type="button" class="subtle" id="copyPresentationLink">投影用リンクをコピー</button>
+                        <p class="status-line" id="presentationLinkStatus" role="status" hidden></p>
+                        <label id="presentationLinkFallback" hidden>
+                            投影用リンク
+                            <input type="text" id="presentationLinkInput" readonly>
+                        </label>
+                    </div>
+                    <div class="card invite-card" id="inviteCard" hidden>
+                        <h2 class="section-title">招待する</h2>
+                        <div class="invite-content">
+                            <div class="qr-box" id="qrBox" aria-hidden="true"></div>
+                            <div>
+                                <p class="code-display"><span>ルームコード</span><strong class="room-code" id="codeLabel"></strong></p>
+                                <p class="status-line" id="invitePasswordNote" hidden>参加にはパスワードが必要です。生徒に別途伝えてください。</p>
+                                <p class="status-line" id="inviteRosterNumberNote" hidden>入室時に名簿番号を入力してもらいます。</p>
+                                <div class="invite-actions">
+                                    <button type="button" class="subtle" id="enlargeInviteQr" aria-haspopup="dialog" hidden>QRコードを拡大</button>
+                                    <button type="button" class="subtle" id="copyInviteButton" hidden>招待リンクをコピー</button>
+                                    <a class="back-link" id="joinLink" target="_blank" rel="noopener">招待リンクを開く</a>
+                                </div>
+                                <p class="status-line" id="inviteStatus" role="status" hidden></p>
+                            </div>
+                        </div>
+                    </div>
+                    <details class="card question-stage classroom-codes" id="classroomGroupCodes" hidden open>
+                        <summary class="section-title">グループコード</summary>
+                        <p class="status-line">生徒に参加するグループのコードを伝えてください。</p>
+                        <ul class="classroom-code-list" id="classroomGroupCodeList"></ul>
+                    </details>
+                </div>
+                <section class="card teacher-discussion" id="teacherDiscussion" aria-labelledby="teacherDiscussionHeading" hidden>
+                    <h2 class="section-title" id="teacherDiscussionHeading">グループの会話</h2>
+                    <label class="field-label" for="teacherDiscussionGroup">表示・送信先のグループ</label>
+                    <select id="teacherDiscussionGroup"></select>
+                    <p class="status-line" id="teacherDiscussionStatus"></p>
+                    <ol class="answers group-messages" id="teacherDiscussionMessages" role="log" aria-labelledby="teacherDiscussionHeading" tabindex="0" hidden></ol>
+                    <form id="teacherGroupMessageForm" hidden>
+                        <label class="field-label" for="teacherGroupMessageInput">メッセージ</label>
+                        <textarea id="teacherGroupMessageInput" maxlength="500" required rows="2"></textarea>
+                        <div class="actions-row">
+                            <button type="submit" class="primary" id="teacherGroupMessageSend">送信する</button>
+                        </div>
+                        <p class="status-line" id="teacherGroupMessageStatus" role="status" hidden></p>
+                    </form>
+                </section>
+                <section class="card classroom-notes" id="classroomNotes" aria-labelledby="classroomNotesHeading" hidden>
+                    <h2 class="section-title" id="classroomNotesHeading">授業メモ</h2>
+                    <label class="field-label" id="classroomNoteLabel" for="classroomNote">この問いのメモ</label>
+                    <textarea id="classroomNote" maxlength="3000" aria-describedby="classroomNoteHelp"></textarea>
+                    <p class="status-line" id="classroomNoteHelp">このタブに一時保存します。必要なメモはコピーして手元に保存できます。</p>
+                    <button type="button" class="subtle" id="copyClassroomNotes" disabled>授業メモをまとめてコピー</button>
+                    <p class="status-line" id="classroomNoteStatus" role="status" hidden></p>
+                </section>
+                <a class="back-link teacher-tools-jump" id="teacherBackToProgress" href="#roomMain" hidden>授業の進行へ</a>
+            </div>
+            <a class="back-link" id="lobbyQuitLink" href="#" hidden>← やめて戻る</a>
+
+            <div class="room-actions" id="roomActions" hidden>
+                <button type="button" class="subtle" id="endRoomButton">全員の対話を終える</button>
+            </div>
+
+            <!-- 終了 -->
+            <div class="card" id="endedBody" hidden>
+                <h1 class="page-title" id="endedHeading" tabindex="-1">対話を終えました</h1>
+                <p class="muted">おつかれさまでした。このルームの保存データはすべて削除されました。参加者の画面やスクリーンショット、ブラウザのキャッシュなどに残る場合があります。</p>
+                <div class="actions-row" id="endedClassroomNotes" hidden>
+                    <button type="button" class="subtle" id="copyEndedClassroomNotes">授業メモをまとめてコピー</button>
+                    <p class="status-line" id="endedClassroomNoteStatus" role="status" hidden></p>
+                </div>
+                <a class="back-link" id="endedBackLink" href="/">← Omoi Liveの入室画面へ</a>
+            </div>
+        </section>
+
+        <dialog class="qr-dialog" id="inviteQrDialog" aria-labelledby="inviteQrHeading">
+            <div class="qr-dialog-header">
+                <h2 class="section-title" id="inviteQrHeading">参加用QRコード</h2>
+                <form method="dialog">
+                    <button type="submit" class="subtle" autofocus>閉じる</button>
+                </form>
+            </div>
+            <div class="qr-box" id="enlargedQrBox" aria-hidden="true"></div>
+            <p class="code-display"><span>ルームコード</span><strong class="room-code" id="enlargedCodeLabel"></strong></p>
+            <p class="status-line" id="enlargedPasswordNote" hidden>入室には先生からのパスワードが必要です。</p>
+        </dialog>
+
+    </main>
+
+    <script src="/qrcode.js" defer></script>
+    <script src="/reading-assets/budoux-ja.js" defer></script>
+    <script type="module" src="/room.js"></script>
+</body>
+</html>
