@@ -443,6 +443,7 @@
 .student-role-card {
     display: grid;
     gap: 8px;
+    box-sizing: border-box;
     min-height: 132px;
     padding: 20px;
     border: 1.5px solid var(--omoi-border, #b7b7b7);
@@ -451,6 +452,7 @@
     color: inherit;
     font: inherit;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
 }
 
