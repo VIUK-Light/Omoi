@@ -340,7 +340,7 @@
         quickStartSection.hidden = Boolean(purpose);
         classroomToggle.hidden = Boolean(purpose);
         if (purpose) {
-            studentHeading.textContent = purpose === "live" ? "Omoi Liveの問いを選ぶ" : "ワークシートの問いを選ぶ";
+            studentHeading.textContent = purpose === "live" ? "Omoi Live schoolの問いを選ぶ" : "ワークシートの問いを選ぶ";
             nextButton.textContent = "セットを確認する";
         }
     }
