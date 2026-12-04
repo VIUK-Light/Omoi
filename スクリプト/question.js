@@ -101,19 +101,11 @@ const studentHeavy = mode === "student" &&
     (params.get("heavy") === "1" || params.get("heavy") === "true");
 const classroomFromUrl = params.get("classroom") === "1" ||
     params.get("classroom") === "true";
-function parseIdList(value) {
-    if (typeof value !== "string" || value.trim() === "") return [];
-    return [...new Set(
-        value.split(",")
-            .map(id => id.trim())
-            .filter(id => /^[A-Za-z0-9_-]{1,80}$/.test(id))
-    )].slice(0, 200);
-}
-
-const studentSelectionIds = mode === "student"
-    ? parseIdList(params.get("ids"))
-    : [];
-const hasStudentSelection = mode === "student" && (params.has("sel") || studentSelectionIds.length > 0);
+const orderedStudentDeck = mode === "student"
+    ? window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
+    : null;
+const studentSelectionIds = window.OmoiShare.parseOrderedDeckIds(orderedStudentDeck);
+const hasStudentSelection = mode === "student" && (params.has("sel") || orderedStudentDeck !== null);
 const studentSelectionIndices = !studentSelectionIds.length && hasStudentSelection && window.OmoiShare
     ? window.OmoiShare.decodeSharePayload(params.get("sel") ?? "")
     : [];
@@ -992,14 +984,7 @@ async function loadQuestions() {
                 });
             }
         } else if (mode === "student") {
-            const hasIdsParam = studentSelectionIds.length > 0;
-            const hasSelParam = params.has("sel");
-            if (hasSelParam && !hasIdsParam && studentSelectionIndices.length === 0) {
-                showMessage("共有された問いの形式が正しくありません。URLを確認するか、設定から選び直してください。");
-                setState("invalid");
-                return;
-            }
-            if (hasIdsParam && studentSelectionIds.length === 0) {
+            if (hasStudentSelection && !studentSelectionIds.length && !studentSelectionIndices.length) {
                 showMessage("共有された問いの形式が正しくありません。URLを確認するか、設定から選び直してください。");
                 setState("invalid");
                 return;
@@ -1558,6 +1543,7 @@ function syncUrlWithCurrentQuestion(question) {
     if (hasSharedCustomSelection) return;
     const url = new URL(window.location.href);
     url.search = "";
+    window.OmoiShare.setOrderedDeckIds(url, []);
     if (!isSharedQuestion) {
         url.searchParams.set("mode", mode);
     }
@@ -1575,7 +1561,7 @@ function syncUrlWithCurrentQuestion(question) {
     if (!isSharedQuestion && mode === "student") {
         if (sessionStudentSettings.source === "selection" && hasStudentSelection) {
             if (studentSelectionIds.length > 0) {
-                url.searchParams.set("ids", studentSelectionIds.join(","));
+                window.OmoiShare.setOrderedDeckIds(url, studentSelectionIds);
             } else if (params.get("sel")) {
                 url.searchParams.set("sel", params.get("sel"));
             }
