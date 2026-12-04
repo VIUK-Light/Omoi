@@ -699,7 +699,9 @@ rt {
 
 .room-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: 8px 16px;
     padding-top: 10px;
 }
 
