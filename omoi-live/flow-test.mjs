@@ -833,6 +833,11 @@ function nextState(socket, predicate) {
   const roster = await nextState(teacher, state => state.participants.length === admissions.length + 1);
   expectOrThrow(admissions.every((reply, i) => flags(roster, reply.you.id)?.rosterNumber === [1, 12, 999][i]),
     "教師の参加者リストに正規化した名簿番号が届かない");
+  const original = admissions[0].you;
+  const renamed = "児童A（表示名を修正）";
+  teacher.send({ t: "rename-participant", participantId: original.id, name: renamed });
+  await teacher.next(m => m.t === "participant-moderated" && m.action === "rename" && m.participantId === original.id);
+  await nextState(students[0], state => flags(state, original.id)?.name === renamed);
 
   const projection = await openSocket(info.code, "名簿授業の投影");
   projection.send({ t: "present", key: teacherWelcome.presentationKey });
@@ -852,21 +857,41 @@ function nextState(socket, predicate) {
     "教師の回答データに名簿番号が含まれた");
 
   const rejoining = await openSocket(info.code, "名簿番号なしで再接続");
-  const original = admissions[0].you;
   teacher.mark();
   const resumed = await joinClassroom(rejoining, original.name, { prevId: original.id, token: original.token });
-  expectOrThrow(resumed.you?.id === original.id, "入室済みの生徒が名簿番号なしで再接続できない");
+  expectOrThrow(resumed.you?.id === original.id && resumed.you.name === renamed,
+    "入室済みの生徒の再接続で教師が更新した名前を引き継げない");
   const resumedRoster = await nextState(teacher, state => flags(state, original.id)?.connected === true);
   expectOrThrow(flags(resumedRoster, original.id).rosterNumber === 1, "再接続で元の名簿番号を失った");
 
+  teacher.send({ t: "advance", qIndex });
+  await nextState(teacher, state => state.qIndex === qIndex + 1 && state.answers.length === 0);
+  teacher.send({ t: "remove-participant", participantId: original.id });
+  await rejoining.next(m => m.t === "removed");
+  await teacher.next(m => m.t === "participant-moderated" && m.action === "remove" && m.participantId === original.id);
+  await nextState(teacher, state => state.qIndex === qIndex + 1 && !flags(state, original.id));
+
+  const retry = await openSocket(info.code, "強制退室後の再接続");
+  retry.send({ t: "hello", name: renamed, prevId: original.id, token: original.token, turnstileToken: "test" });
+  await retry.next(m => m.t === "removed");
+
+  teacher.send({ t: "classroom-answer-history", fromQIndex: qIndex });
+  const history = await teacher.next(m => m.t === "classroom-answer-history");
+  const archived = history.questions[0]?.answers[0];
+  expectOrThrow(history.nextQIndex === qIndex + 1 && archived?.text === answer &&
+    archived.name === renamed && archived.rosterNumber === 1,
+    "前の問いの回答、変更後の名前、名簿番号を教師が確認できない");
+  students[1].send({ t: "classroom-answer-history", fromQIndex: qIndex });
+  await students[1].next(m => m.t === "error" && m.code === "teacher-only");
+
   teacher.send({ t: "end" });
-  await Promise.all([rejoining, projection].map(socket => nextState(socket, state => state.phase === "ended")));
-  for (const socket of [...students, rejoining, projection]) {
-    expectOrThrow(!JSON.stringify(socket.messages).includes('"rosterNumber"'),
-      "名簿番号が生徒か投影画面に届いた");
+  await Promise.all([students[1], projection].map(socket => nextState(socket, state => state.phase === "ended")));
+  for (const socket of [...students, rejoining, retry, projection]) {
+    expectOrThrow(!socket.messages.some(m => m.t === "classroom-answer-history") &&
+      !JSON.stringify(socket.messages).includes('"rosterNumber"'), "回答履歴か名簿番号が生徒か投影画面に届いた");
   }
-  for (const socket of [teacher, ...students, rejoining, projection]) socket.close();
-  console.log("roster number admission, private teacher roster and token rejoin ok");
+  for (const socket of [teacher, ...students, rejoining, retry, projection]) socket.close();
+  console.log("roster number admission, rename, removal, reconnect and private answer history ok");
 }
 
 console.log("ALL FLOW OK");

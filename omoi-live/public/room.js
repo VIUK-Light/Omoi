@@ -178,7 +178,9 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     let renderedStage = null;
     let currentQuestion = null;
     let renderedSpotlightId = null;
-    let renderedTeacherAnswers = null;
+    let answerHistory = [];
+    let nextHistoryIndex = 0;
+    let historyRequestPending = false;
 
     const readingSettings = $("readingSettings");
     const readingPreferenceKey = "omoiLiveReading";
@@ -237,6 +239,8 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         } catch (error) { /* 不正な URL は戻り先にしない */ }
         return null;
     })();
+    const classroomEntryUrl = "/?mode=classroom";
+    const teacherSetupUrl = returnUrl ?? "https://omoi.viuk-light.org/画面/選択/teacher-dashboard.html";
 
     function showView(name) {
         for (const [key, el] of Object.entries(views)) el.hidden = key !== name;
@@ -397,6 +401,10 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
                 leaveRoomPage();
                 return;
             }
+            if (event.code === 4002) {
+                showRemoved();
+                return;
+            }
             setConnected(false);
             if (event.code === 4001) {
                 showSuperseded();
@@ -425,19 +433,19 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         connected = value;
         if (!connected) {
             pendingAnswer = null;
+            historyRequestPending = false;
             $("answerInput").readOnly = false;
         }
         for (const id of ["readyButton", "submitAnswerButton", "skipAnswerButton", "nextCheckButton", "endRoomButton"]) {
             $(id).disabled = !connected;
         }
         for (const id of classroomControls) $(id).disabled = !connected;
-        for (const button of $("teacherAnswersList").querySelectorAll("button")) button.disabled = !connected;
-        if (!connected && isClassroom() && state.phase === "active" && !isTeacher()) {
-            renderSpotlight(false);
-            if (state.revealed) renderRevealed();
+        if (!connected && isClassroom() && state.phase === "active") {
+            renderSpotlight(isTeacher());
+            if (state.revealed && !isTeacher()) renderRevealed();
         }
         if (!connected) groupDiscussion.render(state, false, myId);
-        if (!connected && isTeacher()) teacherDashboard.render(state, false, myId);
+        if (!connected && isTeacher()) renderDashboard();
     }
 
     // 同じ参加者として別の画面から入り直されたとき。
@@ -447,6 +455,40 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         setConnected(false);
         showStatus("connectionStatus", "");
         showError("同じ参加者として別の画面から入り直されたため、この画面の接続を終了しました。この画面で続けるときは、ページを再読み込みして入室し直してください。");
+    }
+
+    function showRemoved(message) {
+        roomEnded = true;
+        clearTimeout(reconnectTimer);
+        setConnected(false);
+        state = null;
+        clearQuestionView();
+        $("answersList").replaceChildren();
+        $("submittedText").textContent = "";
+        $("answerInput").value = "";
+        try { window.sessionStorage.removeItem(sessionKey); } catch (error) { /* 退室画面は表示する */ }
+        hideError();
+        showStatus("connectionStatus", "");
+        renderRoomBrand(true);
+        readingSettings.hidden = true;
+        showView("invalid");
+        const heading = views.invalid.querySelector("h1");
+        heading.textContent = "授業ルームから退室しました";
+        heading.tabIndex = -1;
+        views.invalid.querySelector("p").textContent = message || "教師がこのルームから退室させました。";
+        $("invalidBackLink").href = classroomEntryUrl;
+        $("invalidBackLink").textContent = "← 授業の入室画面へ";
+        heading.focus();
+        ws?.close();
+    }
+
+    function requestAnswerHistory() {
+        if (!isTeacher() || state.phase !== "active" || historyRequestPending || nextHistoryIndex >= state.qIndex) return;
+        historyRequestPending = send({ t: "classroom-answer-history", fromQIndex: nextHistoryIndex });
+    }
+
+    function renderDashboard() {
+        teacherDashboard.render(state, connected, myId, answerHistory, nextHistoryIndex >= state.qIndex);
     }
 
     function handleMessage(data) {
@@ -481,10 +523,38 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
                 state = data.state;
                 render();
                 break;
+            case "classroom-answer-history":
+                if (!isTeacher() || state.phase !== "active" || !historyRequestPending ||
+                    data.fromQIndex !== nextHistoryIndex) break;
+                historyRequestPending = false;
+                if (!Array.isArray(data.questions) || !Number.isInteger(data.nextQIndex) ||
+                    data.nextQIndex <= nextHistoryIndex || data.nextQIndex > state.qIndex) break;
+                answerHistory = answerHistory.concat(data.questions);
+                nextHistoryIndex = data.nextQIndex;
+                renderDashboard();
+                requestAnswerHistory();
+                break;
+            case "participant-moderated":
+                if (!isTeacher()) break;
+                if (data.action === "rename") {
+                    const participant = state.participants.find(item => item.id === data.participantId);
+                    if (participant) {
+                        for (const question of answerHistory) {
+                            const answer = question.answers.find(item => item.id === participant.id);
+                            if (answer) answer.name = participant.name;
+                        }
+                    }
+                }
+                teacherDashboard.acknowledgeModeration(data);
+                break;
+            case "removed":
+                if (!roomEnded) showRemoved(data.message);
+                break;
             case "group-message-sent":
                 discussion.acknowledge(data.id);
                 break;
             case "error":
+                if (isTeacher() && data.code?.startsWith("participant-") && teacherDashboard.rejectModeration(data)) break;
                 if (typeof data.message === "string" && data.message.includes("見つかりません")) {
                     showStatus("connectionStatus", "");
                     showView("invalid");
@@ -565,7 +635,8 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         const stage = active ? (teacher ? "teacher" : needsGroup ? "group-join" : state.revealed ? "revealed" : "writing") : state.phase;
         if (teacher) {
             classroomTools.render(state.phase, state.qIndex, state.question);
-            teacherDashboard.render(state, connected, myId);
+            renderDashboard();
+            requestAnswerHistory();
         }
         renderClassroomGroups(teacher, active);
         groupDiscussion.render(state, connected, myId);
@@ -575,7 +646,8 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         for (const [key, body] of Object.entries(bodies)) body.hidden = key !== stage;
         renderRoomBrand(isClassroom());
         $("questionProgress").hidden = !active || teacher || Boolean(needsGroup);
-        $("roomActions").hidden = isClassroom() ? !teacher || stage === "ended" : !active;
+        const finishing = teacher && active && state.revealed && state.qIndex + 1 === state.total;
+        $("roomActions").hidden = isClassroom() ? !teacher || stage === "ended" || finishing : !active;
         $("endRoomButton").textContent = isClassroom() ? "授業を終える" : "全員の対話を終える";
         $("leaveRoomLink").hidden = isClassroom();
         const inviteHidden = isClassroom() ? !teacher || stage === "ended" : stage !== "lobby";
@@ -592,13 +664,16 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             pendingAnswer = null;
             $("answersList").replaceChildren();
             $("teacherAnswersList").replaceChildren();
-            renderedTeacherAnswers = null;
+            answerHistory = [];
+            historyRequestPending = false;
             renderSpotlight(false);
             $("submittedText").textContent = "";
             $("answerInput").value = "";
             clearQuestionView();
             if (isClassroom()) {
                 $("endedHeading").textContent = "授業を終えました";
+                $("endedBackLink").href = teacher ? teacherSetupUrl : classroomEntryUrl;
+                $("endedBackLink").textContent = teacher ? "← 授業の準備へ戻る" : "← 授業の入室画面へ";
                 try {
                     window.sessionStorage.removeItem(sessionKey);
                     if (classroomHostKey) window.sessionStorage.removeItem(classroomHostKeyStorage);
@@ -611,7 +686,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
 
         if (stage === "lobby") {
             renderLobby();
-            if (stageChanged) $("lobbyHeading").focus();
+            if (stageChanged) $(teacher ? "teacherOverviewHeading" : "lobbyHeading").focus();
             return;
         }
 
@@ -638,6 +713,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             }
             setHintsPanelOpen(false);
             setDetailPanelOpen(false);
+            $("teacherScenario").open = false;
             $("progressLabel").textContent = `問い ${state.qIndex + 1} / ${state.total}`;
             $("progressBar").max = state.total;
             $("progressBar").value = state.qIndex + 1;
@@ -659,6 +735,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     function clearQuestionView() {
         currentQuestion = null;
         $("qScenario").hidden = true;
+        $("teacherScenario").hidden = true;
         $("qText").hidden = true;
         $("scenarioText").replaceChildren();
         $("qText").replaceChildren();
@@ -672,7 +749,11 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     function renderQuestionText() {
         const { question, scenario } = currentQuestion;
         const readings = furiganaEnabled ? currentQuestion.readings : null;
-        $("qScenario").hidden = !scenario;
+        const scenarioBlock = $("qScenario");
+        const scenarioDetails = $("teacherScenario");
+        if (isTeacher() && scenarioBlock.parentElement !== scenarioDetails) scenarioDetails.append(scenarioBlock);
+        scenarioDetails.hidden = !isTeacher() || !scenario;
+        scenarioBlock.hidden = !scenario;
         $("qText").hidden = !question;
         renderReadingText($("scenarioText"), scenario, readings?.scenario, true);
         renderReadingText($("qText"), question, readings?.question, true);
@@ -719,19 +800,17 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         showStatus("readingStatus", missing ? "この問いのふりがなはありません。" : "");
     }
 
-    function displayParticipantName(participant) {
-        const { name, rosterNumber } = participant;
-        return isTeacher() && Number.isInteger(rosterNumber) ? `${rosterNumber}番 ${name}` : name;
-    }
-
     function renderParticipants() {
+        const list = $("lobbyParticipants");
+        list.hidden = isTeacher();
+        if (list.hidden) return;
         const chips = state.participants.map(p => {
             const mine = p.id === myId;
             const status = p.connected ? (p.lobbyReady ? "・準備済み" : "") : "・オフライン";
             const role = p.role === "teacher" ? "（教師）" : "";
-            return `<li${mine ? ' class="me"' : ""}>${escapeHtml(displayParticipantName(p))}${role}${mine ? "（あなた）" : ""}${status}</li>`;
+            return `<li${mine ? ' class="me"' : ""}>${escapeHtml(p.name)}${role}${mine ? "（あなた）" : ""}${status}</li>`;
         });
-        $("lobbyParticipants").innerHTML = chips.join("");
+        list.innerHTML = chips.join("");
     }
 
     function renderLobby() {
@@ -739,16 +818,16 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         const participants = connectedParticipants();
         const readyButton = $("readyButton");
         const startButton = $("classroomStartButton");
+        const heading = $("lobbyHeading");
+        heading.classList.toggle("visually-hidden", isTeacher());
         readyButton.hidden = isClassroom();
         startButton.hidden = !isTeacher();
         if (isClassroom()) {
             const students = state.participants.filter(p => p.role === "student");
             const connectedCount = students.filter(p => p.connected).length;
-            $("lobbyHeading").textContent = isTeacher() ? "授業を始める準備" : "授業の開始待ち";
+            heading.textContent = isTeacher() ? "授業を始める準備" : "授業の開始待ち";
             updateStatus("lobbyCountLabel", `児童・生徒 ${students.length} / ${state.studentLimit}名・接続中 ${connectedCount}名・全${state.total}問`);
-            updateStatus("readyStatusLabel", isTeacher()
-                ? "入室を確認できたら授業を始めてください。"
-                : "教師が授業を始めるまでお待ちください。");
+            showStatus("readyStatusLabel", isTeacher() ? "" : "教師が授業を始めるまでお待ちください。");
             startButton.disabled = !connected;
             $("classroomSetup").hidden = !isTeacher();
             if (isTeacher()) {
@@ -882,18 +961,11 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
 
     function renderTeacher() {
         const students = state.participants.filter(p => p.role === "student");
-        const connectedCount = students.filter(p => p.connected).length;
-        const pending = students.filter(p => !p.submitted);
-        const submittedCount = students.length - pending.length;
-        updateStatus("classroomAnswerCount", `回答 ${submittedCount} / ${students.length}名・接続中 ${connectedCount} / ${state.studentLimit}名`);
-        $("classroomPending").hidden = pending.length === 0;
-        updateStatus("classroomPendingLabel", `未提出 ${pending.length}名`);
-        $("classroomPendingStudents").replaceChildren(...pending.map(p => {
-            const group = state.groupCount ? (p.group ? `・グループ ${p.group}` : "・グループ未参加") : "";
-            const item = document.createElement("li");
-            item.textContent = `${displayParticipantName(p)}${group}${p.connected ? "" : "・オフライン"}`;
-            return item;
-        }));
+        const pendingCount = students.filter(p => !p.submitted).length;
+        const waitingForAnswers = state.waitForAll && pendingCount > 0;
+        showStatus("classroomAnswerCount", !state.revealed && waitingForAnswers
+            ? `未提出の児童・生徒が${pendingCount}名います。全員の提出後に締め切れます。`
+            : "");
         $("classroomWaitForAll").checked = Boolean(state.waitForAll);
 
         const groupMode = Boolean(state.groupCount);
@@ -909,56 +981,21 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         const next = $("classroomNextButton");
         const closeHadFocus = document.activeElement === reveal;
         reveal.hidden = state.revealed;
-        reveal.disabled = !connected || Boolean(state.waitForAll && pending.length);
+        reveal.disabled = !connected || waitingForAnswers;
         reveal.textContent = groupMode ? "締め切ってグループ討議を始める" : classVisibility ? "回答を公開する" : "回答を締め切る";
-        showStatus("classroomGroupStage", groupMode && state.revealed ? "グループ討議中" : "");
-        next.hidden = !state.revealed || state.qIndex + 1 >= state.total;
-        if (closeHadFocus && state.revealed) (next.hidden ? $("endRoomButton") : next).focus({ preventScroll: true });
-
-        const list = $("teacherAnswersList");
-        const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.spotlightId : null;
-        const answers = groupMode ? state.answers.slice().sort((a, b) => a.group - b.group) : state.answers;
-        const studentsById = new Map(students.map(student => [student.id, student]));
-        const answerRows = answers.map(answer => {
-            const name = displayParticipantName(studentsById.get(answer.id) ?? answer);
-            const visibility = answer.visibility === "group" ? `グループ ${answer.group}${state.revealed ? "に共有中" : "に共有予定"}`
-                : answer.visibility === "class"
-                ? state.revealed ? "クラスに公開中" : "クラスに公開予定"
-                : "教師のみ";
-            return { id: answer.id, name, visibility, text: answer.text, spotlight: answer.id === state.spotlightId };
-        });
-        const signature = JSON.stringify([connected, answerRows]);
-        if (renderedTeacherAnswers === signature) return;
-        list.replaceChildren(...answerRows.map(({ id, name, visibility, text, spotlight }) => {
-            const item = document.createElement("li");
-            for (const [className, content] of [["who", name], ["answer-audience", visibility],
-                [text ? "text" : "text empty", text || "（書かずに済ませました）"]]) {
-                const line = document.createElement("p");
-                line.className = className;
-                line.textContent = content;
-                item.append(line);
-            }
-            if (text) {
-                const zoom = document.createElement("button");
-                zoom.type = "button";
-                zoom.className = "subtle answer-zoom";
-                zoom.dataset.spotlightId = id;
-                zoom.setAttribute("aria-label", `${name}の回答を拡大`);
-                zoom.setAttribute("aria-pressed", String(spotlight));
-                zoom.disabled = !connected;
-                zoom.textContent = "拡大";
-                item.append(zoom);
-            }
-            return item;
-        }));
-        renderedTeacherAnswers = signature;
-        if (focusedId) focusSpotlightButton(focusedId);
+        next.hidden = !state.revealed;
+        updateStatus("classroomNextButton", state.qIndex + 1 === state.total ? "授業を終える" : "次の問いへ");
+        if (closeHadFocus && state.revealed) next.focus({ preventScroll: true });
     }
 
-    function focusSpotlightButton(id) {
-        const button = Array.from($("teacherAnswersList").querySelectorAll("button"))
-            .find(item => item.dataset.spotlightId === id);
-        (button ?? $("teacherAnswersHeading")).focus({ preventScroll: true });
+    function focusAnswerDetails(id) {
+        if ($("teacherAnswersPanel").hidden) {
+            $("teacherAnswersTab").focus({ preventScroll: true });
+            return;
+        }
+        const button = Array.from($("teacherAnswersList").querySelectorAll("button[data-answer-id]"))
+            .find(item => item.dataset.answerId === id && Number(item.dataset.qIndex) === state.qIndex);
+        (button ?? $("teacherAnswerSearch")).focus({ preventScroll: true });
     }
 
     function renderSpotlight(teacher) {
@@ -971,6 +1008,9 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         const moveFocus = panel.contains(document.activeElement);
         panel.hidden = !answer;
         $("spotlightActions").hidden = !teacher;
+        const audience = answer?.visibility === "class" ? "クラス全員と投影画面に表示中"
+            : answer?.visibility === "group" ? `グループ ${answer.group} に表示中` : "教師の画面に表示中";
+        showStatus("spotlightAudience", teacher && answer ? audience : "");
         updateStatus("spotlightName", answer?.name ?? "");
         updateStatus("spotlightText", answer?.text ?? "");
         if (renderedSpotlightId === previous) return;
@@ -979,11 +1019,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             else if (moveFocus && state?.phase === "active" && state.revealed) $("revealHeading").focus({ preventScroll: true });
             return;
         }
-        if (answer && $("teacherAnswersList").contains(document.activeElement)) {
-            $("spotlightHeading").focus();
-        } else if (!answer && moveFocus && previous) {
-            focusSpotlightButton(previous);
-        }
+        if (!answer && moveFocus && previous) focusAnswerDetails(previous);
     }
 
     // ------- 助け舟（会話のヒント/問いの背景） -------
@@ -1186,10 +1222,17 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         });
     }
     $("classroomRevealButton").addEventListener("click", () => sendTeacherAction("reveal"));
-    $("classroomNextButton").addEventListener("click", () => sendTeacherAction("advance"));
-    $("teacherAnswersList").addEventListener("click", event => {
-        const id = event.target.closest("button[data-spotlight-id]")?.dataset.spotlightId;
-        if (id) sendTeacherAction("spotlight", { participantId: state.spotlightId === id ? null : id });
+    $("classroomNextButton").addEventListener("click", () => {
+        if (isTeacher() && state.qIndex + 1 === state.total) $("endRoomButton").click();
+        else sendTeacherAction("advance");
+    });
+    $("teacherAnswerShare").addEventListener("click", event => {
+        const id = event.currentTarget.dataset.spotlightId;
+        if (!id || !isTeacher() || !state.revealed) return;
+        const answer = state.answers?.find(item => item.id === id);
+        if (answer?.visibility === "class" || answer?.visibility === "group") {
+            sendTeacherAction("spotlight", { participantId: state.spotlightId === id ? null : id });
+        }
     });
     $("spotlightCloseButton").addEventListener("click", () => sendTeacherAction("spotlight", { participantId: null }));
 
