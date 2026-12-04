@@ -5,7 +5,8 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { encodeSharePayload } = require('../スクリプト/question-share.js');
+const OmoiShare = require('../スクリプト/question-share.js');
+const { encodeSharePayload } = OmoiShare;
 const progressCode = fs.readFileSync(new URL('../スクリプト/progress.js', import.meta.url), 'utf8');
 const questionCode = fs.readFileSync(new URL('../スクリプト/question.js', import.meta.url), 'utf8');
 const code = `${progressCode}\n${questionCode}`;
@@ -116,31 +117,7 @@ function setup(search = '?level=2', storage = createStorage()) {
             addEventListener() {},
             setTimeout(fn) { onTimeout = fn; return 1; },
             clearTimeout() {},
-            OmoiShare: {
-                decodeSharePayload: value => {
-                    try {
-                        const padded = value.replace(/-/g, '+').replace(/_/g, '/') +
-                            '==='.slice(0, (4 - (value.length % 4)) % 4);
-                        const binary = atob(padded);
-                        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-                        const wordCount = bytes.length === 96 ? 12 : (bytes.length === 104 ? 13 : 0);
-                        if (!wordCount) return [];
-                        const indices = [];
-                        for (let w = 0; w < wordCount; w++) {
-                            let word = 0n;
-                            for (let b = 7; b >= 0; b--) {
-                                word = (word << 8n) | BigInt(bytes[w * 8 + b]);
-                            }
-                            for (let b = 0; b < 64; b++) {
-                                if (word & (1n << BigInt(b))) indices.push(w * 64 + b);
-                            }
-                        }
-                        return indices;
-                    } catch (error) {
-                        return [];
-                    }
-                }
-            }
+            OmoiShare
         },
         requestAnimationFrame(fn) { fn(); },
         navigator: { clipboard: { writeText: async () => {} } },
