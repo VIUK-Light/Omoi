@@ -1,0 +1,371 @@
+const { test, expect } = require('@playwright/test');
+const { readFile } = require('node:fs/promises');
+const firstQuestion = require('../データ/質問/level2.json')[0];
+
+const roomCode = 'SCH234';
+const hostKey = 'HOSTKEY23456789A';
+const work = [
+    { id: 's3', name: '佐藤 海', rosterNumber: 3, text: '海の生き物を守る', visibility: 'teacher' },
+    { id: 's10', name: '田中 空', rosterNumber: 10, text: '空を観察する', visibility: 'class' }
+];
+
+async function serveLive(page, baseURL) {
+    const { origin } = new URL(baseURL);
+    await page.route(
+        url => url.origin === origin && [`/host/${roomCode}`, `/r/${roomCode}`].includes(url.pathname),
+        route => redirectAsset(route, 'room.html')
+    );
+    await page.route(
+        url => url.origin === origin && /^\/[^/]+\.(?:css|js)$/.test(url.pathname),
+        route => redirectAsset(route, new URL(route.request().url()).pathname.slice(1))
+    );
+    // 開発用 Worker が生成するアセットは本流の静的テスト環境にない。
+    await page.route('**/reading-assets/source-links.js', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: 'export default {};'
+    }));
+    await page.route('**/reading-assets/budoux-ja.js', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: ''
+    }));
+    await page.route('**/api/health', route => route.fulfill({ json: { testMode: true } }));
+    await page.route(`**/api/rooms/${roomCode}/access`, route => route.fulfill({
+        json: { mode: 'classroom', passwordRequired: false, rosterNumberRequired: true }
+    }));
+}
+
+function redirectAsset(route, filename) {
+    const url = new URL(route.request().url());
+    url.pathname = `/omoi-live/public/${filename}`;
+    return route.continue({ url: url.href });
+}
+
+function participant(id, name, options) {
+    return { id, name, role: 'student', connected: true, submitted: false, ...options };
+}
+
+function classroomState(role, participants) {
+    return {
+        mode: 'classroom',
+        role,
+        phase: 'lobby',
+        qIndex: 0,
+        question: role === 'teacher' ? '身近な自然について考えよう' : null,
+        scenario: role === 'teacher' ? '放課後、友だちと地域の海辺を歩いています。' : null,
+        total: 2,
+        participants,
+        studentLimit: 40,
+        rosterNumberRequired: true,
+        visibility: 'teacher',
+        visibilityEpoch: 0,
+        groupCount: 0,
+        groupCodes: [],
+        waitForAll: false,
+        revealed: false,
+        myAnswer: null,
+        answers: null
+    };
+}
+
+test('授業の参加者を名簿順に管理し、前の問いを含めた回答を検索できる', async ({ page, baseURL }) => {
+    await serveLive(page, baseURL);
+
+    const teacher = participant('t1', '山本 先生', { role: 'teacher' });
+    const later = participant('s10', '田中 空', { rosterNumber: 10 });
+    const earlier = participant('s3', '佐藤 海', { rosterNumber: 3, connected: false });
+    const state = classroomState('teacher', [teacher, later, earlier]);
+    const history = [];
+    const requests = [];
+    let deliverHistory;
+    await page.routeWebSocket(`**/api/rooms/${roomCode}/ws`, socket => {
+        const push = message => socket.send(JSON.stringify(message));
+        const update = changes => {
+            Object.assign(state, changes);
+            push({ t: 'state', state });
+        };
+        socket.onMessage(message => {
+            const data = JSON.parse(message);
+            requests.push(data);
+            switch (data.t) {
+                case 'hello':
+                    push({
+                        t: 'welcome',
+                        you: { id: teacher.id, name: data.name, token: 'test-teacher-token' },
+                        presentationKey: 'test-presentation-key',
+                        state
+                    });
+                    break;
+                case 'rename-participant':
+                    state.participants.find(entry => entry.id === data.participantId).name = data.name;
+                    update();
+                    push({ t: 'participant-moderated', action: 'rename', participantId: data.participantId });
+                    break;
+                case 'remove-participant':
+                    update({ participants: state.participants.filter(entry => entry.id !== data.participantId) });
+                    push({ t: 'participant-moderated', action: 'remove', participantId: data.participantId });
+                    break;
+                case 'start':
+                    update({ phase: 'active', answers: work.map(answer => ({
+                        ...answer,
+                        name: state.participants.find(entry => entry.id === answer.id).name
+                    })), participants: state.participants.map(entry => ({
+                        ...entry, submitted: work.some(answer => answer.id === entry.id)
+                    })) });
+                    break;
+                case 'reveal':
+                    update({ revealed: true });
+                    break;
+                case 'spotlight':
+                    update({ spotlightId: data.participantId });
+                    break;
+                case 'advance':
+                    history.push({ qIndex: state.qIndex, question: state.question, answers: state.answers });
+                    update({
+                        qIndex: 1,
+                        question: '空の様子をことばで伝えよう',
+                        revealed: false,
+                        spotlightId: null,
+                        participants: state.participants.map(entry => ({
+                            ...entry, submitted: entry.id === work[1].id
+                        })),
+                        answers: [{ ...work[1], text: '星の見え方を記録する', visibility: 'teacher' }]
+                    });
+                    break;
+                case 'classroom-answer-history':
+                    deliverHistory = () => push({
+                        t: 'classroom-answer-history',
+                        fromQIndex: data.fromQIndex,
+                        nextQIndex: state.qIndex,
+                        questions: history.slice(data.fromQIndex)
+                    });
+                    break;
+                case 'end':
+                    update({ phase: 'ended', participants: [], answers: null, question: null });
+                    break;
+            }
+        });
+    });
+
+    const setupUrl = new URL('/画面/選択/student-preview.html', baseURL);
+    setupUrl.search = new URLSearchParams({
+        mode: 'student', role: 'teacher', ids: firstQuestion.id, classroom: '1', purpose: 'live'
+    });
+    const hostUrl = new URL(`/host/${roomCode}`, baseURL);
+    hostUrl.searchParams.set('r', setupUrl.href);
+    hostUrl.hash = `k=${hostKey}`;
+    await page.goto(hostUrl.href);
+    await page.locator('#nameInput').fill(teacher.name);
+    await page.locator('#joinButton').click();
+
+    const rosterTab = page.getByRole('tab', { name: '参加者', exact: true });
+    const answersTab = page.getByRole('tab', { name: '回答', exact: true });
+    await rosterTab.click();
+    const roster = page.getByRole('table', { name: '参加者一覧' });
+    const rosterRows = roster.locator('tbody tr');
+    await expect(rosterRows).toHaveCount(3);
+    const statsDetails = page.locator('#teacherStatsDetails');
+    const rosterFilters = page.locator('#teacherRosterFilters');
+    await expect(statsDetails).toHaveJSProperty('open', false);
+    await expect(statsDetails.locator('summary')).toHaveText('接続 1名');
+    await expect(rosterFilters).toHaveJSProperty('open', false);
+    await expect(rosterRows.filter({ hasText: /佐藤 海/ })).toContainText('オフライン');
+    const names = await rosterRows.allTextContents();
+    expect(names.findIndex(row => row.includes(earlier.name))).toBeLessThan(
+        names.findIndex(row => row.includes(later.name))
+    );
+    await expect(rosterRows.filter({ hasText: teacher.name })).toHaveCount(1);
+
+    const rosterSearch = page.getByRole('searchbox', { name: '参加者を検索' });
+    await expect(rosterSearch).toBeVisible();
+    await rosterSearch.fill(earlier.name);
+    await expect(rosterRows).toHaveCount(1);
+    await rosterSearch.clear();
+    const connection = rosterFilters.getByRole('combobox', { name: '接続状況', exact: true });
+    await expect(connection).toBeHidden();
+    await statsDetails.locator('summary').click();
+    await page.getByRole('button', { name: 'オフラインを見る' }).click();
+    await expect(rosterFilters).toHaveJSProperty('open', true);
+    await expect(connection).toHaveValue('offline');
+    await expect(rosterFilters.locator('summary')).toContainText('絞り込み（1）');
+    await rosterFilters.locator('summary').click();
+    await expect(connection).toBeHidden();
+    await expect(rosterRows).toHaveCount(1);
+    await expect(rosterRows.first()).toContainText(earlier.name);
+    await rosterFilters.locator('summary').click();
+    await connection.selectOption({ label: 'すべて' });
+    await rosterFilters.locator('summary').click();
+    await statsDetails.locator('summary').click();
+    await roster.getByRole('button', { name: `${earlier.name}の操作` }).click();
+    const moderation = page.locator('#participantDialog');
+    await moderation.getByLabel('名前', { exact: true }).fill('佐藤 七海');
+    await moderation.getByRole('button', { name: '名前を変更' }).click();
+    await expect(roster.getByText('佐藤 七海', { exact: true })).toBeVisible();
+    expect(requests).toContainEqual({ t: 'rename-participant', participantId: 's3', name: '佐藤 七海' });
+
+    await page.locator('#classroomStartButton').click();
+    await answersTab.click();
+    const answers = page.getByRole('table', { name: '回答一覧' });
+    const answerFilters = page.locator('#teacherAnswerFilters');
+    const answerSearch = page.getByRole('searchbox', { name: '回答を検索' });
+    const answerQuestion = answerFilters.getByRole('combobox', { name: '問い', exact: true });
+    await expect(answerFilters).toHaveJSProperty('open', false);
+    await expect(answerSearch).toBeVisible();
+    await expect(answerQuestion).toBeHidden();
+    const scenario = page.locator('#teacherScenario');
+    const scenarioText = scenario.getByText(state.scenario, { exact: true });
+    await expect(scenario).toHaveJSProperty('open', false);
+    await expect(scenarioText).toBeHidden();
+    await scenario.locator('summary').click();
+    await expect(scenarioText).toBeVisible();
+    await scenario.locator('summary').click();
+    const detail = page.getByRole('dialog', { name: '回答の詳細' });
+    const share = page.locator('#teacherAnswerShare');
+    const openAnswer = text => answers.getByRole('row').filter({ hasText: text })
+        .getByRole('button', { name: '回答を見る' }).click();
+    await expect(answers.getByText(work[0].text)).toBeVisible();
+    await expect(answers.getByText(work[1].text)).toBeVisible();
+
+    await openAnswer(work[1].text);
+    await expect(detail.getByText(work[1].text)).toBeVisible();
+    await expect(share).toBeHidden();
+    await detail.getByRole('button', { name: '閉じる' }).click();
+
+    await page.locator('#classroomRevealButton').click();
+    await openAnswer(work[0].text);
+    await expect(share).toBeHidden();
+    await detail.getByRole('button', { name: '閉じる' }).click();
+    await openAnswer(work[1].text);
+    await expect(detail.getByRole('button', { name: 'クラスと投影に表示' })).toBeVisible();
+    expect(requests.filter(request => request.t === 'spotlight')).toEqual([]);
+    await detail.getByRole('button', { name: 'クラスと投影に表示' }).click();
+    await expect(detail.getByRole('button', { name: '共有表示を終了' })).toBeVisible();
+    await detail.getByRole('button', { name: '共有表示を終了' }).click();
+    await expect(detail.getByRole('button', { name: 'クラスと投影に表示' })).toBeVisible();
+    expect(requests.filter(request => request.t === 'spotlight')).toEqual([
+        { t: 'spotlight', qIndex: 0, participantId: 's10' },
+        { t: 'spotlight', qIndex: 0, participantId: null }
+    ]);
+    await detail.getByRole('button', { name: '閉じる' }).click();
+
+    await page.locator('#classroomNextButton').click();
+    await expect(answers.getByText('星の見え方を記録する')).toBeVisible();
+    const exportButton = page.getByRole('button', { name: '絞り込んだ回答をCSV保存' });
+    await expect(exportButton).toBeDisabled();
+    await expect.poll(() => typeof deliverHistory).toBe('function');
+    deliverHistory();
+    await expect(answers.getByText(work[0].text)).toBeVisible();
+    const progress = page.locator('#teacherSubmissionProgress');
+    await expect(statsDetails).toHaveJSProperty('open', false);
+    await expect(statsDetails.locator('summary')).toHaveText('提出 1/2');
+    await expect(progress).toBeHidden();
+    await statsDetails.locator('summary').click();
+    await expect(progress).toBeVisible();
+    await expect(progress).toHaveAttribute('value', '1');
+    await expect(progress).toHaveAttribute('max', '2');
+    await page.getByRole('button', { name: '未提出を見る' }).click();
+    await expect(rosterTab).toHaveAttribute('aria-selected', 'true');
+    await expect(rosterFilters).toHaveJSProperty('open', true);
+    const submission = rosterFilters.getByRole('combobox', { name: '提出状況', exact: true });
+    await expect(submission).toHaveValue('pending');
+    await expect(rosterRows).toHaveCount(1);
+    await expect(rosterRows.first()).toContainText('佐藤 七海');
+    await submission.selectOption({ label: 'すべて' });
+    await answersTab.click();
+    await openAnswer(work[1].text);
+    await expect(detail.getByText(work[1].text)).toBeVisible();
+    await expect(share).toBeHidden();
+    await detail.getByRole('button', { name: '閉じる' }).click();
+
+    await answerSearch.fill('生き物');
+    await expect(answers.locator('tbody tr')).toHaveCount(1);
+    await expect(answers.getByText(work[0].text)).toBeVisible();
+    await answerSearch.clear();
+
+    await answerFilters.locator('summary').click();
+    await answerQuestion.selectOption('0');
+    await expect(answers.getByText('星の見え方を記録する')).toBeHidden();
+    const answerVisibility = answerFilters.getByRole('combobox', { name: '公開範囲', exact: true });
+    await answerVisibility.selectOption({ label: '教師のみ' });
+    await expect(answers.getByText(work[1].text)).toBeHidden();
+    await expect(answers.getByText(work[0].text)).toBeVisible();
+    await answerFilters.locator('summary').click();
+    await expect(answerFilters.locator('summary')).toContainText('絞り込み（2）');
+    await expect(answerQuestion).toBeHidden();
+    await expect(answers.getByText(work[0].text)).toBeVisible();
+
+    const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        exportButton.click()
+    ]);
+    const csv = await readFile(await download.path(), 'utf8');
+    expect(download.suggestedFilename()).toMatch(/\.csv$/i);
+    expect(csv).toContain('佐藤 七海');
+    expect(csv).toContain(work[0].text);
+    expect(csv).not.toContain(work[1].text);
+    expect(csv).not.toContain('星の見え方を記録する');
+
+    await answerFilters.locator('summary').click();
+    const answerParticipant = answerFilters.getByRole('combobox', { name: '参加者', exact: true });
+    await answerParticipant.selectOption({
+        value: await answerParticipant.getByRole('option', { name: /田中 空/ }).getAttribute('value')
+    });
+    await expect(answers.getByText(work[0].text)).toBeHidden();
+
+    await answerFilters.locator('summary').click();
+    await rosterTab.click();
+    await roster.getByRole('button', { name: '佐藤 七海の操作' }).click();
+    await moderation.getByRole('button', { name: '強制退出', exact: true }).click();
+    await expect(rosterRows).toHaveCount(3);
+    await moderation.getByRole('button', { name: '強制退出', exact: true }).click();
+    await expect(roster.getByText('佐藤 七海', { exact: true })).toBeHidden();
+    expect(requests).toContainEqual({ t: 'remove-participant', participantId: 's3' });
+    await answersTab.click();
+    await expect(answerFilters).toHaveJSProperty('open', false);
+    await expect(answerFilters.locator('summary')).toContainText('絞り込み（3）');
+    await answerFilters.locator('summary').click();
+    await expect(answerParticipant).toHaveValue('s10');
+    await answerParticipant.selectOption({ label: 'すべて' });
+    await expect(answers.getByRole('row').filter({ hasText: work[0].text })).toContainText('退出済み');
+
+    await page.locator('#classroomRevealButton').click();
+    page.once('dialog', dialog => dialog.accept());
+    const end = page.locator('#classroomNextButton');
+    await expect(end).toHaveText('授業を終える');
+    await end.click();
+    await expect(page.getByRole('heading', { name: '授業を終えました' })).toBeVisible();
+    await page.getByRole('link', { name: '← 授業の準備へ戻る' }).click();
+    await expect(page).toHaveURL(setupUrl.href);
+    await expect(page.locator('.student-preview-question')).toHaveText(firstQuestion.question);
+});
+
+test('強制退出された生徒には授業の退出画面を出す', async ({ page, baseURL }) => {
+    await serveLive(page, baseURL);
+    await page.route('**/?mode=classroom', route => redirectAsset(route, 'index.html'));
+    const student = participant('s3', '佐藤 海');
+    const state = classroomState('student', [student]);
+    let remove;
+    await page.routeWebSocket(`**/api/rooms/${roomCode}/ws`, socket => {
+        socket.onMessage(message => {
+            if (JSON.parse(message).t !== 'hello') return;
+            socket.send(JSON.stringify({
+                t: 'welcome',
+                you: { id: student.id, name: student.name, token: 'test-student-token' },
+                state
+            }));
+            remove = () => {
+                socket.send(JSON.stringify({ t: 'removed', message: '教師により退出しました。' }));
+                void socket.close({ code: 4002 });
+            };
+        });
+    });
+    await page.goto(`/r/${roomCode}`);
+    await page.locator('#nameInput').fill(student.name);
+    await page.getByLabel('名簿番号').fill('3');
+    await page.locator('#joinButton').click();
+    await expect(page.getByRole('heading', { name: '授業の開始待ち' })).toBeVisible();
+    remove();
+    await expect(page.getByRole('heading', { name: '授業ルームから退室しました' })).toBeVisible();
+    await page.getByRole('link', { name: '← 授業の入室画面へ' }).click();
+    await expect(page).toHaveURL(/\/?\?mode=classroom$/);
+    await expect(page).toHaveTitle('Omoi Live school - 授業モード');
+});

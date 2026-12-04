@@ -13,9 +13,18 @@ const CLASSROOM_STUDENT_LIMIT = 40;
 const CLASSROOM_GROUP_LIMIT = 10;
 const GROUP_MESSAGE_MAX = 500;
 const GROUP_HISTORY_LIMIT = 100;
+const ANSWER_HISTORY_PAGE_SIZE = 10;
 const INACTIVITY_MS = 3 * 60 * 60 * 1000;
 const MIN_LIVE_PARTICIPANTS = 2;
 const RECONNECT_GRACE_MS = 20 * 1000;
+
+function answerHistoryKey(qIndex) {
+    return `answer-history:${qIndex}`;
+}
+
+function removedParticipantKey(id) {
+    return `removed-participant:${id}`;
+}
 
 function normalizeRosterNumber(value) {
     if (typeof value === "string") {
@@ -54,12 +63,13 @@ export class RoomDO {
         return next;
     }
 
-    async save({ touch = true } = {}) {
+    async save({ touch = true, entries } = {}) {
         if (touch) this.room.lastActivity = Date.now();
         const alarmAt = this.nextAlarmAt();
+        const storage = this.state.storage;
         await Promise.all([
-            this.state.storage.put("room", this.room),
-            this.state.storage.setAlarm(alarmAt)
+            entries ? storage.put({ ...entries, room: this.room }) : storage.put("room", this.room),
+            storage.setAlarm(alarmAt)
         ]);
     }
 
@@ -148,13 +158,13 @@ export class RoomDO {
     }
 
     // 終了時は保存済みの回答を削除してから、参加者へ終了を通知する。
-    async applyAndBroadcast({ touch = true, excludedSocket } = {}) {
+    async applyAndBroadcast({ touch = true, excludedSocket, entries } = {}) {
         this.evaluate(excludedSocket);
         if (this.room.phase === "ended") {
             await this.destroy();
             return;
         }
-        await this.save({ touch });
+        await this.save({ touch, entries });
         this.broadcast();
     }
 
@@ -253,12 +263,19 @@ export class RoomDO {
         const { classroom, phase, participants } = this.room;
         const teacher = viewer?.role === "teacher";
         if (phase !== "active" || (!teacher && !revealed)) return null;
-        return participants
+        const visible = participants
             .filter(p => typeof answers[p.id] === "string")
             .map(p => ({ id: p.id, name: p.name, text: answers[p.id], visibility: classroomAnswerVisibility(classroom, p.id),
                 ...(p.group ? { group: p.group } : {}) }))
             .filter(answer => teacher || answer.visibility === "class" ||
                 (answer.visibility === "group" && viewer?.group && answer.group === viewer.group));
+        if (teacher) {
+            for (const [id, text] of Object.entries(answers)) {
+                const author = classroom.removedAuthors?.[id];
+                if (author) visible.push({ id, text, ...author, removed: true, visibility: "teacher" });
+            }
+        }
+        return visible;
     }
 
     presentationSnapshot() {
@@ -388,6 +405,9 @@ export class RoomDO {
             case "ready": return await this.handleReady(ws, me);
             case "start": return await this.handleStart(ws, me);
             case "classroom-settings": return await this.handleClassroomSettings(ws, me, data);
+            case "rename-participant": return await this.handleRenameParticipant(ws, me, data);
+            case "remove-participant": return await this.handleRemoveParticipant(ws, me, data);
+            case "classroom-answer-history": return await this.handleClassroomAnswerHistory(ws, me, data);
             case "group-join": return await this.handleGroupJoin(ws, me, data);
             case "group-message": return await this.handleGroupMessage(ws, me, data);
             case "visibility": return await this.handleVisibility(ws, me, data);
@@ -427,6 +447,12 @@ export class RoomDO {
         const resumed = hasHostKey
             ? room.participants.find(p => p.role === "teacher")
             : prevId && prevToken && room.participants.find(p => p.id === prevId && p.token === prevToken);
+        if (classroom && !hasHostKey && !resumed && prevId?.length === 36 && prevToken?.length === 36) {
+            // 強制退室時に接続していなかった生徒も、同じセッションでは復帰させない。
+            const removedToken = await this.state.storage.get(removedParticipantKey(prevId));
+            if (this.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN || ws.deserializeAttachment()) return;
+            if (removedToken === prevToken) return this.notifyRemoved(ws);
+        }
         const name = resumed
             ? resumed.name
             : (typeof data.name === "string" ? data.name.trim() : "");
@@ -551,6 +577,83 @@ export class RoomDO {
         if (this.room.classroom && me?.role === "teacher") return true;
         this.sendError(ws, "この操作は教師だけができます。", "teacher-only");
         return false;
+    }
+
+    notifyRemoved(ws) {
+        try { ws.send(JSON.stringify({ t: "removed", message: "先生があなたを授業から退室させました。" })); } catch (e) { /* 切断済み */ }
+        try { ws.close(4002, "removed"); } catch (e) { /* 切断済み */ }
+    }
+
+    async handleRenameParticipant(ws, me, data) {
+        if (!this.requireTeacher(ws, me)) return;
+        const participant = this.room.participants.find(p => p.id === data.participantId);
+        if (!participant) return this.sendError(ws, "この参加者は授業にいません。", "participant-not-found");
+        const name = typeof data.name === "string" ? data.name.trim() : "";
+        if (!name || name.length > NAME_MAX) {
+            return this.sendError(ws, "名前は1〜20文字で入力してください。", "participant-invalid-name");
+        }
+        participant.name = name;
+        for (const messages of Object.values(this.room.classroom.groupMessages ?? {})) {
+            for (const message of messages) {
+                if (message.authorId === participant.id) message.name = name;
+            }
+        }
+        await this.applyAndBroadcast();
+        try { ws.send(JSON.stringify({ t: "participant-moderated", action: "rename", participantId: participant.id })); } catch (e) { /* 切断済み */ }
+    }
+
+    async handleRemoveParticipant(ws, me, data) {
+        if (!this.requireTeacher(ws, me)) return;
+        const { classroom, participants, qIndex, answers } = this.room;
+        const index = participants.findIndex(p => p.id === data.participantId);
+        if (index === -1) return this.sendError(ws, "この参加者は授業にいません。", "participant-not-found");
+        const participant = participants[index];
+        if (participant.role !== "student") {
+            return this.sendError(ws, "強制退室できるのは児童・生徒だけです。", "participant-remove-forbidden");
+        }
+        const { id, token, name, group, rosterNumber } = participant;
+        if (participant.hasAnswered || typeof answers[qIndex]?.[id] === "string") {
+            (classroom.removedAuthors ??= {})[id] = {
+                name,
+                ...(group ? { group } : {}),
+                ...(rosterNumber != null ? { rosterNumber } : {})
+            };
+        }
+        participants.splice(index, 1);
+        delete classroom.answerEpochs[id];
+        if (classroom.spotlightId === id) classroom.spotlightId = null;
+        await this.applyAndBroadcast({ entries: { [removedParticipantKey(id)]: token } });
+        for (const other of this.state.getWebSockets()) {
+            try {
+                if (other.deserializeAttachment()?.pid !== id) continue;
+                other.serializeAttachment(null);
+                this.notifyRemoved(other);
+            } catch (e) { /* 切断済み */ }
+        }
+        try { ws.send(JSON.stringify({ t: "participant-moderated", action: "remove", participantId: id })); } catch (e) { /* 切断済み */ }
+    }
+
+    async handleClassroomAnswerHistory(ws, me, data) {
+        if (!this.requireTeacher(ws, me)) return;
+        const room = this.room;
+        const fromQIndex = data.fromQIndex;
+        if (!Number.isInteger(fromQIndex) || fromQIndex < 0 || fromQIndex > room.qIndex) {
+            return this.sendError(ws, "読み込む回答の範囲を確認してください。", "answer-history-invalid");
+        }
+        const nextQIndex = Math.min(fromQIndex + ANSWER_HISTORY_PAGE_SIZE, room.qIndex);
+        const indices = Array.from({ length: nextQIndex - fromQIndex }, (_, index) => fromQIndex + index);
+        const entries = indices.length ? await this.state.storage.get(indices.map(answerHistoryKey)) : new Map();
+        if (this.room !== room || room.phase === "ended" || this.participantFor(ws.deserializeAttachment()) !== me) return;
+        const participants = new Map(room.participants.map(p => [p.id, p]));
+        const questions = indices.map(qIndex => ({
+            qIndex,
+            question: room.questions[qIndex].question,
+            answers: (entries.get(answerHistoryKey(qIndex)) ?? []).map(answer => {
+                const author = participants.get(answer.id) ?? room.classroom.removedAuthors?.[answer.id];
+                return author ? { ...answer, name: author.name } : answer;
+            })
+        }));
+        try { ws.send(JSON.stringify({ t: "classroom-answer-history", fromQIndex, nextQIndex, questions })); } catch (e) { /* 切断済み */ }
     }
 
     matchesQuestion(ws, data) {
@@ -691,6 +794,7 @@ export class RoomDO {
         if (classroom && !Object.hasOwn(answers, me.id)) {
             classroom.answerEpochs[me.id] = classroom.visibility === "class" ? classroom.visibilityEpoch : null;
         }
+        if (classroom) me.hasAnswered = true;
         answers[me.id] = text;
         if (classroom?.spotlightId === me.id && !text) classroom.spotlightId = null;
         await this.applyAndBroadcast();
@@ -713,7 +817,8 @@ export class RoomDO {
         const room = this.room;
         const pid = data.participantId;
         const answers = room.answers[room.qIndex];
-        if (pid !== null && (typeof pid !== "string" || !answers || !Object.hasOwn(answers, pid) || !answers[pid])) {
+        if (pid !== null && (typeof pid !== "string" || !answers || !Object.hasOwn(answers, pid) || !answers[pid] ||
+            room.classroom.removedAuthors?.[pid])) {
             return this.sendError(ws, "拡大する回答を確認してください。");
         }
         room.classroom.spotlightId = pid;
@@ -731,14 +836,19 @@ export class RoomDO {
         }
         if (room.classroom) {
             if (qIndex + 1 === room.questions.length) return this.handleEnd(ws, me);
-            // 完了した問いを再表示する機能はないので、回答を残さない。
+            // 完了した問いの回答は、教師の検索用に問いごとに保存する。
+            const rosterNumbers = new Map(room.participants.map(p => [p.id, p.rosterNumber]));
+            const history = this.classroomAnswers(room.answers[qIndex] ?? {}, true, me).map(answer => {
+                const rosterNumber = rosterNumbers.get(answer.id);
+                return rosterNumber != null ? { ...answer, rosterNumber } : answer;
+            });
             delete room.answers[qIndex];
             delete room.revealed[qIndex];
             room.classroom.answerEpochs = {};
             room.classroom.spotlightId = null;
             delete room.classroom.groupMessages;
             room.qIndex += 1;
-            await this.applyAndBroadcast();
+            await this.applyAndBroadcast({ entries: { [answerHistoryKey(qIndex)]: history } });
             return;
         }
         (room.nextOk[qIndex] ??= {})[me.id] = true;
