@@ -3,10 +3,10 @@ import { validClassroomPassword, verifyClassroomPassword } from "./classroom-pas
 import { CODE_LENGTH, randomToken } from "./room-code.js";
 
 // RoomDO: 対話モードのルーム1つぶんの状態とWebSocket同期を担う。
-// 通常の対話は接続中の全員のチェックで進み、授業では教師が進行を担当する。
+// 通常の対話は2人以上で始まり、授業では教師が進行を担当する。
 // 揮発性の設計:
 // - 入力内容はこのDOのstorageにだけ存在する（他の保存先はない）
-// - 誰も接続しなくなって3時間で storage 全削除（アラーム）
+// - 無操作から3時間で storage 全削除（アラーム）
 const NAME_MAX = 20;
 const ANSWER_MAX = 1000;
 const CLASSROOM_STUDENT_LIMIT = 40;
@@ -14,6 +14,8 @@ const CLASSROOM_GROUP_LIMIT = 10;
 const GROUP_MESSAGE_MAX = 500;
 const GROUP_HISTORY_LIMIT = 100;
 const INACTIVITY_MS = 3 * 60 * 60 * 1000;
+const MIN_LIVE_PARTICIPANTS = 2;
+const RECONNECT_GRACE_MS = 20 * 1000;
 
 function normalizeRosterNumber(value) {
     if (typeof value === "string") {
@@ -43,21 +45,39 @@ export class RoomDO {
         return this.room;
     }
 
-    async save() {
-        this.room.lastActivity = Date.now();
-        await this.state.storage.put("room", this.room);
-        await this.state.storage.setAlarm(this.room.lastActivity + INACTIVITY_MS);
+    nextAlarmAt() {
+        const room = this.room;
+        let next = room.lastActivity + INACTIVITY_MS;
+        for (const p of room.participants) {
+            if (p.offline === true && p.reconnectUntil) next = Math.min(next, p.reconnectUntil);
+        }
+        return next;
+    }
+
+    async save({ touch = true } = {}) {
+        if (touch) this.room.lastActivity = Date.now();
+        const alarmAt = this.nextAlarmAt();
+        await Promise.all([
+            this.state.storage.put("room", this.room),
+            this.state.storage.setAlarm(alarmAt)
+        ]);
     }
 
     async alarm() {
         const room = await this.ensureRoom();
         if (!room) return;
-        if (Date.now() - room.lastActivity < INACTIVITY_MS - 1000) {
-            // 活動があったので再設定
-            await this.state.storage.setAlarm(room.lastActivity + INACTIVITY_MS);
+        const now = Date.now();
+        if (now >= room.lastActivity + INACTIVITY_MS) {
+            await this.destroy();
             return;
         }
-        await this.destroy();
+        // 短い再接続待ちと3時間の失効は単一のアラームで管理する。
+        // 再接続待ちが切れても、無操作時間はリセットしない。
+        if (!room.classroom && room.participants.some(p => p.offline && p.reconnectUntil && p.reconnectUntil <= now)) {
+            await this.applyAndBroadcast({ touch: false });
+        } else {
+            await this.state.storage.setAlarm(this.nextAlarmAt());
+        }
     }
 
     async destroy() {
@@ -69,38 +89,56 @@ export class RoomDO {
         }
     }
 
-    // 進行の判定対象は「接続中の参加者」。離脱した人はチェック待ちから外れる。
-    // 接続状態は各参加者の offline フラグで管理する（切断時・入室時に一括で
-    // 再計算するため、ソケットイベントの取りこぼしで古い状態が残らない）
-    connectedParticipants() {
-        return this.room.participants.filter(p => p.offline !== true);
+    // 終了しかけの接続は close イベント中も一覧に残るため、判定から除く。
+    // ロビーに残った過去の参加記録や同じ人の接続を2人目として数えない。
+    refreshConnections(excludedSocket, now = Date.now()) {
+        const room = this.room;
+        const pids = new Set();
+        for (const ws of this.state.getWebSockets()) {
+            if (ws === excludedSocket || ws.readyState !== WebSocket.OPEN) continue;
+            try {
+                const pid = ws.deserializeAttachment()?.pid;
+                if (pid) pids.add(pid);
+            } catch (e) { /* 閉じた接続は数えない */ }
+        }
+        for (const p of room.participants) {
+            const wasOffline = p.offline === true;
+            p.offline = !pids.has(p.id);
+            if (!room.classroom && room.phase === "active" && p.offline && !wasOffline) {
+                p.reconnectUntil = now + RECONNECT_GRACE_MS;
+            } else if (!p.offline || p.reconnectUntil <= now) {
+                delete p.reconnectUntil;
+            }
+        }
     }
 
     // チェック状況から、自動で進められるものを進める。
-    evaluate() {
+    evaluate(excludedSocket) {
         const room = this.room;
         if (room.classroom) return;
-        const connected = this.connectedParticipants();
-        if (connected.length === 0) return;
+        this.refreshConnections(excludedSocket);
+        const connected = room.participants.filter(p => p.offline !== true);
         if (room.phase === "lobby") {
-            if (connected.every(p => p.lobbyReady)) {
+            if (new Set(connected.map(p => p.id)).size >= MIN_LIVE_PARTICIPANTS && connected.every(p => p.lobbyReady)) {
                 room.phase = "active";
             }
             return;
         }
-        if (room.phase !== "active") return;
+        if (room.phase !== "active" || connected.length === 0) return;
+        // 一時切断では、猶予中の参加者の提出・確認も待つ。
+        const waiting = room.participants.filter(p => !p.offline || p.reconnectUntil);
         const qIndex = room.qIndex;
         if (!room.revealed[qIndex]) {
             // 全員が書き終えたら（空欄のままでも）一斉公開
             const answers = room.answers[qIndex] ?? {};
-            if (connected.every(p => typeof answers[p.id] === "string")) {
+            if (waiting.every(p => typeof answers[p.id] === "string")) {
                 room.revealed[qIndex] = true;
             }
             return;
         }
         // 全員が「次へ」にチェックしたら次の問いへ。最後の問いなら対話を終える
         const nextOk = room.nextOk[qIndex] ?? {};
-        if (connected.every(p => nextOk[p.id] === true)) {
+        if (waiting.every(p => nextOk[p.id] === true)) {
             if (qIndex + 1 < room.questions.length) {
                 room.qIndex = qIndex + 1;
             } else {
@@ -110,13 +148,13 @@ export class RoomDO {
     }
 
     // 終了時は保存済みの回答を削除してから、参加者へ終了を通知する。
-    async applyAndBroadcast() {
-        this.evaluate();
+    async applyAndBroadcast({ touch = true, excludedSocket } = {}) {
+        this.evaluate(excludedSocket);
         if (this.room.phase === "ended") {
             await this.destroy();
             return;
         }
-        await this.save();
+        await this.save({ touch });
         this.broadcast();
     }
 
@@ -160,6 +198,7 @@ export class RoomDO {
                     ? { rosterNumber: p.rosterNumber } : {}),
                 ...(p.group && (me.role === "teacher" || p.group === me.group) ? { group: p.group } : {}),
                 connected: p.offline !== true,
+                ...(!classroom && p.offline && p.reconnectUntil ? { reconnecting: true } : {}),
                 lobbyReady: p.lobbyReady,
                 submitted: typeof answers[p.id] === "string",
                 nextOk: nextOk[p.id] === true
@@ -357,6 +396,7 @@ export class RoomDO {
             case "spotlight": return await this.handleSpotlight(ws, me, data);
             case "advance": return await this.handleAdvance(ws, me, data);
             case "end": return await this.handleEnd(ws, me);
+            case "leave": return await this.handleLeave(ws, me);
             case "ping": try { ws.send(JSON.stringify({ t: "pong" })); } catch (e) { /* ignore */ } return;
             default: return;
         }
@@ -440,13 +480,17 @@ export class RoomDO {
         // このソケットが以前つながっていた別の参加者（ID引き継ぎに失敗したときなど）
         // はオフラインにする。ソケットが新参加者に付いたことで、古い記録が
         // 「接続中」のまま残って進行を止めるのを防ぐ
-        const previousPid = attachment?.pid;
+        const previousPid = ws.deserializeAttachment()?.pid;
         if (previousPid && previousPid !== pid) {
             const previous = room.participants.find(p => p.id === previousPid);
-            if (previous) previous.offline = true;
+            if (previous) {
+                previous.offline = true;
+                delete previous.reconnectUntil;
+            }
         }
         if (resumed) {
             resumed.offline = false;
+            delete resumed.reconnectUntil;
             // 前の接続が残っていれば閉じる（切断の検出が遅れても別人にならないように）
             for (const other of this.state.getWebSockets()) {
                 if (other === ws) continue;
@@ -492,7 +536,7 @@ export class RoomDO {
         this.broadcast();
     }
 
-    // ロビーの「準備できた」。全員（接続中）が付けたら自動で始まる
+    // ロビーの「準備できた」。2人以上の接続中の全員が付けたら自動で始まる
     async handleReady(ws, me) {
         const room = this.room;
         if (room.classroom || !me || room.phase !== "lobby") {
@@ -619,7 +663,7 @@ export class RoomDO {
     }
 
     // 「書き終えた」。空欄のままでも受け付ける（書かずに済ませる）。
-    // 通常の対話は接続中の全員が提出すると公開し、授業では教師が公開する。
+    // 通常の対話は接続中・再接続待ちの全員が提出すると公開し、授業では教師が公開する。
     async handleAnswer(ws, me, data) {
         const room = this.room;
         const qIndex = room.qIndex;
@@ -721,25 +765,24 @@ export class RoomDO {
         await this.applyAndBroadcast();
     }
 
-    // 接続が切れたら、全参加者のオフライン状態を生きているソケットから
-    // 一括で再計算してから判定をやり直す（離脱した人はチェック待ちから外れる）。
-    // webSocketClose の間は閉じつつあるソケットも getWebSockets に残るため、
-    // そのソケットを除いた集合が「いま接続中」の正になる
+    // 明示的な退出だけは再接続待ちにしない。部屋全体の終了とは区別する。
+    async handleLeave(ws, me) {
+        if (this.room.classroom || !me) return;
+        ws.serializeAttachment(null);
+        me.offline = true;
+        delete me.reconnectUntil;
+        try {
+            ws.send(JSON.stringify({ t: "left" }));
+            ws.close(1000, "left");
+        } catch (e) { /* すでに切断済みでも退出を確定する */ }
+        await this.applyAndBroadcast({ excludedSocket: ws });
+    }
+
     async webSocketClose(ws) {
         if (!ws.deserializeAttachment()?.pid) return;
         const room = await this.ensureRoom();
         if (!room || room.phase === "ended") return;
-        const pids = new Set();
-        for (const other of this.state.getWebSockets()) {
-            if (other === ws || other.readyState !== WebSocket.OPEN) continue;
-            try {
-                const attachment = other.deserializeAttachment();
-                if (attachment?.pid) pids.add(attachment.pid);
-            } catch (e) { /* ignore */ }
-        }
-        for (const p of room.participants) {
-            p.offline = !pids.has(p.id);
-        }
-        await this.applyAndBroadcast();
+        if (room.classroom) this.refreshConnections(ws);
+        await this.applyAndBroadcast({ excludedSocket: ws });
     }
 }

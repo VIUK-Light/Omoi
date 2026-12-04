@@ -149,9 +149,14 @@
         ).length;
     }
 
+    function individuallySelectedQuestions() {
+        const byId = new Map(questions.map(question => [question.id, question]));
+        return [...selectedQuestionIds].map(id => byId.get(id)).filter(Boolean);
+    }
+
     function deckQuestions() {
         if (selectedQuestionIds.size > 0) {
-            return questions.filter(question => selectedQuestionIds.has(question.id));
+            return individuallySelectedQuestions();
         }
         const pool = basePool();
         if (countMode === "all") return pool;
@@ -465,7 +470,7 @@
     function renderSelectedQuestions() {
         if (!selectedQuestionsSection || !selectedQuestionList) return;
 
-        const selected = questions.filter(question => selectedQuestionIds.has(question.id));
+        const selected = individuallySelectedQuestions();
         selectedQuestionsSection.hidden = selected.length === 0;
 
         if (selectedQuestionsStatus) {
@@ -775,7 +780,8 @@
     }
 
     function restoreFromParams() {
-        const hasParams = ["themes", "levels", "count", "heavy", "classroom", "sel", "ids"]
+        const orderedDeckValue = window.OmoiShare.readOrderedDeckValue(params, window.location.hash);
+        const hasParams = orderedDeckValue !== null || ["themes", "levels", "count", "heavy", "classroom", "sel"]
             .some(key => params.has(key));
         if (!hasParams) return;
 
@@ -805,10 +811,7 @@
             countMode = countParam;
         }
 
-        const idValues = (params.get("ids") || "")
-            .split(",")
-            .map(v => v.trim())
-            .filter(v => /^[A-Za-z0-9_-]{1,80}$/.test(v));
+        const idValues = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
         if (idValues.length > 0) {
             selectedQuestionIds.clear();
             const validIds = new Set(questions.map(question => question.id));
@@ -980,15 +983,7 @@
         }
 
         if (selectedQuestionIds.size > 0) {
-            const selectedQuestions = questions.filter(question => selectedQuestionIds.has(question.id));
-            const payload = window.OmoiShare?.encodeSharePayload(
-                selectedQuestions.map(question => question.index)
-            );
-            if (!payload) {
-                showError("選んだ問いをURLにまとめられませんでした。選び直してください。", false);
-                return null;
-            }
-            url.searchParams.set("sel", payload);
+            window.OmoiShare.setOrderedDeckIds(url, [...selectedQuestionIds]);
         } else {
             if (selectedThemes.size > 0) {
                 const order = new Map(topicLabels.map((label, index) => [label.id, index]));
@@ -1005,9 +1000,7 @@
                     [...selectedLevels].sort((left, right) => left - right).join(",")
                 );
             }
-            if (countMode !== "all") {
-                url.searchParams.set("count", countMode);
-            }
+            url.searchParams.set("count", countMode);
             if (avoidHeavy) {
                 url.searchParams.set("heavy", "1");
             }

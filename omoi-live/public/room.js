@@ -35,6 +35,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     ];
 
     const NAME_MAX = 20;
+    const MIN_LIVE_PARTICIPANTS = 2;
     const VALID_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
     const LOCAL_HOSTNAME = /^(?:localhost|127\.0\.0\.1|(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2})$/;
 
@@ -172,6 +173,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     let reconnectAttempts = 0;
     let connected = false;
     let roomEnded = false;
+    let leaveTimer = null;
     let superseded = false;
     let renderedStage = null;
     let currentQuestion = null;
@@ -336,6 +338,10 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         return state?.participants.filter(p => p.connected) ?? [];
     }
 
+    function waitingParticipants() {
+        return state?.participants.filter(p => p.connected || p.reconnecting) ?? [];
+    }
+
     function isClassroom() {
         return state?.mode === "classroom";
     }
@@ -345,7 +351,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     }
 
     function connect() {
-        if (roomEnded || superseded) return;
+        if (roomEnded || superseded || leaveTimer !== null) return;
         clearTimeout(reconnectTimer);
         const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
         const url = proto + "//" + window.location.host + "/api/rooms/" + code + "/ws";
@@ -387,6 +393,10 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         socket.addEventListener("close", (event) => {
             if (!isCurrent()) return;
             if (roomEnded || superseded) return;
+            if (leaveTimer !== null) {
+                leaveRoomPage();
+                return;
+            }
             setConnected(false);
             if (event.code === 4001) {
                 showSuperseded();
@@ -527,6 +537,9 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
                 }
                 showError(data.message);
                 break;
+            case "left":
+                if (leaveTimer !== null) leaveRoomPage();
+                break;
             case "superseded":
                 showSuperseded();
                 break;
@@ -564,13 +577,14 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         $("questionProgress").hidden = !active || teacher || Boolean(needsGroup);
         $("roomActions").hidden = isClassroom() ? !teacher || stage === "ended" : !active;
         $("endRoomButton").textContent = isClassroom() ? "授業を終える" : "全員の対話を終える";
+        $("leaveRoomLink").hidden = isClassroom();
         const inviteHidden = isClassroom() ? !teacher || stage === "ended" : stage !== "lobby";
         $("inviteCard").hidden = inviteHidden;
         if (inviteHidden && $("inviteQrDialog").open) $("inviteQrDialog").close();
         $("invitePasswordNote").hidden = !state.passwordRequired;
         $("enlargedPasswordNote").hidden = !state.passwordRequired;
         $("inviteRosterNumberNote").hidden = !teacher || !state.rosterNumberRequired;
-        $("lobbyQuitLink").hidden = stage !== "lobby" || !returnUrl || teacher;
+        $("lobbyQuitLink").hidden = stage !== "lobby" || (isClassroom() && (!returnUrl || teacher));
         readingSettings.hidden = stage === "ended";
 
         if (stage === "ended") {
@@ -749,11 +763,14 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         const ready = me()?.lobbyReady === true;
         const moveFocus = ready && document.activeElement === readyButton;
         updateStatus("lobbyCountLabel", `接続中 ${participants.length}人・全${state.total}問`);
-        readyButton.disabled = ready || !connected;
+        const enoughParticipants = participants.length >= MIN_LIVE_PARTICIPANTS;
+        readyButton.disabled = ready || !connected || !enoughParticipants;
         readyButton.textContent = ready ? "準備済み" : "準備できた";
-        updateStatus("readyStatusLabel", ready
-            ? `ほかの人の準備を待っています（${readyCount} / ${participants.length}人）。`
-            : `全員が準備できたら始まります（${readyCount} / ${participants.length}人）。`);
+        updateStatus("readyStatusLabel", !enoughParticipants
+            ? "対話は2人以上で始められます。招待リンクやルームコードを相手に送ってください。"
+            : ready
+                ? `ほかの人の準備を待っています（${readyCount} / ${participants.length}人）。`
+                : `全員が準備できたら始まります（${readyCount} / ${participants.length}人）。`);
         if (moveFocus) $("readyStatusLabel").focus({ preventScroll: true });
     }
 
@@ -784,7 +801,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             editing = false;
             pendingAnswer = null;
         }
-        const participants = connectedParticipants();
+        const participants = waitingParticipants();
         const submittedCount = participants.filter(p => p.submitted).length;
         const submitted = me()?.submitted === true;
         const waiting = submitted && !editing;
@@ -812,8 +829,11 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             return;
         }
         const count = `${submittedCount}/${participants.length}人`;
-        const status = waiting ? `送信済み。ほかの人の回答待ち（${count}）。`
-            : `回答がそろうと公開します（${count}）。`;
+        const reconnecting = participants.some(p => p.reconnecting && !p.submitted);
+        const status = reconnecting
+            ? `一時的に接続が切れた人がいます。再接続を少し待ちます（${count}）。`
+            : waiting ? `送信済み。ほかの人の回答待ち（${count}）。`
+                : `回答がそろうと公開します（${count}）。`;
         updateStatus("writeStatusLabel", sending ? "意見を送信しています…" : status);
     }
 
@@ -843,7 +863,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             updateStatus("nextStatusLabel", "教師が次の問いに進むまでお待ちください。");
             return;
         }
-        const participants = connectedParticipants();
+        const participants = waitingParticipants();
         const nextCount = participants.filter(p => p.nextOk).length;
         const checked = me()?.nextOk === true;
         const last = state.qIndex + 1 >= state.total;
@@ -851,9 +871,12 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         button.disabled = checked || !connected;
         button.textContent = checked ? "確認済み" : last ? "最後の問いを終える" : "次の問いへ";
         const count = `${nextCount} / ${participants.length}人`;
-        updateStatus("nextStatusLabel", checked
-            ? `ほかの人の確認を待っています（${count}）。`
-            : `全員が確認すると${last ? "対話を終えます" : "次の問いへ進みます"}（${count}）。`);
+        const reconnecting = participants.some(p => p.reconnecting && !p.nextOk);
+        updateStatus("nextStatusLabel", reconnecting
+            ? `一時的に接続が切れた人がいます。再接続を少し待ちます（${count}）。`
+            : checked
+                ? `ほかの人の確認を待っています（${count}）。`
+                : `全員が確認すると${last ? "対話を終えます" : "次の問いへ進みます"}（${count}）。`);
         if (moveFocus) $("nextStatusLabel").focus({ preventScroll: true });
     }
 
@@ -1184,6 +1207,25 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     $("hintButton").addEventListener("click", () => setHintsPanelOpen($("hintsPanel").hidden));
     $("detailButton").addEventListener("click", () => setDetailPanelOpen($("detailPanel").hidden));
 
+    function leaveRoomPage() {
+        clearTimeout(leaveTimer);
+        leaveTimer = null;
+        roomEnded = true;
+        try { window.sessionStorage.removeItem(sessionKey); } catch (error) { /* 保存不可でも戻る */ }
+        window.location.assign($("leaveRoomLink").href);
+    }
+
+    for (const id of ["lobbyQuitLink", "leaveRoomLink"]) {
+        $(id).addEventListener("click", event => {
+            if (isClassroom() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            if (leaveTimer !== null) return;
+            if (!send({ t: "leave" })) return leaveRoomPage();
+            // 退出がサーバーに届いてから移動する。接続が切れた場合にも操作を止めない。
+            leaveTimer = setTimeout(leaveRoomPage, 1500);
+        });
+    }
+
     // 「対話を終える」。全員の意見が削除されるので、確認のうえ
     $("endRoomButton").addEventListener("click", () => {
         const subject = isClassroom() ? "授業" : "対話";
@@ -1240,6 +1282,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             if (link) { link.href = returnUrl; link.textContent = "← 戻る"; }
         }
         $("lobbyQuitLink").href = returnUrl;
+        $("leaveRoomLink").href = returnUrl;
     }
 
     if (!code || !VALID_CODE.test(code)) {

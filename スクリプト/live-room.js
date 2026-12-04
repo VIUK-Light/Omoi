@@ -392,7 +392,7 @@
             // 元のページ（モード選択・警告画面など）への戻り先を部屋に渡す。
             // 部屋は別オリジンなので、ここから明示的に渡す
             const roomUrl = new URL(created.hostUrl);
-            roomUrl.searchParams.set("r", window.location.href);
+            roomUrl.searchParams.set("r", options?.returnUrl ?? window.location.href);
             window.location.href = roomUrl.href;
         } catch (error) {
             console.warn("Omoi: 対話モードのルーム作成に失敗しました。", error);
