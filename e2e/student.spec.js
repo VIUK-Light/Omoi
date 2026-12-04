@@ -282,3 +282,155 @@ test('teacher quick start opens a Live classroom set after switching from studen
   await expect(page.locator('#previewTotal')).toHaveText('51問', ready);
   await expect(page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' })).toBeEnabled();
 });
+
+const { questions: indexedQuestions } = require('../データ/索引/question-filter-index.json');
+
+function orderedIds(url) {
+  const parsed = new URL(url);
+  const values = parsed.searchParams.get('ids') ?? new URLSearchParams(parsed.hash.slice(1)).get('ids');
+  return values?.split(',') ?? [];
+}
+
+async function savedDeck(page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')).ids);
+}
+
+test('a 289-card classroom set keeps its order through preview, sharing, playback and printing', async ({ page, context, browser }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openSettings(page);
+  for (const theme of ['bullying', 'family', 'media', 'politics']) await chooseTheme(page, theme);
+  await page.locator('[data-student-count="all"]').click();
+  await page.locator('#classroomStart').check();
+  await page.locator('#avoidHeavy').check();
+
+  await expect(page.locator('#studentTotal')).toHaveText('289問');
+  await page.locator('#nextButton').click();
+  const preview = page.locator('.student-preview-question');
+  await expect(preview).toHaveCount(289);
+  const expected = await preview.allTextContents();
+  const ids = orderedIds(page.url());
+  expect(ids).toHaveLength(289);
+  expect(new URL(page.url()).searchParams.has('ids')).toBe(false);
+  await page.reload();
+  await expect(preview).toHaveText(expected);
+
+  await page.locator('#shareButton').click();
+  await expect(page.locator('#previewShareStatus')).toContainText('コピーしました');
+  const sharedUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(orderedIds(sharedUrl)).toEqual(ids);
+  const secondContext = await browser.newContext();
+  try {
+    const recipient = await secondContext.newPage();
+    await recipient.goto(sharedUrl);
+    await expect(recipient.locator('#questionProgress')).toHaveText('1 / 289', ready);
+    expect(await savedDeck(recipient)).toEqual(ids);
+  } finally {
+    await secondContext.close();
+  }
+
+  await page.locator('#printButton').click();
+  await expect(page.locator('.worksheet-question')).toHaveText(expected);
+  await expect(page.getByRole('button', { name: '印刷する', exact: true })).toBeEnabled();
+  await page.getByRole('link', { name: /セットの確認に戻る/ }).click();
+  await expect(preview).toHaveText(expected);
+
+  await page.locator('#startButton').click();
+  await expect(page.locator('#questionProgress')).toHaveText('1 / 289', ready);
+  expect(await savedDeck(page)).toEqual(ids);
+  await page.locator('#nextQuestionButton').click();
+  await expect(page.locator('#questionProgress')).toHaveText('2 / 289');
+  await page.reload();
+  await expect(page.locator('#questionProgress')).toHaveText('2 / 289', ready);
+  expect(await savedDeck(page)).toEqual(ids);
+});
+
+for (const count of [200, 201, 289]) {
+  test(`legacy query opens all ${count} explicit IDs in the original order`, async ({ page }) => {
+    const questions = indexedQuestions.slice(0, count).reverse();
+    const ids = questions.map(q => q.id);
+    const query = new URLSearchParams({ mode: 'student', role: 'teacher', classroom: '1', ids: ids.join(',') });
+    await page.goto('/画面/選択/student-preview.html?' + query);
+    await expect(page.locator('.student-preview-question')).toHaveText(questions.map(q => q.question), ready);
+    expect(orderedIds(page.url())).toEqual(ids);
+  });
+}
+
+test('all teacher-picker cards use a short HTTP request and open the complete worksheet', async ({ page }) => {
+  await openSettings(page);
+  await page.locator('#togglePicker').click();
+  await page.locator('#selectAllQuestions').click();
+  await expect(page.locator('#studentTotal')).toHaveText(`${indexedQuestions.length}問`);
+  await page.locator('#nextButton').click();
+  const questions = indexedQuestions.map(q => q.question);
+  const ids = indexedQuestions.map(q => q.id);
+  await expect(page.locator('.student-preview-question')).toHaveText(questions, ready);
+  const previewUrl = new URL(page.url());
+  expect(previewUrl.search.length).toBeLessThan(200);
+  expect(orderedIds(previewUrl)).toEqual(ids);
+  expect(previewUrl.hash.length).toBeGreaterThan(8000);
+
+  await page.locator('#printButton').click();
+  await expect(page.locator('.worksheet-question')).toHaveText(questions, ready);
+  const printUrl = new URL(page.url());
+  expect(printUrl.search.length).toBeLessThan(200);
+  expect(orderedIds(printUrl)).toEqual(ids);
+  await page.getByRole('link', { name: /セットの確認に戻る/ }).click();
+  await expect(page.locator('.student-preview-question')).toHaveText(questions, ready);
+});
+
+test('a small legacy teacher guidance URL remains usable in the query', async ({ page }) => {
+  await page.goto('/画面/選択/student-preview.html?mode=student&role=teacher&classroom=1&ids=support-004');
+  await expect(page.locator('.student-preview-question')).toHaveText([
+    indexedQuestions.find(q => q.id === 'support-004').question
+  ], ready);
+  expect(new URL(page.url()).searchParams.get('ids')).toBe('support-004');
+  await expect(page.locator('#classroomLiveStart')).toBeEnabled();
+});
+
+test('a large classroom set makes a short Live return link and restores the same ordered deck', async ({ page, browser }) => {
+  const live = 'http://127.0.0.1:8787';
+  const questions = [...indexedQuestions].reverse();
+  const deck = questions.map(q => q.id);
+  let roomRequest;
+  await page.route(`${live}/api/health`, route => route.fulfill({
+    json: { testMode: true },
+    headers: { 'Access-Control-Allow-Origin': '*' }
+  }));
+  await page.route(`${live}/api/rooms`, route => {
+    roomRequest = route.request().postDataJSON();
+    return route.fulfill({
+      json: { code: 'CLASS2', mode: 'classroom', hostUrl: '/host/CLASS2#k=HOSTKEY23456789A' },
+      headers: { 'Access-Control-Allow-Origin': '*' }
+    });
+  });
+  await page.route(`${live}/host/CLASS2*`, route => route.fulfill({ body: 'Omoi Live' }));
+
+  await page.goto('/画面/選択/student-preview.html?mode=student&role=teacher&purpose=live#ids=' + deck.join(','));
+  const preview = page.locator('.student-preview-question');
+  await expect(preview).toHaveCount(deck.length, ready);
+  await page.locator('#classroomLiveStart').click();
+  await page.waitForURL(`${live}/host/CLASS2*`);
+  expect(roomRequest.questions.map(q => q.question)).toEqual(questions.map(q => q.question));
+  const liveUrl = new URL(page.url());
+  const returnUrl = new URL(liveUrl.searchParams.get('r'));
+  expect(liveUrl.search.length).toBeLessThan(1000);
+  expect(liveUrl.hash).toBe('#k=HOSTKEY23456789A');
+  expect(returnUrl.hash).toBe('');
+  expect(returnUrl.searchParams.has('deckReturn')).toBe(true);
+
+  await page.goto(returnUrl.href);
+  await expect(preview).toHaveText(questions.map(q => q.question), ready);
+  expect(orderedIds(page.url())).toEqual(deck);
+  expect(new URL(page.url()).searchParams.has('deckReturn')).toBe(false);
+
+  const otherContext = await browser.newContext();
+  try {
+    const otherTab = await otherContext.newPage();
+    await otherTab.goto(returnUrl.href);
+    await expect(otherTab.locator('#previewErrorText')).toContainText('直前の授業セットを復元できませんでした');
+    await expect(otherTab.locator('#startButton')).toBeDisabled();
+    await expect(otherTab.getByRole('link', { name: /設定に戻る/ })).toBeEnabled();
+  } finally {
+    await otherContext.close();
+  }
+});

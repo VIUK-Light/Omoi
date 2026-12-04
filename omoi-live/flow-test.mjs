@@ -86,16 +86,18 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   await Promise.all([a.open(), b.open()]);
   a.listen(); b.listen();
   const wa = await hello(a, "Aさん");
-  const wb = await hello(b, "Bさん");
   expectOrThrow(!Object.hasOwn(wa.state, "rosterNumberRequired"), "通常の対話ルームに名簿番号の設定が追加された");
 
-  // 1人だけのチェックでは始まらない
+  // ソケットを開いただけの相手は参加者として数えず、1人では開始できない。
   a.mark();
   a.send({ t: "ready" });
-  await sleep(400);
-  expectOrThrow(a.latestState().phase === "lobby", "1人のチェックで始まってしまった");
+  const solo = await a.next(m => m.t === "state" && flags(m.state, wa.you.id)?.lobbyReady);
+  expectOrThrow(solo.state.phase === "lobby" && solo.state.participants.length === 1, "参加者1人で始まってしまった");
 
-  // 全員のチェックで始まる
+  const wb = await hello(b, "Bさん");
+  expectOrThrow(wb.state.phase === "lobby", "2人目の準備前に始まってしまった");
+
+  // 2人以上、接続中の全員のチェックで始まる。
   b.mark();
   b.send({ t: "ready" });
   const started = await a.next(m => m.t === "state" && m.state.phase === "active");
@@ -145,7 +147,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   a.close(); b.close();
 }
 
-// 2. 離脱した人はチェック待ちから外れる（タブを閉じた人を待たない）
+// 2. 確認済みの参加者の切断で進行が止まらない
 {
   const info = await makeRoom([{ question: "問い1", scenario: "" }]);
   const a = new RoomSocket(info.code, { label: "A" });
@@ -161,7 +163,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   b.send({ t: "answer", text: "B" });
   await b.next(m => m.t === "state" && m.state.revealed === true);
 
-  // Aがチェックして切断（タブを閉じる想定）→ Bだけの判定になり、Bのチェックで終わる
+  // Aが確認して切断（タブを閉じる想定）→ Aは確認済みなのでBの確認で終わる
   a.mark();
   a.send({ t: "advance" });
   await a.next(m => m.t === "state" && flags(m.state, wa.you.id)?.nextOk === true);
@@ -170,7 +172,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   b.mark();
   b.send({ t: "advance" });
   await b.next(m => m.t === "state" && m.state.phase === "ended");
-  console.log("departure exclusion ok");
+  console.log("an already-confirmed disconnect does not delay progress");
 
   // 切断したAはトークンで復帰できるが、ルームはもう終わっている（storageは削除済み）
   const back = new RoomSocket(info.code, { label: "A-back" });
@@ -185,24 +187,30 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
 {
   const info = await makeRoom([{ question: "問い1", scenario: "" }]);
   const a = new RoomSocket(info.code, { label: "A" });
-  await a.open(); a.listen();
+  const b = new RoomSocket(info.code, { label: "B" });
+  await Promise.all([a.open(), b.open()]);
+  a.listen(); b.listen();
   await hello(a, "Aさん");
+  await hello(b, "Bさん");
   a.send({ t: "ready" });
+  b.send({ t: "ready" });
   await a.next(m => m.t === "state" && m.state.phase === "active");
   a.send({ t: "answer", text: "A" });
+  b.send({ t: "answer", text: "B" });
   await a.next(m => m.t === "state" && m.state.revealed === true);
 
-  // 公開後にBが途中参加 → Aの「次へ」だけでは進まず、Bのチェックを待つ
-  const b = new RoomSocket(info.code, { label: "B" });
-  await b.open(); b.listen();
-  const wb = await hello(b, "Bさん");
+  // 公開後にCが途中参加 → AとBが確認しても、Cのチェックを待つ。
+  const c = new RoomSocket(info.code, { label: "C" });
+  await c.open(); c.listen();
+  await hello(c, "Cさん");
   a.mark();
   a.send({ t: "advance" });
+  b.send({ t: "advance" });
   await sleep(400);
-  expectOrThrow(a.latestState().qIndex === 0, "途中参加者を無視して進んでしまった");
+  expectOrThrow(a.latestState().phase === "active", "途中参加者を無視して終わってしまった");
 
   // どの参加者でも「対話を終える」で対話を終えられる（確認はクライアント側）
-  b.send({ t: "end" });
+  c.send({ t: "end" });
   await a.next(m => m.t === "state" && m.state.phase === "ended");
   await sleep(300);
 
@@ -214,7 +222,61 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   expectOrThrow(lateErr.message.includes("見つかりません") || lateErr.message.includes("終了"), "終了後のエラーメッセージが不正");
   late.close();
   console.log("late joiner included in checks; any participant can end ok");
-  a.close(); b.close();
+  a.close(); b.close(); c.close();
+}
+
+// 再読み込みと明示的な退出を区別する。
+{
+  const info = await makeRoom();
+  const a = new RoomSocket(info.code, { label: "A-grace" });
+  const b = new RoomSocket(info.code, { label: "B-grace" });
+  await Promise.all([a.open(), b.open()]);
+  a.listen(); b.listen();
+  const wa = await hello(a, "Aさん");
+  const wb = await hello(b, "Bさん");
+  a.send({ t: "ready" });
+  b.send({ t: "ready" });
+  await a.next(m => m.t === "state" && m.state.phase === "active");
+
+  a.mark();
+  a.send({ t: "answer", text: "Aの意見" });
+  await a.next(m => m.t === "state" && flags(m.state, wa.you.id)?.submitted);
+  a.mark();
+  b.close();
+  const waiting = await a.next(m => m.t === "state" && flags(m.state, wb.you.id)?.reconnecting);
+  expectOrThrow(!waiting.state.revealed && waiting.state.answers === null, "未回答者の一時切断で回答を公開した");
+
+  const back = new RoomSocket(info.code, { label: "B-grace-back" });
+  await back.open(); back.listen();
+  const resumed = await hello(back, "Bさん", wb.you.id, wb.you.token);
+  expectOrThrow(!resumed.state.revealed && resumed.state.qIndex === 0, "戻った人が元の問いに答えられない");
+  a.mark();
+  back.send({ t: "answer", text: "再入室して回答" });
+  await a.next(m => m.t === "state" && m.state.revealed);
+  a.mark();
+  a.send({ t: "advance" });
+  back.send({ t: "leave" });
+  await back.next(m => m.t === "left");
+  await a.next(m => m.t === "state" && m.state.phase === "active" && m.state.qIndex === 1);
+  console.log("refresh grace and explicit departure ok");
+
+  // 実際のアラームでも、戻らなかった人を待ち続けずに先へ進む。
+  const c = new RoomSocket(info.code, { label: "C-timeout" });
+  await c.open(); c.listen();
+  const wc = await hello(c, "Cさん");
+  a.mark();
+  a.send({ t: "answer", text: "Aの次の意見" });
+  await a.next(m => m.t === "state" && flags(m.state, wa.you.id)?.submitted);
+  a.mark();
+  c.close();
+  const pending = await a.next(m => m.t === "state" && flags(m.state, wc.you.id)?.reconnecting);
+  expectOrThrow(!pending.state.revealed, "猶予が切れる前に回答を公開した");
+  const afterGrace = await a.next(m => m.t === "state" && m.state.revealed, 30_000);
+  expectOrThrow(flags(afterGrace.state, wc.you.id)?.reconnecting === undefined, "猶予が過ぎた人を待ち続けている");
+  a.send({ t: "end" });
+  await a.next(m => m.t === "state" && m.state.phase === "ended");
+  a.close(); back.close();
+  console.log("live timer expires the reconnect grace without further user action");
 }
 
 // 4. 参加者IDだけでは引き継げない（トークン必須）。トークンがあれば復帰できる

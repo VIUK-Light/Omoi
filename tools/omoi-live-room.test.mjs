@@ -83,28 +83,170 @@ test("rejoining preserves the registered nickname and answer", async () => {
     assert.equal(welcome.state.myAnswer, "回答A");
 });
 
-test("a disconnect that finishes the final question deletes the room before notifying participants", async () => {
-    const events = [];
-    const remaining = socket("A", events);
-    const leaving = socket("B");
-    let savedRoom = finalQuestion();
+const grace = 20_000;
+const inactivity = 3 * 60 * 60 * 1000;
+
+function harness(sockets, initialRoom, events = []) {
+    let savedRoom = structuredClone(initialRoom);
+    let alarmAt;
     const state = {
-        getWebSockets: () => [remaining, leaving],
+        getWebSockets: () => sockets,
         storage: {
-            get: async () => savedRoom,
+            get: async () => structuredClone(savedRoom),
+            put: async (key, value) => { savedRoom = structuredClone(value); },
+            setAlarm: async time => { alarmAt = time; },
             deleteAll: async () => {
                 savedRoom = undefined;
                 events.push("delete");
             }
         }
     };
-    const room = new RoomDO(state, {});
+    return { state, alarmAt: () => alarmAt, object: () => new RoomDO(state, { OMOI_LIVE_LOCAL_TEST_BYPASS: "1" }) };
+}
+
+const send = (room, ws, data) => room.webSocketMessage(ws, JSON.stringify(data));
+
+test("a lobby starts only with two distinct connected ready participants", async () => {
+    const a = socket("A");
+    const b = socket("B");
+    const sockets = [a];
+    const initial = finalQuestion();
+    initial.phase = "lobby";
+    const { object } = harness(sockets, initial);
+    const room = object();
+
+    await send(room, a, { t: "ready" });
+    assert.equal(a.messages.at(-1).state.phase, "lobby");
+    assert.equal(a.messages.at(-1).state.participants.filter(p => p.connected).length, 1);
+
+    const duplicate = socket("A");
+    sockets.push(duplicate);
+    await send(room, duplicate, { t: "ready" });
+    assert.equal(a.messages.at(-1).state.phase, "lobby");
+
+    sockets.push(b);
+    b.readyState = WebSocket.CLOSING; // The close event has not been delivered yet.
+    await send(room, a, { t: "ready" });
+    assert.equal(a.messages.at(-1).state.phase, "lobby");
+
+    b.readyState = WebSocket.OPEN;
+    await send(room, a, { t: "ready" });
+    assert.equal(a.messages.at(-1).state.phase, "lobby");
+    await send(room, b, { t: "ready" });
+    assert.equal(a.messages.at(-1).state.phase, "active");
+});
+
+test("unanswered participants can reconnect before the current answers are revealed", async t => {
+    let now = 10_000;
+    t.mock.method(Date, "now", () => now);
+    const a = socket("A");
+    const b = socket("B");
+    const sockets = [a, b];
+    const initial = finalQuestion();
+    initial.lastActivity = now;
+    initial.answers = { 0: { A: "回答A" } };
+    initial.revealed = {};
+    initial.participants[1].token = "b-resume-token";
+    const { object, alarmAt } = harness(sockets, initial);
+    const room = object();
+
+    b.readyState = WebSocket.CLOSED;
+    await room.webSocketClose(b);
+    const waiting = a.messages.at(-1).state;
+    assert.equal(waiting.phase, "active");
+    assert.equal(waiting.revealed, false);
+    assert.equal(waiting.answers, null);
+    assert.equal(waiting.participants[1].connected, false);
+    assert.equal(waiting.participants[1].reconnecting, true);
+    assert.equal(alarmAt(), now + grace);
+
+    now += grace - 1;
+    const resumed = socket(null);
+    sockets.push(resumed);
+    await send(room, resumed, { t: "hello", prevId: "B", token: "b-resume-token" });
+    const welcome = resumed.messages.find(m => m.t === "welcome");
+    assert.equal(welcome.state.revealed, false);
+    assert.equal(welcome.state.qIndex, 0);
+    assert.equal(welcome.state.participants[1].reconnecting, undefined);
+    assert.equal(alarmAt(), now + inactivity);
+
+    await send(room, resumed, { t: "answer", text: "戻れた回答" });
+    assert.equal(a.messages.at(-1).state.revealed, true);
+    assert.equal(a.messages.at(-1).state.answers[1].text, "戻れた回答");
+});
+
+test("the persisted reconnection alarm reveals after real departure without extending room inactivity", async t => {
+    let now = 10_000;
+    t.mock.method(Date, "now", () => now);
+    const a = socket("A");
+    const b = socket("B");
+    const sockets = [a, b];
+    const initial = finalQuestion();
+    initial.lastActivity = now;
+    initial.answers = { 0: { A: "回答A" } };
+    initial.revealed = {};
+    const { object, alarmAt } = harness(sockets, initial);
+    const previous = object();
+    await previous.webSocketClose(b);
+    b.readyState = WebSocket.CLOSED;
+    const reconnectAt = now + grace;
+
+    now = reconnectAt - 1;
+    await object().alarm();
+    assert.equal(a.messages.at(-1).state.revealed, false);
+    assert.equal(alarmAt(), reconnectAt);
+
+    now = reconnectAt;
+    await object().alarm();
+    assert.equal(a.messages.at(-1).state.revealed, true);
+    assert.equal(a.messages.at(-1).state.answers[1].text, null);
+    assert.equal(alarmAt(), initial.lastActivity + inactivity);
+
+    now = initial.lastActivity + inactivity;
+    await object().alarm();
+    assert.equal(await object().ensureRoom(), null);
+    assert.equal(a.readyState, WebSocket.CLOSED);
+});
+
+test("temporary disconnection holds the final advance; then deletion precedes the end notification", async t => {
+    let now = 10_000;
+    t.mock.method(Date, "now", () => now);
+    const events = [];
+    const remaining = socket("A", events);
+    const leaving = socket("B");
+    const initial = finalQuestion();
+    initial.lastActivity = now;
+    const { object } = harness([remaining, leaving], initial, events);
+    const room = object();
 
     await room.webSocketClose(leaving);
+    leaving.readyState = WebSocket.CLOSED;
+    assert.equal(remaining.messages.at(-1).state.phase, "active");
 
+    now += grace;
+    events.length = 0;
+    await object().alarm();
     assert.deepEqual(events, ["delete", "send", "close"]);
-    assert.equal(remaining.messages[0].state.phase, "ended");
-    assert.equal(await new RoomDO(state, {}).ensureRoom(), null);
+    assert.equal(remaining.messages.at(-1).state.phase, "ended");
+    assert.equal(await object().ensureRoom(), null);
+});
+
+test("explicitly leaving lets the room progress immediately without ending for others", async () => {
+    const a = socket("A");
+    const b = socket("B");
+    const initial = finalQuestion();
+    initial.answers = { 0: { A: "回答A" } };
+    initial.revealed = {};
+    const { object } = harness([a, b], initial);
+    const room = object();
+
+    await send(room, b, { t: "leave" });
+    assert.equal(b.messages.at(-1).t, "left");
+    assert.equal(b.readyState, WebSocket.CLOSED);
+    const progress = a.messages.at(-1).state;
+    assert.equal(progress.phase, "active");
+    assert.equal(progress.revealed, true);
+    assert.equal(progress.participants[1].reconnecting, undefined);
 });
 
 test("classroom duplicate joins and teacher key recovery retain the original seats", async () => {
