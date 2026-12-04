@@ -6,6 +6,14 @@
 
     const VALID = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
 
+    if (new URLSearchParams(window.location.search).get("mode") === "classroom") {
+        document.title = "Omoi Live school - 授業モード";
+        document.getElementById("appTitle").textContent = "Omoi Live school";
+        document.getElementById("entryHeading").textContent = "授業ルームに入る";
+        document.getElementById("entryHelp").textContent = "ルームコードは先生に確認してください。";
+        document.getElementById("joinButton").textContent = "名前の入力へ";
+    }
+
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         const code = (input.value || "").trim().toUpperCase();
