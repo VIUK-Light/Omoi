@@ -96,9 +96,43 @@ function decodeSharePayload(str) {
     }
 }
 
+// 教師用セットは問いのIDと順番を保持する。大きいセットはURL断片に
+// 入れて、ホスティングやプロキシのHTTPリクエスト行の長さ制限を避ける。
+const MAX_DECK_QUERY_LENGTH = 3000;
+
+function readOrderedDeckValue(searchParams, hash = "") {
+    return searchParams.get("ids") ?? (
+        hash.startsWith("#ids=") ? new URLSearchParams(hash.slice(1)).get("ids") : null
+    );
+}
+
+function parseOrderedDeckIds(value) {
+    if (typeof value !== "string" || value.trim() === "") return [];
+    return [...new Set(value.split(",")
+        .map(id => id.trim())
+        .filter(id => /^[A-Za-z0-9_-]{1,80}$/.test(id)))];
+}
+
+function setOrderedDeckIds(url, ids) {
+    url.searchParams.delete("ids");
+    if (url.hash.startsWith("#ids=")) url.hash = "";
+    if (ids.length === 0) return;
+    const value = ids.join(",");
+    if (value.length + (ids.length - 1) * 2 <= MAX_DECK_QUERY_LENGTH) {
+        url.searchParams.set("ids", value);
+    } else {
+        url.hash = "ids=" + ids.map(encodeURIComponent).join(",");
+    }
+}
+
+const omoiShare = {
+    encodeSharePayload, decodeSharePayload, SHARE_BIT_COUNT,
+    readOrderedDeckValue, parseOrderedDeckIds, setOrderedDeckIds
+};
+
 if (typeof window !== "undefined") {
-    window.OmoiShare = { encodeSharePayload, decodeSharePayload, SHARE_BIT_COUNT };
+    window.OmoiShare = omoiShare;
 }
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { encodeSharePayload, decodeSharePayload, SHARE_BIT_COUNT };
+    module.exports = omoiShare;
 }

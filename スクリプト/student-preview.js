@@ -56,25 +56,53 @@
         return count >= 1 && count <= 200 ? count : null;
     }
 
-    function parseIdList(value) {
-        if (typeof value !== "string" || value.trim() === "") return [];
-        return [...new Set(
-            value.split(",")
-                .map(id => id.trim())
-                .filter(id => /^[A-Za-z0-9_-]{1,80}$/.test(id))
-        )].slice(0, 200);
-    }
-
     const selectedThemes = parseThemeParameter(params.get("themes"));
     const selectedLevels = parseLevelsParameter(params.get("levels"));
     const countParam = parseCountParameter(params.get("count"));
     const heavy = params.get("heavy") === "1" || params.get("heavy") === "true";
     const classroom = purpose === "live" || params.get("classroom") === "1" || params.get("classroom") === "true";
     const canStartClassroomLive = classroom && role === "teacher" && purpose !== "worksheet";
-    const selectionIds = parseIdList(params.get("ids"));
+    const classroomReturnKey = "omoi-classroom-deck-return";
+    const returnToken = role === "teacher" ? params.get("deckReturn") : null;
+    const orderedDeckValue = window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
+        ?? readReturnedDeck();
+    const selectionIds = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
     const selectionIndices = !selectionIds.length && params.has("sel") && window.OmoiShare
         ? window.OmoiShare.decodeSharePayload(params.get("sel") ?? "")
         : [];
+
+    function readReturnedDeck() {
+        if (!returnToken) return null;
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(classroomReturnKey));
+            return saved?.token === returnToken && typeof saved.value === "string" ? saved.value : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function classroomReturnUrl() {
+        const url = new URL(window.location.href);
+        if (!url.hash.startsWith("#ids=")) return url.href;
+
+        const value = window.OmoiShare.readOrderedDeckValue(url.searchParams, url.hash);
+        try {
+            // 授業ルームは戻り先をクエリで受け取るので、大きいセットを
+            // URLに入れ直さず、同じタブに戻ったときだけ復元する。
+            const token = crypto.randomUUID();
+            sessionStorage.setItem(classroomReturnKey, JSON.stringify({ token, value }));
+            url.hash = "";
+            url.searchParams.set("deckReturn", token);
+            return url.href;
+        } catch {
+            // 保存できない環境では長いURLを送らず、授業設定に戻す。
+            const settingsUrl = new URL("student-select.html", window.location.href);
+            settingsUrl.searchParams.set("role", "teacher");
+            if (purpose) settingsUrl.searchParams.set("purpose", purpose);
+            selectionParams(settingsUrl);
+            return settingsUrl.href;
+        }
+    }
 
     function showError(message, canRetry = true) {
         if (previewError) previewError.hidden = false;
@@ -94,13 +122,10 @@
         return list;
     }
 
-    function questionById(id) {
-        return questions.find(question => question.id === id) || null;
-    }
-
     function resolveDeck() {
         if (selectionIds.length > 0) {
-            return selectionIds.map(questionById).filter(Boolean);
+            const byId = new Map(questions.map(question => [question.id, question]));
+            return selectionIds.map(id => byId.get(id)).filter(Boolean);
         }
         if (selectionIndices.length > 0) {
             const seen = new Set();
@@ -113,6 +138,7 @@
             }
             return selected;
         }
+        if (orderedDeckValue !== null || returnToken || params.has("sel")) return [];
 
         const themeSet = new Set(selectedThemes);
         const levelSet = new Set(selectedLevels);
@@ -135,7 +161,7 @@
     function selectionParams(url) {
         if (selectedThemes.length > 0) url.searchParams.set("themes", selectedThemes.join(","));
         if (selectedLevels.length > 0) url.searchParams.set("levels", selectedLevels.join(","));
-        if (countParam && countParam !== "all") url.searchParams.set("count", String(countParam));
+        if (countParam) url.searchParams.set("count", String(countParam));
         if (heavy) url.searchParams.set("heavy", "1");
         if (classroom) url.searchParams.set("classroom", "1");
     }
@@ -146,9 +172,7 @@
         url.searchParams.set("mode", "student");
         if (role) url.searchParams.set("role", role);
         if (purpose) url.searchParams.set("purpose", purpose);
-        if (deck.length > 0) {
-            url.searchParams.set("ids", deck.map(q => q.id).join(","));
-        }
+        window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
         selectionParams(url);
         history.replaceState(null, "", url.toString());
     }
@@ -157,9 +181,7 @@
         const url = new URL("../対話/question.html", window.location.href);
         url.search = "";
         url.searchParams.set("mode", "student");
-        if (deck.length > 0) {
-            url.searchParams.set("ids", deck.map(q => q.id).join(","));
-        }
+        window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
         selectionParams(url);
         return url.toString();
     }
@@ -170,14 +192,16 @@
         if (role) url.searchParams.set("role", role);
         if (purpose) url.searchParams.set("purpose", purpose);
         // 元の選択条件を引き継いで設定画面に戻る
-        const passthrough = ["themes", "levels", "count", "heavy", "classroom", "sel", "ids"];
+        const passthrough = ["themes", "levels", "count", "heavy", "classroom", "sel"];
         for (const key of passthrough) {
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
         }
         if (purpose && deck.length && (selectionIds.length || selectionIndices.length)) {
             url.searchParams.delete("sel");
-            url.searchParams.set("ids", deck.map(question => question.id).join(","));
+            window.OmoiShare.setOrderedDeckIds(url, deck.map(question => question.id));
+        } else {
+            window.OmoiShare.setOrderedDeckIds(url, selectionIds);
         }
         return url.toString();
     }
@@ -314,7 +338,11 @@
             }
             deck = resolveDeck();
             hideError();
-            syncUrl();
+            if (returnToken && orderedDeckValue === null) {
+                showError("直前の授業セットを復元できませんでした。設定から選び直してください。", false);
+            } else {
+                syncUrl();
+            }
             renderSummary();
             renderList();
             renderAction();
@@ -357,6 +385,7 @@
             });
             await window.OmoiLive.startLiveMode(classroomLiveStart, cards, undefined, {
                 mode: "classroom",
+                returnUrl: classroomReturnUrl(),
                 shuffle: false,
                 password,
                 ...(classroomRosterNumberRequired.checked ? { rosterNumberRequired: true } : {})
@@ -405,7 +434,7 @@
             if (printButton.disabled || deck.length === 0) return;
             const url = new URL("../対話/worksheet.html", window.location.href);
             url.search = "";
-            url.searchParams.set("ids", deck.map(q => q.id).join(","));
+            window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
             if (role === "teacher") url.searchParams.set("role", role);
             if (purpose) url.searchParams.set("purpose", purpose);
             selectionParams(url);
