@@ -14,10 +14,9 @@
 
     let labelMetaById = new Map();
 
-    function parseIdList(value) {
-        if (typeof value !== "string" || value.trim() === "") return [];
-        return [...new Set(value.split(",").map(v => v.trim()).filter(v => /^[A-Za-z0-9_-]{1,80}$/.test(v)))].slice(0, 200);
-    }
+    const selectionIds = window.OmoiShare.parseOrderedDeckIds(
+        window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
+    );
 
     function showError(message) {
         if (worksheetError) {
@@ -36,18 +35,18 @@
         if (role) url.searchParams.set("role", role);
         const purpose = params.get("purpose");
         if (role === "teacher" && ["live", "worksheet"].includes(purpose)) url.searchParams.set("purpose", purpose);
-        for (const key of ["ids", "sel", "themes", "levels", "count", "heavy", "classroom"]) {
+        for (const key of ["sel", "themes", "levels", "count", "heavy", "classroom"]) {
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
         }
+        window.OmoiShare.setOrderedDeckIds(url, selectionIds);
         return url.toString();
     }
 
     function resolveQuestions(allQuestions) {
-        const ids = parseIdList(params.get("ids"));
-        if (ids.length > 0) {
+        if (selectionIds.length > 0) {
             const byId = new Map(allQuestions.map(q => [q.id, q]));
-            return ids.map(id => byId.get(id)).filter(Boolean);
+            return selectionIds.map(id => byId.get(id)).filter(Boolean);
         }
         const indices = params.has("sel") && window.OmoiShare
             ? window.OmoiShare.decodeSharePayload(params.get("sel") || "")

@@ -42,3 +42,21 @@ test('rejects out-of-range indices and invalid payload lengths', () => {
 test('share bit count covers extended range', () => {
     assert.equal(SHARE_BIT_COUNT, 832);
 });
+
+test('ordered deck URLs keep IDs and order without a 200-card limit', () => {
+    const { readOrderedDeckValue, parseOrderedDeckIds, setOrderedDeckIds } = require('../スクリプト/question-share.js');
+    const ids = Array.from({ length: 749 }, (_, i) => `example-question-${i}`).reverse();
+    const url = new URL('https://example.test/student-preview.html?mode=student&ids=support-004');
+    assert.deepEqual(parseOrderedDeckIds(readOrderedDeckValue(url.searchParams, url.hash)), ['support-004']);
+
+    setOrderedDeckIds(url, ids);
+    assert.equal(url.searchParams.get('mode'), 'student');
+    assert.equal(url.searchParams.has('ids'), false);
+    assert.ok(url.hash.length > 8000);
+    assert.deepEqual(parseOrderedDeckIds(readOrderedDeckValue(url.searchParams, url.hash)), ids);
+    assert.deepEqual(parseOrderedDeckIds(' last,first,<invalid>,last,second '), ['last', 'first', 'second']);
+
+    setOrderedDeckIds(url, ['support-004']);
+    assert.equal(url.hash, '');
+    assert.equal(url.searchParams.get('ids'), 'support-004');
+});
