@@ -73,7 +73,7 @@
                     <input type="text" id="nameInput" maxlength="20" autocomplete="off" placeholder="ゆき">
                     <div class="note" id="joinClassroomPrivacy" hidden>
                         <p>授業モードでは、名前は待機画面で参加者に表示されます。公開された回答には名前が付き、クラス全員に公開された回答は投影画面にも表示されます。</p>
-                        <p>グループの会話は同じグループの生徒と先生が読めます。名前・回答・会話はサーバーに一時的に保持され、ルームを終了するか3時間無操作が続くと削除されます。画面やスクリーンショットに残る場合があります。</p>
+                        <p>先生は授業中、前の問いへの回答も確認できます。グループの会話は同じグループの生徒と先生が読めます。名前・回答・会話はサーバーに一時的に保持され、ルームを終了するか3時間無操作が続くと削除されます。画面やスクリーンショットに残る場合があります。</p>
                     </div>
                     <div id="joinRosterNumberField" hidden>
                         <label class="field-label" for="joinRosterNumber">名簿番号</label>
@@ -101,17 +101,29 @@
 
         <!-- ルーム本体 -->
         <section id="roomView" hidden>
-            <header class="card teacher-overview" id="teacherOverview" hidden>
+            <header class="teacher-overview" id="teacherOverview" hidden>
                 <div class="teacher-overview-top">
-                    <h1 class="page-title">授業ダッシュボード</h1>
+                    <h1 class="page-title" id="teacherOverviewHeading" tabindex="-1">授業ダッシュボード</h1>
                     <p class="teacher-phase" id="teacherPhase"></p>
                 </div>
-                <dl class="teacher-stats">
-                    <div><dt>問い</dt><dd id="teacherQuestionCount"></dd></div>
-                    <div><dt>接続中</dt><dd id="teacherConnectedCount"></dd></div>
-                    <div id="teacherSubmissionStat"><dt>提出</dt><dd id="teacherSubmissionCount"></dd></div>
-                </dl>
-                <a class="back-link teacher-tools-jump" href="#roomSide">授業ツールへ</a>
+                <details class="teacher-disclosure" id="teacherStatsDetails">
+                    <summary id="teacherStatsSummary">授業状況</summary>
+                    <dl class="teacher-stats">
+                        <div><dt>問い</dt><dd id="teacherQuestionCount"></dd></div>
+                        <div><dt>児童・生徒</dt><dd id="teacherStudentCount"></dd></div>
+                        <div>
+                            <dt>接続中</dt>
+                            <dd id="teacherConnectedCount"></dd>
+                            <dd><button type="button" class="teacher-stat-link" id="viewOfflineParticipants" hidden>オフラインを見る</button></dd>
+                        </div>
+                        <div id="teacherSubmissionStat">
+                            <dt id="teacherSubmissionLabel">この問いの提出</dt>
+                            <dd id="teacherSubmissionCount"></dd>
+                            <dd><progress id="teacherSubmissionProgress" aria-labelledby="teacherSubmissionLabel" aria-describedby="teacherSubmissionCount" max="1" value="0"></progress></dd>
+                            <dd><button type="button" class="teacher-stat-link" id="viewPendingParticipants" hidden>未提出を見る</button></dd>
+                        </div>
+                    </dl>
+                </details>
             </header>
             <div id="roomMain" tabindex="-1">
                 <div class="question-progress" id="questionProgress" hidden>
@@ -138,6 +150,9 @@
                     <p class="scenario-text" id="scenarioText"></p>
                 </div>
                 <h1 class="question-text" id="qText" tabindex="-1" hidden></h1>
+                <details class="teacher-disclosure" id="teacherScenario" hidden>
+                    <summary>場面を見る</summary>
+                </details>
                 <p class="reading-status" id="readingStatus" role="status" hidden></p>
 
                 <!-- 助け舟は回答中も公開後も、問いの下から直接開ける -->
@@ -182,8 +197,12 @@
                         <p class="muted lobby-count" id="lobbyCountLabel"></p>
                         <ul class="participants" id="lobbyParticipants"></ul>
                         <p class="status-line" id="readyStatusLabel" role="status" tabindex="-1"></p>
-                        <fieldset class="classroom-settings" id="classroomSetup" hidden>
-                            <legend>授業の進め方</legend>
+                        <div class="actions-row">
+                            <button type="button" class="primary" id="readyButton">準備できた</button>
+                            <button type="button" class="primary" id="classroomStartButton" hidden>授業を始める</button>
+                        </div>
+                        <details class="classroom-settings teacher-settings" id="classroomSetup" hidden>
+                            <summary>授業の設定</summary>
                             <label class="field-label" for="classroomActivity">回答・討議の形式</label>
                             <select id="classroomActivity">
                                 <option value="class">クラス全体で回答を集める</option>
@@ -198,20 +217,17 @@
                                 </select>
                             </div>
                             <label class="classroom-check"><input type="checkbox" id="lobbyWaitForAll"> 全員の提出を待ってから締め切る</label>
-                        </fieldset>
-                        <div class="actions-row">
-                            <button type="button" class="primary" id="readyButton">準備できた</button>
-                            <button type="button" class="primary" id="classroomStartButton" hidden>授業を始める</button>
-                        </div>
+                        </details>
                     </div>
                 </div>
 
                 <section class="card question-stage answer-spotlight" id="spotlightPanel" aria-labelledby="spotlightHeading" hidden>
-                    <h2 class="section-title" id="spotlightHeading" tabindex="-1">拡大表示中の回答</h2>
+                    <h2 class="section-title" id="spotlightHeading" tabindex="-1">共有中の回答</h2>
+                    <p id="spotlightAudience" class="status-line" aria-live="polite" hidden></p>
                     <p class="spotlight-name" id="spotlightName"></p>
                     <p class="spotlight-text" id="spotlightText"></p>
                     <div class="actions-row" id="spotlightActions" hidden>
-                        <button type="button" class="subtle" id="spotlightCloseButton">拡大を解除</button>
+                        <button type="button" class="subtle" id="spotlightCloseButton">共有表示を終了</button>
                     </div>
                 </section>
 
@@ -236,30 +252,27 @@
                     </div>
                 </div>
 
-                <!-- 授業の進行と回答確認 -->
-                <section id="classroomTeacherBody" class="card question-stage" aria-labelledby="teacherAnswersHeading" hidden>
-                    <h2 class="section-title" id="teacherAnswersHeading" tabindex="-1">授業の回答</h2>
-                    <p class="status-line" id="classroomAnswerCount" role="status"></p>
-                    <details class="classroom-pending" id="classroomPending" hidden>
-                        <summary id="classroomPendingLabel">未提出の生徒</summary>
-                        <ul class="participants" id="classroomPendingStudents"></ul>
-                    </details>
-                    <label class="classroom-check" aria-describedby="classroomWaitHelp"><input type="checkbox" id="classroomWaitForAll"> 全員の提出を待ってから締め切る</label>
-                    <p class="status-line" id="classroomWaitHelp">「書かずに済ませる」も提出として数えます。</p>
-                    <div class="classroom-visibility" id="classroomVisibility">
-                        <p id="classroomVisibilityHeading" class="reading-label">回答の公開範囲</p>
-                        <div class="actions-row" role="group" aria-labelledby="classroomVisibilityHeading">
-                            <button type="button" class="subtle" id="teacherOnlyVisibilityButton" aria-pressed="true">教師のみ</button>
-                            <button type="button" class="subtle" id="classVisibilityButton" aria-pressed="false">クラス全員</button>
-                        </div>
-                        <p class="status-line" id="classroomVisibilityStatus" role="status"></p>
-                    </div>
+                <!-- 授業の進行 -->
+                <section id="classroomTeacherBody" class="card question-stage" aria-labelledby="teacherProgressHeading" hidden>
+                    <h2 class="visually-hidden" id="teacherProgressHeading">授業の進行</h2>
+                    <p class="status-line" id="classroomAnswerCount" role="status" hidden></p>
                     <div class="actions-row">
                         <button type="button" class="primary" id="classroomRevealButton">回答を締め切る</button>
                         <button type="button" class="primary" id="classroomNextButton" hidden>次の問いへ</button>
                     </div>
-                    <p class="status-line" id="classroomGroupStage" role="status" hidden></p>
-                    <ul class="answers" id="teacherAnswersList"></ul>
+                    <details class="teacher-settings">
+                        <summary>回答の設定</summary>
+                        <label class="classroom-check" aria-describedby="classroomWaitHelp"><input type="checkbox" id="classroomWaitForAll"> 全員の提出を待ってから締め切る</label>
+                        <p class="status-line" id="classroomWaitHelp">「書かずに済ませる」も提出として数えます。</p>
+                        <div class="classroom-visibility" id="classroomVisibility">
+                            <p id="classroomVisibilityHeading" class="reading-label">回答の公開範囲</p>
+                            <div class="actions-row" role="group" aria-labelledby="classroomVisibilityHeading">
+                                <button type="button" class="subtle" id="teacherOnlyVisibilityButton" aria-pressed="true">教師のみ</button>
+                                <button type="button" class="subtle" id="classVisibilityButton" aria-pressed="false">クラス全員</button>
+                            </div>
+                            <p class="status-line" id="classroomVisibilityStatus" role="status"></p>
+                        </div>
+                    </details>
                 </section>
 
                 <!-- 公開後 -->
@@ -288,12 +301,76 @@
                 </section>
             </div>
             <div id="roomSide" tabindex="-1">
-                <div class="teacher-tool-switch" id="teacherToolSwitch" role="group" aria-label="授業ツール" hidden>
-                    <button type="button" class="subtle" aria-controls="teacherSharePanel" aria-pressed="true">招待・投影</button>
-                    <button type="button" class="subtle" aria-controls="teacherDiscussion" aria-pressed="false" hidden>グループの会話</button>
-                    <button type="button" class="subtle" aria-controls="classroomNotes" aria-pressed="false" hidden>授業メモ</button>
+                <div class="teacher-tool-switch" id="teacherToolSwitch" role="tablist" aria-label="授業ダッシュボード" hidden>
+                    <button type="button" id="teacherRosterTab" role="tab" aria-controls="teacherRosterPanel" aria-selected="true">参加者</button>
+                    <button type="button" id="teacherAnswersTab" role="tab" aria-controls="teacherAnswersPanel" aria-selected="false" tabindex="-1">回答</button>
+                    <button type="button" id="teacherToolsTab" role="tab" aria-controls="teacherToolsPanel" aria-selected="false" tabindex="-1">授業ツール</button>
                 </div>
-                <div id="teacherSharePanel">
+                <section class="teacher-table-panel" id="teacherRosterPanel" role="tabpanel" aria-labelledby="teacherRosterTab" hidden>
+                    <h2 class="visually-hidden" id="teacherRosterHeading">参加者一覧</h2>
+                    <div class="teacher-search-controls">
+                        <label><span class="visually-hidden">参加者を検索</span><input type="search" id="teacherRosterSearch" placeholder="名前・名簿番号で検索"></label>
+                        <details class="teacher-disclosure teacher-filter-options" id="teacherRosterFilters">
+                            <summary>絞り込み</summary>
+                            <div class="teacher-filters">
+                                <label>接続状況<select id="teacherRosterConnection">
+                                    <option value="">すべて</option><option value="connected">接続中</option><option value="offline">オフライン</option>
+                                </select></label>
+                                <label id="teacherRosterSubmissionFilter" hidden>提出状況<select id="teacherRosterSubmission">
+                                    <option value="">すべて</option><option value="submitted">提出済み</option><option value="pending">未提出</option>
+                                </select></label>
+                            </div>
+                        </details>
+                    </div>
+                    <p class="status-line" id="teacherModerationStatus" role="status" hidden></p>
+                    <div class="teacher-table-scroll">
+                        <table class="teacher-table" aria-labelledby="teacherRosterHeading">
+                            <thead><tr>
+                                <th scope="col">名簿番号</th><th scope="col">名前</th><th scope="col">接続状況</th>
+                                <th scope="col" id="teacherRosterSubmissionColumn" hidden>提出状況</th>
+                                <th scope="col" id="teacherRosterGroupColumn" hidden>グループ</th>
+                                <th scope="col" class="teacher-table-action">操作</th>
+                            </tr></thead>
+                            <tbody id="teacherRosterRows"></tbody>
+                        </table>
+                    </div>
+                    <p id="teacherRosterEmpty" class="status-line" role="status" hidden>該当する参加者はいません。</p>
+                </section>
+                <section class="teacher-table-panel" id="teacherAnswersPanel" role="tabpanel" aria-labelledby="teacherAnswersTab" hidden>
+                    <h2 class="visually-hidden" id="teacherAnswersHeading">回答一覧</h2>
+                    <div class="teacher-search-controls">
+                        <label><span class="visually-hidden">回答を検索</span><input type="search" id="teacherAnswerSearch" placeholder="回答・名前・問いで検索"></label>
+                        <details class="teacher-disclosure teacher-filter-options" id="teacherAnswerFilters">
+                            <summary>絞り込み</summary>
+                            <div class="teacher-filters teacher-answer-filters">
+                                <label>問い<select id="teacherAnswerQuestion"><option value="">すべて</option></select></label>
+                                <label>参加者<select id="teacherAnswerParticipant"><option value="">すべて</option></select></label>
+                                <label>公開範囲<select id="teacherAnswerVisibility">
+                                    <option value="">すべて</option><option value="teacher">教師のみ</option><option value="class">クラス全員</option><option value="group">グループ</option>
+                                </select></label>
+                                <label>回答の種類<select id="teacherAnswerKind">
+                                    <option value="">すべて</option><option value="written">記述あり</option><option value="skipped">空欄で提出</option>
+                                </select></label>
+                            </div>
+                            <p id="teacherAnswerQuestionText" class="status-line" hidden></p>
+                        </details>
+                    </div>
+                    <div class="teacher-answer-summary">
+                        <p id="teacherAnswerResults" class="status-line" role="status"></p>
+                        <button type="button" id="teacherAnswersExport" class="subtle" aria-label="絞り込んだ回答をCSV保存" disabled>CSV保存</button>
+                    </div>
+                    <div class="teacher-table-scroll" id="teacherAnswerTable">
+                        <table class="teacher-table teacher-answer-table" aria-labelledby="teacherAnswersHeading">
+                            <thead><tr><th scope="col">問い</th><th scope="col">名前</th><th scope="col">回答</th><th scope="col">公開範囲</th></tr></thead>
+                            <tbody id="teacherAnswersList"></tbody>
+                        </table>
+                    </div>
+                    <div class="teacher-pagination" id="teacherAnswerPagination" hidden>
+                        <button type="button" class="subtle" id="teacherAnswersPrevious">前へ</button>
+                        <button type="button" class="subtle" id="teacherAnswersNext">次へ</button>
+                    </div>
+                </section>
+                <div id="teacherSharePanel" class="teacher-share-panel">
                     <div class="card classroom-toolbar" id="classroomPresentationTools" hidden>
                         <h2 class="section-title">投影</h2>
                         <a class="presentation-link" id="classroomPresentationLink" target="_blank" rel="noopener noreferrer">投影画面を開く</a>
@@ -321,36 +398,37 @@
                             </div>
                         </div>
                     </div>
-                    <details class="card question-stage classroom-codes" id="classroomGroupCodes" hidden open>
+                    <details class="card classroom-codes" id="classroomGroupCodes" hidden>
                         <summary class="section-title">グループコード</summary>
                         <p class="status-line">生徒に参加するグループのコードを伝えてください。</p>
                         <ul class="classroom-code-list" id="classroomGroupCodeList"></ul>
                     </details>
                 </div>
-                <section class="card teacher-discussion" id="teacherDiscussion" aria-labelledby="teacherDiscussionHeading" hidden>
-                    <h2 class="section-title" id="teacherDiscussionHeading">グループの会話</h2>
-                    <label class="field-label" for="teacherDiscussionGroup">表示・送信先のグループ</label>
-                    <select id="teacherDiscussionGroup"></select>
-                    <p class="status-line" id="teacherDiscussionStatus"></p>
-                    <ol class="answers group-messages" id="teacherDiscussionMessages" role="log" aria-labelledby="teacherDiscussionHeading" tabindex="0" hidden></ol>
-                    <form id="teacherGroupMessageForm" hidden>
-                        <label class="field-label" for="teacherGroupMessageInput">メッセージ</label>
-                        <textarea id="teacherGroupMessageInput" maxlength="500" required rows="2"></textarea>
-                        <div class="actions-row">
-                            <button type="submit" class="primary" id="teacherGroupMessageSend">送信する</button>
-                        </div>
-                        <p class="status-line" id="teacherGroupMessageStatus" role="status" hidden></p>
-                    </form>
-                </section>
-                <section class="card classroom-notes" id="classroomNotes" aria-labelledby="classroomNotesHeading" hidden>
-                    <h2 class="section-title" id="classroomNotesHeading">授業メモ</h2>
-                    <label class="field-label" id="classroomNoteLabel" for="classroomNote">この問いのメモ</label>
-                    <textarea id="classroomNote" maxlength="3000" aria-describedby="classroomNoteHelp"></textarea>
-                    <p class="status-line" id="classroomNoteHelp">このタブに一時保存します。必要なメモはコピーして手元に保存できます。</p>
-                    <button type="button" class="subtle" id="copyClassroomNotes" disabled>授業メモをまとめてコピー</button>
-                    <p class="status-line" id="classroomNoteStatus" role="status" hidden></p>
-                </section>
-                <a class="back-link teacher-tools-jump" id="teacherBackToProgress" href="#roomMain" hidden>授業の進行へ</a>
+                <div class="teacher-tools-panel" id="teacherToolsPanel" role="tabpanel" aria-labelledby="teacherToolsTab" hidden>
+                    <details class="card teacher-extra-tool teacher-discussion" id="teacherDiscussion" hidden>
+                        <summary class="section-title" id="teacherDiscussionHeading">グループの会話</summary>
+                        <label class="field-label" for="teacherDiscussionGroup">表示・送信先のグループ</label>
+                        <select id="teacherDiscussionGroup"></select>
+                        <p class="status-line" id="teacherDiscussionStatus"></p>
+                        <ol class="answers group-messages" id="teacherDiscussionMessages" role="log" aria-labelledby="teacherDiscussionHeading" tabindex="0" hidden></ol>
+                        <form id="teacherGroupMessageForm" hidden>
+                            <label class="field-label" for="teacherGroupMessageInput">メッセージ</label>
+                            <textarea id="teacherGroupMessageInput" maxlength="500" required rows="2"></textarea>
+                            <div class="actions-row">
+                                <button type="submit" class="primary" id="teacherGroupMessageSend">送信する</button>
+                            </div>
+                            <p class="status-line" id="teacherGroupMessageStatus" role="status" hidden></p>
+                        </form>
+                    </details>
+                    <details class="card teacher-extra-tool classroom-notes" id="classroomNotes" hidden>
+                        <summary class="section-title" id="classroomNotesHeading">授業メモ</summary>
+                        <label class="field-label" id="classroomNoteLabel" for="classroomNote">この問いのメモ</label>
+                        <textarea id="classroomNote" maxlength="3000" aria-describedby="classroomNoteHelp"></textarea>
+                        <p class="status-line" id="classroomNoteHelp">このタブに一時保存します。必要なメモはコピーして手元に保存できます。</p>
+                        <button type="button" class="subtle" id="copyClassroomNotes" disabled>授業メモをまとめてコピー</button>
+                        <p class="status-line" id="classroomNoteStatus" role="status" hidden></p>
+                    </details>
+                </div>
             </div>
             <a class="back-link" id="lobbyQuitLink" href="https://omoi.viuk-light.org/" hidden>← やめて戻る</a>
 
@@ -381,6 +459,46 @@
             <div class="qr-box" id="enlargedQrBox" aria-hidden="true"></div>
             <p class="code-display"><span>ルームコード</span><strong class="room-code" id="enlargedCodeLabel"></strong></p>
             <p class="status-line" id="enlargedPasswordNote" hidden>入室には先生からのパスワードが必要です。</p>
+        </dialog>
+
+        <dialog class="teacher-answer-dialog" id="teacherAnswerDialog" aria-labelledby="teacherAnswerDialogHeading">
+            <div class="qr-dialog-header">
+                <h2 class="section-title" id="teacherAnswerDialogHeading" tabindex="-1">回答の詳細</h2>
+                <form method="dialog"><button type="submit" class="subtle">閉じる</button></form>
+            </div>
+            <p class="teacher-answer-question" id="teacherAnswerDialogQuestion"></p>
+            <dl class="teacher-answer-meta">
+                <div><dt>回答者</dt><dd id="teacherAnswerDialogName"></dd></div>
+                <div><dt>公開範囲</dt><dd id="teacherAnswerDialogVisibility"></dd></div>
+            </dl>
+            <p class="teacher-answer-full" id="teacherAnswerDialogText"></p>
+            <div class="teacher-answer-sharing" id="teacherAnswerSharing" hidden>
+                <p class="status-line" id="teacherAnswerShareHelp"></p>
+                <button type="button" class="primary" id="teacherAnswerShare" aria-describedby="teacherAnswerShareHelp">クラスと投影に表示</button>
+            </div>
+        </dialog>
+
+        <dialog class="participant-dialog" id="participantDialog" aria-labelledby="participantDialogHeading">
+            <div class="qr-dialog-header">
+                <h2 class="section-title" id="participantDialogHeading">参加者の操作</h2>
+                <form method="dialog"><button type="submit" class="subtle">閉じる</button></form>
+            </div>
+            <form id="participantRenameForm">
+                <label class="field-label" for="participantName">名前</label>
+                <input type="text" id="participantName" maxlength="20" required autocomplete="off">
+                <div class="actions-row">
+                    <button type="submit" class="primary" id="participantRename">名前を変更</button>
+                    <button type="button" class="subtle participant-remove" id="participantRemove">強制退出</button>
+                </div>
+            </form>
+            <div id="participantRemoveConfirmation" hidden>
+                <p id="participantRemoveMessage"></p>
+                <div class="actions-row">
+                    <button type="button" class="subtle" id="participantRemoveCancel">戻る</button>
+                    <button type="button" class="subtle participant-remove" id="participantRemoveConfirm">強制退出</button>
+                </div>
+            </div>
+            <p id="participantDialogStatus" class="status-line" role="alert" hidden></p>
         </dialog>
 
     </main>
