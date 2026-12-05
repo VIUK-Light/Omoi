@@ -1748,14 +1748,9 @@ function wrapCardText(context, text, maxWidth) {
 
 
 function drawCardLines(context, lines, options) {
-    const shown = lines.slice(0, options.maxLines);
-    if (lines.length > options.maxLines && shown.length > 0) {
-        shown[shown.length - 1] = `${shown[shown.length - 1].slice(0, -1)}…`;
-    }
-    shown.forEach((line, index) => {
+    lines.forEach((line, index) => {
         context.fillText(line, options.x, options.y + index * options.lineHeight);
     });
-    return shown.length * options.lineHeight;
 }
 
 
@@ -1822,77 +1817,51 @@ async function createQuestionCard(question) {
     context.fillRect(cardPadding, headerRuleY, contentWidth, 1.5);
     context.globalAlpha = 1;
 
-    // 本文の高さを測る。入りきらないときは問いを少しずつ小さくし、
-    // それでも入らなければ場面の行数を減らす。
+    // 問いも場面も全文を測り、収まる中で一番大きな文字サイズを使う。
     const scenarioLineHeight = 58;
     const scenarioLabelHeight = 44;
     const scenarioGap = 64;
-    const questionSizes = [92, 86, 80, 74, 68];
+    const questionSizes = [92, 86, 80, 74, 68, 62, 56, 50, 44, 40];
     const bodyZoneHeight = footerRuleY - headerRuleY;
     const bodyAvailable = bodyZoneHeight - 64 - 48;
 
-    let scenarioLines = [];
-    if (question.scenario) {
-        context.font = "400 34px sans-serif";
-        scenarioLines = wrapCardText(context, question.scenario, contentWidth - 34);
-    }
+    context.font = "400 34px sans-serif";
+    const scenarioLines = question.scenario
+        ? wrapCardText(context, question.scenario, contentWidth - 34)
+        : [];
+    const scenarioHeight = scenarioLines.length > 0
+        ? scenarioLabelHeight + scenarioLines.length * scenarioLineHeight
+        : 0;
 
-    let questionLines = [];
-    let questionFontSize = 0;
-    let questionLineHeight = 0;
-    let scenarioLineLimit = 0;
-    let questionLineLimit = 0;
-    let bodyHeight = 0;
-
-    fit: for (const scenarioLimit of [5, 4, 3, 2]) {
-        for (const size of questionSizes) {
-            const lineHeight = Math.round(size * 1.32);
-            context.font = `700 ${size}px sans-serif`;
-            const wrapped = wrapCardText(context, question.question, contentWidth);
-            const shownScenario = scenarioLines.length > 0
-                ? Math.min(scenarioLines.length, scenarioLimit)
-                : 0;
-            const scenarioHeight = shownScenario > 0
-                ? scenarioLabelHeight + shownScenario * scenarioLineHeight
-                : 0;
-            const shownQuestion = Math.min(wrapped.length, 6);
-            const total = scenarioHeight +
-                (scenarioHeight > 0 ? scenarioGap : 0) +
-                shownQuestion * lineHeight;
-            if (wrapped.length <= 6 && total <= bodyAvailable) {
-                questionLines = wrapped;
-                questionFontSize = size;
-                questionLineHeight = lineHeight;
-                scenarioLineLimit = shownScenario;
-                questionLineLimit = shownQuestion;
-                bodyHeight = total;
-                break fit;
-            }
+    let questionLayout = null;
+    for (const size of questionSizes) {
+        const lineHeight = Math.round(size * 1.32);
+        context.font = `700 ${size}px sans-serif`;
+        const lines = wrapCardText(context, question.question, contentWidth);
+        const bodyHeight = scenarioHeight +
+            (scenarioHeight > 0 ? scenarioGap : 0) +
+            lines.length * lineHeight;
+        // 句読点が行末の余白にはみ出しても、画像の外には出さない。
+        if (bodyHeight <= bodyAvailable && lines.every(line => {
+            const bounds = context.measureText(line);
+            return (bounds.actualBoundingBoxRight ?? bounds.width) <= cardWidth - cardPadding;
+        })) {
+            questionLayout = { lines, size, lineHeight, bodyHeight };
+            break;
         }
     }
-
-    if (bodyHeight === 0) {
-        // 極端に長いときは最小の大きさで先頭から表示する。
-        questionFontSize = questionSizes[questionSizes.length - 1];
-        questionLineHeight = Math.round(questionFontSize * 1.32);
-        context.font = `700 ${questionFontSize}px sans-serif`;
-        questionLines = wrapCardText(context, question.question, contentWidth);
-        scenarioLineLimit = Math.min(scenarioLines.length, 2);
-        questionLineLimit = Math.min(questionLines.length, 6);
-        const scenarioHeight = scenarioLineLimit > 0
-            ? scenarioLabelHeight + scenarioLineLimit * scenarioLineHeight
-            : 0;
-        bodyHeight = scenarioHeight +
-            (scenarioHeight > 0 ? scenarioGap : 0) +
-            questionLineLimit * questionLineHeight;
+    if (!questionLayout) {
+        // 極端に長い問いでも、省略した画像を保存させない。
+        return null;
     }
+    const { lines: questionLines, size: questionFontSize, lineHeight: questionLineHeight, bodyHeight } = questionLayout;
 
     let y = headerRuleY + Math.max(64, (bodyZoneHeight - bodyHeight) / 2);
 
     // 場面（左の細い罫線つき）
-    if (scenarioLineLimit > 0) {
+    if (scenarioLines.length > 0) {
         const ruleTop = y + 4;
-        const ruleHeight = scenarioLabelHeight + scenarioLineLimit * scenarioLineHeight;
+        const ruleHeight = scenarioHeight;
         context.globalAlpha = 0.5;
         context.fillStyle = colors.accent;
         context.fillRect(cardPadding, ruleTop, 3, ruleHeight);
@@ -1913,10 +1882,9 @@ async function createQuestionCard(question) {
         drawCardLines(context, scenarioLines, {
             x: textX,
             y: y + scenarioLabelHeight,
-            lineHeight: scenarioLineHeight,
-            maxLines: scenarioLineLimit
+            lineHeight: scenarioLineHeight
         });
-        y += scenarioLabelHeight + scenarioLineLimit * scenarioLineHeight + scenarioGap;
+        y += scenarioHeight + scenarioGap;
     }
 
     // 問い
@@ -1925,8 +1893,7 @@ async function createQuestionCard(question) {
     drawCardLines(context, questionLines, {
         x: cardPadding,
         y,
-        lineHeight: questionLineHeight,
-        maxLines: questionLineLimit
+        lineHeight: questionLineHeight
     });
 
     // フッターの罫線とURL
