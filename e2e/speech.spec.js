@@ -27,3 +27,66 @@ test('reading prefers a high quality Japanese voice and keeps an explicit choice
     });
     expect(explicit).toBe('Kyoko');
 });
+
+const sharedCardUrl = '/画面/対話/question.html?level=3&id=gender-relations-001';
+
+test('a shared card reads its scenario and question in Japanese and can stop', async ({ page }) => {
+    const question = require('../データ/質問/level3.json').find(({ id }) => id === 'gender-relations-001');
+    await page.addInitScript(() => {
+        const voice = { name: 'QA 日本語', voiceURI: 'qa-ja', lang: 'ja-JP' };
+        const speech = { utterances: [] };
+        window.qaSpeech = speech;
+        const synthesis = {
+            speaking: false,
+            getVoices: () => [voice],
+            speak(utterance) {
+                speech.utterances.push({
+                    text: utterance.text,
+                    lang: utterance.lang,
+                    voice: utterance.voice.voiceURI
+                });
+                this.speaking = true;
+            },
+            cancel() {
+                this.speaking = false;
+            }
+        };
+        Object.defineProperty(window, 'speechSynthesis', { value: synthesis });
+        window.SpeechSynthesisUtterance = class {
+            constructor(text) { this.text = text; }
+        };
+    });
+
+    await page.goto(sharedCardUrl);
+    await expect(page.locator('#sharedQuestionNotice')).toBeVisible(ready);
+    await expect(page.locator('#nextQuestionButton')).toBeHidden();
+    await expect(page.locator('#previousQuestionButton')).toBeHidden();
+    await expect(page.locator('#voiceControl')).toBeHidden();
+
+    const readAloud = page.getByRole('button', { name: '読み上げ', exact: true });
+    await expect(readAloud).toBeVisible();
+    await readAloud.click();
+
+    const stop = page.getByRole('button', { name: '停止', exact: true });
+    await expect(stop).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => window.qaSpeech.utterances)).toEqual([{
+        text: [question.scenario.trim(), question.question].join('。'),
+        lang: 'ja-JP',
+        voice: 'qa-ja'
+    }]);
+    await stop.click();
+    await expect(readAloud).toHaveAttribute('aria-pressed', 'false');
+    expect(await page.evaluate(() => window.speechSynthesis.speaking)).toBe(false);
+    expect(await page.evaluate(() => location.search)).toBe('?level=3&id=gender-relations-001');
+});
+
+test('a shared card hides read-aloud when speech synthesis is unavailable', async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+    });
+
+    await page.goto(sharedCardUrl);
+    await expect(page.locator('#sharedQuestionNotice')).toBeVisible(ready);
+    await expect(page.locator('#shareButton')).toBeVisible();
+    await expect(page.locator('#speakButton')).toBeHidden();
+});
