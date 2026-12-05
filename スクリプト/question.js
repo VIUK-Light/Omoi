@@ -1431,7 +1431,7 @@ function showQuestion() {
     textSizeControl.hidden = false;
     classroomModeToggle.hidden = isSharedQuestion || mode !== "student";
     classroomModeButton.hidden = isSharedQuestion || mode !== "student";
-    if (speakButton) speakButton.hidden = isSharedQuestion || typeof window.speechSynthesis === "undefined";
+    if (speakButton) speakButton.hidden = typeof window.speechSynthesis === "undefined";
     furiganaSettings.hidden = false;
     updateDisplayModes();
     furiganaToggle.setAttribute("aria-pressed", String(furiganaEnabled));
