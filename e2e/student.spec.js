@@ -212,6 +212,39 @@ test('the teacher dashboard opens a worksheet and returns to the same set', asyn
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
 });
 
+test('teacher picker finds a kanji phrase from the scenario when it finishes loading', async ({ page }) => {
+  let releaseLevel;
+  const levelGate = new Promise(resolve => { releaseLevel = resolve; });
+  await page.route('**/level3.json', async route => {
+    await levelGate;
+    await route.continue();
+  });
+
+  try {
+    await openSettings(page);
+    await page.locator('#togglePicker').click();
+    await page.locator('#questionSearch').fill('体育館の雨漏り');
+    await expect(page.locator('#questionPickerStatus')).toContainText('一致する問いがありません');
+
+    releaseLevel();
+    await expect(page.locator('#questionPicker input[data-question-id="ethics-008"]')).toBeAttached(ready);
+    await expect(page.locator('#questionPickerStatus')).toHaveText('1問を表示しています。');
+    await expect(page.locator('#questionSearch')).toHaveValue('体育館の雨漏り');
+  } finally {
+    releaseLevel();
+  }
+});
+
+test('worksheet labels its printable summary as the question key points', async ({ page }) => {
+  await page.goto('/画面/選択/student-preview.html?mode=student&role=teacher&purpose=worksheet&ids=ethics-008');
+  await page.getByRole('button', { name: 'ワークシートを確認する' }).click();
+  await expect(page.locator('.worksheet-question')).toHaveCount(1, ready);
+  const helpers = page.getByRole('checkbox', { name: '要点・ヒント・用語も載せる' });
+  await helpers.check();
+  await expect(page.locator('.worksheet-helper-summary .worksheet-helper-label')).toHaveText('問いの要点');
+  await expect(page.locator('.worksheet-helper-summary .worksheet-helper-text')).not.toBeEmpty();
+});
+
 test('the teacher dashboard opens card printing through the question database', async ({ page }) => {
   await page.goto('/画面/選択/student-select.html');
   await page.locator('[data-student-role="teacher"]').click();

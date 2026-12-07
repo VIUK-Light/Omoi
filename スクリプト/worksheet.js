@@ -125,7 +125,7 @@
 
         const summary = summaryText(question.summary);
         if (summary) {
-            helpers.append(helperSection("worksheet-helper-summary", "問いの背景", section => {
+            helpers.append(helperSection("worksheet-helper-summary", "問いの要点", section => {
                 const text = document.createElement("p");
                 text.className = "worksheet-helper-text";
                 text.textContent = summary;
