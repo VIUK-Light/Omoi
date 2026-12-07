@@ -175,6 +175,7 @@
             const haystack = [
                 question.question,
                 question.reading,
+                scenarioById.get(question.id),
                 ...question.labels.map(labelName)
             ].join(" ").normalize("NFKC").toLowerCase();
             if (haystack.includes(term)) return true;
@@ -917,7 +918,11 @@
                 .sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
             questions = validateFilterDocument(filterDocument, labelsById);
 
-            loadScenarios();
+            loadScenarios().then(() => {
+                if (!indexReady || role !== "teacher" || !pickerBody || pickerBody.hidden) return;
+                renderPicker();
+                updateSelectAllButton();
+            });
 
             const validLabelIds = new Set(topicLabels.map(label => label.id));
             for (const id of [...selectedThemes]) {
