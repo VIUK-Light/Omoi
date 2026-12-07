@@ -100,6 +100,7 @@
             settingsUrl.searchParams.set("role", "teacher");
             if (purpose) settingsUrl.searchParams.set("purpose", purpose);
             selectionParams(settingsUrl);
+            pickerParams(settingsUrl);
             return settingsUrl.href;
         }
     }
@@ -166,6 +167,14 @@
         if (classroom) url.searchParams.set("classroom", "1");
     }
 
+    function pickerParams(url) {
+        // 候補の絞り込みは編集画面に戻すための設定。対話URLには渡さない。
+        for (const key of ["pickerHeavy", "pickerLevels"]) {
+            const value = params.get(key);
+            if (value) url.searchParams.set(key, value);
+        }
+    }
+
     function syncUrl() {
         const url = new URL(window.location.href);
         url.search = "";
@@ -174,6 +183,7 @@
         if (purpose) url.searchParams.set("purpose", purpose);
         window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
         selectionParams(url);
+        pickerParams(url);
         history.replaceState(null, "", url.toString());
     }
 
@@ -197,6 +207,7 @@
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
         }
+        pickerParams(url);
         if (purpose && deck.length && (selectionIds.length || selectionIndices.length)) {
             url.searchParams.delete("sel");
             window.OmoiShare.setOrderedDeckIds(url, deck.map(question => question.id));
@@ -438,6 +449,7 @@
             if (role === "teacher") url.searchParams.set("role", role);
             if (purpose) url.searchParams.set("purpose", purpose);
             selectionParams(url);
+            pickerParams(url);
             window.location.href = url.toString();
         });
     }
