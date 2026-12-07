@@ -169,7 +169,7 @@
         const topic = questionTopicFilter?.value || "all";
 
         return questions.filter(question => {
-            if (selectedQuestionIds.size === 0 && !levelHeavyMatch(question)) return false;
+            if (!levelHeavyMatch(question)) return false;
             if (topic !== "all" && !question.labels.includes(topic)) return false;
             if (!term) return true;
             const haystack = [
@@ -398,7 +398,7 @@
         if (individualModeNotice) individualModeNotice.hidden = !active;
         if (individualModeCount) {
             individualModeCount.textContent = active
-                ? `${selectedQuestionIds.size}問を選んでいます。テーマ・深さ・問いの数の設定は使いません。`
+                ? `${selectedQuestionIds.size}問を選んでいます。セットには選んだ問いだけが入ります。`
                 : "";
         }
         for (const element of [
@@ -564,8 +564,8 @@
         selectAllQuestionsButton.hidden = false;
         const allSelected = list.every(question => selectedQuestionIds.has(question.id));
         selectAllQuestionsButton.textContent = allSelected
-            ? "表示中の選択をすべて解除"
-            : "表示中の問いをすべて選択";
+            ? `候補${list.length}問の選択をすべて解除`
+            : `候補${list.length}問をすべて選択`;
     }
 
     function renderPicker() {
@@ -702,7 +702,7 @@
         for (const label of topicLabels) {
             const count = questions.filter(question =>
                 question.labels.includes(label.id) &&
-                (selectedQuestionIds.size > 0 || levelHeavyMatch(question))
+                levelHeavyMatch(question)
             ).length;
             if (count === 0) continue;
             const option = document.createElement("option");

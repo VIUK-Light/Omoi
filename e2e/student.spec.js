@@ -355,6 +355,37 @@ for (const count of [200, 201, 289]) {
   });
 }
 
+test('worksheet bulk selection keeps the heavy-content filter and states the full candidate count', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html');
+  await page.locator('[data-student-role="teacher"]').click();
+  await page.getByRole('link', { name: 'ワークシートを印刷する' }).click();
+  await expect(page.locator('#nextButton')).toBeEnabled(ready);
+  await page.locator('#avoidHeavy').check();
+  await page.locator('#togglePicker').click();
+
+  const eligible = indexedQuestions.filter(question => question.sensitivity !== 4);
+  const total = eligible.length;
+  const bulk = page.locator('#selectAllQuestions');
+  const status = page.locator('#questionPickerStatus');
+  await expect(status).toHaveText(`${total}問中30問を表示しています。`, ready);
+  await expect(bulk).toHaveText(`候補${total}問をすべて選択`);
+  await bulk.click();
+  await expect(page.locator('#studentTotal')).toHaveText(`${total}問`);
+  await expect(status).toHaveText(`${total}問中30問を表示しています。`);
+  await expect(bulk).toHaveText(`候補${total}問の選択をすべて解除`);
+
+  await bulk.click();
+  await expect(page.locator('#selectedQuestionsSection')).toBeHidden();
+  await expect(bulk).toHaveText(`候補${total}問をすべて選択`);
+  await bulk.click();
+  await page.locator('#nextButton').click();
+
+  await expect(page.locator('#previewTotal')).toHaveText(`${total}問`, ready);
+  await expect(page.locator('.student-preview-item')).toHaveCount(total);
+  await expect(page.locator('.student-preview-badge-heavy')).toHaveCount(0);
+  expect(orderedIds(page.url())).toEqual(eligible.map(question => question.id));
+});
+
 test('all teacher-picker cards use a short HTTP request and open the complete worksheet', async ({ page }) => {
   await openSettings(page);
   await page.locator('#togglePicker').click();
