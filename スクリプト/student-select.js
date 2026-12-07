@@ -169,12 +169,13 @@
         const topic = questionTopicFilter?.value || "all";
 
         return questions.filter(question => {
-            if (selectedQuestionIds.size === 0 && !levelHeavyMatch(question)) return false;
+            if (!levelHeavyMatch(question)) return false;
             if (topic !== "all" && !question.labels.includes(topic)) return false;
             if (!term) return true;
             const haystack = [
                 question.question,
                 question.reading,
+                scenarioById.get(question.id),
                 ...question.labels.map(labelName)
             ].join(" ").normalize("NFKC").toLowerCase();
             if (haystack.includes(term)) return true;
@@ -398,7 +399,7 @@
         if (individualModeNotice) individualModeNotice.hidden = !active;
         if (individualModeCount) {
             individualModeCount.textContent = active
-                ? `${selectedQuestionIds.size}問を選んでいます。テーマ・深さ・問いの数の設定は使いません。`
+                ? `${selectedQuestionIds.size}問を選んでいます。セットには選んだ問いだけが入ります。`
                 : "";
         }
         for (const element of [
@@ -564,8 +565,8 @@
         selectAllQuestionsButton.hidden = false;
         const allSelected = list.every(question => selectedQuestionIds.has(question.id));
         selectAllQuestionsButton.textContent = allSelected
-            ? "表示中の選択をすべて解除"
-            : "表示中の問いをすべて選択";
+            ? `候補${list.length}問の選択をすべて解除`
+            : `候補${list.length}問をすべて選択`;
     }
 
     function renderPicker() {
@@ -702,7 +703,7 @@
         for (const label of topicLabels) {
             const count = questions.filter(question =>
                 question.labels.includes(label.id) &&
-                (selectedQuestionIds.size > 0 || levelHeavyMatch(question))
+                levelHeavyMatch(question)
             ).length;
             if (count === 0) continue;
             const option = document.createElement("option");
@@ -781,7 +782,7 @@
 
     function restoreFromParams() {
         const orderedDeckValue = window.OmoiShare.readOrderedDeckValue(params, window.location.hash);
-        const hasParams = orderedDeckValue !== null || ["themes", "levels", "count", "heavy", "classroom", "sel"]
+        const hasParams = orderedDeckValue !== null || ["themes", "levels", "count", "heavy", "classroom", "sel", "pickerHeavy", "pickerLevels"]
             .some(key => params.has(key));
         if (!hasParams) return;
 
@@ -789,7 +790,8 @@
         selectedLevels.clear();
         selectedQuestionIds.clear();
         countMode = "10";
-        avoidHeavy = params.get("heavy") === "1" || params.get("heavy") === "true";
+        const heavyParam = params.get("pickerHeavy") ?? params.get("heavy");
+        avoidHeavy = heavyParam === "1" || heavyParam === "true";
         classroom = params.get("classroom") === "1" || params.get("classroom") === "true";
 
         const themeValues = (params.get("themes") || "")
@@ -800,7 +802,7 @@
             if (labelsById.has(value)) selectedThemes.add(value);
         }
 
-        const levelValues = (params.get("levels") || "")
+        const levelValues = (params.get("pickerLevels") ?? params.get("levels") ?? "")
             .split(",")
             .map(v => Number(v.trim()))
             .filter(v => [2, 3, 4].includes(v));
@@ -917,7 +919,11 @@
                 .sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
             questions = validateFilterDocument(filterDocument, labelsById);
 
-            loadScenarios();
+            loadScenarios().then(() => {
+                if (!indexReady || role !== "teacher" || !pickerBody || pickerBody.hidden) return;
+                renderPicker();
+                updateSelectAllButton();
+            });
 
             const validLabelIds = new Set(topicLabels.map(label => label.id));
             for (const id of [...selectedThemes]) {
@@ -984,6 +990,11 @@
 
         if (selectedQuestionIds.size > 0) {
             window.OmoiShare.setOrderedDeckIds(url, [...selectedQuestionIds]);
+            // 個別セットの内容はIDで固定し、候補の絞り込みだけを編集用に引き継ぐ。
+            if (isTeacher && avoidHeavy) url.searchParams.set("pickerHeavy", "1");
+            if (isTeacher && selectedLevels.size > 0) {
+                url.searchParams.set("pickerLevels", [...selectedLevels].sort((a, b) => a - b).join(","));
+            }
         } else {
             if (selectedThemes.size > 0) {
                 const order = new Map(topicLabels.map((label, index) => [label.id, index]));

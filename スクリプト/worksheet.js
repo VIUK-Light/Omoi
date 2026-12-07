@@ -35,7 +35,7 @@
         if (role) url.searchParams.set("role", role);
         const purpose = params.get("purpose");
         if (role === "teacher" && ["live", "worksheet"].includes(purpose)) url.searchParams.set("purpose", purpose);
-        for (const key of ["sel", "themes", "levels", "count", "heavy", "classroom"]) {
+        for (const key of ["sel", "themes", "levels", "count", "heavy", "classroom", "pickerHeavy", "pickerLevels"]) {
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
         }
@@ -125,7 +125,7 @@
 
         const summary = summaryText(question.summary);
         if (summary) {
-            helpers.append(helperSection("worksheet-helper-summary", "問いの背景", section => {
+            helpers.append(helperSection("worksheet-helper-summary", "問いの要点", section => {
                 const text = document.createElement("p");
                 text.className = "worksheet-helper-text";
                 text.textContent = summary;
