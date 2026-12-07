@@ -782,7 +782,7 @@
 
     function restoreFromParams() {
         const orderedDeckValue = window.OmoiShare.readOrderedDeckValue(params, window.location.hash);
-        const hasParams = orderedDeckValue !== null || ["themes", "levels", "count", "heavy", "classroom", "sel"]
+        const hasParams = orderedDeckValue !== null || ["themes", "levels", "count", "heavy", "classroom", "sel", "pickerHeavy", "pickerLevels"]
             .some(key => params.has(key));
         if (!hasParams) return;
 
@@ -790,7 +790,8 @@
         selectedLevels.clear();
         selectedQuestionIds.clear();
         countMode = "10";
-        avoidHeavy = params.get("heavy") === "1" || params.get("heavy") === "true";
+        const heavyParam = params.get("pickerHeavy") ?? params.get("heavy");
+        avoidHeavy = heavyParam === "1" || heavyParam === "true";
         classroom = params.get("classroom") === "1" || params.get("classroom") === "true";
 
         const themeValues = (params.get("themes") || "")
@@ -801,7 +802,7 @@
             if (labelsById.has(value)) selectedThemes.add(value);
         }
 
-        const levelValues = (params.get("levels") || "")
+        const levelValues = (params.get("pickerLevels") ?? params.get("levels") ?? "")
             .split(",")
             .map(v => Number(v.trim()))
             .filter(v => [2, 3, 4].includes(v));
@@ -989,6 +990,11 @@
 
         if (selectedQuestionIds.size > 0) {
             window.OmoiShare.setOrderedDeckIds(url, [...selectedQuestionIds]);
+            // 個別セットの内容はIDで固定し、候補の絞り込みだけを編集用に引き継ぐ。
+            if (isTeacher && avoidHeavy) url.searchParams.set("pickerHeavy", "1");
+            if (isTeacher && selectedLevels.size > 0) {
+                url.searchParams.set("pickerLevels", [...selectedLevels].sort((a, b) => a - b).join(","));
+            }
         } else {
             if (selectedThemes.size > 0) {
                 const order = new Map(topicLabels.map((label, index) => [label.id, index]));
