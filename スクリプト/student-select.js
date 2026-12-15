@@ -84,6 +84,10 @@
     let topicLabels = [];
     let questions = [];
     let scenarioById = new Map();
+    let scenariosPending = true;
+    function searchPending() {
+        return scenariosPending && Boolean(questionSearch?.value.trim());
+    }
     async function loadScenarios() {
         try {
             const datasets = await Promise.all([2, 3, 4].map(level =>
@@ -116,7 +120,8 @@
     const purpose = roleParam === "teacher" && ["live", "worksheet"].includes(purposeParam) ? purposeParam : "";
     let role = roleParam === "teacher" ? "teacher" : (roleParam === "student" ? "student" : "");
     let roleChosen = role === "teacher" || role === "student";
-    let avoidHeavy = false;
+    let avoidHeavy = params.get("heavy") === "1" || params.get("heavy") === "true";
+    if (avoidHeavyInput) avoidHeavyInput.checked = avoidHeavy;
     let classroom = purpose === "live";
 
     function normalizeSearch(value) {
@@ -169,12 +174,13 @@
         const topic = questionTopicFilter?.value || "all";
 
         return questions.filter(question => {
-            if (selectedQuestionIds.size === 0 && !levelHeavyMatch(question)) return false;
+            if (!levelHeavyMatch(question)) return false;
             if (topic !== "all" && !question.labels.includes(topic)) return false;
             if (!term) return true;
             const haystack = [
                 question.question,
                 question.reading,
+                scenarioById.get(question.id),
                 ...question.labels.map(labelName)
             ].join(" ").normalize("NFKC").toLowerCase();
             if (haystack.includes(term)) return true;
@@ -362,9 +368,9 @@
         roleChosen = true;
         const isTeacher = role === "teacher";
         quickStartHeading.textContent = isTeacher ? "おまかせで授業用セットを作る" : "おまかせで始める";
-        quickStartDescription.textContent = isTeacher
-            ? "学校・若者向けの問いから、重い内容を除いてセットを作ります。"
-            : "学校・若者向けの120問から、毎回シャッフルして出題します。";
+        // 学生は「おまかせ」と条件指定で同じ除外設定を使う。
+        if (isTeacher) classroomToggle.before(avoidHeavyToggle);
+        else quickStartDescription.after(avoidHeavyToggle);
         quickStartButton.textContent = isTeacher ? "授業用セットを確認" : "おまかせで始める";
         settingsHeading.textContent = isTeacher ? "教師用の設定" : "自分で設定する";
         syncRoleUrl();
@@ -398,15 +404,14 @@
         if (individualModeNotice) individualModeNotice.hidden = !active;
         if (individualModeCount) {
             individualModeCount.textContent = active
-                ? `${selectedQuestionIds.size}問を選んでいます。テーマ・深さ・問いの数の設定は使いません。`
+                ? `${selectedQuestionIds.size}問を選んでいます。選んだ問いだけを出題します。${avoidHeavy ? "重い内容は除外中です。" : ""}`
                 : "";
         }
         for (const element of [
             themeSettingsBlock,
             levelSettingsBlock,
             countSettingsBlock,
-            avoidHeavyToggle,
-            safetyNote
+            avoidHeavyToggle
         ]) {
             if (element) element.hidden = active;
         }
@@ -424,6 +429,7 @@
 
     function renderSummary() {
         if (!studentTotal || !studentBreakdown) return;
+        if (safetyNote) safetyNote.hidden = true;
         if (!indexReady) {
             studentTotal.textContent = "—";
             studentBreakdown.textContent = indexError
@@ -433,10 +439,20 @@
             return;
         }
 
+        if (role === "teacher") {
+            quickStartDescription.textContent = "学校・若者向けの問いから、重い内容を除いてセットを作ります。";
+        } else {
+            const count = questions.filter(q => q.labels.includes("student") && (!avoidHeavy || q.sensitivity !== 4)).length;
+            quickStartDescription.textContent = avoidHeavy
+                ? `重い内容を除いた${count}問をシャッフルして出題します。`
+                : `学校・若者向けの${count}問をシャッフルして出題します。重い内容も含みます。`;
+        }
         const deck = deckQuestions();
         studentTotal.textContent = `${deck.length}問`;
 
-        if (deck.length === 0 && selectedQuestionIds.size === 0) {
+        if (deck.length === 0 && countMode === "0") {
+            studentBreakdown.textContent = "問いを個別に選ぶか、「問いの数」を選び直してセットを作ってください。";
+        } else if (deck.length === 0 && selectedQuestionIds.size === 0) {
             studentBreakdown.textContent = "テーマを選ぶか、深さ・重い内容の条件を見直してください";
         } else if (selectedQuestionIds.size > 0) {
             studentBreakdown.textContent = `個別に選んだ${selectedQuestionIds.size}問で始めます`;
@@ -456,14 +472,8 @@
             studentBreakdown.textContent = `${themeLabel}・${levelLabel}・${countLabel}${heavyLabel}`;
         }
 
-        const individualMode = role === "teacher" && selectedQuestionIds.size > 0;
-        if (safetyNote) {
-            if (individualMode) {
-                safetyNote.hidden = true;
-            } else {
-                safetyNote.hidden = !basePool().some(question => question.sensitivity === 4);
-            }
-        }
+        const candidates = selectedQuestionIds.size > 0 ? deck : basePool();
+        if (safetyNote) safetyNote.hidden = !candidates.some(question => question.sensitivity === 4);
         if (nextButton) nextButton.disabled = deck.length === 0;
     }
 
@@ -556,6 +566,7 @@
 
     function updateSelectAllButton() {
         if (!selectAllQuestionsButton) return;
+        selectAllQuestionsButton.disabled = searchPending();
         const list = filterPickerQuestions();
         if (!indexReady || list.length === 0) {
             selectAllQuestionsButton.hidden = true;
@@ -564,8 +575,8 @@
         selectAllQuestionsButton.hidden = false;
         const allSelected = list.every(question => selectedQuestionIds.has(question.id));
         selectAllQuestionsButton.textContent = allSelected
-            ? "表示中の選択をすべて解除"
-            : "表示中の問いをすべて選択";
+            ? `候補${list.length}問の選択をすべて解除`
+            : `候補${list.length}問をすべて選択`;
     }
 
     function renderPicker() {
@@ -589,7 +600,9 @@
 
         if (questionPickerStatus) {
             questionPickerStatus.dataset.empty = String(list.length === 0);
-            if (list.length === 0) {
+            if (searchPending()) {
+                questionPickerStatus.textContent = "場面を読み込み中…";
+            } else if (list.length === 0) {
                 questionPickerStatus.textContent = term
                     ? `「${term}」に一致する問いがありません。別の言葉で探してみてください。`
                     : "条件に一致する問いがありません。";
@@ -700,10 +713,7 @@
         questionTopicFilter.append(allOption);
 
         for (const label of topicLabels) {
-            const count = questions.filter(question =>
-                question.labels.includes(label.id) &&
-                (selectedQuestionIds.size > 0 || levelHeavyMatch(question))
-            ).length;
+            const count = themeCount(label.id);
             if (count === 0) continue;
             const option = document.createElement("option");
             option.value = label.id;
@@ -711,7 +721,7 @@
             questionTopicFilter.append(option);
         }
 
-        questionTopicFilter.value = topicLabels.some(label => label.id === previous)
+        questionTopicFilter.value = [...questionTopicFilter.options].some(option => option.value === previous)
             ? previous
             : "all";
     }
@@ -759,8 +769,7 @@
             const hasCategoryMetadata =
                 (Array.isArray(settings.themes) && settings.themes.length > 0) ||
                 (Array.isArray(settings.levels) && settings.levels.length > 0) ||
-                (settings.count && settings.count !== "all") ||
-                settings.heavy === true;
+                (settings.count && settings.count !== "all");
             if (!hasCategoryMetadata) {
                 role = "teacher";
                 roleChosen = true;
@@ -800,7 +809,7 @@
             if (labelsById.has(value)) selectedThemes.add(value);
         }
 
-        const levelValues = (params.get("levels") || "")
+        const levelValues = (params.get("pickerLevels") ?? params.get("levels") ?? "")
             .split(",")
             .map(v => Number(v.trim()))
             .filter(v => [2, 3, 4].includes(v));
@@ -811,6 +820,8 @@
             countMode = countParam;
         }
 
+        // すべて外したセットを、自動選択に戻すのは先生が問数を選び直したときだけ。
+        if (role === "teacher" && orderedDeckValue === "") countMode = "0";
         const idValues = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
         if (idValues.length > 0) {
             selectedQuestionIds.clear();
@@ -917,7 +928,18 @@
                 .sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
             questions = validateFilterDocument(filterDocument, labelsById);
 
-            loadScenarios();
+            loadScenarios().then(() => {
+                scenariosPending = false;
+                if (!indexReady || role !== "teacher" || !pickerBody || pickerBody.hidden) return;
+                const active = document.activeElement;
+                const focusedId = questionPicker?.contains(active) && active.dataset.questionId;
+                renderPicker();
+                updateSelectAllButton();
+                if (focusedId) {
+                    const match = questionPicker.querySelector('input[data-question-id="' + CSS.escape(focusedId) + '"]');
+                    (match || questionSearch)?.focus({ preventScroll: true });
+                }
+            });
 
             const validLabelIds = new Set(topicLabels.map(label => label.id));
             for (const id of [...selectedThemes]) {
@@ -961,7 +983,7 @@
     function ensureLoad() {
         if (indexReady) return Promise.resolve();
         if (!indexPromise) {
-            indexPromise = load().catch(() => {
+            indexPromise = load().finally(() => {
                 indexPromise = null;
             });
         }
@@ -984,6 +1006,9 @@
 
         if (selectedQuestionIds.size > 0) {
             window.OmoiShare.setOrderedDeckIds(url, [...selectedQuestionIds]);
+            if (isTeacher && selectedLevels.size) {
+                url.searchParams.set("pickerLevels", [...selectedLevels].sort().join(","));
+            }
         } else {
             if (selectedThemes.size > 0) {
                 const order = new Map(topicLabels.map((label, index) => [label.id, index]));
@@ -1001,11 +1026,9 @@
                 );
             }
             url.searchParams.set("count", countMode);
-            if (avoidHeavy) {
-                url.searchParams.set("heavy", "1");
-            }
         }
 
+        if (avoidHeavy) url.searchParams.set("heavy", "1");
         if (classroom) {
             url.searchParams.set("classroom", "1");
         }
@@ -1056,6 +1079,8 @@
         classroomInput.addEventListener("change", function () {
             classroom = classroomInput.checked;
             if (classroom && avoidHeavyInput && !avoidHeavyInput.checked) {
+                // 個別に選んだ問いがあるときも、選択済みの問いを外さずに済む場合は除外を有効にする。
+                if (selectedQuestionIds.size && individuallySelectedQuestions().some(q => q.sensitivity === 4)) return;
                 avoidHeavyInput.checked = true;
                 avoidHeavy = true;
                 renderThemes();
@@ -1161,6 +1186,7 @@
 
     studentRoleButton?.addEventListener("click", function () {
         role = "student";
+        if (countMode === "0") countMode = "10";
         selectedQuestionIds.clear();
         showSettingsStep();
         if (!indexReady) ensureLoad();
@@ -1175,10 +1201,7 @@
     }
 
     if (retryLoadButton) {
-        retryLoadButton.addEventListener("click", function () {
-            if (indexPromise) return;
-            ensureLoad();
-        });
+        retryLoadButton.addEventListener("click", ensureLoad);
     }
 
     if (nextButton) {

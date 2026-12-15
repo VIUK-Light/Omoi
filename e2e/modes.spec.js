@@ -4,6 +4,109 @@ test.describe.configure({ timeout: 60000 });
 
 const ready = { timeout: 20000 };
 
+const customCategory = (page, label) => page.locator(`#labelList label:has(input[value="${label}"])`);
+const readProgress = page => page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')));
+
+test('removing an overlapping question applies to the selection, shared link, Live and playback', async ({ page, context }) => {
+  await page.goto('/画面/選択/custom-select.html');
+  await page.locator('#tabQuestions').click();
+  await page.locator('#questionCategoryFilter').selectOption('school');
+  const first = page.locator('#questionPicker .question-pick').first();
+  const id = await first.locator('input').inputValue();
+  await first.locator('label').click();
+  await page.locator('#tabLabels').click();
+  await customCategory(page, 'school').click();
+  await page.locator('#tabQuestions').click();
+  await first.locator('label').click();
+  await expect(first.locator('input')).not.toBeChecked();
+  await expect(page.locator('#customTotal')).toHaveText('121問');
+  await page.locator('#nextButton').click();
+  await expect(page.locator('#confirmTotal')).toHaveText('121問', ready);
+  await expect(page.locator('#confirmExcludedCount')).toHaveText('1問');
+  await expect(page.locator('#confirmQuestionCount')).toHaveText('0問');
+
+  // 公開・入室はせず、画面から各機能に渡る内容だけを確認する。
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: async data => { window.sharedUrl = data.url; } });
+    window.OmoiLive.startLiveMode = async (_button, cards) => {
+      window.liveQuestions = (await cards).map(card => card.question);
+    };
+  });
+  await page.locator('#confirmShareButton').click();
+  const recipient = await context.newPage();
+  await recipient.goto(await page.evaluate(() => window.sharedUrl));
+  await expect(recipient.locator('#nextQuestionButton')).toBeEnabled(ready);
+  const shared = await readProgress(recipient);
+  expect(shared.ids).toHaveLength(121);
+  expect(shared.ids).not.toContain(id);
+  await recipient.close();
+  const questions = require('../データ/索引/questions-index.json').questions;
+  const expected = questions.filter(q => q.labels.includes('school') && q.id !== id);
+  await page.locator('label[for="liveMode"]').click();
+  await page.locator('#confirmStartButton').click();
+  await expect.poll(() => page.evaluate(() => window.liveQuestions)).toEqual(expected.map(q => q.question));
+  await page.locator('label[for="liveMode"]').click();
+  await page.locator('#confirmStartButton').click();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  const regular = await readProgress(page);
+  expect(regular.ids.sort()).toEqual(expected.map(q => q.id).sort());
+  expect(shared.ids.sort()).toEqual(regular.ids);
+});
+
+test('an exclusion survives unrelated category edits and editing after resume', async ({ page }) => {
+  await page.goto('/画面/選択/custom-select.html');
+  await customCategory(page, 'school').click();
+  await page.locator('#tabQuestions').click();
+  await page.locator('#questionCategoryFilter').selectOption('school');
+  const first = page.locator('#questionPicker .question-pick').first();
+  const id = await first.locator('input').inputValue();
+  await first.locator('label').click();
+  await page.locator('#tabLabels').click();
+  await customCategory(page, 'technology').click();
+  await customCategory(page, 'technology').click();
+  await expect(page.locator('#customTotal')).toHaveText('121問');
+  await page.locator('#nextButton').click();
+  await page.locator('#confirmStartButton').click();
+  await page.locator('#nextQuestionButton').click();
+  await page.locator('#finishButton').click();
+  await page.locator('#confirmFinishButton').click();
+  await page.waitForURL('**/index.html');
+  await page.goto('/画面/選択/select.html');
+  await page.locator('#resumeNoticeLink').click();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  const resumed = await readProgress(page);
+  expect(resumed.index).toBe(1);
+  expect(resumed.ids).toHaveLength(121);
+  expect(resumed.excludedIds).toEqual([id]);
+  await page.locator('#changeCategoryLink').click();
+  await page.locator('#confirmOkButton').click();
+  await expect(page.locator('#customTotal')).toHaveText('121問', ready);
+  await page.locator('#nextButton').click();
+  await page.locator('#confirmStartButton').click();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  expect((await readProgress(page)).ids.sort()).toEqual(resumed.ids.sort());
+});
+
+test('custom confirmation disables start and sharing until an excluded question is restored', async ({ page }) => {
+  await page.goto('/画面/選択/custom-select.html');
+  await customCategory(page, 'values').click();
+  await page.locator('#nextButton').click();
+  await page.locator('.confirm-toggle').click();
+  const remove = page.locator('.confirm-nested-remove');
+  const count = await remove.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; ++i) await remove.first().click();
+  await expect(page.locator('#confirmTotal')).toHaveText('0問');
+  await expect(page.locator('#confirmStartButton')).toBeDisabled();
+  await expect(page.locator('#confirmShareButton')).toBeDisabled();
+  await page.getByRole('button', { name: '除外を解除する' }).first().click();
+  await expect(page.locator('#confirmTotal')).toHaveText('1問');
+  await expect(page.locator('#confirmShareButton')).toBeEnabled();
+  await page.locator('#confirmStartButton').click();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  expect((await readProgress(page)).ids).toHaveLength(1);
+});
+
 test('student mode opens its settings screen and starts without a warning', async ({ page }) => {
   await page.goto('/画面/選択/select.html');
   await page.locator('label[for="modeStudent"]').click();

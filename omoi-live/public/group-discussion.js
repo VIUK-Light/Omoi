@@ -2,7 +2,8 @@ export function createGroupMessageList(list) {
     let rendered = [];
 
     return function renderMessages(messages, myId) {
-        const ids = messages.map(message => `${message.authorId}/${message.id}`);
+        // 名前が訂正された発言だけ描き直し、それ以外の行とスクロール位置を保つ。
+        const ids = messages.map(message => `${message.authorId}/${message.id}/${message.name}`);
         if (ids.length === rendered.length && ids.every((id, index) => id === rendered[index])) return;
         const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 48;
         const existing = new Map(Array.from(list.children, (item, index) => [rendered[index], item]));

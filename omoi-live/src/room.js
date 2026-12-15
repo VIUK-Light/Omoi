@@ -274,6 +274,11 @@ export class RoomDO {
                 const author = classroom.removedAuthors?.[id];
                 if (author) visible.push({ id, text, ...author, removed: true, visibility: "teacher" });
             }
+            // 公開後に範囲を狭めても、教師の記録には実際の公開先を残す。
+            for (const answer of visible) {
+                const publishedTo = classroom.publishedTo?.[answer.id];
+                if (publishedTo) answer.publishedTo = publishedTo;
+            }
         }
         return visible;
     }
@@ -809,6 +814,12 @@ export class RoomDO {
             return this.sendError(ws, "まだ提出していない生徒がいます。", "answers-pending");
         }
         room.revealed[room.qIndex] = true;
+        const answers = room.answers[room.qIndex] ?? {};
+        room.classroom.publishedTo = Object.fromEntries(
+            this.classroomAnswers(answers, true, me)
+                .filter(answer => answer.visibility !== "teacher")
+                .map(answer => [answer.id, answer.visibility])
+        );
         await this.applyAndBroadcast();
     }
 
@@ -845,6 +856,7 @@ export class RoomDO {
             delete room.answers[qIndex];
             delete room.revealed[qIndex];
             room.classroom.answerEpochs = {};
+            delete room.classroom.publishedTo;
             room.classroom.spotlightId = null;
             delete room.classroom.groupMessages;
             room.qIndex += 1;
@@ -868,6 +880,7 @@ export class RoomDO {
             room.answers = {};
             room.revealed = {};
             room.classroom.answerEpochs = {};
+            delete room.classroom.publishedTo;
             room.classroom.spotlightId = null;
             delete room.classroom.groupMessages;
         }
