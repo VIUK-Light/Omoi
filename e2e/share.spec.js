@@ -6,7 +6,7 @@ test.describe.configure({ timeout: 60000 });
 const ready = { timeout: 20000 };
 
 test('the share button offers a link or a picture of the question', async ({ page }) => {
-    await page.goto('/画面/対話/question.html?level=2');
+    await page.goto('/画面/対話/question.html?level=2&id=bridge-001');
     await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
 
     await page.locator('#shareButton').click();
@@ -122,20 +122,64 @@ test('the card follows the chosen background and theme', async ({ page }) => {
     expect(withDarkTheme).not.toBe(withBackground);
 });
 
-test('the card renders even when the scenario and question are very long', async ({ page }) => {
-    await page.goto('/画面/対話/question.html?level=2');
-    await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+test('image cards keep the full question and scenario inside the card', async ({ page }) => {
+    await page.goto('/画面/対話/question.html?level=2&id=bridge-001');
+    await expect(page.locator('#shareButton')).toBeVisible(ready);
 
-    const size = await page.evaluate(async () => {
-        const canvas = await createQuestionCard({
-            level: 4,
-            scenario: 'とても長い場面の説明がここに入ります。'.repeat(12),
-            question: 'とても長い問いがここに入りますか？'.repeat(10)
+    const catalog = [2, 3, 4].flatMap(level => require(`../データ/質問/level${level}.json`));
+    const longCard = {
+        id: 'synthetic-long',
+        level: 4,
+        scenario: 'とても長い場面の説明がここに入ります。'.repeat(12),
+        question: 'とても長い問いがここに入りますか？'.repeat(10)
+    };
+    const fixtures = ['bridge-001', 'bridge-021', 'r6-20-10-l3', 'r6-08-02-l4']
+        .map(id => catalog.find(card => card.id === id)).concat(longCard);
+
+    const results = await page.evaluate(async cards => {
+        const original = CanvasRenderingContext2D.prototype.fillText;
+        const results = [];
+        for (const card of cards) {
+            let question = '';
+            let scenario = '';
+            let withinBounds = true;
+            CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...args) {
+                if (y > 248 && y < 1468 && text !== 'こんな場面を想像してください') {
+                    if (x === 118) {
+                        scenario += text;
+                    } else {
+                        question += text;
+                    }
+                    const bounds = this.measureText(text);
+                    withinBounds &&= x - bounds.actualBoundingBoxLeft >= 0 &&
+                        x + bounds.actualBoundingBoxRight <= 1080 &&
+                        y + bounds.actualBoundingBoxDescent <= 1468;
+                }
+                return original.call(this, text, x, y, ...args);
+            };
+            try {
+                const canvas = await createQuestionCard(card);
+                results.push({
+                    id: card.id, question, scenario, withinBounds,
+                    size: canvas ? [canvas.width, canvas.height] : null
+                });
+            } finally {
+                CanvasRenderingContext2D.prototype.fillText = original;
+            }
+        }
+        return results;
+    }, fixtures);
+
+    for (const [i, result] of results.entries()) {
+        const card = fixtures[i];
+        expect(result, card.id).toEqual({
+            id: card.id,
+            question: card.question.replaceAll('\n', ''),
+            scenario: (card.scenario || '').replaceAll('\n', ''),
+            withinBounds: true,
+            size: [1080, 1620]
         });
-        return canvas ? [canvas.width, canvas.height] : null;
-    });
-
-    expect(size).toEqual([1080, 1620]);
+    }
 });
 
 test('printing shows only a clean question card and runs from the share menu', async ({ page }) => {
