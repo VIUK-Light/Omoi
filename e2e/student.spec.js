@@ -24,6 +24,131 @@ async function chooseTheme(page, id) {
     .click();
 }
 
+test('the teacher picker keeps its filters when a first check precedes select all', async ({ page }) => {
+  await page.goto('/画面/選択/teacher-dashboard.html');
+  await page.getByRole('link', { name: 'Omoi Live schoolで授業を準備する' }).click();
+  await expect(page.locator('#avoidHeavy')).toBeChecked(ready);
+  await page.locator('#togglePicker').click();
+  const choices = page.locator('#questionPicker .question-pick');
+  await expect(page.locator('#questionPickerStatus')).toContainText('345問中');
+  await choices.first().locator('label').click();
+  await page.locator('#selectAllQuestions').click();
+  await expect(page.locator('#studentTotal')).toHaveText('345問');
+  await page.locator('#nextButton').click();
+  await expect(page.locator('.student-preview-item')).toHaveCount(345, ready);
+  await expect(page.locator('.student-preview-badge-heavy')).toHaveCount(0);
+  await page.locator('#backLink').click();
+  await expect(page.locator('#avoidHeavy')).toBeChecked(ready);
+  await page.locator('#togglePicker').click();
+  await expect(page.locator('#questionPickerStatus')).toContainText('345問中');
+});
+
+test('classroom mode keeps the depth filter and avoids heavy additions after a light individual choice', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html?role=teacher');
+  await expect(page.locator('#studentTotal')).toHaveText('10問', ready);
+  await page.locator('[data-student-level="2"]').click();
+  await page.locator('#togglePicker').click();
+  await page.locator('#questionPicker .question-pick label').first().click();
+  await page.locator('#classroomStart').check();
+  await expect(page.locator('#avoidHeavy')).toBeChecked();
+  await page.locator('#selectAllQuestions').click();
+  const allowed = indexedQuestions.filter(q => q.level === 2 && q.sensitivity !== 4);
+  await expect(page.locator('#studentTotal')).toHaveText(allowed.length + '問');
+  await page.locator('#nextButton').click();
+  await expect(page.locator('.student-preview-item')).toHaveCount(allowed.length, ready);
+  expect(orderedIds(page.url())).toEqual(allowed.map(q => q.id));
+  await page.locator('#backLink').click();
+  await expect(page.locator('[data-student-level="2"]')).toHaveAttribute('aria-pressed', 'true', ready);
+  await page.locator('#togglePicker').click();
+  await expect(page.locator('#selectAllQuestions')).toHaveText(`候補${allowed.length}問の選択をすべて解除`);
+});
+
+test('removing the last question keeps the classroom preview empty on reload', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html?role=teacher&purpose=live&heavy=1');
+  await page.locator('#togglePicker').click();
+  await page.locator('#questionPicker .question-pick label').first().click();
+  await page.locator('#nextButton').click();
+  await expect(page.locator('#previewTotal')).toHaveText('1問', ready);
+  await page.locator('.student-preview-remove').click();
+  await expect(page.locator('#previewTotal')).toHaveText('0問');
+  await page.reload();
+  await expect(page.locator('#previewTotal')).toHaveText('0問', ready);
+  for (const id of ['classroomLiveStart', 'printButton', 'shareButton', 'startButton']) {
+    await expect(page.locator('#' + id)).toBeDisabled();
+  }
+  await page.locator('#backLink').click();
+  await expect(page.locator('#avoidHeavy')).toBeChecked(ready);
+  await expect(page.locator('#individualModeNotice')).toBeHidden();
+});
+
+test('an empty teacher set stays empty in settings until an explicit manual or automatic choice', async ({ page }) => {
+  for (const source of ['ids=support-001', 'count=5&heavy=1']) {
+    const manual = source.startsWith('ids=');
+    await page.goto('/画面/選択/student-preview.html?mode=student&role=teacher&purpose=worksheet&' + source);
+    for (let i = manual ? 1 : 5; i > 0; i--) await page.locator('.student-preview-remove').first().click();
+    await expect(page.locator('#previewTotal')).toHaveText('0問');
+    if (!manual) await page.reload();
+    await expect(page.locator('#previewTotal')).toHaveText('0問', ready);
+    await page.locator('#backLink').click();
+    await expect(page.locator('#studentTotal')).toHaveText('0問', ready);
+    await page.reload();
+    await expect(page.locator('#studentTotal')).toHaveText('0問', ready);
+    await expect(page.locator('#nextButton')).toBeDisabled();
+    await expect(page.locator('[data-student-count][aria-pressed="true"]')).toHaveCount(0);
+    if (manual) {
+      await page.locator('#togglePicker').click();
+      await page.locator('#questionPicker .question-pick label').first().click();
+    } else {
+      await expect(page.locator('#avoidHeavy')).toBeChecked();
+      await page.locator('[data-student-count="5"]').click();
+    }
+    await page.locator('#nextButton').click();
+    await expect(page.locator('#previewTotal')).toHaveText(manual ? '1問' : '5問', ready);
+  }
+});
+
+test('returning to teacher settings keeps just the remaining questions after a removal', async ({ page }) => {
+  for (const source of ['ids=support-001,support-002,support-003', 'count=5&heavy=1']) {
+    await page.goto('/画面/選択/student-preview.html?mode=student&role=teacher&' + source);
+    await page.locator('.student-preview-remove').first().click();
+    const remaining = orderedIds(page.url());
+    expect(remaining).toHaveLength(source.startsWith('ids=') ? 2 : 4);
+    await page.locator('#backLink').click();
+    await expect(page.locator('#selectedQuestionList li')).toHaveCount(remaining.length, ready);
+    await page.locator('#nextButton').click();
+    await expect(page.locator('.student-preview-item')).toHaveCount(remaining.length, ready);
+    expect(orderedIds(page.url())).toEqual(remaining);
+  }
+});
+
+test('student filters can retry after the first index request fails', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/question-filter-index.json', route => ++attempts === 1
+    ? route.fulfill({ status: 503, body: '' }) : route.continue());
+  await page.goto('/画面/選択/student-select.html?role=teacher&purpose=live&heavy=1');
+  await expect(page.locator('#nextButton')).toBeDisabled();
+  await page.locator('#retryLoadButton').click();
+  await expect(page.locator('#nextButton')).toBeEnabled();
+  expect(attempts).toBe(2);
+  await expect(page.locator('#retryLoadButton')).toBeHidden();
+  await expect(page.locator('#avoidHeavy')).toBeChecked();
+});
+
+test('student quick start and the safety note reflect the same avoid-heavy setting', async ({ page }) => {
+  await openSettings(page, 'student');
+  await expect(page.locator('#safetyNote')).toBeVisible();
+  await page.locator('#avoidHeavy').check();
+  await expect(page.locator('#safetyNote')).toBeHidden();
+  await expect(page.locator('#quickStartDescription')).toContainText('51問');
+  await expect(page.locator('#studentBreakdown')).toContainText('重い内容を除外');
+  await page.locator('#avoidHeavy').uncheck();
+  await expect(page.locator('#safetyNote')).toBeVisible();
+  await expect(page.locator('#quickStartDescription')).toContainText('120問');
+  await page.locator('#avoidHeavy').check();
+  await page.locator('#quickStartButton').click();
+  await expect(page.locator('#questionProgress')).toHaveText('1 / 51', ready);
+});
+
 test('quick start opens the 120 student questions without a settings detour', async ({ page }) => {
   await page.goto('/画面/選択/select.html');
   await page.locator('label[for="modeStudent"]').click();
@@ -212,6 +337,47 @@ test('the teacher dashboard opens a worksheet and returns to the same set', asyn
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
 });
 
+test('teacher picker finds a kanji phrase from the scenario when it finishes loading', async ({ page }) => {
+  let releaseLevel;
+  const levelGate = new Promise(resolve => { releaseLevel = resolve; });
+  await page.route('**/level3.json', async route => {
+    await levelGate;
+    await route.continue();
+  });
+
+  try {
+    await openSettings(page);
+    await page.locator('#togglePicker').click();
+    await page.locator('#questionSearch').fill('体育館');
+    await expect(page.locator('#questionPickerStatus')).toContainText('読み込み中');
+    await expect(page.locator('#selectAllQuestions')).toBeDisabled();
+    const choice = page.locator('#questionPicker input[data-question-id]').first();
+    const id = await choice.getAttribute('data-question-id');
+    await choice.focus();
+
+    releaseLevel();
+    await expect(page.locator('#selectAllQuestions')).toBeEnabled(ready);
+    await expect(page.locator(`#questionPicker input[data-question-id="${id}"]`)).toBeFocused();
+    await expect(page.locator('#selectAllQuestions')).toHaveText('候補3問をすべて選択');
+    await page.locator('#questionSearch').fill('体育館の雨漏り');
+    await expect(page.locator('#questionPicker input[data-question-id="ethics-008"]')).toBeAttached(ready);
+    await expect(page.locator('#questionPickerStatus')).toHaveText('1問を表示しています。');
+    await expect(page.locator('#questionSearch')).toHaveValue('体育館の雨漏り');
+  } finally {
+    releaseLevel();
+  }
+});
+
+test('worksheet labels its printable summary as the question key points', async ({ page }) => {
+  await page.goto('/画面/選択/student-preview.html?mode=student&role=teacher&purpose=worksheet&ids=ethics-008');
+  await page.getByRole('button', { name: 'ワークシートを確認する' }).click();
+  await expect(page.locator('.worksheet-question')).toHaveCount(1, ready);
+  const helpers = page.getByRole('checkbox', { name: '要点・ヒント・用語も載せる' });
+  await helpers.check();
+  await expect(page.locator('.worksheet-helper-summary .worksheet-helper-label')).toHaveText('問いの要点');
+  await expect(page.locator('.worksheet-helper-summary .worksheet-helper-text')).not.toBeEmpty();
+});
+
 test('the teacher dashboard opens card printing through the question database', async ({ page }) => {
   await page.goto('/画面/選択/student-select.html');
   await page.locator('[data-student-role="teacher"]').click();
@@ -354,6 +520,55 @@ for (const count of [200, 201, 289]) {
     expect(orderedIds(page.url())).toEqual(ids);
   });
 }
+
+test('worksheet bulk selection keeps the heavy-content filter and states the full candidate count', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html');
+  await page.locator('[data-student-role="teacher"]').click();
+  await page.getByRole('link', { name: 'ワークシートを印刷する' }).click();
+  await expect(page.locator('#nextButton')).toBeEnabled(ready);
+  await page.locator('#avoidHeavy').check();
+  await page.locator('#togglePicker').click();
+
+  const eligible = indexedQuestions.filter(question => question.sensitivity !== 4);
+  const total = eligible.length;
+  const bulk = page.locator('#selectAllQuestions');
+  const status = page.locator('#questionPickerStatus');
+  await expect(status).toHaveText(`${total}問中30問を表示しています。`, ready);
+  await expect(bulk).toHaveText(`候補${total}問をすべて選択`);
+  await bulk.click();
+  await expect(page.locator('#studentTotal')).toHaveText(`${total}問`);
+  await expect(status).toHaveText(`${total}問中30問を表示しています。`);
+  await expect(bulk).toHaveText(`候補${total}問の選択をすべて解除`);
+
+  await bulk.click();
+  await expect(page.locator('#selectedQuestionsSection')).toBeHidden();
+  await expect(bulk).toHaveText(`候補${total}問をすべて選択`);
+  await bulk.click();
+  await page.locator('#nextButton').click();
+
+  await expect(page.locator('#previewTotal')).toHaveText(`${total}問`, ready);
+  await expect(page.locator('.student-preview-item')).toHaveCount(total);
+  await expect(page.locator('.student-preview-badge-heavy')).toHaveCount(0);
+  const expectedIds = eligible.map(question => question.id);
+  expect(orderedIds(page.url())).toEqual(expectedIds);
+
+  const expectFilteredPickerAfterReturn = async () => {
+    await page.getByRole('link', { name: /設定に戻る/ }).click();
+    await expect(page.locator('#studentTotal')).toHaveText(`${total}問`, ready);
+    await expect(page.locator('#selectedQuestionsStatus')).toContainText(`${total}問`);
+    expect(orderedIds(page.url())).toEqual(expectedIds);
+    await page.locator('#togglePicker').click();
+    await expect(status).toHaveText(`${total}問中30問を表示しています。`);
+    await expect(bulk).toHaveText(`候補${total}問の選択をすべて解除`);
+  };
+
+  await expectFilteredPickerAfterReturn();
+  await page.locator('#nextButton').click();
+  await page.getByRole('button', { name: 'ワークシートを確認する' }).click();
+  await expect(page.locator('.worksheet-question')).toHaveCount(total, ready);
+  await page.getByRole('link', { name: /セットの確認に戻る/ }).click();
+  await expectFilteredPickerAfterReturn();
+});
 
 test('all teacher-picker cards use a short HTTP request and open the complete worksheet', async ({ page }) => {
   await openSettings(page);

@@ -34,6 +34,11 @@
     min-width: 0;
 }
 
+.student-quick-start-text .student-toggle {
+    margin-top: 10px;
+    background: var(--omoi-surface, #fff);
+}
+
 .student-quick-start h2 {
     margin: 0;
     font-size: 17px;

@@ -295,7 +295,7 @@ function createTeacherAnswers() {
     }
 
     function currentQuestion() {
-        return { qIndex: state.qIndex, question: state.question, answers: state.answers ?? [] };
+        return { qIndex: state.qIndex, question: state.question, answers: state.answers ?? [], revealed: state.revealed };
     }
 
     function findAnswer(qIndex, id) {

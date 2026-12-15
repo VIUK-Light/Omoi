@@ -273,6 +273,7 @@ const reportSubmitButton = document.getElementById("reportSubmitButton");
 const reportConsentCheckbox = document.getElementById("reportConsentCheckbox");
 let reportTurnstileWidgetId = null;
 let reportTurnstileReady = false;
+let activeReport = null;
 
 const detailPanel =
     document.getElementById("detailPanel");
@@ -283,7 +284,6 @@ const detailText =
 
 let sessionQuestions = [];
 let currentQuestionIndex = 0;
-let currentReportQuestion = null;
 if (sessionComplete) sessionComplete.hidden = true;
 let readingsByQuestionId = {};
 let currentFurigana = {};
@@ -861,26 +861,11 @@ function studentPool(questions) {
     });
 }
 
-function customPool(questions, labels, ids, excluded) {
-    const labelSet = new Set(Array.isArray(labels) ? labels : []);
-    const idSet = new Set(Array.isArray(ids) ? ids : []);
-    const excludedSet = new Set(Array.isArray(excluded) ? excluded : []);
-    return questions.filter(question =>
-        idSet.has(question.id) || (
-            !excludedSet.has(question.id) &&
-            Array.isArray(question.labels) &&
-            question.labels.some(label => labelSet.has(label))
-        ));
-}
-
 function fallbackPoolForSavedProgress(questions, saved) {
     const savedMode = savedProgressMode(saved);
     if (savedMode === "student") return studentPool(questions);
     if (savedMode === "custom") {
-        sessionCustomLabels = Array.isArray(saved.labels) ? saved.labels : [];
-        sessionCustomIds = Array.isArray(saved.selectedIds) ? saved.selectedIds : [];
-        sessionCustomExcluded = Array.isArray(saved.excludedIds) ? saved.excludedIds : [];
-        return customPool(questions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
+        return window.OmoiShare.customQuestionPool(questions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
     }
     return questions;
 }
@@ -941,6 +926,11 @@ async function loadQuestions() {
             }
             startNewSession(picked, { shuffle: false });
         } else if (savedProgress) {
+            if (savedProgressMode(savedProgress) === "custom") {
+                sessionCustomLabels = savedProgress.labels;
+                sessionCustomIds = savedProgress.selectedIds;
+                sessionCustomExcluded = savedProgress.excludedIds ?? [];
+            }
             // 前回の並び順と位置を復元する。消えたIDは除く。
             const ordered = savedProgress.ids
                 .map(id => byId.get(id))
@@ -950,10 +940,6 @@ async function loadQuestions() {
                 const currentId = savedProgress.ids[savedProgress.index];
                 const restoredIndex = ordered.findIndex(question => question.id === currentId);
                 currentQuestionIndex = restoredIndex >= 0 ? restoredIndex : 0;
-                if (savedProgress.version !== 1 && savedProgress.mode === "custom") {
-                    sessionCustomLabels = Array.isArray(savedProgress.labels) ? savedProgress.labels : [];
-                    sessionCustomIds = Array.isArray(savedProgress.selectedIds) ? savedProgress.selectedIds : [];
-                }
             } else {
                 if (isPickup) {
                     showMessage("前回の続きを復元できませんでした。選び方の画面から、もう一度お試しください。");
@@ -1027,14 +1013,14 @@ async function loadQuestions() {
                 sessionCustomIds = [];
                 sessionCustomExcluded = [];
             }
-            const pool = customPool(allQuestions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
+            const pool = window.OmoiShare.customQuestionPool(allQuestions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
             if (pool.length === 0) {
                 showMessage("選んだカテゴリーや問いに合う質問がありません。条件を選び直してください。");
                 setState("empty");
                 return;
             }
             startNewSession(pool, { newToken: false });
-            window.OmoiProgress?.clearSelection();
+            if (pendingSelection) window.OmoiProgress?.clearSelection(pendingSelection.token);
         } else {
             startNewSession(allQuestions);
         }
@@ -1300,7 +1286,9 @@ function speakCurrentQuestion() {
             speakButton.setAttribute("aria-pressed", "true");
             if (speakButtonLabel) speakButtonLabel.textContent = "準備中";
         }
-        voiceWaitHandler = () => begin();
+        voiceWaitHandler = () => {
+            if (getJapaneseVoices().length > 0) begin();
+        };
         window.speechSynthesis.addEventListener("voiceschanged", voiceWaitHandler);
         voiceWaitTimer = setTimeout(() => begin(), 800);
         return;
@@ -1380,7 +1368,7 @@ function completeSession() {
     setHintsPanelOpen(false);
     setDetailPanelOpen(false);
     setShareMenuOpen(false);
-    window.OmoiProgress?.clear();
+    window.OmoiProgress?.clear(sessionToken);
     setState("completed");
     questionScreen.classList.add("session-complete-mode");
     document.body?.classList.add("session-complete-active");
@@ -1423,7 +1411,6 @@ function showQuestion() {
     stopSpeech();
     const currentQuestion =
         sessionQuestions[currentQuestionIndex];
-    currentReportQuestion = currentQuestion;
 
     currentFurigana = readingsByQuestionId[currentQuestion.id];
     currentTextFields = new Map();
@@ -1431,7 +1418,7 @@ function showQuestion() {
     textSizeControl.hidden = false;
     classroomModeToggle.hidden = isSharedQuestion || mode !== "student";
     classroomModeButton.hidden = isSharedQuestion || mode !== "student";
-    if (speakButton) speakButton.hidden = isSharedQuestion || typeof window.speechSynthesis === "undefined";
+    if (speakButton) speakButton.hidden = typeof window.speechSynthesis === "undefined";
     furiganaSettings.hidden = false;
     updateDisplayModes();
     furiganaToggle.setAttribute("aria-pressed", String(furiganaEnabled));
@@ -1748,14 +1735,9 @@ function wrapCardText(context, text, maxWidth) {
 
 
 function drawCardLines(context, lines, options) {
-    const shown = lines.slice(0, options.maxLines);
-    if (lines.length > options.maxLines && shown.length > 0) {
-        shown[shown.length - 1] = `${shown[shown.length - 1].slice(0, -1)}…`;
-    }
-    shown.forEach((line, index) => {
+    lines.forEach((line, index) => {
         context.fillText(line, options.x, options.y + index * options.lineHeight);
     });
-    return shown.length * options.lineHeight;
 }
 
 
@@ -1822,77 +1804,51 @@ async function createQuestionCard(question) {
     context.fillRect(cardPadding, headerRuleY, contentWidth, 1.5);
     context.globalAlpha = 1;
 
-    // 本文の高さを測る。入りきらないときは問いを少しずつ小さくし、
-    // それでも入らなければ場面の行数を減らす。
+    // 問いも場面も全文を測り、収まる中で一番大きな文字サイズを使う。
     const scenarioLineHeight = 58;
     const scenarioLabelHeight = 44;
     const scenarioGap = 64;
-    const questionSizes = [92, 86, 80, 74, 68];
+    const questionSizes = [92, 86, 80, 74, 68, 62, 56, 50, 44, 40];
     const bodyZoneHeight = footerRuleY - headerRuleY;
     const bodyAvailable = bodyZoneHeight - 64 - 48;
 
-    let scenarioLines = [];
-    if (question.scenario) {
-        context.font = "400 34px sans-serif";
-        scenarioLines = wrapCardText(context, question.scenario, contentWidth - 34);
-    }
+    context.font = "400 34px sans-serif";
+    const scenarioLines = question.scenario
+        ? wrapCardText(context, question.scenario, contentWidth - 34)
+        : [];
+    const scenarioHeight = scenarioLines.length > 0
+        ? scenarioLabelHeight + scenarioLines.length * scenarioLineHeight
+        : 0;
 
-    let questionLines = [];
-    let questionFontSize = 0;
-    let questionLineHeight = 0;
-    let scenarioLineLimit = 0;
-    let questionLineLimit = 0;
-    let bodyHeight = 0;
-
-    fit: for (const scenarioLimit of [5, 4, 3, 2]) {
-        for (const size of questionSizes) {
-            const lineHeight = Math.round(size * 1.32);
-            context.font = `700 ${size}px sans-serif`;
-            const wrapped = wrapCardText(context, question.question, contentWidth);
-            const shownScenario = scenarioLines.length > 0
-                ? Math.min(scenarioLines.length, scenarioLimit)
-                : 0;
-            const scenarioHeight = shownScenario > 0
-                ? scenarioLabelHeight + shownScenario * scenarioLineHeight
-                : 0;
-            const shownQuestion = Math.min(wrapped.length, 6);
-            const total = scenarioHeight +
-                (scenarioHeight > 0 ? scenarioGap : 0) +
-                shownQuestion * lineHeight;
-            if (wrapped.length <= 6 && total <= bodyAvailable) {
-                questionLines = wrapped;
-                questionFontSize = size;
-                questionLineHeight = lineHeight;
-                scenarioLineLimit = shownScenario;
-                questionLineLimit = shownQuestion;
-                bodyHeight = total;
-                break fit;
-            }
+    let questionLayout = null;
+    for (const size of questionSizes) {
+        const lineHeight = Math.round(size * 1.32);
+        context.font = `700 ${size}px sans-serif`;
+        const lines = wrapCardText(context, question.question, contentWidth);
+        const bodyHeight = scenarioHeight +
+            (scenarioHeight > 0 ? scenarioGap : 0) +
+            lines.length * lineHeight;
+        // 句読点が行末の余白にはみ出しても、画像の外には出さない。
+        if (bodyHeight <= bodyAvailable && lines.every(line => {
+            const bounds = context.measureText(line);
+            return (bounds.actualBoundingBoxRight ?? bounds.width) <= cardWidth - cardPadding;
+        })) {
+            questionLayout = { lines, size, lineHeight, bodyHeight };
+            break;
         }
     }
-
-    if (bodyHeight === 0) {
-        // 極端に長いときは最小の大きさで先頭から表示する。
-        questionFontSize = questionSizes[questionSizes.length - 1];
-        questionLineHeight = Math.round(questionFontSize * 1.32);
-        context.font = `700 ${questionFontSize}px sans-serif`;
-        questionLines = wrapCardText(context, question.question, contentWidth);
-        scenarioLineLimit = Math.min(scenarioLines.length, 2);
-        questionLineLimit = Math.min(questionLines.length, 6);
-        const scenarioHeight = scenarioLineLimit > 0
-            ? scenarioLabelHeight + scenarioLineLimit * scenarioLineHeight
-            : 0;
-        bodyHeight = scenarioHeight +
-            (scenarioHeight > 0 ? scenarioGap : 0) +
-            questionLineLimit * questionLineHeight;
+    if (!questionLayout) {
+        // 極端に長い問いでも、省略した画像を保存させない。
+        return null;
     }
+    const { lines: questionLines, size: questionFontSize, lineHeight: questionLineHeight, bodyHeight } = questionLayout;
 
     let y = headerRuleY + Math.max(64, (bodyZoneHeight - bodyHeight) / 2);
 
     // 場面（左の細い罫線つき）
-    if (scenarioLineLimit > 0) {
+    if (scenarioLines.length > 0) {
         const ruleTop = y + 4;
-        const ruleHeight = scenarioLabelHeight + scenarioLineLimit * scenarioLineHeight;
+        const ruleHeight = scenarioHeight;
         context.globalAlpha = 0.5;
         context.fillStyle = colors.accent;
         context.fillRect(cardPadding, ruleTop, 3, ruleHeight);
@@ -1913,10 +1869,9 @@ async function createQuestionCard(question) {
         drawCardLines(context, scenarioLines, {
             x: textX,
             y: y + scenarioLabelHeight,
-            lineHeight: scenarioLineHeight,
-            maxLines: scenarioLineLimit
+            lineHeight: scenarioLineHeight
         });
-        y += scenarioLabelHeight + scenarioLineLimit * scenarioLineHeight + scenarioGap;
+        y += scenarioHeight + scenarioGap;
     }
 
     // 問い
@@ -1925,8 +1880,7 @@ async function createQuestionCard(question) {
     drawCardLines(context, questionLines, {
         x: cardPadding,
         y,
-        lineHeight: questionLineHeight,
-        maxLines: questionLineLimit
+        lineHeight: questionLineHeight
     });
 
     // フッターの罫線とURL
@@ -2251,7 +2205,7 @@ changeCategoryLink.addEventListener("click", async function (event) {
     let ok;
     try { ok = await showOmoiConfirm(message); } catch (e) { ok = false; }
     if (!ok) return;
-    if (!isEditLink) window.OmoiProgress?.clear();
+    if (!isEditLink) window.OmoiProgress?.clear(sessionToken);
     window.location.href = href;
 });
 
@@ -2263,7 +2217,7 @@ if (completeSettingsLink) {
             : completeSettingsLink.href;
         const ok = await showOmoiConfirm("設定を変えると、現在の進捗がリセットされます。続行しますか？");
         if (!ok) return;
-        window.OmoiProgress?.clear();
+        window.OmoiProgress?.clear(sessionToken);
         window.location.href = href;
     });
 }
@@ -2517,8 +2471,8 @@ function closeHintsPanel() {
 }
 
 document.addEventListener("keydown", function (event) {
+    if (event.defaultPrevented || finishConfirmDialog.open || confirmDialog?.open || reportDialog?.open) return;
     if (event.key === "Escape") {
-        if (finishConfirmDialog.open) return;
         if (shareMenu && !shareMenu.hidden) {
             setShareMenuOpen(false);
             shareButton.focus();
@@ -2536,7 +2490,6 @@ document.addEventListener("keydown", function (event) {
         return;
     }
 
-    if (finishConfirmDialog.open || event.defaultPrevented) return;
     const target = event.target;
     const isEditable = Boolean(target) && (
         target.tagName === "INPUT" ||
@@ -2672,11 +2625,16 @@ async function getTurnstileToken() {
 function updateReportSubmitState() {
     if (!reportSubmitButton) return;
     const consent = reportConsentCheckbox ? reportConsentCheckbox.checked : true;
-    reportSubmitButton.disabled = !(consent && reportTurnstileReady);
+    reportSubmitButton.disabled = !consent || !reportTurnstileReady || Boolean(activeReport?.sending);
 }
 
 if (reportButton && reportDialog) {
     reportButton.addEventListener("click", async () => {
+        const question = sessionQuestions[currentQuestionIndex];
+        if (!question) return;
+        // 前の送信結果や自動で閉じる処理が、開き直した画面に作用しないようにする。
+        const report = { question, sending: false };
+        activeReport = report;
         reportDialog.querySelectorAll('input[name="reportReason"]').forEach((input) => {
             input.checked = false;
         });
@@ -2690,6 +2648,7 @@ if (reportButton && reportDialog) {
         // 送信前に Turnstile を表示しておく。スクリプトを読み込めない場合も
         // 無反応にせず、理由を表示して送信できないことを伝える
         const loaded = await loadTurnstileScript();
+        if (activeReport !== report || !reportDialog.open) return;
         const container = document.getElementById("reportTurnstileContainer");
         if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function" || !container) {
             if (reportStatus) reportStatus.textContent = "botチェックを読み込めませんでした。広告ブロッカー等を確認して、ページを再読み込みしてください。";
@@ -2701,12 +2660,14 @@ if (reportButton && reportDialog) {
         if (reportTurnstileWidgetId == null) {
             reportTurnstileWidgetId = window.turnstile.render(container, {
                 sitekey: TURNSTILE_SITEKEY,
-                size: "normal",
+                size: container.clientWidth < 300 ? "compact" : "normal",
                 callback: () => {
                     reportTurnstileReady = true;
                     updateReportSubmitState();
                 },
                 "error-callback": () => {
+                    reportTurnstileReady = false;
+                    updateReportSubmitState();
                     if (reportStatus) reportStatus.textContent = "botチェックに失敗しました。";
                 },
                 "expired-callback": () => {
@@ -2718,7 +2679,7 @@ if (reportButton && reportDialog) {
         } else {
             window.turnstile.reset(reportTurnstileWidgetId);
         }
-        if (reportSubmitButton) reportSubmitButton.disabled = true;
+        updateReportSubmitState();
     });
 
     if (reportCancelButton) {
@@ -2731,6 +2692,9 @@ if (reportButton && reportDialog) {
     if (reportSubmitButton) {
         reportSubmitButton.disabled = true;
         reportSubmitButton.addEventListener("click", async () => {
+            const report = activeReport;
+            if (!reportDialog.open || !report || report.sending) return;
+            const reportQuestion = report.question;
             const reason = reportDialog.querySelector('input[name="reportReason"]:checked')?.value;
             if (!reason) {
                 if (reportStatus) reportStatus.textContent = "理由を選んでください。";
@@ -2741,25 +2705,25 @@ if (reportButton && reportDialog) {
                 return;
             }
             const note = reportNote ? reportNote.value.trim() : "";
-            reportSubmitButton.disabled = true;
-            if (reportStatus) reportStatus.textContent = "送信中...";
 
             const token = reportTurnstileWidgetId && window.turnstile
                 ? window.turnstile.getResponse(reportTurnstileWidgetId)
                 : null;
             if (!token) {
                 if (reportStatus) reportStatus.textContent = "botチェックを完了してください。";
-                reportSubmitButton.disabled = false;
                 return;
             }
+            report.sending = true;
+            updateReportSubmitState();
+            if (reportStatus) reportStatus.textContent = "送信中...";
             const origin = window.OmoiLive ? window.OmoiLive.origin() : "https://omoi-live.omoi-live.workers.dev";
             const payload = {
-                questionId: currentReportQuestion?.id ?? "",
-                level: currentReportQuestion?.level ?? null,
-                question: currentReportQuestion?.question ?? "",
+                questionId: reportQuestion.id,
+                level: reportQuestion.level,
+                question: reportQuestion.question,
                 reason,
                 note,
-                sourceUrl: window.location.href,
+                sourceUrl: buildShareUrl(reportQuestion),
                 turnstileToken: token,
                 clientId: window.OmoiLive ? window.OmoiLive.clientId() : null
             };
@@ -2771,6 +2735,7 @@ if (reportButton && reportDialog) {
                     body: JSON.stringify(payload)
                 });
                 const data = await response.json().catch(() => ({}));
+                if (activeReport !== report || !reportDialog.open) return;
                 if (!response.ok || !data.ok) {
                     throw new Error(data.error || "report failed");
                 }
@@ -2778,11 +2743,16 @@ if (reportButton && reportDialog) {
                 if (reportConsentCheckbox) reportConsentCheckbox.checked = false;
                 reportTurnstileReady = false;
                 updateReportSubmitState();
-                setTimeout(() => reportDialog.close(), 1200);
+                setTimeout(() => {
+                    if (activeReport === report && reportDialog.open) reportDialog.close();
+                }, 1200);
             } catch (error) {
+                if (activeReport !== report || !reportDialog.open) return;
+                report.sending = false;
+                reportTurnstileReady = false;
+                updateReportSubmitState();
+                window.turnstile.reset(reportTurnstileWidgetId);
                 if (reportStatus) reportStatus.textContent = "送信に失敗しました。時間をおいてもう一度お試しください。";
-            } finally {
-                reportSubmitButton.disabled = false;
             }
         });
     }

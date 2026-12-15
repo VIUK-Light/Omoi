@@ -4,6 +4,39 @@ test.describe.configure({ timeout: 60000 });
 
 const ready = { timeout: 20000 };
 
+test('separate tabs retain their own pending custom selection', async ({ page, context }) => {
+    const other = await context.newPage();
+    for (const [tab, label] of [[page, 'school'], [other, 'technology']]) {
+        await tab.goto('/画面/選択/custom-select.html');
+        await tab.locator(`#labelList label:has(input[value="${label}"])`).click();
+        await tab.locator('#nextButton').click();
+        await expect(tab.locator('#confirmStartButton')).toBeEnabled(ready);
+    }
+    await page.reload();
+    await expect(page.locator('#confirmLabelList')).toContainText('学校', ready);
+    await page.locator('#confirmStartButton').click();
+    await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+    await other.reload();
+    await expect(other.locator('#confirmLabelList')).toContainText('テクノロジー', ready);
+    await other.close();
+});
+
+test('completing an earlier tab leaves the latest session resumable', async ({ page, context }) => {
+    const other = await context.newPage();
+    await page.goto('/画面/対話/question.html?mode=student&ids=support-001');
+    await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+    await other.goto('/画面/対話/question.html?mode=student&ids=support-002,support-003,support-004');
+    await other.locator('#nextQuestionButton').click();
+    await expect(other.locator('#questionProgress')).toHaveText('2 / 3', ready);
+    await page.locator('#nextQuestionButton').click();
+    await expect(page.locator('#sessionComplete')).toBeVisible();
+    await page.goto('/画面/選択/select.html');
+    await page.locator('#resumeNoticeLink').click();
+    await expect(page.locator('#questionProgress')).toHaveText('2 / 3', ready);
+    await expect(page.locator('#questionText')).toHaveText(await other.locator('#questionText').innerText());
+    await other.close();
+});
+
 test('a normal session keeps its place after a reload instead of becoming a shared question', async ({ page }) => {
     await page.goto('/画面/対話/question.html?level=2');
     await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
