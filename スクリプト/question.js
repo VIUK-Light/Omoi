@@ -788,19 +788,24 @@ async function loadPickupQuestions(signal) {
     return entries;
 }
 
+async function loadLevelJson(path, signal) {
+    const response = await fetch(path, { signal });
+    if (!response.ok) throw new Error("Level request failed: " + path);
+    return response.json();
+}
+
 async function loadLevelDataset(levelValue, signal) {
-    const [response, furiganaResponse] = await Promise.all([
-        fetch("../../データ/質問/level" + levelValue + ".json", { signal }),
-        fetch("../../データ/質問/level" + levelValue + "-furigana.json", { signal })
-    ]);
-    if (!response.ok || !furiganaResponse.ok) {
-        throw new Error("Question or furigana request failed.");
-    }
+    const path = "../../データ/質問/level" + levelValue;
     const [questions, furigana] = await Promise.all([
-        response.json(),
-        furiganaResponse.json()
+        loadLevelJson(path + ".json", signal),
+        loadLevelJson(path + "-furigana.json", signal).catch(error => {
+            if (signal?.aborted || error.name === "AbortError") throw error;
+            console.warn("Omoi: ふりがなを読み込めませんでした。ふりがななしで表示します。", error);
+            return undefined;
+        })
     ]);
     validateQuestions(questions, levelValue);
+    if (furigana === undefined) return { questions, furigana: {} };
     try {
         validateFurigana(questions, furigana);
     } catch (error) {
@@ -1412,7 +1417,7 @@ function showQuestion() {
     const currentQuestion =
         sessionQuestions[currentQuestionIndex];
 
-    currentFurigana = readingsByQuestionId[currentQuestion.id];
+    currentFurigana = readingsByQuestionId[currentQuestion.id] ?? {};
     currentTextFields = new Map();
     furiganaToggle.hidden = Object.keys(currentFurigana).length === 0;
     textSizeControl.hidden = false;

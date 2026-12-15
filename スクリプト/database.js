@@ -340,7 +340,12 @@ function saveSelection() {
 
 function printSelected() {
     saveSelection();
-    window.location.href = fromTeacher ? "../印刷/print-cards.html?from=teacher" : "../印刷/print-cards.html";
+    // Keep this tab's order even if another tab updates storage during navigation.
+    // A fragment keeps large selections out of the HTTP request.
+    const url = new URL("../印刷/print-cards.html", window.location.href);
+    if (fromTeacher) url.searchParams.set("from", "teacher");
+    url.hash = new URLSearchParams({ printIds: [...selectedIds].join(",") }).toString();
+    window.location.href = url.href;
 }
 
 if (selectAllVisibleButton) selectAllVisibleButton.addEventListener("click", () => {
