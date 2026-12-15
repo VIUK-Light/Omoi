@@ -31,17 +31,29 @@ const layouts = {
 };
 
 let questions = [];
-let selectedIds = [];
+const selectedIds = readSelection();
 let questionDetails = null;
 let questionDetailsPromise = null;
+let detailFailed = false;
+
+function readSelection() {
+    const ids = new URLSearchParams(location.hash.slice(1)).get("printIds");
+    if (ids !== null) {
+        const snapshot = [...new Set(ids.split(",").filter(Boolean))];
+        // Preserve this preview on reload without changing the normal share URL.
+        history.replaceState({ ...history.state, printIds: snapshot }, "", location.pathname + location.search);
+        return snapshot;
+    }
+    if (Array.isArray(history.state?.printIds)) return history.state.printIds;
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+    } catch (e) { return []; }
+}
 
 async function loadData() {
     const indexDoc = await fetch("../../データ/索引/questions-index.json").then(r => r.json());
     questions = indexDoc.questions ?? [];
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        if (Array.isArray(saved)) selectedIds = saved;
-    } catch (e) { selectedIds = []; }
     render();
 }
 
@@ -245,6 +257,13 @@ function render() {
 
     updatePreviewScale();
     fitPrintCards();
+    if (optDetail.checked && !questionDetails) {
+        printButton.disabled = true;
+        printStatus.textContent = detailFailed
+            ? "背景説明の読み込みに失敗しました。チェックを外すと背景説明なしで印刷できます。再度チェックすると再読み込みします。"
+            : "背景説明を読み込み中…";
+        return;
+    }
     printButton.disabled = chosen.length === 0;
     printStatus.textContent = chosen.length === 0
         ? "印刷する問いが選択されていません。データベースに戻って選択してください。"
@@ -285,23 +304,20 @@ if (typeof ResizeObserver !== "undefined") {
     if (el) el.addEventListener("change", render);
 });
 if (optDetail) optDetail.addEventListener("change", async () => {
-    if (!optDetail.checked) {
-        render();
-        return;
-    }
-    fitPrintCards();
-    printStatus.textContent = "背景説明を読み込み中…";
+    detailFailed = false;
+    render();
+    if (!optDetail.checked || questionDetails) return;
     try {
         await loadQuestionDetails();
-        render();
     } catch (error) {
-        optDetail.checked = false;
-        fitPrintCards();
-        printStatus.textContent = "背景説明の読み込みに失敗しました。";
+        detailFailed = true;
         console.error(error);
     }
+    if (optDetail.checked) render();
 });
-if (printButton) printButton.addEventListener("click", () => window.print());
+if (printButton) printButton.addEventListener("click", () => {
+    if (!printButton.disabled) window.print();
+});
 window.addEventListener("beforeprint", fitPrintCards);
 document.fonts?.addEventListener("loadingdone", fitPrintCards);
 
