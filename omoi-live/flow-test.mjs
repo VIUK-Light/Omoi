@@ -499,6 +499,7 @@ function nextState(socket, predicate) {
   publicStudent.send({ t: "answer", qIndex, visibilityEpoch: classState.visibilityEpoch, text: publicAnswer });
   const collected = await nextState(teacher, state => state.answers?.some(a => a.text === editedPrivateAnswer) &&
     state.answers.some(a => a.text === publicAnswer));
+  expectOrThrow(collected.answers.every(a => !a.publishedTo), "公開前の回答に公開実績が付いた");
   expectOrThrow(collected.answers.find(a => a.id === privateId)?.visibility === "teacher" &&
     !collected.answers.some(a => a.text === "古い設定で送った回答"), "提出時の公開範囲が守られていない");
   expectOrThrow(!JSON.stringify(privateStudent.messages).includes(publicAnswer), "公開前の回答が参加者に届いた");
@@ -511,6 +512,9 @@ function nextState(socket, predicate) {
   const revealed = await nextState(privateStudent, state => state.revealed);
   const projectedReveal = await nextState(projection, state => state.revealed);
   const teacherReveal = await nextState(teacher, state => state.revealed);
+  expectOrThrow(teacherReveal.answers.find(a => a.id === publicId)?.publishedTo === "class" &&
+    !teacherReveal.answers.find(a => a.id === privateId)?.publishedTo, "公開した回答だけに公開先が記録されていない");
+  expectOrThrow(revealed.answers.every(a => !Object.hasOwn(a, "publishedTo")), "教師用の公開実績が生徒に届いた");
   expectOrThrow(!Object.hasOwn(teacherReveal, "teacherGroupMessages"), "グループ討議なしの授業に先生向けの会話履歴が追加された");
   expectOrThrow(projectedReveal.answers.length === 1 && projectedReveal.answers[0].text === publicAnswer &&
     !projectedReveal.answers[0].id, "投影画面の公開回答に不要な情報が含まれた");
@@ -559,6 +563,11 @@ function nextState(socket, predicate) {
   const advanced = await nextState(teacher, state => state.qIndex === qIndex + 1);
   await nextState(projection, state => state.qIndex === qIndex + 1 && !state.answers.length);
   expectOrThrow(!advanced.answers?.length && advanced.spotlightId === null, "次の問いに以前の回答が残っている");
+  teacher.send({ t: "classroom-answer-history", fromQIndex: qIndex });
+  const archivedAnswers = (await teacher.next(message => message.t === "classroom-answer-history")).questions[0].answers;
+  const withdrawn = archivedAnswers.find(answer => answer.id === publicId);
+  expectOrThrow(withdrawn?.visibility === "teacher" && withdrawn.publishedTo === "class",
+    "公開後に非公開に戻した回答の公開実績が履歴に残っていない");
   teacher.mark();
   teacher.send({ t: "reveal", qIndex });
   await teacher.next(m => m.t === "error" && m.code === "stale-question");
@@ -713,6 +722,8 @@ function nextState(socket, predicate) {
   "グループの回答が別のグループか投影画面に届いた");
   expectOrThrow(teacherDiscussion.teacherGroupMessages && !Object.hasOwn(teacherDiscussion, "groupMessages"),
     "教師にグループ別の閲覧用履歴が渡らない");
+  expectOrThrow(teacherDiscussion.answers.every(a => a.publishedTo === "group") &&
+    one.answers.every(a => !Object.hasOwn(a, "publishedTo")), "グループの公開実績が教師だけに記録されていない");
 
   // 生徒は別グループ番号を送っても、所属グループにだけ配信される。
   const message = { t: "group-message", id: "message-one", qIndex: 0, group: 2, text: "グループ1だけの会話" };

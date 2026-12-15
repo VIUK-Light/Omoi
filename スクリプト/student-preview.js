@@ -66,6 +66,7 @@
     const returnToken = role === "teacher" ? params.get("deckReturn") : null;
     const orderedDeckValue = window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
         ?? readReturnedDeck();
+    let explicitDeck = orderedDeckValue !== null || params.has("sel");
     const selectionIds = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
     const selectionIndices = !selectionIds.length && params.has("sel") && window.OmoiShare
         ? window.OmoiShare.decodeSharePayload(params.get("sel") ?? "")
@@ -138,7 +139,7 @@
             }
             return selected;
         }
-        if (orderedDeckValue !== null || returnToken || params.has("sel")) return [];
+        if (explicitDeck || returnToken) return [];
 
         const themeSet = new Set(selectedThemes);
         const levelSet = new Set(selectedLevels);
@@ -172,7 +173,9 @@
         url.searchParams.set("mode", "student");
         if (role) url.searchParams.set("role", role);
         if (purpose) url.searchParams.set("purpose", purpose);
-        window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
+        // 条件だけで作る新規セットと、すべて外した空のセットを区別する。
+        if (deck.length) window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
+        else url.searchParams.set("ids", "");
         selectionParams(url);
         history.replaceState(null, "", url.toString());
     }
@@ -191,24 +194,17 @@
         url.search = "";
         if (role) url.searchParams.set("role", role);
         if (purpose) url.searchParams.set("purpose", purpose);
-        // 元の選択条件を引き継いで設定画面に戻る
-        const passthrough = ["themes", "levels", "count", "heavy", "classroom", "sel"];
-        for (const key of passthrough) {
-            const value = params.get(key);
-            if (value) url.searchParams.set(key, value);
-        }
-        if (purpose && deck.length && (selectionIds.length || selectionIndices.length)) {
-            url.searchParams.delete("sel");
+        selectionParams(url);
+        // 手で外した問いは、設定に戻ったときも候補から選び直さない。
+        if (explicitDeck && deck.length) {
             window.OmoiShare.setOrderedDeckIds(url, deck.map(question => question.id));
-        } else {
-            window.OmoiShare.setOrderedDeckIds(url, selectionIds);
         }
         return url.toString();
     }
 
     function renderSummary() {
         const parts = [];
-        if (selectionIds.length > 0 || selectionIndices.length > 0) {
+        if (explicitDeck) {
             parts.push("選んだ問い");
         } else {
             if (selectedThemes.length > 0) parts.push(`${selectedThemes.length}カテゴリー`);
@@ -277,15 +273,17 @@
             remove.setAttribute("aria-label", `${index + 1}問目「${question.question}」をセットから外す`);
             remove.addEventListener("click", () => {
                 deck = deck.filter(q => q.id !== question.id);
+                explicitDeck = true;
                 syncUrl();
+                renderSummary();
                 renderList();
                 renderAction();
                 if (deck.length > 0) {
                     const items = previewList.querySelectorAll(".student-preview-remove");
                     const target = items[Math.min(index, items.length - 1)];
                     if (target) target.focus();
-                } else if (startButton) {
-                    startButton.focus();
+                } else {
+                    backLink?.focus();
                 }
             });
 

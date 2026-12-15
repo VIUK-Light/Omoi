@@ -273,6 +273,7 @@ const reportSubmitButton = document.getElementById("reportSubmitButton");
 const reportConsentCheckbox = document.getElementById("reportConsentCheckbox");
 let reportTurnstileWidgetId = null;
 let reportTurnstileReady = false;
+let activeReport = null;
 
 const detailPanel =
     document.getElementById("detailPanel");
@@ -283,7 +284,6 @@ const detailText =
 
 let sessionQuestions = [];
 let currentQuestionIndex = 0;
-let currentReportQuestion = null;
 if (sessionComplete) sessionComplete.hidden = true;
 let readingsByQuestionId = {};
 let currentFurigana = {};
@@ -861,26 +861,11 @@ function studentPool(questions) {
     });
 }
 
-function customPool(questions, labels, ids, excluded) {
-    const labelSet = new Set(Array.isArray(labels) ? labels : []);
-    const idSet = new Set(Array.isArray(ids) ? ids : []);
-    const excludedSet = new Set(Array.isArray(excluded) ? excluded : []);
-    return questions.filter(question =>
-        idSet.has(question.id) || (
-            !excludedSet.has(question.id) &&
-            Array.isArray(question.labels) &&
-            question.labels.some(label => labelSet.has(label))
-        ));
-}
-
 function fallbackPoolForSavedProgress(questions, saved) {
     const savedMode = savedProgressMode(saved);
     if (savedMode === "student") return studentPool(questions);
     if (savedMode === "custom") {
-        sessionCustomLabels = Array.isArray(saved.labels) ? saved.labels : [];
-        sessionCustomIds = Array.isArray(saved.selectedIds) ? saved.selectedIds : [];
-        sessionCustomExcluded = Array.isArray(saved.excludedIds) ? saved.excludedIds : [];
-        return customPool(questions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
+        return window.OmoiShare.customQuestionPool(questions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
     }
     return questions;
 }
@@ -941,6 +926,11 @@ async function loadQuestions() {
             }
             startNewSession(picked, { shuffle: false });
         } else if (savedProgress) {
+            if (savedProgressMode(savedProgress) === "custom") {
+                sessionCustomLabels = savedProgress.labels;
+                sessionCustomIds = savedProgress.selectedIds;
+                sessionCustomExcluded = savedProgress.excludedIds ?? [];
+            }
             // 前回の並び順と位置を復元する。消えたIDは除く。
             const ordered = savedProgress.ids
                 .map(id => byId.get(id))
@@ -950,10 +940,6 @@ async function loadQuestions() {
                 const currentId = savedProgress.ids[savedProgress.index];
                 const restoredIndex = ordered.findIndex(question => question.id === currentId);
                 currentQuestionIndex = restoredIndex >= 0 ? restoredIndex : 0;
-                if (savedProgress.version !== 1 && savedProgress.mode === "custom") {
-                    sessionCustomLabels = Array.isArray(savedProgress.labels) ? savedProgress.labels : [];
-                    sessionCustomIds = Array.isArray(savedProgress.selectedIds) ? savedProgress.selectedIds : [];
-                }
             } else {
                 if (isPickup) {
                     showMessage("前回の続きを復元できませんでした。選び方の画面から、もう一度お試しください。");
@@ -1027,14 +1013,14 @@ async function loadQuestions() {
                 sessionCustomIds = [];
                 sessionCustomExcluded = [];
             }
-            const pool = customPool(allQuestions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
+            const pool = window.OmoiShare.customQuestionPool(allQuestions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
             if (pool.length === 0) {
                 showMessage("選んだカテゴリーや問いに合う質問がありません。条件を選び直してください。");
                 setState("empty");
                 return;
             }
             startNewSession(pool, { newToken: false });
-            window.OmoiProgress?.clearSelection();
+            if (pendingSelection) window.OmoiProgress?.clearSelection(pendingSelection.token);
         } else {
             startNewSession(allQuestions);
         }
@@ -1380,7 +1366,7 @@ function completeSession() {
     setHintsPanelOpen(false);
     setDetailPanelOpen(false);
     setShareMenuOpen(false);
-    window.OmoiProgress?.clear();
+    window.OmoiProgress?.clear(sessionToken);
     setState("completed");
     questionScreen.classList.add("session-complete-mode");
     document.body?.classList.add("session-complete-active");
@@ -1423,7 +1409,6 @@ function showQuestion() {
     stopSpeech();
     const currentQuestion =
         sessionQuestions[currentQuestionIndex];
-    currentReportQuestion = currentQuestion;
 
     currentFurigana = readingsByQuestionId[currentQuestion.id];
     currentTextFields = new Map();
@@ -2251,7 +2236,7 @@ changeCategoryLink.addEventListener("click", async function (event) {
     let ok;
     try { ok = await showOmoiConfirm(message); } catch (e) { ok = false; }
     if (!ok) return;
-    if (!isEditLink) window.OmoiProgress?.clear();
+    if (!isEditLink) window.OmoiProgress?.clear(sessionToken);
     window.location.href = href;
 });
 
@@ -2263,7 +2248,7 @@ if (completeSettingsLink) {
             : completeSettingsLink.href;
         const ok = await showOmoiConfirm("設定を変えると、現在の進捗がリセットされます。続行しますか？");
         if (!ok) return;
-        window.OmoiProgress?.clear();
+        window.OmoiProgress?.clear(sessionToken);
         window.location.href = href;
     });
 }
@@ -2517,8 +2502,8 @@ function closeHintsPanel() {
 }
 
 document.addEventListener("keydown", function (event) {
+    if (event.defaultPrevented || finishConfirmDialog.open || confirmDialog?.open || reportDialog?.open) return;
     if (event.key === "Escape") {
-        if (finishConfirmDialog.open) return;
         if (shareMenu && !shareMenu.hidden) {
             setShareMenuOpen(false);
             shareButton.focus();
@@ -2536,7 +2521,6 @@ document.addEventListener("keydown", function (event) {
         return;
     }
 
-    if (finishConfirmDialog.open || event.defaultPrevented) return;
     const target = event.target;
     const isEditable = Boolean(target) && (
         target.tagName === "INPUT" ||
@@ -2672,11 +2656,16 @@ async function getTurnstileToken() {
 function updateReportSubmitState() {
     if (!reportSubmitButton) return;
     const consent = reportConsentCheckbox ? reportConsentCheckbox.checked : true;
-    reportSubmitButton.disabled = !(consent && reportTurnstileReady);
+    reportSubmitButton.disabled = !consent || !reportTurnstileReady || Boolean(activeReport?.sending);
 }
 
 if (reportButton && reportDialog) {
     reportButton.addEventListener("click", async () => {
+        const question = sessionQuestions[currentQuestionIndex];
+        if (!question) return;
+        // 前の送信結果や自動で閉じる処理が、開き直した画面に作用しないようにする。
+        const report = { question, sending: false };
+        activeReport = report;
         reportDialog.querySelectorAll('input[name="reportReason"]').forEach((input) => {
             input.checked = false;
         });
@@ -2690,6 +2679,7 @@ if (reportButton && reportDialog) {
         // 送信前に Turnstile を表示しておく。スクリプトを読み込めない場合も
         // 無反応にせず、理由を表示して送信できないことを伝える
         const loaded = await loadTurnstileScript();
+        if (activeReport !== report || !reportDialog.open) return;
         const container = document.getElementById("reportTurnstileContainer");
         if (!loaded || !window.turnstile || typeof window.turnstile.render !== "function" || !container) {
             if (reportStatus) reportStatus.textContent = "botチェックを読み込めませんでした。広告ブロッカー等を確認して、ページを再読み込みしてください。";
@@ -2701,12 +2691,14 @@ if (reportButton && reportDialog) {
         if (reportTurnstileWidgetId == null) {
             reportTurnstileWidgetId = window.turnstile.render(container, {
                 sitekey: TURNSTILE_SITEKEY,
-                size: "normal",
+                size: container.clientWidth < 300 ? "compact" : "normal",
                 callback: () => {
                     reportTurnstileReady = true;
                     updateReportSubmitState();
                 },
                 "error-callback": () => {
+                    reportTurnstileReady = false;
+                    updateReportSubmitState();
                     if (reportStatus) reportStatus.textContent = "botチェックに失敗しました。";
                 },
                 "expired-callback": () => {
@@ -2718,7 +2710,7 @@ if (reportButton && reportDialog) {
         } else {
             window.turnstile.reset(reportTurnstileWidgetId);
         }
-        if (reportSubmitButton) reportSubmitButton.disabled = true;
+        updateReportSubmitState();
     });
 
     if (reportCancelButton) {
@@ -2731,6 +2723,9 @@ if (reportButton && reportDialog) {
     if (reportSubmitButton) {
         reportSubmitButton.disabled = true;
         reportSubmitButton.addEventListener("click", async () => {
+            const report = activeReport;
+            if (!reportDialog.open || !report || report.sending) return;
+            const reportQuestion = report.question;
             const reason = reportDialog.querySelector('input[name="reportReason"]:checked')?.value;
             if (!reason) {
                 if (reportStatus) reportStatus.textContent = "理由を選んでください。";
@@ -2741,25 +2736,25 @@ if (reportButton && reportDialog) {
                 return;
             }
             const note = reportNote ? reportNote.value.trim() : "";
-            reportSubmitButton.disabled = true;
-            if (reportStatus) reportStatus.textContent = "送信中...";
 
             const token = reportTurnstileWidgetId && window.turnstile
                 ? window.turnstile.getResponse(reportTurnstileWidgetId)
                 : null;
             if (!token) {
                 if (reportStatus) reportStatus.textContent = "botチェックを完了してください。";
-                reportSubmitButton.disabled = false;
                 return;
             }
+            report.sending = true;
+            updateReportSubmitState();
+            if (reportStatus) reportStatus.textContent = "送信中...";
             const origin = window.OmoiLive ? window.OmoiLive.origin() : "https://omoi-live.omoi-live.workers.dev";
             const payload = {
-                questionId: currentReportQuestion?.id ?? "",
-                level: currentReportQuestion?.level ?? null,
-                question: currentReportQuestion?.question ?? "",
+                questionId: reportQuestion.id,
+                level: reportQuestion.level,
+                question: reportQuestion.question,
                 reason,
                 note,
-                sourceUrl: window.location.href,
+                sourceUrl: buildShareUrl(reportQuestion),
                 turnstileToken: token,
                 clientId: window.OmoiLive ? window.OmoiLive.clientId() : null
             };
@@ -2771,6 +2766,7 @@ if (reportButton && reportDialog) {
                     body: JSON.stringify(payload)
                 });
                 const data = await response.json().catch(() => ({}));
+                if (activeReport !== report || !reportDialog.open) return;
                 if (!response.ok || !data.ok) {
                     throw new Error(data.error || "report failed");
                 }
@@ -2778,11 +2774,16 @@ if (reportButton && reportDialog) {
                 if (reportConsentCheckbox) reportConsentCheckbox.checked = false;
                 reportTurnstileReady = false;
                 updateReportSubmitState();
-                setTimeout(() => reportDialog.close(), 1200);
+                setTimeout(() => {
+                    if (activeReport === report && reportDialog.open) reportDialog.close();
+                }, 1200);
             } catch (error) {
+                if (activeReport !== report || !reportDialog.open) return;
+                report.sending = false;
+                reportTurnstileReady = false;
+                updateReportSubmitState();
+                window.turnstile.reset(reportTurnstileWidgetId);
                 if (reportStatus) reportStatus.textContent = "送信に失敗しました。時間をおいてもう一度お試しください。";
-            } finally {
-                reportSubmitButton.disabled = false;
             }
         });
     }
