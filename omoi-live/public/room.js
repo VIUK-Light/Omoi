@@ -169,6 +169,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     let editing = false;
     let pendingAnswer = null;
     let visibilityChanged = false;
+    let privateDraft = false;
     let reconnectTimer = null;
     let reconnectAttempts = 0;
     let connected = false;
@@ -706,6 +707,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             editing = false;
             pendingAnswer = null;
             visibilityChanged = false;
+            privateDraft = false;
             $("answerInput").value = state.myAnswer ?? "";
             if (isClassroom()) {
                 $("answersList").replaceChildren();
@@ -875,10 +877,15 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         if (list.innerHTML !== markup) list.innerHTML = markup;
     }
 
+    function draftAudienceExpanded() {
+        return privateDraft && state.myAnswer === null && state.visibility === "class";
+    }
+
     function renderWriting() {
         if (pendingAnswer !== null && state.myAnswer === pendingAnswer) {
             editing = false;
             pendingAnswer = null;
+            privateDraft = false;
         }
         const participants = waitingParticipants();
         const submittedCount = participants.filter(p => p.submitted).length;
@@ -901,7 +908,9 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             const audience = visibility === "group" ? "教師が討議を始めると、同じグループに共有されます。"
                 : visibility === "class" ? "教師が公開するとクラス全員に表示されます。" : "教師のみに表示されます。";
             showStatus("answerVisibilityNote", `この回答は${audience}`);
-            const status = waiting ? "送信済み。教師が回答を締め切るまで編集できます。" : "書き終えたら送信してください。";
+            const status = waiting ? "送信済み。教師が回答を締め切るまで編集できます。"
+                : draftAudienceExpanded() ? "公開範囲が「教師のみ」から「クラス全員」に変わりました。送信前に内容を確認してください。"
+                : "書き終えたら送信してください。";
             updateStatus("writeStatusLabel", sending ? "意見を送信しています…" : visibilityChanged
                 ? "公開範囲が変更されました。表示を確認して、もう一度送信してください。"
                 : status);
@@ -1169,12 +1178,27 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         $("writeStatusLabel").focus({ preventScroll: true });
     }
 
-    $("answerInput").addEventListener("input", updateCharCount);
+    $("answerInput").addEventListener("input", () => {
+        updateCharCount();
+        if (!isClassroom() || state.myAnswer !== null) return;
+        if (!$("answerInput").value.trim()) {
+            const wasExpanded = draftAudienceExpanded();
+            privateDraft = false;
+            if (wasExpanded) renderWriting();
+        } else if (state.visibility === "teacher") {
+            privateDraft = true;
+        }
+    });
 
     $("submitAnswerButton").addEventListener("click", () => {
         const text = $("answerInput").value;
         if (!text.trim()) {
             if (!window.confirm("空欄のまま送信します。よろしいですか？")) return;
+        } else if (draftAudienceExpanded() && !window.confirm(
+            "公開範囲が変わりました。先生が公開すると、名前と回答がクラス全員と投影画面に表示されます。このまま送信しますか？"
+        )) {
+            $("answerInput").focus();
+            return;
         }
         submitAnswer(text);
     });

@@ -346,7 +346,7 @@
     cursor: pointer;
 }
 
-.custom-confirm-share:hover {
+.custom-confirm-share:hover:not(:disabled) {
     background: #3f3f3f;
     color: #ffffff;
 }

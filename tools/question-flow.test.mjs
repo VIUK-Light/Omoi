@@ -97,7 +97,7 @@ function setup(search = '?level=2', storage = createStorage()) {
     };
     vm.runInNewContext(code, {
         URL, URLSearchParams, AbortController,
-        Math: { random: () => 0.999, floor: Math.floor },
+        Math: { random: () => 0.999, floor: Math.floor, min: Math.min },
         setTimeout(fn) { onTimeout = fn; return 1; }, clearTimeout() {},
         console: { error(...args) { errors.push(args); } },
         document: documentStub,
@@ -1000,6 +1000,41 @@ test('custom mode combines labels and individual questions across levels', async
     assert.match(reload.location.href, /question\.html/);
     assert.equal(reload.element('sessionComplete').hidden, false);
     assert.equal(storage.getItem('omoi-progress'), null);
+});
+
+test('legacy custom selections give exclusions priority over individual choices', async () => {
+    const storage = createStorage();
+    storage.setItem('omoi-selection', JSON.stringify({
+        version: 1, token: 'oldselection', mode: 'custom', labels: ['school'],
+        ids: ['test-0', 'test-2'], excludedIds: ['test-0'], createdAt: Date.now()
+    }));
+    const app = setup('?mode=custom&session=oldselection', storage);
+    app.respondAll({ 2: cards.map(card => ({ ...card, labels: ['school'] })) });
+    await flush();
+
+    const saved = JSON.parse(storage.getItem('omoi-progress'));
+    assert.deepEqual(saved.ids, ['test-1', 'test-2', 'test-3', 'test-4']);
+    assert.deepEqual(saved.selectedIds, ['test-2']);
+    assert.deepEqual(saved.excludedIds, ['test-0']);
+});
+
+test('resuming an older custom deck skips excluded IDs and keeps the current question', async () => {
+    const storage = createStorage();
+    storage.setItem('omoi-progress', JSON.stringify({
+        version: 2, token: 'oldprogress', mode: 'custom', labels: ['school'],
+        selectedIds: ['test-0', 'test-2'], excludedIds: ['test-0'],
+        ids: ['test-3', 'test-0', 'test-2', 'test-1'], index: 2, updatedAt: Date.now()
+    }));
+    const app = setup('?mode=custom&session=oldprogress', storage);
+    app.respondAll({ 2: cards.map(card => ({ ...card, labels: ['school'] })) });
+    await flush();
+
+    const saved = JSON.parse(storage.getItem('omoi-progress'));
+    assert.equal(app.element('questionText').textContent, 'Question 2');
+    assert.deepEqual(saved.ids, ['test-3', 'test-2', 'test-1']);
+    assert.equal(saved.index, 1);
+    assert.deepEqual(saved.selectedIds, ['test-2']);
+    assert.deepEqual(saved.excludedIds, ['test-0']);
 });
 
 test('custom mode without a saved selection does not fetch', () => {

@@ -380,24 +380,17 @@ export default {
             const question = typeof body.question === "string" ? body.question.trim() : "";
             const reason = typeof body.reason === "string" ? body.reason.trim() : "";
             const note = typeof body.note === "string" ? body.note.trim() : "";
-            const sourceUrl = typeof body.sourceUrl === "string" ? body.sourceUrl.trim() : "";
             if (!/^[A-Za-z0-9_-]{1,80}$/.test(questionId) || !question || question.length > QUESTION_MAX ||
                 ![2,3,4].includes(level) || !reason || note.length > NOTE_MAX) {
                 return json({ error: "invalid report" }, 400);
             }
             const allowedReasons = new Set(["inappropriate", "typo", "factual", "other"]);
             if (!allowedReasons.has(reason)) return json({ error: "invalid reason" }, 400);
-            if (sourceUrl) {
-                if (sourceUrl.length > 2048) return json({ error: "invalid sourceUrl" }, 400);
-                try {
-                    const parsed = new URL(sourceUrl);
-                    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-                        return json({ error: "invalid sourceUrl" }, 400);
-                    }
-                } catch (error) {
-                    return json({ error: "invalid sourceUrl" }, 400);
-                }
-            }
+            // 旧版がセット全体のURLを送っても、公開するのは対象の1問のみ。
+            const link = new URL("https://omoi.viuk-light.org/画面/対話/question.html");
+            link.searchParams.set("level", String(level));
+            link.searchParams.set("id", questionId);
+            const sourceUrl = link.href;
             const result = await createGitHubIssue(env, { questionId, level, question, reason, note, sourceUrl });
             if (!result.ok) return json({ error: "report failed", reason: result.reason, detail: result.detail }, 502);
             return json({ ok: true, issueUrl: result.issueUrl, issueNumber: result.issueNumber });

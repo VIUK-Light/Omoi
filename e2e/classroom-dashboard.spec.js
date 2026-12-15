@@ -67,6 +67,88 @@ function classroomState(role, participants) {
     };
 }
 
+async function joinStudent(page, baseURL, state) {
+    await serveLive(page, baseURL);
+    const requests = [];
+    let push;
+    const me = state.participants[0];
+    await page.routeWebSocket(`**/api/rooms/${roomCode}/ws`, socket => {
+        push = data => socket.send(JSON.stringify(data));
+        socket.onMessage(message => {
+            const data = JSON.parse(message);
+            if (data.t === 'hello') {
+                push({ t: 'welcome', you: { ...me, token: 'test-student-token' }, state });
+            } else requests.push(data);
+        });
+    });
+    await page.goto(`/r/${roomCode}`);
+    await expect(page.locator('#joinClassroomPrivacy')).toContainText('CSV');
+    await page.locator('#nameInput').fill(me.name);
+    await page.getByLabel('名簿番号').fill('3');
+    await page.locator('#joinButton').click();
+    await expect(page.locator('#roomView')).toBeVisible();
+    return {
+        requests,
+        update(changes) {
+            Object.assign(state, changes);
+            push({ t: 'state', state });
+        }
+    };
+}
+
+test('教師のみの下書きをクラスに送る前に確認し、キャンセルしても本文が残る', async ({ page, baseURL }) => {
+    const state = classroomState('student', [participant('s3', '生徒')]);
+    const { requests, update } = await joinStudent(page, baseURL, state);
+    update({ phase: 'active', question: 'いつ観察しますか？' });
+    const input = page.locator('#answerInput');
+    await input.fill('朝に観察する');
+    update({ visibility: 'class', visibilityEpoch: 1 });
+    await expect(page.locator('#writeStatusLabel')).toContainText('クラス全員');
+    const dialogs = [];
+    page.on('dialog', async dialog => {
+        dialogs.push(dialog.message());
+        if (dialogs.length === 1) await dialog.dismiss();
+        else await dialog.accept();
+    });
+    const send = page.locator('#submitAnswerButton');
+    await send.click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('朝に観察する');
+    expect(dialogs[0]).toContain('クラス全員');
+    expect(requests.filter(request => request.t === 'answer')).toEqual([]);
+    await send.click();
+    await expect.poll(() => requests.filter(request => request.t === 'answer')).toEqual([
+        { t: 'answer', qIndex: 0, text: '朝に観察する', visibilityEpoch: 1 }
+    ]);
+    expect(dialogs).toHaveLength(2);
+    update({ qIndex: 1, question: '何を観察しますか？' });
+    await expect(input).toHaveValue('');
+    await input.fill('空');
+    await send.click();
+    await expect.poll(() => requests.filter(request => request.t === 'answer').length).toBe(2);
+    expect(dialogs).toHaveLength(2);
+});
+
+test('グループの発言者名は過去の発言も含めて変更直後に更新される', async ({ page, baseURL }) => {
+    const state = classroomState('student', [
+        participant('s1', '生徒', { group: 1 }),
+        participant('s2', '旧名', { group: 1 })
+    ]);
+    const { update } = await joinStudent(page, baseURL, state);
+    const message = { authorId: 's2', id: 'message-1', name: '旧名', text: '最初の発言', role: 'student' };
+    update({
+        phase: 'active', question: 'いつ観察しますか？', group: 1, groupCount: 2,
+        revealed: true, groupMessages: [message], answers: []
+    });
+    const names = page.locator('#groupMessages .who');
+    await expect(names).toHaveText(['旧名']);
+    message.name = '新名';
+    update({ groupMessages: [message] });
+    await expect(names).toHaveText(['新名']);
+    update({ groupMessages: [message, { ...message, id: 'message-2', text: '次の発言' }] });
+    await expect(names).toHaveText(['新名', '新名']);
+});
+
 test('授業の参加者を名簿順に管理し、前の問いを含めた回答を検索できる', async ({ page, baseURL }) => {
     await serveLive(page, baseURL);
 
@@ -225,6 +307,17 @@ test('授業の参加者を名簿順に管理し、前の問いを含めた回�
     await expect(answers.getByText(work[0].text)).toBeVisible();
     await expect(answers.getByText(work[1].text)).toBeVisible();
 
+    const exportButton = page.getByRole('button', { name: '絞り込んだ回答をCSV保存' });
+    async function downloadCSV() {
+        const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
+        expect(download.suggestedFilename()).toMatch(/\.csv$/i);
+        return readFile(await download.path(), 'utf8');
+    }
+    const planned = await downloadCSV();
+    expect(planned).toContain('公開状況');
+    expect(planned).toContain('クラスに公開予定');
+    expect(planned).not.toContain('クラスに公開済み');
+
     await openAnswer(work[1].text);
     await expect(detail.getByText(work[1].text)).toBeVisible();
     await expect(share).toBeHidden();
@@ -234,6 +327,9 @@ test('授業の参加者を名簿順に管理し、前の問いを含めた回�
     await openAnswer(work[0].text);
     await expect(share).toBeHidden();
     await detail.getByRole('button', { name: '閉じる' }).click();
+    const published = await downloadCSV();
+    expect(published).toContain('クラスに公開済み');
+    expect(published).not.toContain('クラスに公開予定');
     await openAnswer(work[1].text);
     await expect(detail.getByRole('button', { name: 'クラスと投影に表示' })).toBeVisible();
     expect(requests.filter(request => request.t === 'spotlight')).toEqual([]);
@@ -249,7 +345,6 @@ test('授業の参加者を名簿順に管理し、前の問いを含めた回�
 
     await page.locator('#classroomNextButton').click();
     await expect(answers.getByText('星の見え方を記録する')).toBeVisible();
-    const exportButton = page.getByRole('button', { name: '絞り込んだ回答をCSV保存' });
     await expect(exportButton).toBeDisabled();
     await expect.poll(() => typeof deliverHistory).toBe('function');
     deliverHistory();
@@ -293,12 +388,8 @@ test('授業の参加者を名簿順に管理し、前の問いを含めた回�
     await expect(answerQuestion).toBeHidden();
     await expect(answers.getByText(work[0].text)).toBeVisible();
 
-    const [download] = await Promise.all([
-        page.waitForEvent('download'),
-        exportButton.click()
-    ]);
-    const csv = await readFile(await download.path(), 'utf8');
-    expect(download.suggestedFilename()).toMatch(/\.csv$/i);
+    const csv = await downloadCSV();
+    expect(csv).toContain('未公開');
     expect(csv).toContain('佐藤 七海');
     expect(csv).toContain(work[0].text);
     expect(csv).not.toContain(work[1].text);

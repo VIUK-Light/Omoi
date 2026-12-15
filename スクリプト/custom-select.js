@@ -78,26 +78,35 @@ function questionMatchesLabels(question) {
     return question.labels.some(label => selectedLabels.has(label));
 }
 
-function categoryPool() {
-    return questions.filter(questionMatchesLabels);
-}
-
-function unionPool() {
-    const included = new Set(categoryPool().map(question => question.id));
-    for (const id of excludedQuestionIds) included.delete(id);
-    for (const id of selectedQuestionIds) included.add(id);
-    for (const id of excludedQuestionIds) included.delete(id);
-    return included;
-}
-
-// カテゴリー経由でも個別経由でも、出題に含まれる問いかどうかを返す。
 function isQuestionIncluded(question) {
-    if (selectedQuestionIds.has(question.id)) return true;
-    return questionMatchesLabels(question) && !excludedQuestionIds.has(question.id);
+    return window.OmoiShare.matchesCustomQuestion(question, selectedLabels, selectedQuestionIds, excludedQuestionIds);
+}
+
+function setQuestionIncluded(question, included) {
+    const inCategory = questionMatchesLabels(question);
+    if (included) {
+        excludedQuestionIds.delete(question.id);
+        if (!inCategory) selectedQuestionIds.add(question.id);
+    } else if (inCategory) {
+        // 選び直したときの個別指定だけ覚えておく。件数・出題・保存では除外を優先する。
+        excludedQuestionIds.add(question.id);
+    } else {
+        selectedQuestionIds.delete(question.id);
+        excludedQuestionIds.delete(question.id);
+    }
+}
+
+function retainRelevantExclusions() {
+    const categoryIds = new Set(questions.filter(questionMatchesLabels).map(question => question.id));
+    for (const id of excludedQuestionIds) {
+        if (categoryIds.has(id)) continue;
+        excludedQuestionIds.delete(id);
+        selectedQuestionIds.delete(id);
+    }
 }
 
 function updateNextButton() {
-    nextButton.disabled = !(indexReady && !indexError && unionPool().size > 0);
+    nextButton.disabled = !indexReady || Boolean(indexError) || !questions.some(isQuestionIncluded);
 }
 
 function labelName(labelId) {
@@ -172,7 +181,7 @@ function updateLabelSection() {
 function updatePickerCount() {
     if (!questionPickerCount) return;
 
-    const count = unionPool().size;
+    const count = questions.filter(isQuestionIncluded).length;
     questionPickerCount.textContent = `${count}問`;
     questionPickerCount.hidden = count === 0;
 }
@@ -194,7 +203,7 @@ function updateCustomSummary() {
         questionMatchesLabels(question) && excludedQuestionIds.has(question.id)).length;
     const individualOnly = questions.filter(question =>
         selectedQuestionIds.has(question.id) && !questionMatchesLabels(question)).length;
-    const total = unionPool().size;
+    const total = questions.filter(isQuestionIncluded).length;
 
     customTotal.textContent = `${total}問`;
 
@@ -300,17 +309,12 @@ function renderSelectedQuestions() {
                 : `「${question.question}」を選択から外す`
         );
         remove.addEventListener("click", function () {
-            if (questionMatchesLabels(question)) {
-                excludedQuestionIds.add(question.id);
-            } else {
-                selectedQuestionIds.delete(question.id);
-                excludedQuestionIds.delete(question.id);
-            }
+            setQuestionIncluded(question, false);
 
             updateCustomUi();
             renderQuestionPicker();
 
-            if (unionPool().size === 0) {
+            if (!questions.some(isQuestionIncluded)) {
                 closeSelectedQuestionsDialog();
             }
 
@@ -460,18 +464,7 @@ function renderQuestionPicker() {
         checkbox.checked = isQuestionIncluded(question);
         checkbox.dataset.questionId = question.id;
         checkbox.addEventListener("change", function () {
-            const inCategory = questionMatchesLabels(question);
-            if (checkbox.checked) {
-                excludedQuestionIds.delete(question.id);
-                if (!inCategory) selectedQuestionIds.add(question.id);
-            } else {
-                if (inCategory) {
-                    excludedQuestionIds.add(question.id);
-                } else {
-                    selectedQuestionIds.delete(question.id);
-                    excludedQuestionIds.delete(question.id);
-                }
-            }
+            setQuestionIncluded(question, checkbox.checked);
 
             item.dataset.selected = checkbox.checked ? "true" : "false";
             syncCategoryBadge();
@@ -645,7 +638,7 @@ function populateLabels() {
             if (checkbox.checked) selectedLabels.add(label.id);
             else selectedLabels.delete(label.id);
 
-            excludedQuestionIds.clear();
+            retainRelevantExclusions();
             updateCustomUi();
             renderQuestionPicker();
         });
@@ -790,6 +783,7 @@ async function loadIndex() {
                 for (const id of [...selectedLabels]) {
                     if (!validLabelIds.has(id)) selectedLabels.delete(id);
                 }
+                retainRelevantExclusions();
             }
         }
 
@@ -913,23 +907,7 @@ if (selectAllQuestionsButton) {
         const filtered = filteredQuestions();
         if (filtered.length === 0) return;
         const allSelected = filtered.every(isQuestionIncluded);
-        if (allSelected) {
-            for (const question of filtered) {
-                if (questionMatchesLabels(question)) {
-                    excludedQuestionIds.add(question.id);
-                } else {
-                    selectedQuestionIds.delete(question.id);
-                    excludedQuestionIds.delete(question.id);
-                }
-            }
-        } else {
-            for (const question of filtered) {
-                excludedQuestionIds.delete(question.id);
-                if (!questionMatchesLabels(question)) {
-                    selectedQuestionIds.add(question.id);
-                }
-            }
-        }
+        for (const question of filtered) setQuestionIncluded(question, !allSelected);
         updateCustomUi();
         renderQuestionPicker();
     });
@@ -958,7 +936,7 @@ if (clearLabelsButton) {
         if (selectedLabels.size === 0) return;
 
         selectedLabels.clear();
-        excludedQuestionIds.clear();
+        retainRelevantExclusions();
         populateLabels();
         updateCustomUi();
         renderQuestionPicker();
@@ -983,7 +961,7 @@ if (selectedQuestionsDialog) {
 }
 if (clearQuestionsButton) {
     clearQuestionsButton.addEventListener("click", function () {
-        if (unionPool().size === 0) return;
+        if (!questions.some(isQuestionIncluded)) return;
 
         selectedQuestionIds.clear();
         excludedQuestionIds.clear();
@@ -1008,7 +986,7 @@ if (retryLoadButton) {
 
 nextButton.addEventListener("click", function () {
     if (nextButton.disabled) return;
-    if (!indexReady || unionPool().size === 0) return;
+    if (!indexReady || !questions.some(isQuestionIncluded)) return;
 
     const token = createToken();
     const selection = {
@@ -1016,7 +994,7 @@ nextButton.addEventListener("click", function () {
         token,
         mode: "custom",
         labels: selectedTopicLabels(),
-        ids: [...selectedQuestionIds],
+        ids: [...selectedQuestionIds].filter(id => !excludedQuestionIds.has(id)),
         excludedIds: [...excludedQuestionIds],
         createdAt: Date.now()
     };

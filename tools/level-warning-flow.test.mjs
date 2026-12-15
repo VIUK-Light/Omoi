@@ -6,6 +6,7 @@ import vm from 'node:vm';
 const selectCode = fs.readFileSync(new URL('../スクリプト/select.js', import.meta.url), 'utf8');
 const levelSelectCode = fs.readFileSync(new URL('../スクリプト/level-select.js', import.meta.url), 'utf8');
 const customSelectCode = fs.readFileSync(new URL('../スクリプト/custom-select.js', import.meta.url), 'utf8');
+const questionShareCode = fs.readFileSync(new URL('../スクリプト/question-share.js', import.meta.url), 'utf8');
 const warningCode = fs.readFileSync(new URL('../スクリプト/warning.js', import.meta.url), 'utf8');
 const warning3Code = fs.readFileSync(new URL('../スクリプト/warning3.js', import.meta.url), 'utf8');
 
@@ -159,6 +160,7 @@ function setupCustomSelect() {
             return Promise.resolve({ ok: true, json: async () => structuredClone(body) });
         }
     };
+    vm.runInNewContext(questionShareCode, context);
     vm.runInNewContext(customSelectCode, context);
 
     return {
