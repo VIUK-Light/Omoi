@@ -110,3 +110,37 @@ test('text size has three levels and classroom UI is only shown in student mode'
   await expect(page.locator('#classroomModeButton')).toBeHidden();
   await expect(page.locator('#questionProgress')).toBeHidden();
 });
+
+for (const [failure, respond] of [
+  ['HTTP error', route => route.fulfill({ status: 404 })],
+  ['network error', route => route.abort('failed')],
+  ['invalid JSON', route => route.fulfill({ body: '{' })],
+  ['incomplete readings', route => route.fulfill({ json: {} })],
+]) {
+  test(`shared question stays readable without furigana: ${failure}`, async ({ page }) => {
+    const card = level4Questions.find(question => question.id === 'youth-pregnancy-025');
+    await page.route('**/level4-furigana.json', respond);
+    await page.goto(`/画面/対話/question.html?level=4&id=${card.id}`);
+    await expect(page.locator('#questionText')).toHaveText(card.question);
+    await page.locator('.furigana-settings > summary').click();
+    await expect(page.locator('#furiganaToggle')).toBeHidden();
+    await expect(page.locator('#textSizeControl')).toBeVisible();
+  });
+}
+
+test('invalid question JSON still shows a load error', async ({ page }) => {
+  await page.route('**/level2.json', route => route.fulfill({ body: '{' }));
+  await page.goto('/画面/対話/question.html?level=2');
+  await expect(page.locator('#questionText')).toContainText('質問を読み込めませんでした');
+});
+
+test('the session timeout still cancels a pending furigana request', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/level2-furigana.json', () => {});
+  const pending = page.waitForRequest('**/level2-furigana.json');
+  const questions = page.waitForResponse('**/level2.json');
+  await page.goto('/画面/対話/question.html?level=2');
+  await Promise.all([pending, questions]);
+  await page.clock.fastForward(16000);
+  await expect(page.locator('#questionText')).toContainText('読み込みに時間がかかっています');
+});
