@@ -23,25 +23,25 @@
         custom: "自分で選ぶ"
     };
 
-    function readStorage(key) {
+    function readStorage(key, area = "localStorage") {
         try {
-            return window.localStorage.getItem(key);
+            return window[area].getItem(key);
         } catch (error) {
             return null;
         }
     }
 
-    function writeStorage(key, value) {
+    function writeStorage(key, value, area = "localStorage") {
         try {
-            window.localStorage.setItem(key, value);
+            window[area].setItem(key, value);
         } catch (error) {
             // 保存できない環境でも、質問はそのまま続けられる。
         }
     }
 
-    function removeStorage(key) {
+    function removeStorage(key, area = "localStorage") {
         try {
-            window.localStorage.removeItem(key);
+            window[area].removeItem(key);
         } catch (error) {
             // 保存できない環境では何もしない。
         }
@@ -122,6 +122,7 @@
             (data.mode === "student" || data.mode === "custom") &&
             isStringArray(data.labels) &&
             isStringArray(data.ids) &&
+            (data.excludedIds === undefined || isStringArray(data.excludedIds)) &&
             typeof data.createdAt === "number" &&
             Date.now() - data.createdAt <= selectionMaxAge;
     }
@@ -140,6 +141,16 @@
             removeStorage(storageKey);
             return null;
         }
+        // 旧版は個別選択と除外が重なった問いを出題順にも保存していた。
+        if (data.version >= 2 && data.mode === "custom" && data.excludedIds?.length) {
+            const excluded = new Set(data.excludedIds);
+            const keep = id => !excluded.has(id);
+            const before = data.ids.slice(0, data.index).filter(keep).length;
+            data.ids = data.ids.filter(keep);
+            if (!data.ids.length) return null;
+            data.index = Math.min(before, data.ids.length - 1);
+            data.selectedIds = data.selectedIds.filter(keep);
+        }
         return data;
     }
 
@@ -147,37 +158,59 @@
         writeStorage(storageKey, JSON.stringify(data));
     }
 
-    function clear() {
+    function clear(token) {
+        if (!token || read()?.token !== token) return;
         removeStorage(storageKey);
-        removeStorage(dismissedKey);
+        if (readStorage(dismissedKey) === token) removeStorage(dismissedKey);
     }
+
+    // 確認中の選択はタブごとに保持する。以前の版の保存分も読み取れるようにする。
+    const selectionAreas = ["sessionStorage", "localStorage"];
 
     function writeSelection(data) {
         if (!isValidSelection(data)) return false;
         const text = JSON.stringify(data);
-        writeStorage(selectionKey, text);
-        return readStorage(selectionKey) === text;
+        for (const area of selectionAreas) {
+            writeStorage(selectionKey, text, area);
+            if (readStorage(selectionKey, area) === text) return true;
+        }
+        return false;
     }
 
-    function readSelection(token) {
-        const raw = readStorage(selectionKey);
+    function selectionIn(area) {
+        const raw = readStorage(selectionKey, area);
         if (!raw) return null;
         let data;
         try {
             data = JSON.parse(raw);
         } catch (error) {
-            removeStorage(selectionKey);
+            removeStorage(selectionKey, area);
             return null;
         }
-        if (!isValidSelection(data) || data.token !== token) {
-            removeStorage(selectionKey);
+        if (!isValidSelection(data)) {
+            removeStorage(selectionKey, area);
             return null;
+        }
+        if (data.mode === "custom" && data.excludedIds?.length) {
+            const excluded = new Set(data.excludedIds);
+            data.ids = data.ids.filter(id => !excluded.has(id));
         }
         return data;
     }
 
-    function clearSelection() {
-        removeStorage(selectionKey);
+    function readSelection(token) {
+        for (const area of selectionAreas) {
+            const data = selectionIn(area);
+            if (data?.token === token) return data;
+        }
+        return null;
+    }
+
+    function clearSelection(token) {
+        if (!token) return;
+        for (const area of selectionAreas) {
+            if (selectionIn(area)?.token === token) removeStorage(selectionKey, area);
+        }
     }
 
     function buildQuestionUrl(data) {

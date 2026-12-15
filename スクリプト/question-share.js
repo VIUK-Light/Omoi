@@ -125,8 +125,22 @@ function setOrderedDeckIds(url, ids) {
     }
 }
 
+// 個別選択とカテゴリーが重なったときも、明示的に外した問いを優先する。
+function matchesCustomQuestion(question, labels, ids, excludedIds) {
+    return !excludedIds.has(question.id) && (ids.has(question.id) ||
+        (Array.isArray(question.labels) && question.labels.some(label => labels.has(label))));
+}
+
+function customQuestionPool(questions, labels, ids, excludedIds) {
+    const labelSet = new Set(labels);
+    const idSet = new Set(ids);
+    const excludedSet = new Set(excludedIds);
+    return questions.filter(question => matchesCustomQuestion(question, labelSet, idSet, excludedSet));
+}
+
 const omoiShare = {
     encodeSharePayload, decodeSharePayload, SHARE_BIT_COUNT,
+    matchesCustomQuestion, customQuestionPool,
     readOrderedDeckValue, parseOrderedDeckIds, setOrderedDeckIds
 };
 

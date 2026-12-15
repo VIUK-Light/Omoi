@@ -29,6 +29,7 @@ function showError(message) {
     if (errorBox) errorBox.hidden = false;
     if (errorText) errorText.textContent = message;
     if (startButton) startButton.disabled = true;
+    if (shareButton) shareButton.disabled = true;
 }
 
 function hideError() {
@@ -245,6 +246,21 @@ function renderDetail(container, question) {
     }
 }
 
+function selectedQuestions() {
+    if (!selection) return [];
+    return window.OmoiShare.customQuestionPool(
+        [...questionsById.values()], selection.labels, selection.ids, selection.excludedIds
+    );
+}
+
+function removeQuestion(id) {
+    selection.ids = selection.ids.filter(value => value !== id);
+    const question = questionsById.get(id);
+    if (question?.labels.some(label => selection.labels.includes(label)) && !selection.excludedIds.includes(id)) {
+        selection.excludedIds.push(id);
+    }
+}
+
 function render() {
     if (!selection) return;
 
@@ -298,6 +314,8 @@ function render() {
                     const index = [...labelList.querySelectorAll(".confirm-category-card")].indexOf(card);
                     rerenderPreservingView(function () {
                         selection.labels = selection.labels.filter(id => id !== labelId);
+                        selection.excludedIds = selection.excludedIds.filter(id =>
+                            questionsById.get(id)?.labels.some(label => selection.labels.includes(label)));
                     }, function () {
                         focusNth(labelList, ".confirm-remove", index);
                     });
@@ -336,12 +354,11 @@ function render() {
                     remove.type = "button";
                     remove.className = "confirm-nested-remove";
                     remove.textContent = "×";
-                    remove.setAttribute("aria-label", `「${q.question}」をこのカテゴリーから外す`);
+                    remove.setAttribute("aria-label", `「${q.question}」を選択から外す`);
                     remove.addEventListener("click", function () {
                         const index = [...questionUl.children].indexOf(li);
                         rerenderPreservingView(function () {
-                            if (!Array.isArray(selection.excludedIds)) selection.excludedIds = [];
-                            if (!selection.excludedIds.includes(q.id)) selection.excludedIds.push(q.id);
+                            removeQuestion(q.id);
                         }, function () {
                             const targetCard = labelList?.querySelector(
                                 '.confirm-category-card[data-label-id="' + labelId + '"]'
@@ -444,7 +461,7 @@ function render() {
                 remove.addEventListener("click", function () {
                     const index = [...questionList.children].indexOf(item);
                     rerenderPreservingView(function () {
-                        selection.ids = selection.ids.filter(value => value !== id);
+                        removeQuestion(id);
                     }, function () {
                         focusNth(questionList, ".confirm-remove", index);
                     });
@@ -503,14 +520,16 @@ function render() {
 
     const labelCount = labels.length;
     const idCount = ids.length;
-    if (totalElement) totalElement.textContent = labelCount + idCount > 0 ? "確認" : "未選択";
+    const total = selectedQuestions().length;
+    if (totalElement) totalElement.textContent = `${total}問`;
     if (breakdownElement) {
         const parts = [];
         if (labelCount > 0) parts.push(`カテゴリー${labelCount}件`);
         if (idCount > 0) parts.push(`個別${idCount}問`);
-        breakdownElement.textContent = parts.length > 0 ? parts.join("・") : "選択がありません";
+        breakdownElement.textContent = total > 0 ? parts.join("・") : "問いを1問以上選んでください";
     }
-    if (startButton) startButton.disabled = (labels.length === 0 && ids.length === 0);
+    if (startButton) startButton.disabled = total === 0;
+    if (shareButton) shareButton.disabled = total === 0;
 }
 
 function buildShareUrl() {
@@ -520,21 +539,11 @@ function buildShareUrl() {
     url.searchParams.set("mode", "custom");
     url.searchParams.set("v", "1");
 
-    // 選択された問いのインデックス集合を作る
-    const indexSet = new Set();
-    const labels = Array.isArray(selection.labels) ? selection.labels : [];
-    const ids = Array.isArray(selection.ids) ? selection.ids : [];
-    const excluded = new Set(Array.isArray(selection.excludedIds) ? selection.excludedIds : []);
-    for (const [id, question] of questionsById) {
-        if (typeof question.index !== "number") continue;
-        if (excluded.has(id) && !ids.includes(id)) continue;
-        const inCategory = labels.some(labelId => Array.isArray(question.labels) && question.labels.includes(labelId));
-        const inIndividual = ids.includes(id);
-        if (inCategory || inIndividual) indexSet.add(question.index);
-    }
-    // 個別選択のうち index が questionsById に無いものは無視（共有不可）
-    const payload = window.OmoiShare ? window.OmoiShare.encodeSharePayload([...indexSet]) : "";
-    if (payload) url.searchParams.set("sel", payload);
+    const indices = selectedQuestions().map(question => question.index);
+    if (!indices.length || !indices.every(Number.isInteger)) return null;
+    const payload = window.OmoiShare.encodeSharePayload(indices);
+    if (!payload) return null;
+    url.searchParams.set("sel", payload);
     return url.href;
 }
 
@@ -555,6 +564,7 @@ function load() {
         showError("選択内容が見つかりませんでした。選択画面からやり直してください。");
         return;
     }
+    selection.excludedIds ??= [];
 
     Promise.all([
         fetch("../../データ/索引/labels.json"),
@@ -596,22 +606,8 @@ function load() {
 
 const liveCheckbox = document.getElementById("liveMode");
 
-// 対話モードに渡す問い（カテゴリー＋個別 − 除外）を組み立てる。
-// 索引には背景(detail)が無いので、実データを読み直して助け舟ご渡す
 async function collectLiveCards() {
-    if (!selection) return [];
-    const labels = Array.isArray(selection.labels) ? selection.labels : [];
-    const ids = Array.isArray(selection.ids) ? selection.ids : [];
-    const excluded = new Set(Array.isArray(selection.excludedIds) ? selection.excludedIds : []);
-    const wanted = [];
-    for (const [, question] of questionsById) {
-        // 除外はカテゴリー選択より優先する（個別選択で戻した場合も除外を尊重）
-        if (excluded.has(question.id)) continue;
-        const inCategory = labels.some(labelId => Array.isArray(question.labels) && question.labels.includes(labelId));
-        const inIndividual = ids.includes(question.id);
-        if (inCategory || inIndividual) wanted.push(question.id);
-    }
-    return window.OmoiLive.cardsForIds(wanted);
+    return window.OmoiLive.cardsForIds(selectedQuestions().map(question => question.id));
 }
 
 if (startButton) {
@@ -632,7 +628,10 @@ if (startButton) {
 if (shareButton) {
     shareButton.addEventListener("click", async function () {
         const url = buildShareUrl();
-        if (!url) return;
+        if (!url) {
+            if (shareStatus) shareStatus.textContent = "この選択を共有できません。内容を確認してください。";
+            return;
+        }
         if (shareStatus) shareStatus.textContent = "";
         try {
             if (typeof navigator.share === "function") {
