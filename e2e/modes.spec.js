@@ -19,9 +19,9 @@ test('removing an overlapping question applies to the selection, shared link, Li
   await page.locator('#tabQuestions').click();
   await first.locator('label').click();
   await expect(first.locator('input')).not.toBeChecked();
-  await expect(page.locator('#customTotal')).toHaveText('121問');
+  await expect(page.locator('#customTotal')).toHaveText('171問');
   await page.locator('#nextButton').click();
-  await expect(page.locator('#confirmTotal')).toHaveText('121問', ready);
+  await expect(page.locator('#confirmTotal')).toHaveText('171問', ready);
   await expect(page.locator('#confirmExcludedCount')).toHaveText('1問');
   await expect(page.locator('#confirmQuestionCount')).toHaveText('0問');
 
@@ -37,7 +37,7 @@ test('removing an overlapping question applies to the selection, shared link, Li
   await recipient.goto(await page.evaluate(() => window.sharedUrl));
   await expect(recipient.locator('#nextQuestionButton')).toBeEnabled(ready);
   const shared = await readProgress(recipient);
-  expect(shared.ids).toHaveLength(121);
+  expect(shared.ids).toHaveLength(171);
   expect(shared.ids).not.toContain(id);
   await recipient.close();
   const questions = require('../データ/索引/questions-index.json').questions;
@@ -64,7 +64,7 @@ test('an exclusion survives unrelated category edits and editing after resume', 
   await page.locator('#tabLabels').click();
   await customCategory(page, 'technology').click();
   await customCategory(page, 'technology').click();
-  await expect(page.locator('#customTotal')).toHaveText('121問');
+  await expect(page.locator('#customTotal')).toHaveText('171問');
   await page.locator('#nextButton').click();
   await page.locator('#confirmStartButton').click();
   await page.locator('#nextQuestionButton').click();
@@ -76,11 +76,11 @@ test('an exclusion survives unrelated category edits and editing after resume', 
   await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
   const resumed = await readProgress(page);
   expect(resumed.index).toBe(1);
-  expect(resumed.ids).toHaveLength(121);
+  expect(resumed.ids).toHaveLength(171);
   expect(resumed.excludedIds).toEqual([id]);
   await page.locator('#changeCategoryLink').click();
   await page.locator('#confirmOkButton').click();
-  await expect(page.locator('#customTotal')).toHaveText('121問', ready);
+  await expect(page.locator('#customTotal')).toHaveText('171問', ready);
   await page.locator('#nextButton').click();
   await page.locator('#confirmStartButton').click();
   await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
@@ -139,7 +139,7 @@ test('custom mode starts from selected categories without a warning', async ({ p
   await page.locator('#labelList label.label-card')
     .filter({ has: page.locator('input[value="school"]') })
     .click();
-  await expect(page.locator('#customTotal')).toHaveText('122問');
+  await expect(page.locator('#customTotal')).toHaveText('172問');
   await expect(page.locator('#customBreakdown')).toContainText('カテゴリー1件');
   await expect(page.locator('#labelSelectionSummary')).toHaveText('1件選択中');
   await expect(page.locator('#clearLabels')).toBeVisible();
@@ -193,7 +193,7 @@ test('the question picker filters by words and level and keeps a selected list',
 
   await page.locator('#tabQuestions').click();
   await expect(page.locator('#questionsPanel')).toBeVisible();
-  await expect(page.locator('#questionPickerStatus')).toContainText('749問', ready);
+  await expect(page.locator('#questionPickerStatus')).toContainText('1020問', ready);
 
   const search = page.locator('#questionSearch');
   await search.fill('いじめ');
@@ -333,5 +333,13 @@ test('custom selection fits 320px and keeps the action bar visible', async ({ pa
   await expect(actionBar).toBeVisible();
 });
 
-
-
+test('custom links keep original indices and include the last v3.02 question', async ({ page }) => {
+  const { encodeSharePayload } = require('../スクリプト/question-share.js');
+  const { questions } = require('../データ/索引/question-filter-index.json');
+  for (const indices of [[80], [80, 748, 749, 832, 1019], questions.map(q => q.index)]) {
+    await page.goto('/画面/対話/question.html?mode=custom&sel=' + encodeSharePayload(indices));
+    await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+    const ids = await page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')).ids);
+    expect(ids.sort()).toEqual(indices.map(index => questions[index].id).sort());
+  }
+});

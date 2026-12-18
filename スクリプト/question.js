@@ -828,27 +828,24 @@ function levelsForSession() {
     return [2, 3, 4];
 }
 
-function studentPool(questions) {
+// 共有番号は追加順で固定され、レベル別ファイルを連結した順序とは異なる。
+async function loadSharedIds(signal) {
+    const indices = sharedCustomSelection?.sel
+        ? window.OmoiShare.decodeSharePayload(sharedCustomSelection.sel)
+        : studentSelectionIndices;
+    if (!indices.length) return [];
+    const response = await fetch("../../データ/索引/question-filter-index.json", { signal });
+    if (!response.ok) throw new Error("共有された問いの索引を読み込めませんでした。");
+    const { questions } = await response.json();
+    const ids = new Map(questions.map(question => [question.index, question.id]));
+    return indices.map(index => ids.get(index)).filter(Boolean);
+}
+
+function studentPool(questions, sharedIds) {
     if (hasStudentSelection) {
-        const seen = new Set();
-        const selected = [];
-        if (studentSelectionIds.length > 0) {
-            const byId = new Map(questions.map(question => [question.id, question]));
-            for (const id of studentSelectionIds) {
-                const question = byId.get(id);
-                if (!question || seen.has(question.id)) continue;
-                seen.add(question.id);
-                selected.push(question);
-            }
-            return selected;
-        }
-        for (const index of studentSelectionIndices) {
-            const question = questions[index];
-            if (!question || seen.has(question.id)) continue;
-            seen.add(question.id);
-            selected.push(question);
-        }
-        return selected;
+        const byId = new Map(questions.map(question => [question.id, question]));
+        const ids = studentSelectionIds.length ? studentSelectionIds : sharedIds;
+        return [...new Set(ids)].map(id => byId.get(id)).filter(Boolean);
     }
 
     const themeSet = new Set(sessionStudentSettings.themes);
@@ -866,9 +863,9 @@ function studentPool(questions) {
     });
 }
 
-function fallbackPoolForSavedProgress(questions, saved) {
+function fallbackPoolForSavedProgress(questions, saved, sharedIds) {
     const savedMode = savedProgressMode(saved);
-    if (savedMode === "student") return studentPool(questions);
+    if (savedMode === "student") return studentPool(questions, sharedIds);
     if (savedMode === "custom") {
         return window.OmoiShare.customQuestionPool(questions, sessionCustomLabels, sessionCustomIds, sessionCustomExcluded);
     }
@@ -892,12 +889,13 @@ async function loadQuestions() {
         const pickupEntriesPromise = isPickup && !savedProgress && !isSharedQuestion
             ? loadPickupQuestions(controller.signal)
             : Promise.resolve([]);
-        const [datasets, pickupEntries] = await Promise.all([
+        const [datasets, pickupEntries, sharedIds] = await Promise.all([
             Promise.all(
                 levelsForSession().map(levelValue =>
                     loadLevelDataset(levelValue, controller.signal))
             ),
-            pickupEntriesPromise
+            pickupEntriesPromise,
+            loadSharedIds(controller.signal)
         ]);
         const allQuestions = [];
         readingsByQuestionId = {};
@@ -951,7 +949,7 @@ async function loadQuestions() {
                     setState("empty");
                     return;
                 }
-                const fallback = fallbackPoolForSavedProgress(allQuestions, savedProgress);
+                const fallback = fallbackPoolForSavedProgress(allQuestions, savedProgress, sharedIds);
                 if (fallback.length === 0) {
                     showMessage("前回の続きを復元できませんでした。条件を選び直してください。");
                     setState("empty");
@@ -980,7 +978,7 @@ async function loadQuestions() {
                 setState("invalid");
                 return;
             }
-            const pool = studentPool(allQuestions);
+            const pool = studentPool(allQuestions, sharedIds);
             if (pool.length === 0) {
                 showMessage(hasStudentSelection
                     ? "選んだ問いが見つかりませんでした。設定から選び直してください。"
@@ -1004,14 +1002,9 @@ async function loadQuestions() {
                 sessionCustomLabels = sharedCustomSelection.labels || [];
                 sessionCustomIds = sharedCustomSelection.ids || [];
                 sessionCustomExcluded = [];
-                if (sharedCustomSelection.sel && window.OmoiShare) {
-                    const indices = window.OmoiShare.decodeSharePayload(sharedCustomSelection.sel);
-                    const idByIndex = new Map(allQuestions.map((q, i) => [i, q.id]));
-                    const decodedIds = indices.map(i => idByIndex.get(i)).filter(Boolean);
-                    if (decodedIds.length > 0) {
-                        sessionCustomIds = decodedIds;
-                        sessionCustomLabels = [];
-                    }
+                if (sharedIds.length > 0) {
+                    sessionCustomIds = sharedIds;
+                    sessionCustomLabels = [];
                 }
             } else {
                 sessionCustomLabels = [];

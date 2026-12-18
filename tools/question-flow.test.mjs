@@ -145,9 +145,14 @@ function setup(search = '?level=2', storage = createStorage()) {
                 json: async () => structuredClone(readings)
             });
         },
-        respondAll(byLevel, ok = true) {
+        respondAll(byLevel, ok = true, indexRows = []) {
             for (const request of requests) {
                 if (request.resolved) continue;
+                if (request.url.endsWith('/question-filter-index.json')) {
+                    request.resolved = true;
+                    request.resolve({ ok, json: async () => ({ questions: indexRows }) });
+                    continue;
+                }
                 const match = /(?:^|\/)level(\d+)(-furigana)?\.json$/.exec(request.url);
                 if (!match) continue;
                 const level = Number(match[1]);
@@ -895,8 +900,12 @@ test('student mode opens an explicitly selected deck through the share bitmask',
         3: [],
         4: []
     };
-    const app = setup(`?mode=student&sel=${encodeSharePayload([1, 3])}`);
-    app.respondAll(byLevel); await flush();
+    const app = setup(`?mode=student&sel=${encodeSharePayload([80, 999])}`);
+    app.respondAll(byLevel, true, [
+        { index: 999, id: 'selected-3' },
+        { index: 80, id: 'selected-1' }
+    ]);
+    await flush();
 
     assert.equal(app.element('questionText').textContent, 'Selected 1');
     assert.equal(app.element('questionProgress').textContent, '1 / 2');
