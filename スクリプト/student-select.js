@@ -84,6 +84,10 @@
     let topicLabels = [];
     let questions = [];
     let scenarioById = new Map();
+    let scenariosPending = true;
+    function searchPending() {
+        return scenariosPending && Boolean(questionSearch?.value.trim());
+    }
     async function loadScenarios() {
         try {
             const datasets = await Promise.all([2, 3, 4].map(level =>
@@ -176,6 +180,7 @@
             const haystack = [
                 question.question,
                 question.reading,
+                scenarioById.get(question.id),
                 ...question.labels.map(labelName)
             ].join(" ").normalize("NFKC").toLowerCase();
             if (haystack.includes(term)) return true;
@@ -445,7 +450,9 @@
         const deck = deckQuestions();
         studentTotal.textContent = `${deck.length}問`;
 
-        if (deck.length === 0 && selectedQuestionIds.size === 0) {
+        if (deck.length === 0 && countMode === "0") {
+            studentBreakdown.textContent = "問いを個別に選ぶか、「問いの数」を選び直してセットを作ってください。";
+        } else if (deck.length === 0 && selectedQuestionIds.size === 0) {
             studentBreakdown.textContent = "テーマを選ぶか、深さ・重い内容の条件を見直してください";
         } else if (selectedQuestionIds.size > 0) {
             studentBreakdown.textContent = `個別に選んだ${selectedQuestionIds.size}問で始めます`;
@@ -559,6 +566,7 @@
 
     function updateSelectAllButton() {
         if (!selectAllQuestionsButton) return;
+        selectAllQuestionsButton.disabled = searchPending();
         const list = filterPickerQuestions();
         if (!indexReady || list.length === 0) {
             selectAllQuestionsButton.hidden = true;
@@ -567,8 +575,8 @@
         selectAllQuestionsButton.hidden = false;
         const allSelected = list.every(question => selectedQuestionIds.has(question.id));
         selectAllQuestionsButton.textContent = allSelected
-            ? "表示中の選択をすべて解除"
-            : "表示中の問いをすべて選択";
+            ? `候補${list.length}問の選択をすべて解除`
+            : `候補${list.length}問をすべて選択`;
     }
 
     function renderPicker() {
@@ -592,7 +600,9 @@
 
         if (questionPickerStatus) {
             questionPickerStatus.dataset.empty = String(list.length === 0);
-            if (list.length === 0) {
+            if (searchPending()) {
+                questionPickerStatus.textContent = "場面を読み込み中…";
+            } else if (list.length === 0) {
                 questionPickerStatus.textContent = term
                     ? `「${term}」に一致する問いがありません。別の言葉で探してみてください。`
                     : "条件に一致する問いがありません。";
@@ -799,7 +809,7 @@
             if (labelsById.has(value)) selectedThemes.add(value);
         }
 
-        const levelValues = (params.get("levels") || "")
+        const levelValues = (params.get("pickerLevels") ?? params.get("levels") ?? "")
             .split(",")
             .map(v => Number(v.trim()))
             .filter(v => [2, 3, 4].includes(v));
@@ -810,6 +820,8 @@
             countMode = countParam;
         }
 
+        // すべて外したセットを、自動選択に戻すのは先生が問数を選び直したときだけ。
+        if (role === "teacher" && orderedDeckValue === "") countMode = "0";
         const idValues = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
         if (idValues.length > 0) {
             selectedQuestionIds.clear();
@@ -916,7 +928,18 @@
                 .sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
             questions = validateFilterDocument(filterDocument, labelsById);
 
-            loadScenarios();
+            loadScenarios().then(() => {
+                scenariosPending = false;
+                if (!indexReady || role !== "teacher" || !pickerBody || pickerBody.hidden) return;
+                const active = document.activeElement;
+                const focusedId = questionPicker?.contains(active) && active.dataset.questionId;
+                renderPicker();
+                updateSelectAllButton();
+                if (focusedId) {
+                    const match = questionPicker.querySelector('input[data-question-id="' + CSS.escape(focusedId) + '"]');
+                    (match || questionSearch)?.focus({ preventScroll: true });
+                }
+            });
 
             const validLabelIds = new Set(topicLabels.map(label => label.id));
             for (const id of [...selectedThemes]) {
@@ -983,6 +1006,9 @@
 
         if (selectedQuestionIds.size > 0) {
             window.OmoiShare.setOrderedDeckIds(url, [...selectedQuestionIds]);
+            if (isTeacher && selectedLevels.size) {
+                url.searchParams.set("pickerLevels", [...selectedLevels].sort().join(","));
+            }
         } else {
             if (selectedThemes.size > 0) {
                 const order = new Map(topicLabels.map((label, index) => [label.id, index]));
@@ -1160,6 +1186,7 @@
 
     studentRoleButton?.addEventListener("click", function () {
         role = "student";
+        if (countMode === "0") countMode = "10";
         selectedQuestionIds.clear();
         showSettingsStep();
         if (!indexReady) ensureLoad();

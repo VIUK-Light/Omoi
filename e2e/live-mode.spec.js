@@ -43,6 +43,51 @@ test('ローカルの注意画面はテストモードを確認してから部�
   expect(requestBody.questions.length).toBeGreaterThan(0);
 });
 
+test.beforeEach(async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/turnstile/**', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      let callbacks;
+      function verify() {
+        if (window.failuresLeft > 0) {
+          window.failuresLeft--;
+          callbacks['error-callback']('300000');
+        } else {
+          callbacks.callback('verified');
+        }
+      }
+      window.turnstile = {
+        render(el, options) { callbacks = options; queueMicrotask(verify); return 'widget'; },
+        reset() { queueMicrotask(verify); }
+      };
+    `
+  }));
+});
+
+for (const failures of [1, 2]) {
+  test(`認証が${failures}回失敗しても空のトークンでルームを作らない`, async ({ page }) => {
+    const tokens = [];
+    await page.route(`${LIVE_ORIGIN}/api/rooms`, route => {
+      tokens.push(route.request().postDataJSON().turnstileToken);
+      return route.fulfill({ json: ROOM_RESPONSE });
+    });
+    await page.goto('/画面/対話/warning.html?live=1');
+    const result = await page.evaluate(async ({ origin, failures }) => {
+      localStorage.setItem('omoiLiveOrigin', origin);
+      window.failuresLeft = failures;
+      try {
+        await window.OmoiLive.createRoom([{ question: '確認' }]);
+        return 'ok';
+      } catch (error) {
+        return error.message;
+      }
+    }, { origin: LIVE_ORIGIN, failures });
+    expect(tokens).toEqual(failures === 1 ? ['verified'] : []);
+    if (failures === 1) expect(result).toBe('ok');
+    else expect(result).toContain('入室確認');
+  });
+}
+
 test('対話モードにチェックすると問いデータとともにOmoi Liveへ遷移する', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('omoiLiveOrigin', 'https://omoi-live.test'));
   let requestBody = null;
