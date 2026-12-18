@@ -92,10 +92,13 @@
     }
 
 
-    // Turnstile トークンを取得する（取得できなければ null を返し、呼び出し側で続行判断する）。
-    // スクリプトの読み込みやウィジェット生成に失敗した場合は例外を投げず null を返す。
     let turnstileScriptPromise = null;
     function loadTurnstileScript() {
+        const failed = document.querySelector('script[data-turnstile="1"][data-turnstile-state="error"]');
+        if (failed) {
+            failed.remove();
+            turnstileScriptPromise = null;
+        }
         if (turnstileScriptPromise) return turnstileScriptPromise;
         turnstileScriptPromise = new Promise((resolve) => {
             if (window.turnstile && typeof window.turnstile.render === "function") {
@@ -150,7 +153,23 @@
         if (resolve) resolve(value);
     }
 
+    let verifying = false;
     async function getTurnstileToken() {
+        if (verifying) throw new Error("入室確認中です。しばらくお待ちください。");
+        verifying = true;
+        try {
+            // 再試行するのは認証だけ。ルーム作成の POST は重複させない。
+            for (let attempt = 0; attempt < 2; attempt++) {
+                const token = await requestTurnstileToken();
+                if (typeof token === "string" && token.trim()) return token;
+            }
+            throw new Error("入室確認が完了しませんでした。通信環境を確認して、もう一度お試しください。");
+        } finally {
+            verifying = false;
+        }
+    }
+
+    async function requestTurnstileToken() {
         if (!TURNSTILE_SITEKEY) return null;
         let loadTimeout;
         const loaded = await Promise.race([
@@ -167,36 +186,32 @@
             turnstileContainer.style.zIndex = "9999";
             document.body.appendChild(turnstileContainer);
         }
-        // 前回の待機が残っていれば解除し、最新の1回だけを解決する。
-        // 古いタイマーを残すと、新しい待機を早く打ち切ってしまうので必ず止める。
-        if (turnstileResolve) {
-            if (turnstileTimer) {
-                clearTimeout(turnstileTimer);
-                turnstileTimer = null;
-            }
-            const previous = turnstileResolve;
-            turnstileResolve = null;
-            previous(null);
-        }
         try {
             turnstileContainer.style.display = "block";
         } catch (error) { /* ignore */ }
         return new Promise((resolve) => {
             turnstileResolve = resolve;
-            turnstileTimer = setTimeout(() => settleTurnstile(null), 10000);
+            turnstileTimer = setTimeout(() => settleTurnstile(null), 30000);
             try {
                 if (turnstileWidgetId == null) {
                     turnstileWidgetId = window.turnstile.render(turnstileContainer, {
                         sitekey: TURNSTILE_SITEKEY,
                         size: "normal",
+                        retry: "never",
+                        "timeout-callback": () => settleTurnstile(null),
                         callback: (token) => settleTurnstile(token || null),
-                        "error-callback": () => settleTurnstile(null),
+                        "error-callback": (code) => {
+                            console.warn("Omoi: Turnstile 認証エラー", code);
+                            settleTurnstile(null);
+                            return true;
+                        },
                         "expired-callback": () => settleTurnstile(null)
                     });
                 } else {
                     window.turnstile.reset(turnstileWidgetId);
                 }
             } catch (error) {
+                console.warn("Omoi: Turnstile の起動に失敗しました。", error);
                 settleTurnstile(null);
             }
         });
