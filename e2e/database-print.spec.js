@@ -358,3 +358,66 @@ test('database selection supports three fixed card sizes and matching paper orie
     expect(Number(width)).toBeGreaterThan(Number(height));
   });
 });
+
+test('print preview retains the clicking tab’s ordered selection through loading and reload', async ({ page, context }) => {
+  const other = await context.newPage();
+  for (const tab of [page, other]) {
+    await tab.goto('/画面/データベース/database.html?from=teacher');
+    await expect(tab.locator('.db-card-check').first()).toBeVisible();
+  }
+  for (const id of ['support-017', 'bridge-005']) {
+    await page.locator(`.db-card[data-id="${id}"] .db-card-check`).check();
+  }
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route('**/questions-index.json', async route => {
+    await hold;
+    await route.continue();
+  });
+  const request = page.waitForRequest('**/questions-index.json');
+  await page.locator('#printSelected').click();
+  await request;
+  await other.locator('.db-card-check').first().check();
+  release();
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(page.locator('.print-card')).toHaveCount(2);
+    await page.locator('#optId').check();
+    await expect(page.locator('.print-card')).toContainText(['support-017', 'bridge-005']);
+  }
+});
+
+test('print waits for background details across layout changes, cancellation and retry', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('omoi-print-selection', '["social-media-003"]'));
+  await page.goto('/画面/印刷/print-cards.html');
+  const button = page.locator('#printButton');
+  const detail = page.locator('#optDetail');
+  await expect(button).toBeEnabled();
+  await page.evaluate(() => {
+    window.printed = [];
+    window.print = () => window.printed.push(document.querySelectorAll('.print-card-detail').length);
+  });
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route('**/question-details-index.json', async route => {
+    await hold;
+    await route.fulfill({ status: 503 });
+  }, { times: 1 });
+  await detail.check();
+  await expect(button).toBeDisabled();
+  await page.locator('#cardSize').selectOption('full');
+  await expect(button).toBeDisabled();
+  await detail.uncheck();
+  await expect(button).toBeEnabled();
+  await detail.check();
+  release();
+  await expect(page.locator('#printStatus')).toContainText('失敗');
+  await expect(button).toBeDisabled();
+  await detail.uncheck();
+  await expect(button).toBeEnabled();
+  await detail.check();
+  await expect(page.locator('.print-card-detail')).toHaveCount(1);
+  await button.click();
+  expect(await page.evaluate(() => window.printed)).toEqual([1]);
+});

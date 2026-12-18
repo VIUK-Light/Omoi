@@ -67,6 +67,7 @@
     const orderedDeckValue = window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
         ?? readReturnedDeck();
     let explicitDeck = orderedDeckValue !== null || params.has("sel");
+    let explicitlyEmptied = orderedDeckValue === "";
     const selectionIds = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
     const selectionIndices = !selectionIds.length && params.has("sel") && window.OmoiShare
         ? window.OmoiShare.decodeSharePayload(params.get("sel") ?? "")
@@ -167,6 +168,11 @@
         if (classroom) url.searchParams.set("classroom", "1");
     }
 
+    function pickerParams(url) {
+        const levels = parseLevelsParameter(params.get("pickerLevels"));
+        if (levels.length) url.searchParams.set("pickerLevels", levels.join(","));
+    }
+
     function syncUrl() {
         const url = new URL(window.location.href);
         url.search = "";
@@ -177,6 +183,7 @@
         if (deck.length) window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
         else url.searchParams.set("ids", "");
         selectionParams(url);
+        pickerParams(url);
         history.replaceState(null, "", url.toString());
     }
 
@@ -195,8 +202,11 @@
         if (role) url.searchParams.set("role", role);
         if (purpose) url.searchParams.set("purpose", purpose);
         selectionParams(url);
+        pickerParams(url);
         // 手で外した問いは、設定に戻ったときも候補から選び直さない。
-        if (explicitDeck && deck.length) {
+        if (explicitlyEmptied && role === "teacher") {
+            url.searchParams.set("ids", "");
+        } else if (explicitDeck && deck.length) {
             window.OmoiShare.setOrderedDeckIds(url, deck.map(question => question.id));
         }
         return url.toString();
@@ -274,6 +284,7 @@
             remove.addEventListener("click", () => {
                 deck = deck.filter(q => q.id !== question.id);
                 explicitDeck = true;
+                explicitlyEmptied = deck.length === 0;
                 syncUrl();
                 renderSummary();
                 renderList();
@@ -436,6 +447,7 @@
             if (role === "teacher") url.searchParams.set("role", role);
             if (purpose) url.searchParams.set("purpose", purpose);
             selectionParams(url);
+            pickerParams(url);
             window.location.href = url.toString();
         });
     }
