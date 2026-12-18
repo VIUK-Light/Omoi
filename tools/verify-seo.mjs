@@ -14,7 +14,7 @@ const publicPages = [
     },
     {
         file: "画面/案内/guide.html",
-        favicon: "../../画像/viuk-light.jpg",
+        favicon: "../../画像/viuk-light.svg",
         url: `${origin}/%E7%94%BB%E9%9D%A2/%E6%A1%88%E5%86%85/guide.html`,
         requiredTypes: ["WebSite", "WebPage", "BreadcrumbList"]
     }
@@ -333,7 +333,7 @@ if (!read("robots.txt").includes(`Sitemap: ${origin}/sitemap.xml`)) {
     errors.push("robots.txt: sitemap directive is missing or incorrect");
 }
 
-for (const asset of new Set(["画像/og-image.png", "画像/viuk-light.jpg", "画像/omoi-icon.svg"])) {
+for (const asset of new Set(["画像/og-image.png", "画像/viuk-light.svg", "画像/omoi-icon.svg"])) {
     if (!fs.existsSync(path.join(root, asset))) {
         errors.push(`${asset}: referenced asset does not exist`);
     }
