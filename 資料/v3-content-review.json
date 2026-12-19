@@ -265,15 +265,15 @@
     {
       "id": "support-010",
       "level": 3,
-      "fingerprint": "e366c4842ac1960d450e20943dbb83fb51162a84c6b04f2be14522c620c4053c",
+      "fingerprint": "7acb9e79fe0ed4156157c7c9dad4bd2977ec4305da639734ce3c5056d9cfb791",
       "decisions": {
-        "summary": "秘密を頼まれた場面と大人へつなぐ境界が問いで明示されている。",
+        "summary": "被害の経緯と先生への相談に限った約束が場面で分かるため、要点は省く。",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "本文の設定や問いに沿う説明に整え、当事者の意図や結果に関する前提を確かめた。",
+        "background": "先生に相談する場合に約束が気にかかることを示し、ほかの大人に頼む余地を残す。",
         "terms": "お金を迫られた出来事は既に具体的なので用語を加えない。"
       },
-      "reviewer": "/root/audit_c",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "support-013",
@@ -291,15 +291,15 @@
     {
       "id": "support-014",
       "level": 3,
-      "fingerprint": "65cf5da9e95be7c43b2eef8a1b4e3b8eaf37b2a0983da478ebcd5e8a14b09743",
+      "fingerprint": "a88db79aed8b12e70c589afdb5de31a5941a5fc994c61a4155f5b01754f03356",
       "decisions": {
         "summary": "仕返しを恐れる友達の秘密を先生へ伝える条件が場面と問いで分かる。",
-        "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "同意なしの相談の効果や緊急性の一般説明は未確認で掲載しない。 v2.1の背景説明を復元。",
+        "hints": "相談が知られる怖さも安全に関わるため、相談の有無による心配の違いと、知らせる範囲を尋ねる。",
+        "background": "相談に伴う信頼への影響と、相談後に友達を孤立させない備えを考えられる。",
         "terms": "裏切りと助けの意味を先に定義して評価を決めない。"
       },
-      "reviewer": "/root/audit_c",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "support-017",
@@ -408,15 +408,15 @@
     {
       "id": "justice-004",
       "level": 3,
-      "fingerprint": "962ef6051d6b082c29bc2c8565861e024438937c2fe7baf228a03c4c760f5cc1",
+      "fingerprint": "9b4a10f73ce17b2d43b4168c4b3947b6c18e9823308a144131d2f9834f6538be",
       "decisions": {
-        "summary": "「その意向」の参照先と、更生は進んだと判断されているという前提をまとめる。",
+        "summary": "仮釈放を望まない気持ちの強さと更生が進んだという判断を分け、「その意向」の参照先を示す。",
         "hints": "更生が進んだという元の程度を維持する。被害を受けた人の理由は未確定なので、不安を前提にせず確かめる問い返しにする。",
         "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「8. 裁判後の段階での被害者支援 — 法務省」「更生保護法（第38条） — e-Gov法令検索」。",
         "terms": "判断対象の仮釈放の基本概念だけを残し、関連する用語を連ねない。"
       },
-      "reviewer": "/root/audit_c",
-      "independentReviewer": "/root/audit_e"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "life-002",
@@ -1292,15 +1292,15 @@
     {
       "id": "youth-pregnancy-l3-008",
       "level": 3,
-      "fingerprint": "95716a573d17ddbea1c2dadbfe8a1e91615f658d61d3105567eaef272fb56c1b",
+      "fingerprint": "c30b0bfa552ce149fd014448532b14d0ed7fe85b24732afb40792dffe0f22492",
       "decisions": {
         "summary": "録画と提出期限など配慮の具体例と目的は問いにある。",
         "hints": "体調の変化と他の欠席理由への同じ基準を検討し、公平さの結論を先に置かない。",
-        "background": "学習支援の効果や教職員の負担を裏付ける資料は確認していない。 v2.1の背景説明を復元。",
+        "background": "授業を休むことが増えた事情と配慮の選択肢を示し、課題の提出まで難しいとは断定しない。",
         "terms": "録画や期限の調整は場面の言葉のまま把握できる。"
       },
-      "reviewer": "/root/edit_l3a",
-      "independentReviewer": "/root/v3_validator"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "youth-pregnancy-l3-009",
@@ -1370,15 +1370,15 @@
     {
       "id": "youth-pregnancy-l3-014",
       "level": 3,
-      "fingerprint": "a23da3ef66f5bb6cc1e90d1a82114255281e782794185c39a6084e9fd8618d7b",
+      "fingerprint": "a58837be2856f71c7ef4c24170670df403c1f015ed0e8a82145b2296f193e969",
       "decisions": {
-        "summary": "秘密の約束を守りながら支援につなぐという問いは短い場面で分かる。",
+        "summary": "約束を交わした自分と友達が、必要な助けを確かめる場面を本文で示しているため省く。",
         "hints": "秘密を望む理由と本人と相談先を選ぶ方法を考えられる。",
         "background": "場面の前提に合わせて解説を見直した。",
         "terms": "友達への相談と約束に必要な専門語はない。"
       },
-      "reviewer": "/root/audit_e",
-      "independentReviewer": "/root/audit_c"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "youth-pregnancy-l3-015",
@@ -1890,15 +1890,15 @@
     {
       "id": "gender-l3-009",
       "level": 3,
-      "fingerprint": "a8b0dd79969cf2af98a2b1bd6b1439ccf8ea7b816cec5f177c4ba69e5225ef97",
+      "fingerprint": "7aefde619f46c861331484104b877d6343f93886eef7e66d8390f353188e6762",
       "decisions": {
-        "summary": "けがだけでなく性別以外の条件も同じという比較の前提を明示し、本人の受け止め方を問う。",
-        "hints": "見た目への期待と支援・事実確認への影響を別の問い返しとして残す。",
-        "background": "性別イメージが被害の受け止めへ与える実際の影響には出典がない。 v2.1の背景説明を復元。",
+        "summary": "けがを含めて性別以外の条件が同じという前提と、抱く印象の比較を簡潔に示す。",
+        "hints": "被害を受けた人の振る舞いへの期待を持つかどうかと、その印象が支援に及ぼす影響を分ける。",
+        "background": "性別によるイメージが受け止め方に関わる可能性に触れ、印象が変わるとは決めない。",
         "terms": "被害者らしさを定義欄で決めず、印象そのものを対話の対象にする。"
       },
-      "reviewer": "/root/edit_l3a",
-      "independentReviewer": "/root/v3_validator"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "gender-l3-010",
@@ -1929,15 +1929,15 @@
     {
       "id": "gender-l3-012",
       "level": 3,
-      "fingerprint": "ef1927e2d360dff367d1f54ea46e6fc4597d984ab1b2046956b9d8182f924e8e",
+      "fingerprint": "4461e16a997d66d471f4cf9ff406118f2e210b5dd2edb9636e2a368f80b91948",
       "decisions": {
-        "summary": "母親と父親で評価が違うとした場合の公平性は問いにある。",
+        "summary": "同じ分担に対する異なる評価を場面と問いで示しているため省く。",
         "hints": "親の性別による子への影響を未確認で前提にせず、評価基準と実際の分担を問う。",
-        "background": "父母への役割期待の実態を出典なしで背景説明にしない。 v2.1の背景説明を復元。",
+        "background": "親の責任と性別に応じた期待を分け、知人の言葉を受け止める際の手がかりにする。",
         "terms": "仕事の優先と子育ての評価は追加の語義なしで伝わる。"
       },
-      "reviewer": "/root/audit_e",
-      "independentReviewer": "/root/audit_c"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "gender-l3-013",
@@ -2189,54 +2189,54 @@
     {
       "id": "r6-01-01-l3",
       "level": 3,
-      "fingerprint": "4442e17ec47aaf2aa88c1d648081936547b002c3d2fbfb492c6ded24b5c1a88e",
+      "fingerprint": "cbeac416416a5df0b8f3504c6ecd298cda9f466b87ed4a499a0fbc8495046212",
       "decisions": {
         "summary": "受入れ縮小の二つの効果は短い場面で伝わるため省略",
         "hints": "影響を受ける人と別の政策を考えるヒントを残す",
-        "background": "政策効果の解説は仮定と重複するため省略 v2.1の背景説明を復元。",
+        "background": "受入れ政策で働き手と地域のサービスに生じる影響を一緒に考えられる。",
         "terms": "賃金とサービスの選択に追加用語はない"
       },
-      "reviewer": "/root/audit_e",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-01-02-l3",
       "level": 3,
-      "fingerprint": "98e3009b4f82c397b9873e67ffc69a5e9ba109f8daa2ef047a3e495568944fd8",
+      "fingerprint": "c257159124f7aed7e41b909b0015e5957704f9b3e81cde94c2e0aaace1247b5e",
       "decisions": {
         "summary": "独立した読み合わせ：「条件が違えば」という元の条件を保つ要点へ修正した。",
         "hints": "比較条件と個人を疑う根拠を確かめるヒントを残す",
-        "background": "統計と取締りの一般解説には出典がなく省略 v2.1の背景説明を復元。",
+        "background": "国籍別の件数だけでは分からないことを示し、取締りの根拠の有無を先に決めない。",
         "terms": "場面に出る在留資格の一般的な意味だけを残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-01-03-l3",
       "level": 3,
-      "fingerprint": "4218afdf0ee229f96894856322bcb9ed2c5ca10fee47077e75d0b7d7aae99b40",
+      "fingerprint": "806ce8aec3b8c6d32c66affdfa01635d597b7c1f8d55cb6dc633dfbc701211a8",
       "decisions": {
         "summary": "転職制限と費用補填の選択は本文で明確なため省略",
         "hints": "職場に問題があるときの扱いを考える問い返しを残す",
-        "background": "企業投資の担保に関する一般説明は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "研修費を誰が負担するかを示し、働く人が転職したい理由は決めない。",
         "terms": "別の負担者を考えるため公費の定義を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-01-04-l3",
       "level": 3,
-      "fingerprint": "cea3fa26c74f5226ce1d3831db17d353b8037f6b405ae4e0a23f3de73f9e435a",
+      "fingerprint": "bd566d4ea73a82b4b779e92626b3a79766d3fc6186f55f366faa1ef91bdea303",
       "decisions": {
         "summary": "国籍・居住・納税の基準は本文に並ぶので省略",
         "hints": "給付の目的を尋ねる項目は二択を強いずに書き直す",
-        "background": "福祉対象に関する制度の一般論は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "国籍、居住期間、過去の負担のどれを基準にするかで支援対象が変わる。",
         "terms": "本文と表現を合わせ公的な生活支援の意味を残す"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-01-05-l3",
@@ -2267,28 +2267,28 @@
     {
       "id": "r6-01-07-l3",
       "level": 3,
-      "fingerprint": "9f5b3e4b8ae51925bea4c37f4ad7830f2d4cc3cb04d47952c4bc55247ca245ed",
+      "fingerprint": "bd8af738fb1a54fb5c2a9d95c139d3315e5265ce9bb861a23e9a33985d40e405",
       "decisions": {
         "summary": "その損失が未利用となる可能性を指すことを補う",
         "hints": "国内管理の危険と別の担い手を確認するヒントを残す",
-        "background": "外国法人一般の危険性を示す解説は作らない v2.1の背景説明を復元。",
+        "background": "国内での農地管理と耕作の継続を扱い、売却益の条件を加えない。",
         "terms": "外国法人の意味を確認するため元の簡潔な定義を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-02-01-l3",
       "level": 3,
-      "fingerprint": "484260cff53840a145720bc166387de90fd1bb10274ba90c669980218ead4cc9",
+      "fingerprint": "c82c82922e3599169b8b21669dfd98124d40f72192cae4522fc53d437b4080e4",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "祈りを妨げる行為と事前案内を考える項目を残す",
-        "background": "観光収入が施設維持を支えるとの追加説明は未確認で省略 v2.1の背景説明を復元。",
+        "background": "観光収入が施設を支える可能性と、祈りの環境の両方が分かる。",
         "terms": "宗教施設と観光客は本文の説明で足りる"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-02-02-l3",
@@ -2319,15 +2319,15 @@
     {
       "id": "r6-02-04-l3",
       "level": 3,
-      "fingerprint": "0b703035a75458580cebbec0c50b2dca3becd5a1c1fd3a5edb35252d05fd0dc3",
+      "fingerprint": "304fefa70e57af9bfd787715b170dcc97e93bcf3541430e57dc2283005d924c9",
       "decisions": {
         "summary": "交通不足と安全・補償条件は本文で把握できるため省略",
         "hints": "移動の必要と働く側の条件を考える問い返しを残す",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「日本版ライドシェア（自家用車活用事業）（国土交通省関東運輸局）」。",
+        "background": "地域の移動手段と運転者の収入、事故時の補償に絞り、既存事業の保護を前提にしない。参照資料は「日本版ライドシェア（自家用車活用事業）（国土交通省関東運輸局）」。",
         "terms": "補償だけを残し言い換え済みの有償と未使用の参入は省略"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-02-05-l3",
@@ -2345,80 +2345,80 @@
     {
       "id": "r6-03-01-l3",
       "level": 3,
-      "fingerprint": "64b8095cc7c98813b5d3f4e99654d39fde6237f44a6dcf90e41af3663f176009",
+      "fingerprint": "c13e851358390b9e7b1e9a60c1833b54c94688dee883f0496d87cf25079eb52f",
       "decisions": {
         "summary": "設問と同じ人・条件を指すよう、要点を修正した。",
         "hints": "独立した読み合わせ：場面にある輸入品の値下がりと雇用維持の難しさへの影響を尋ねる形に修正した。",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「円高、円安とは何ですか？（日本銀行）」。",
+        "background": "消費者と働き手で物価の変化の受け止め方が違うことを説明できる。参照資料は「円高、円安とは何ですか？（日本銀行）」。",
         "terms": "円高という場面の語を基本的な意味で補う"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-03-02-l3",
       "level": 3,
-      "fingerprint": "1dfabdba3f30f214eec047399009fb00c038ef71ec6e3427c778f370127bd254",
+      "fingerprint": "7f1666148ac0540fdf9f5f7fcdf22ff7511c6bc6f6fd68afd3bed6889706bd5f",
       "decisions": {
         "summary": "給付の境目と配る速さが本文で明確なため省略",
         "hints": "境界付近の差と調整の方法を考えるヒントを残す",
-        "background": "制度に対応して行動を変えるという追加説明は未確認で省略 v2.1の背景説明を復元。",
+        "background": "給付額の差と手続きの負担を比べ、受給者の行動を推測しない。",
         "terms": "基準となる所得の意味を残す"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-03-03-l3",
       "level": 3,
-      "fingerprint": "1741b38403fd758cdf75d98fd701571be42022bfe7eebc12c13208d7925ba85a",
+      "fingerprint": "70938de9008e4cdba60f8c2609efe56bfbce193cc66c8e506ed13c286590f11e",
       "decisions": {
         "summary": "設問と同じ人・条件を指すよう、要点を修正した。",
         "hints": "支援と将来負担の大きさや代表する人を尋ねる項目を残す",
         "background": "場面の前提に合わせて解説を見直した。",
         "terms": "借金と世代の負担は場面の言葉で足りる"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-03-04-l3",
       "level": 3,
-      "fingerprint": "1edd65f6215bd82e7e4778aee3fbba6d375e693ed24dbe34ffbd59769a8389b4",
+      "fingerprint": "1ba5f9feef055297c55e4339492acdd0d513314f067eae2dc8f85687455f3384",
       "decisions": {
         "summary": "正社員と非正規の待遇をどう動かすかは本文で明確で省略",
         "hints": "責任・条件と引下げられる人への説明を問う項目を残す",
-        "background": "以前の努力への期待という場面外の一般論は省略 v2.1の背景説明を復元。",
+        "background": "待遇の調整が双方の暮らしに関わることを示し、片方の努力だけを取り上げない。",
         "terms": "非正規の意味を残し上位語の雇用形態は省略"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-04-01-l3",
       "level": 3,
-      "fingerprint": "9e5c1381d9ee100f547c342b9b90db5db7d442dd2e165535d1345fc6c9ce41c2",
+      "fingerprint": "8f344bfb7e0f6c4696c7a9a40016799e827075bc8dcc1316ffcba084b2b7f063",
       "decisions": {
         "summary": "年齢と収入・資産という選択肢が明記されており省略",
         "hints": "世代内の違いと調査の手間を考えるヒントを残す",
-        "background": "過去の負担を守る論点は場面の追加説明となるため省略 v2.1の背景説明を復元。",
+        "background": "世代内の差と個別に調べる費用を扱い、過去に負担した額の評価を持ち込まない。",
         "terms": "資産は本文の判断基準なので残し未使用の所得は省略"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-04-02-l3",
       "level": 3,
-      "fingerprint": "6f1e30e1fdf18b6f53492f709e1ef3ace07bf0f36493dbe63a34ab1cb0dd94fd",
+      "fingerprint": "da7d3a4db3c4f6e7e0253348171e07b717b8778afdc88a3a85dd881fc430bdfb",
       "decisions": {
         "summary": "治療費と保険料の負担先は本文で対比されており省略",
         "hints": "患者の支払い能力と保険の目的を尋ねるヒントを残す",
-        "background": "医療制度の一般説明は出典未確認で掲載しない v2.1の背景説明を復元。",
+        "background": "治療を受ける人の負担と保険料を通じた分担の関係が分かる。",
         "terms": "場面を読むため自己負担上限の定義を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-04-03-l3",
@@ -2436,28 +2436,28 @@
     {
       "id": "r6-04-04-l3",
       "level": 3,
-      "fingerprint": "76851a675638aac5f2f83e6a644c88325221636bb887a30bc3b520740fa6749f",
+      "fingerprint": "f3f93c26f139d164a9cd0993c2e5724eed592575ffe60b0e89ac8f91dbb87f6a",
       "decisions": {
         "summary": "困窮の原因と家計調査の二つの判断を分けて整理する",
         "hints": "今必要な支援と調査範囲を尋ねるヒントを残す",
-        "background": "自己責任を基準にする説明は要点と重複するため省略 v2.1の背景説明を復元。",
+        "background": "今の困窮の程度と過去の事情を分け、生活の調査を当然としない。",
         "terms": "困窮はヒントで使うため簡潔な意味を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-04-05-l3",
       "level": 3,
-      "fingerprint": "18d29b1b0fdd393285f0064a204ed636f915518e8c4aba50345d7e630dc1ef58",
+      "fingerprint": "5b49861e0396e46b209672acd162232b6953185d1f9fe3657cd8d6f05451cee3",
       "decisions": {
         "summary": "不正と利用しやすさの対比は本文と場面で十分なため省略",
         "hints": "本文で確かめられる事情とまだ分からない事情を踏まえ、判断を深めるヒントにした。",
-        "background": "件数の少ない支援の代替性は場面外なので省略 v2.1の背景説明を復元。",
+        "background": "不正の発見と書類をそろえられない人への影響に絞る。",
         "terms": "申請や不正利用に専門語の追加は不要"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-04-06-l3",
@@ -2488,41 +2488,41 @@
     {
       "id": "r6-05-01-l3",
       "level": 3,
-      "fingerprint": "229c9956f1a976d77da8b4ed76aa359e4ad798c58cf6f32ff43298d9cfc00c2e",
+      "fingerprint": "3f3ae5b51d03ec5a73a283a5684fa6a93c60f68613e3f5992358c4c322989f83",
       "decisions": {
         "summary": "支援対象の二つの基準が本文で分かるため省略",
         "hints": "今いる子どもの生活と支援効果を問う項目を残す",
-        "background": "子育て政策の効果の不確実性は出典未確認で解説しない v2.1の背景説明を復元。",
+        "background": "今の困窮と出生数を増やす目的で支援先が変わることを示す。",
         "terms": "出生数は平易だが政策指標の意味を確かめるため残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-05-02-l3",
       "level": 3,
-      "fingerprint": "8f874e641585de969931b9239a35c4602a8f7ac73ba67e013e4743bcb6875394",
+      "fingerprint": "c9f57ffcdfecb290c084ac0ce9f97f25df7ad200ad9383fdfdb3bdd5ec37a4b3",
       "decisions": {
         "summary": "支援先と期間の判断は質問内に書かれているため省略",
         "hints": "地域での仕事の意味と終了条件を考えるヒントを残す",
-        "background": "新産業の将来効果について新たな予測を加えない v2.1の背景説明を復元。",
+        "background": "店を維持する効果を住民と店主から捉え、次の仕事を特定の産業に限らない。",
         "terms": "ヒントの公費の意味を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-05-03-l3",
       "level": 3,
-      "fingerprint": "853b330463f716423688a7cc06fa3377e4e6d009fd4c8fce0d712fc45ffc7f05",
+      "fingerprint": "a92962c0586a5c9bba79525ba88ea19fdcbf0c81777a1875c32b08e031881ae0",
       "decisions": {
         "summary": "サービス縮小の対象は短い場面で分かるため省略",
         "hints": "住み続けることと移住支援の範囲を問う項目を残す",
-        "background": "移転費だけでは暮らしを補えないとの一般論は省略 v2.1の背景説明を復元。",
+        "background": "集落の維持費と移転費用だけでは補えない暮らしの両面が分かる。",
         "terms": "上下水道と道路は追加の定義を必要としない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-06-01-l3",
@@ -2566,54 +2566,54 @@
     {
       "id": "r6-06-04-l3",
       "level": 3,
-      "fingerprint": "68f9b46bd77c4f0aa09ad74fe8ba89ed961e2db1acc7a960bc2d2af1cfbd8a0c",
+      "fingerprint": "d58ada28e3f8d5320b9c49d63f8b12e325c5161b7d40a5a1d0ddd284d5148714",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "参加者の承知と他人への負担を分け中止基準を考えるヒントを残す",
-        "background": "公共資源に関する一般説明は場面の繰り返しになるため省略 v2.1の背景説明を復元。",
+        "background": "参加者の同意に加え、救急や消火を担う人への影響を考えられる。",
         "terms": "イベント中止の判断に追加用語は必要ない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-06-05-l3",
       "level": 3,
-      "fingerprint": "aa142549e86b2e88a04a1475368b30c555eccd30f9e2f3bafffafdfc2daa2555",
+      "fingerprint": "17f5ee76bddc5be8cbe2d5c50244dfeb3e4c0b8b62ddfa59d5f2c3ed4d91936b",
       "decisions": {
         "summary": "現在の仕事の補助か移住転職支援かが本文にあり省略",
         "hints": "独立した読み合わせ：影響の方向を決めず、暮らしや地域とのつながりの変化を尋ねる形にした。",
-        "background": "地域産業の継承の一般論は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "今の生産を支えることと転換を支えることを比較できる。",
         "terms": "移住と転職は本文だけで指す行動が分かる"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-06-06-l3",
       "level": 3,
-      "fingerprint": "977d61b3412d2c5a552884df2b760efaad89b6bc354c06edc72c2b2a6728cd4e",
+      "fingerprint": "b898e2178c1591cd33dd8b00d98e7f5dd19b8ec541e1c1498834926602c314f6",
       "decisions": {
         "summary": "独立した読み合わせ：元の判断対象である、一つの数値にまとめてよいかを明示した。",
         "hints": "指標で見えなくなる情報と限界の伝え方を問う項目を残す",
-        "background": "強い見出しへの一般論はこの指標案の説明と分け省略 v2.1の背景説明を復元。",
+        "background": "猛暑と洪水が同じ点数でも必要な対策が違う場面に絞る。",
         "terms": "指標という中心語の定義を残す"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-07-01-l3",
       "level": 3,
-      "fingerprint": "edbe1c6703797719712851d7cc3cfb3baef1c072ca71c14fdbc1ce44f0a481f6",
+      "fingerprint": "b59d8f6b93604243331dfe93f02fdb5118456921f33bdf9cf5620b87df842556",
       "decisions": {
         "summary": "設問と同じ人・条件を指すよう、要点を修正した。",
         "hints": "待つ危険と誤情報の危険や未確認表示の効果を問う項目を残す",
-        "background": "情報の一般的な効用は仮定の場面と重複するため省略 v2.1の背景説明を復元。",
+        "background": "救助に間に合うことと、誤った情報が広がることの両方を考えられる。",
         "terms": "投稿と現地確認の場面に難しい用語はない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-07-02-l3",
@@ -2644,54 +2644,54 @@
     {
       "id": "r6-07-04-l3",
       "level": 3,
-      "fingerprint": "cabf03cc45586acc88a55e1ea5c392efde03586f9a466200a7f747aca1885bd4",
+      "fingerprint": "d5fc432fd1c8cfeaa8a5e4b673617faff4dfa0d17a47f7c3038a8d40c04ab0af",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "独立性と判定を見直す仕組みを問う項目を残す",
-        "background": "事実認定機関への権力集中を断定する背景は省略 v2.1の背景説明を復元。",
+        "background": "検証機関への権力集中を断定せず、判断の過程を確かめる方法に目を向ける。",
         "terms": "公的機関と判定は場面の説明で分かる"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-07-05-l3",
       "level": 3,
-      "fingerprint": "8b5e39312feda75a78db45243e7579e5fb0e3dd2ef62cd1d9f5c2f26bdf2a911",
+      "fingerprint": "4e33615e3afa9a311dbc5a792c1595a7cd0ae591dc4b7b0df936618f396d62fd",
       "decisions": {
         "summary": "件数と人口あたりの数の違いを確認する",
         "hints": "正確な見出しでも抜ける情報と示す範囲を考えるヒントを残す",
-        "background": "報道一般の編集責任を追加解説として重ねない v2.1の背景説明を復元。",
+        "background": "数字が正確でも切り口によって印象が変わることを示せる。",
         "terms": "本文で使わない併記の定義は省略"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-07-06-l3",
       "level": 3,
-      "fingerprint": "457ee69b8a9fd757bfcb5fc1aa65e95c8fb87220d2ad04663d44ec3e1b9bba5e",
+      "fingerprint": "c492f19accb5aa6f7f361785241fd608cee7ca403e21cf624cd8a1f05115046c",
       "decisions": {
         "summary": "性別を載せる基準と例外の問いが明確なので省略",
         "hints": "本文で確かめられる事情とまだ分からない事情を踏まえ、判断を深めるヒントにした。",
-        "background": "被害可視化と一般化の効果は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "性別の記載が被害への注目と集団への一般化につながり得ることを示せる。",
         "terms": "事件報道の判断に追加用語は不要"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-07-07-l3",
       "level": 3,
-      "fingerprint": "6e7bcfc02e0e8388794d38b5bd5c110e1973ae9db8851ffe3ca3f69b31daced6",
+      "fingerprint": "cb81751432500787d42f07a2179583b7f99355bf91604789d0d48bd6551dc99d",
       "decisions": {
         "summary": "個人の購入と不安の発信の区別は本文で分かるので省略",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "検査適合と不安の一般説明は場面と重複するため省略 v2.1の背景説明を復元。",
+        "background": "食品を選ぶことと不安を周囲に伝えることの影響の範囲を比べられる。",
         "terms": "検査の専門的な仕組みはこの問いの補助に加えない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-08-01-l3",
@@ -2709,15 +2709,15 @@
     {
       "id": "r6-08-02-l3",
       "level": 3,
-      "fingerprint": "ea7732f23734ff417fb71d330ab3aba09148b212310cc897b8f9bc5d0783eb15",
+      "fingerprint": "96479ae685fef6734c09563dedbbf522375dfc77bd63ddca74265eda62f38c7c",
       "decisions": {
         "summary": "制限する機能と支えを失う可能性が本文で明確なので省略",
         "hints": "生活への支障の確認と利用調整の仕組みを考えるヒントを残す",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「How AI and Human Behaviors Shape Psychosocial Effects of Extended Chatbot Use: A Longitudinal Controlled Study（MIT Media Lab）」。",
+        "background": "会話AIを頼る人と利用を促す設計の両面を扱える。参照資料は「How AI and Human Behaviors Shape Psychosocial Effects of Extended Chatbot Use: A Longitudinal Controlled Study（MIT Media Lab）」。",
         "terms": "会話AIの基本的な技術の意味を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-08-03-l3",
@@ -2787,15 +2787,15 @@
     {
       "id": "r6-09-03-l3",
       "level": 3,
-      "fingerprint": "5a40c794a4bf04bcae9297e1e03dc35aab4a03690e3054591d85becb25a3457f",
+      "fingerprint": "d3f0e9699fcf9e5e7b23d57c3509d2cf330d819a29ffcda298c5331de366d1f7",
       "decisions": {
         "summary": "設問と同じ人・条件を指すよう、要点を修正した。",
         "hints": "本文で確かめられる事情とまだ分からない事情を踏まえ、判断を深めるヒントにした。",
-        "background": "場面の前提に合わせて解説を見直した。",
+        "background": "謝罪と収益の返還後の批判を扱い、批判を続ける人を作者に限定しない。",
         "terms": "批判の限界を考えるための追加用語はない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-09-04-l3",
@@ -2839,15 +2839,15 @@
     {
       "id": "r6-09-07-l3",
       "level": 3,
-      "fingerprint": "0f82392e2eca8e2d1e06ac7b63f39b0c7d55749c062ee43ac800956f4adc4f59",
+      "fingerprint": "abd97c79ede58e28dbb84b6adb2bc1fc03397e2bb2aa3a6bebe7cf458722034b",
       "decisions": {
         "summary": "記録の保存と広い公開を別の判断として整理する",
         "hints": "証拠の保存先と公開範囲・収益化の条件を問う項目を残す",
-        "background": "虐待映像の効果は場面の仮定と重なるので背景は省略 v2.1の背景説明を復元。",
+        "background": "証拠を残すことと広く公開することの違いを説明できる。",
         "terms": "証拠の保存と公開は平易な言葉で説明できる"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-10-01-l3",
@@ -2878,54 +2878,54 @@
     {
       "id": "r6-10-03-l3",
       "level": 3,
-      "fingerprint": "012e13230e8a986ae69da00a4746bd555af647787473eb41fd3a25621512563e",
+      "fingerprint": "f223eefcb333f0aa140e8909c70af32e2989e91112c920325836f56ae1a44873",
       "decisions": {
         "summary": "独立した読み合わせ：推奨されても設定していなかったという元の条件を残した。",
         "hints": "対策の実行しやすさと犯人・持ち主の責任を問う項目を残す",
-        "background": "推奨対策を怠ったと評価する背景は省略 v2.1の背景説明を復元。",
+        "background": "追加確認を設定しなかった事情や責任を決めず、被害を受けた二人を明示する。",
         "terms": "補償の意味を残し技術的な手順は追加しない"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-10-04-l3",
       "level": 3,
-      "fingerprint": "02a492e0817ae20c523cf446ba74b5df24b679072d9a891bd9e2829cb2fa352b",
+      "fingerprint": "0de3a642c9800e498bb41a90cdff362a790d40d8470a5737f522179f84176eea",
       "decisions": {
         "summary": "捜査協力と減刑・厳罰の対比は本文と場面で伝わり省略",
         "hints": "得られる情報と被害者への説明を考えるヒントを残す",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「合意制度の運用に関する当面の考え方（法務省、日本の制度）」。",
+        "background": "架空の減刑制度と被害者の意向を示す。実行役が脅されたとは仮定しない。参照資料は「合意制度の運用に関する当面の考え方（法務省、日本の制度）」。",
         "terms": "実行役の意味を確認するため定義を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-10-05-l3",
       "level": 3,
-      "fingerprint": "0b167441ac9e70575254b753b75505b965c70680e95068fa426989d396e3f412",
+      "fingerprint": "638e6993ac15155cdf5434c5f6f225a34a6f74febd8972dce10f8815d0b40105",
       "decisions": {
         "summary": "犯罪防止と家族への送金の両立は短い場面で分かり省略",
         "hints": "送金しにくくなる条件と別の確認方法を問う項目を残す",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「金融サービス利用者相談室（金融庁）」。",
+        "background": "犯罪対策の目的と家族への影響を示し、書類による確認の効果を断定しない。参照資料は「金融サービス利用者相談室（金融庁）」。",
         "terms": "確認書類の具体的な制度説明は加えない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-10-06-l3",
       "level": 3,
-      "fingerprint": "cddaa11af56e3fbd2ce8f3e49e6638c17dd5968442b063c41d25aa3cdd3af00d",
+      "fingerprint": "376e8fc87b976fe1456d65959849ff5ac12fe486e6604dd30a37ef097e3c4860",
       "decisions": {
         "summary": "設問と同じ人・条件を指すよう、要点を修正した。",
         "hints": "情報差の利益の限界と説明を求める基準を問う項目を残す",
-        "background": "専門取引の一般論は要点と重なるため省略 v2.1の背景説明を復元。",
+        "background": "品物の価値をめぐる知識の差と専門性の評価を扱える。",
         "terms": "価値と価格の差は本文の平易な言葉で足りる"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-11-01-l3",
@@ -2943,15 +2943,15 @@
     {
       "id": "r6-11-02-l3",
       "level": 3,
-      "fingerprint": "79e8fa4e3a25bcdcfce1b3befbb06bb8038aae50dda4634347e6c9dc8e2bd207",
+      "fingerprint": "9ecd8b09d06f85f6321eb4e110c82d07f107c6bab52328d5d74d5dcac23d5127",
       "decisions": {
         "summary": "取引継続への同意と規制の損失は本文で明示され省略",
         "hints": "同意した背景と規制の保護・損失を考えるヒントを残す",
-        "background": "形式的同意は自由交渉でないとの一般説明は掲載しない v2.1の背景説明を復元。",
+        "background": "取引上の依存と、自由に価格交渉できるかとの関係が分かる。",
         "terms": "同意はここで問いそのものの対象のため定義で結論を置かない"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-11-03-l3",
@@ -2969,15 +2969,15 @@
     {
       "id": "r6-11-04-l3",
       "level": 3,
-      "fingerprint": "1e97c88de3843a2bfd05a98e80eea028c61ed12ad30b6ce58307cfbc592b1bf1",
+      "fingerprint": "e0cafd1fe3ec9efe1434a7ef041dcb889bc7bfb7000ce25b21f1c1ba34176e1f",
       "decisions": {
         "summary": "世代別の優先採用と他世代の条件が本文で明確で省略",
         "hints": "独立した読み合わせ：影響があるかを確かめる問い返しにした。",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「就職氷河期世代の方々への支援策等（厚生労働省）」。",
+        "background": "卒業時の就職機会と現在の困り方を比べ、会社側の採用事情は付け足さない。参照資料は「就職氷河期世代の方々への支援策等（厚生労働省）」。",
         "terms": "世代や正規採用は文脈から読めるため補足不要"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-11-05-l3",
@@ -2995,15 +2995,15 @@
     {
       "id": "r6-12-01-l3",
       "level": 3,
-      "fingerprint": "8e5a816b96fcf02430cce59b621d1700cc9c32b0591f316dcbdbffc794504d87",
+      "fingerprint": "356e5843c3f683460ffaaae5a2ea7702be7cd2f12d6e7ea5ad6a340f70a254a8",
       "decisions": {
         "summary": "婚姻区分と実態調査の比較は本文で明確なので省略",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "形式と実生活の食い違いを一般化する背景は省略 v2.1の背景説明を復元。",
+        "background": "婚姻状況と実際の暮らしが異なる場合を考えられる。",
         "terms": "場面に使われる婚姻の基本語を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-12-02-l3",
@@ -3021,15 +3021,15 @@
     {
       "id": "r6-12-03-l3",
       "level": 3,
-      "fingerprint": "03432edf33f8c63efef6609dc57befc9a896f81bbbfd03748fa663a2ed62e4d4",
+      "fingerprint": "60951dbf89b50722a3935c035f202303870bf7d677f0becfebffa195d75b8152",
       "decisions": {
         "summary": "入試で何を調整するかが本文で明確なので省略",
-        "hints": "独立した読み合わせ：関係をどう確かめるかという問い返しにした。",
-        "background": "所得境界が余裕を示さない等の追加説明は未確認で省略 v2.1の背景説明を復元。",
-        "terms": "教育格差の場面理解に必要な格差の意味を残す"
+        "hints": "進学費用を用意しにくいことと受験準備の機会の格差を分け、公平さの基準を考えられる。",
+        "background": "進学費用と受験準備に使えた金額を区別し、別の受験生の家計を推測しない。",
+        "terms": "ヒントに出てくる格差の意味を示し、実際に差があったかは決めない。"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-12-04-l3",
@@ -3060,28 +3060,28 @@
     {
       "id": "r6-13-01-l3",
       "level": 3,
-      "fingerprint": "cd7cfd292ccc3f7cf7a37b4b15b040bd106c81ec39306ea1005d4522e926b3ac",
+      "fingerprint": "5a2b4355be06d8cec5e054e2e1d6ff3f6f8261952ce96a5660232f5fd8e70f13",
       "decisions": {
         "summary": "家庭への訪問を断った場合の判断が本文で明確で省略",
         "hints": "断る理由と別の支援方法を考えるヒントを残す",
-        "background": "子どもの安全を場面の既定事実として加える解説は省略 v2.1の背景説明を復元。",
+        "background": "家庭が訪問を望むかどうかと親子の安全を考える手がかりになる。",
         "terms": "産後の医療的な説明や用語は今回追加しない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-13-02-l3",
       "level": 3,
-      "fingerprint": "33c525514f67fbdac188beda3f7dc5639df9a2cb595f5db7d604087e084f31f5",
+      "fingerprint": "85fb91a1bf116c86c18d8e5231fc95bc0b3acd93cb034725ac1c4651265a77d8",
       "decisions": {
         "summary": "命の危険と拒否・家族への共有は本文で明示され省略",
-        "hints": "切迫性・共有効果と情報の必要範囲を問う項目を残す",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「自殺未遂者が救命救急センターに搬送された際、自殺未遂者の再度の自殺を防ぐ等のため、救命救急センターから関係機関等へ自殺未遂者の個人情報を提供して良いでしょうか。（個人情報保護委員会）」「患者・利用者の病状等をその家族等に説明する際に留意すべきことは何ですか。（個人情報保護委員会）」。",
+        "hints": "危険の切迫性は専門家が判断済みなので、家族への連絡による助けや心配と、共有する範囲を尋ねる。",
+        "background": "本人の希望、周囲の保護責任、医療上の判断手順を区別できる。参照資料は「自殺未遂者が救命救急センターに搬送された際、自殺未遂者の再度の自殺を防ぐ等のため、救命救急センターから関係機関等へ自殺未遂者の個人情報を提供して良いでしょうか。（個人情報保護委員会）」「患者・利用者の病状等をその家族等に説明する際に留意すべきことは何ですか。（個人情報保護委員会）」。",
         "terms": "緊急支援の手順や医学的定義は追加しない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-13-04-l3",
@@ -3125,15 +3125,15 @@
     {
       "id": "r6-14-02-l3",
       "level": 3,
-      "fingerprint": "0b845df87af08557feb68fe7fa6a2811a36e4c985cd5854fc075c9537619d566",
+      "fingerprint": "4afadbbcf5bc9ec6d2ffdc4e386d5b79509e821206d893695161bcd580f7b3ce",
       "decisions": {
         "summary": "自己所有と国の象徴を傷つける罪の区別は明確で省略",
         "hints": "表現の意味と象徴への尊重を考えるヒントを残す",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「刑法第92条「外国国章損壊等」（e-Gov法令検索）」。",
+        "background": "自分が所有する国旗を使った表現と他人の財産への損害を区別できる。参照資料は「刑法第92条「外国国章損壊等」（e-Gov法令検索）」。",
         "terms": "刑罰の現行制度の説明はこの仮定に加えない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-14-03-l3",
@@ -3151,41 +3151,41 @@
     {
       "id": "r6-14-04-l3",
       "level": 3,
-      "fingerprint": "71d6570e9bddab32408cbc7bc3915048a2c1c490d2bb23e39388d29d986e2651",
+      "fingerprint": "dbc45290d8072eb0749ca6355aaf8ea94a178831b5779244b1cda913be354926",
       "decisions": {
         "summary": "公約変更と再選挙の判断は質問で明確なので省略",
         "hints": "独立した読み合わせ：必要性を決めつけず、合流と公約変更の理由の説明を尋ねる形にした。",
-        "background": "政党交渉の一般説明は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "公約の実現に必要な妥協と有権者の信任を比べられる。",
         "terms": "公約と任期は質問の文脈で足りる"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-14-05-l3",
       "level": 3,
-      "fingerprint": "4456c4ff9dcb95d99bfa7f5197aa4fd93fcae47402ca20958763ad3620d507b5",
+      "fingerprint": "da54b3356c8d38d6cbcc791deefc6da6f7420f4e4847aabfd905488088a14854",
       "decisions": {
         "summary": "関与時点と二つの危険は本文で示されており省略",
         "hints": "関与する・しない危険と見込みの根拠を問う項目を残す",
-        "background": "現実の軍事情勢の予測に見える背景説明は省略 v2.1の背景説明を復元。",
+        "background": "防衛への効果と攻撃の危険を仮定として示し、実際の情勢を予測しない。",
         "terms": "ヒントに使う抑止の基本的な意味を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-14-06-l3",
       "level": 3,
-      "fingerprint": "ab6c96c17b9758216814453571578841b72d047e888c4330fb48b59e5ad2a158",
+      "fingerprint": "65cae3108a00ba0c069356230f8c221af964a6331e6ff1382e8375b062c694e9",
       "decisions": {
         "summary": "自治体の利益と国の外交方針の比較は本文で明確で省略",
         "hints": "協力の内容と国全体への影響を問う項目を残す",
-        "background": "自治体外交の一般論は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "地元の経済的利益と国の外交方針が一致しない場合も考えられる。",
         "terms": "覚書の基本的な意味だけを残し法的効力の説明を外す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-15-01-l3",
@@ -3203,80 +3203,80 @@
     {
       "id": "r6-15-02-l3",
       "level": 3,
-      "fingerprint": "d4880234a38fb962a8823ef1df2ce0080af9ef7eaaaa8ef381a568ba1b3c4e05",
+      "fingerprint": "760f78f049b6b8d5986717236d46829cd187e36b00505e2396a58c5a55c97691",
       "decisions": {
-        "summary": "独立した読み合わせ：応募条件と継続の判断は元の問い・短い場面で確認できるため、要点を省略。原文そのものは変更せず、新しい目的解釈を補わなかった。",
-        "hints": "男女比と個人の必要、別支援の組合せを問う項目を残す",
+        "summary": "奨学金の目的と応募できる人の条件を場面と問いで示したため省く。",
+        "hints": "本文では費用に困る条件をそろえ、ヒントで家計に余裕のある例と別の支援を組み合わせる案を扱う。",
         "background": "場面の前提に合わせて解説を見直した。",
         "terms": "奨学金は学ぶ費用を支えるお金という意味に絞る"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-15-03-l3",
       "level": 3,
-      "fingerprint": "29ea631dc2e3b4aeb5eb8faac4f507f40673fc743e1e8c3e71663d20909bf614",
+      "fingerprint": "10d4a39f9138aff8972e971b373ee8270defd4bba06844758435c19e5c19aadd",
       "decisions": {
         "summary": "利用できる人の安心と共用室の負担を短く確認する",
         "hints": "安心の効果と共用室の負担を確かめる形へヒントを調整する",
-        "background": "施設分離の効果は場面の仮定と重なり背景は省略 v2.1の背景説明を復元。",
+        "background": "施設を利用できる側の安心と利用が制限される側の負担を扱える。",
         "terms": "同意はこの運動室の問いに使われていないため省略"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-15-04-l3",
       "level": 3,
-      "fingerprint": "557428a2e6382e4ba6107a82434fa092368477d418829b287955a5d93d8415c9",
+      "fingerprint": "b95c60be9ea7362cfdfb27aa24ae9d2b70c18a53719a2a5994e37bec72fa8a0b",
       "decisions": {
         "summary": "同じサービスの性別料金差という短い問いで足りる",
         "hints": "利益・不利益と条件を知って選ぶことを問うヒントを残す",
-        "background": "料金差が事業維持に使われるとの一般説明は未確認で省略 v2.1の背景説明を復元。",
+        "background": "集客の目的と同じサービスの料金差に絞り、経営を維持する必要性を補わない。",
         "terms": "集客と料金差は追加の用語説明を要しない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-15-05-l3",
       "level": 3,
-      "fingerprint": "b583fd953e936a8829d844f5fde08596c8577be49a29835f108a9b715010c9b1",
+      "fingerprint": "fee4cfe610654b591a61e757949e90950fc942656866f30005e2fef47d286a89",
       "decisions": {
         "summary": "採用段階と管理職段階を比較する条件は本文で伝わり省略",
         "hints": "管理職差の原因と採用以外の方法を問うヒントを残す",
-        "background": "異なる時点の結果という一般論は背景として重ねない v2.1の背景説明を復元。",
+        "background": "採用時の人数と管理職の構成が表す時点の違いを確認できる。",
         "terms": "ヒントに使う昇進の意味を残す"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-15-06-l3",
       "level": 3,
-      "fingerprint": "2cd2dfdc3e355f0e7f739d65d55e2019ebe81d6443937aeee47c7e3636934a54",
+      "fingerprint": "5e8a8394692aee804c500dbdcff28f81dcca302c23e433c77de6f0503dd1b75c",
       "decisions": {
         "summary": "従業員本人と家族の仕事の希望を並べて整理する",
         "hints": "分担の確認と会社側の勤務・評価の変更を問う項目を残す",
-        "background": "ケアと長時間労働の一般的な影響は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "勤務時間の選択が家庭で世話を担う人に及ぼす影響を考えられる。",
         "terms": "家事育児と仕事の希望は平易な場面文で足りる"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-15-07-l3",
       "level": 3,
-      "fingerprint": "cd6c128d5e7a9ccf7e7f4f1e09bac6075ee53e1d072b5dd8f122cb0dca730d24",
+      "fingerprint": "efeff8cb4f953993f2d865e734a5f4ae75cee833ad0fc86c82e164c189eaa547",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "不公平と感じる理由の確認と異なる実感の比較を問う項目を残す",
-        "background": "制度効果と実感の不一致を一般的事実として掲載しない v2.1の背景説明を復元。",
+        "background": "採用を増やしてほしい希望と、制度への賛否や実際の採用結果を区別する。",
         "terms": "是正と優遇は本文にないため定義を省略"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-16-01-l3",
@@ -3294,28 +3294,28 @@
     {
       "id": "r6-16-02-l3",
       "level": 3,
-      "fingerprint": "e5d628c14d3a41d2b3970ff75999929a308ac6540cab62baafa43f5267e2d6bb",
+      "fingerprint": "5b8e9a88f83bae07a3e42130e97892307b5bd0389d03f2d84aa1dffd7fc686e7",
       "decisions": {
         "summary": "更衣室の利用条件と情報開示の範囲は本文で分かり省略",
         "hints": "必要情報と保管共有の制限を問うヒントを残す",
-        "background": "施設確認と情報開示の一般論は問いと重なるため省略 v2.1の背景説明を復元。",
+        "background": "施設の利用条件を確かめるときに求められる情報の範囲を扱える。",
         "terms": "診断や治療の医学的な解説を加えない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-16-03-l3",
       "level": 3,
-      "fingerprint": "eb1ee52a8d0bb7be93fd7f6a2d44e019f19ccec89e112e069ab529ffc9e72f67",
+      "fingerprint": "61dd20673b43babfb90e6cb022b990a399a9e96abeceeb3c48c229f8696c0340",
       "decisions": {
         "summary": "男性だけの追加書類という条件は本文で明示され省略",
         "hints": "性別基準の効果と別の不安対策を考えるヒントを残す",
-        "background": "属性からの疑いに関する一般説明は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "安全確認の目的と、属性によって疑いを向けることの違いを考えられる。",
         "terms": "関係を示す書類の現行制度を追加説明しない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-16-04-l3",
@@ -3333,15 +3333,15 @@
     {
       "id": "r6-16-05-l3",
       "level": 3,
-      "fingerprint": "66c1be05863bf964e6be08e9ac3d891c755b6e91753f93307d6c70744015fe34",
+      "fingerprint": "07d5fd72a4284e57ba692048eaae6493a10a32855a19b888162c94018c1a49c9",
       "decisions": {
         "summary": "政策への反対意見と表現の扱いは本文で明確で省略",
         "hints": "意見の内容と侮蔑表現の切り分け方を問う項目を残す",
-        "background": "活動内の問題発言という一般論は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "政策への反対理由と使った言葉を分け、活動の正当性を先に判断しない。",
         "terms": "差別的の意味は中心語として元の一般的な定義を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-16-06-l3",
@@ -3372,15 +3372,15 @@
     {
       "id": "r6-16-08-l3",
       "level": 3,
-      "fingerprint": "782f0e4c85903e05d05056e5f30ef1bfaeeeec43e358da4d67a72f8fb065e9f0",
+      "fingerprint": "838d45f857df385d7bd8212d5aa8b0f0524efcb0e8e37fc77ce8bf1322ce7dfc",
       "decisions": {
         "summary": "訴えと認定の区別は本文に示されており省略",
         "hints": "独立した読み合わせ：元の訴えの内容を保ったまま、確認すべきことを尋ねた。",
-        "background": "差別認定の制度一般に関する説明は出典がなく省略 v2.1の背景説明を復元。",
+        "background": "訴える機会と制度上の認定が異なることを説明できる。",
         "terms": "認定の具体的な法律上の基準は加えない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-17-01-l3",
@@ -3411,28 +3411,28 @@
     {
       "id": "r6-17-03-l3",
       "level": 3,
-      "fingerprint": "739589eff169ad7290384f3a33674f3e1fe4c90118e43b345ff55753a417e9f0",
+      "fingerprint": "a5f0d385913ad5cc9751b60aebd424492456318b31f5b33154c7cb004580c99c",
       "decisions": {
         "summary": "二つの約束と片方を止める判断が質問で明示され省略",
         "hints": "子どもへの影響と別の違反対応を問うヒントを残す",
-        "background": "現行の面会・養育費制度に見える背景説明は省略 v2.1の背景説明を復元。",
+        "background": "養育費と面会のそれぞれが子どもの暮らしに及ぼす影響を示し、親の意図を推測しない。",
         "terms": "養育費の一般的な意味を残し未使用の不履行は省略"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-17-04-l3",
       "level": 3,
-      "fingerprint": "2fbc4437dfc0f276a05dc253b8d26e5d7864bd023b9502562823133eaccc6b00",
+      "fingerprint": "5cf3aedd4846c58831e10151213121c185d5abe4287dfbc8b3310623f81c6d4c",
       "decisions": {
         "summary": "処罰と生活支援の順序は本文で分かるため省略",
         "hints": "独立した読み合わせ：強める場合という条件を付け、賛否の判断を先取りしない形にした。",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「A stronger protection against sexual violations（スウェーデン政府、制度の参考例）」。",
+        "background": "搾取の防止と従事する人の生活に関わる別の影響を考えられる。参照資料は「A stronger protection against sexual violations（スウェーデン政府、制度の参考例）」。",
         "terms": "搾取の基本的な意味を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-17-05-l3",
@@ -3450,15 +3450,15 @@
     {
       "id": "r6-17-06-l3",
       "level": 3,
-      "fingerprint": "50319c8807f2bddfd0bc25a7b78a50a98f0e3662f7ce1ddebdb1188dc28c436f",
+      "fingerprint": "3aed6596643e1fe8d7ca03a88ae03a67dd43fe63685b4810b97386f3abd5edda",
       "decisions": {
         "summary": "経済的な選択肢と合意の問いが本文で明確なので省略",
         "hints": "断る選択肢と具体的な圧力を分けて問うヒントを残す",
-        "background": "所得差と自由な合意の一般論は出典なく掲載しない v2.1の背景説明を復元。",
+        "background": "目の前の支払期限とほかに頼れる援助を示し、二人の所得差は仮定しない。",
         "terms": "ヒントの搾取だけを定義し同意の有効性を定義で決めない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-18-01-l3",
@@ -3489,41 +3489,41 @@
     {
       "id": "r6-18-03-l3",
       "level": 3,
-      "fingerprint": "5551970002c294c713cd647ac166919334727c2d2630cdb4ae5c9fcba66af99a",
+      "fingerprint": "5be413d36fa1f4da5e7278479bfa0fb1946d25d9d968af4e0339970f462cfc37",
       "decisions": {
         "summary": "予定を合わせる側が一方に偏ることは場面で伝わり省略",
         "hints": "見直す余地と双方の納得を問うヒントを残す",
-        "background": "気持ちの力関係に関する一般説明は出典なく省略 v2.1の背景説明を復元。",
+        "background": "一度ごとの返事と譲歩の積み重ねを分け、断れる関係だと決めない。",
         "terms": "譲歩の意味を残し同意という別の見出しは省略"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-18-04-l3",
       "level": 3,
-      "fingerprint": "4eb346aaebbb37b9fcbd3ae36793f3fc2ff4646c7f7dcc3970b40fe0314be1cb",
+      "fingerprint": "4b130a29479610485442e8c1c65867788d298a36752b3301661108380b9fc55f",
       "decisions": {
-        "summary": "趣味休息と家族の世話の比較は本文で明確で省略",
+        "summary": "世話と休息の重み、家族構成から判断できることは問いから読み取れるため省く。",
         "hints": "仕事以外の時間と説明範囲を考えるヒントを残す",
         "background": "本文の設定や問いに沿う説明に整え、当事者の意図や結果に関する前提を確かめた。",
         "terms": "独身者の時間への配慮を話すため追加用語は不要"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-19-01-l3",
       "level": 3,
-      "fingerprint": "45992a709c0365e0561c6e0b32fdc3bdc0ba65b3180e39814bcb1f4864bf35a0",
+      "fingerprint": "f109d11c071fcaaa700c504dfa9ea0f1fd58ce6baf96ed8e9e1c5eaa784ee862",
       "decisions": {
         "summary": "仕事に問題がないという条件と契約終了が明示され省略",
         "hints": "契約の目的・約束と私生活への責任を問う項目を残す",
-        "background": "好き嫌いによる評価の変化は場面外なので省略 v2.1の背景説明を復元。",
+        "background": "私生活への評価と広告契約の扱いを区別し、契約終了を制裁と断定しない。",
         "terms": "不倫の一般的な意味を残し法的な制裁条件は加えない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-19-02-l3",
@@ -3567,15 +3567,15 @@
     {
       "id": "r6-19-05-l3",
       "level": 3,
-      "fingerprint": "f034c16579c7789c77cb2acd983c3a27ca0252f30022ce9ac530792f6fab6383",
+      "fingerprint": "90ca472955857d753cfeeb76e1868ffaad1e0427ea9ba5636addacac58928c52",
       "decisions": {
         "summary": "家計の約束と残金の使途は短い場面で伝わり省略",
         "hints": "金銭以外の合意と家族への影響を尋ねるヒントを残す",
-        "background": "支出先の感情的意味を一般的な事実として解説しない v2.1の背景説明を復元。",
+        "background": "家計の約束と、支出を誠実だと感じるかを分けられる。",
         "terms": "食事の関係を不倫等と決める用語は加えない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-19-06-l3",
@@ -3593,28 +3593,28 @@
     {
       "id": "r6-19-07-l3",
       "level": 3,
-      "fingerprint": "de80201deccc1ee733cba55362ec800d2f9790eaf63519a8447d7ce198aff8d9",
+      "fingerprint": "5a59b0a79066e8b4bc06b4b3c6e71996c92e0fb2c616046a3803c6926bd12b0b",
       "decisions": {
         "summary": "独立した読み合わせ：元の問いの比較対象を明示した。",
         "hints": "双方の認識と別居・離婚の事情を考えるヒントを残す",
-        "background": "第三者との関係の変化という追加説明は省略 v2.1の背景説明を復元。",
+        "background": "婚姻の形と生活の実態が異なる場合を考えられる。",
         "terms": "不倫の意味は人や文脈で範囲が違うことを含む元の定義を残す"
       },
-      "reviewer": "/root/edit_l3b",
-      "independentReviewer": "/root/integrate_v3_ui"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-19-08-l3",
       "level": 3,
-      "fingerprint": "53adc88132e5c86d29a291189496d6d8b86176e2ed5d6387cf0d0f2fd4dfbfc2",
+      "fingerprint": "278f4dcc47042080992e9d2b7ea10ebcbd342940bb3cda07dd76d8ca5773c611",
       "decisions": {
         "summary": "開示・プライバシー・嘘の違いは質問内で明確なので省略",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "過去を知る法的な権利があると読める背景説明は省略 v2.1の背景説明を復元。",
+        "background": "過去をどこまで伝えるかを、私生活と相手の判断の両面から扱える。",
         "terms": "過去の職業経験について追加定義は必要ない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-19-09-l3",
@@ -3632,15 +3632,15 @@
     {
       "id": "r6-19-10-l3",
       "level": 3,
-      "fingerprint": "351bc70f40e48dbc17263e84cd2b49afaf208fc34240d906712fe4dddd066f7f",
+      "fingerprint": "1d28744b198cfd89b39137a2b54e2fe18f4b643ec6bf6217ade1c9756fb3655c",
       "decisions": {
         "summary": "評価担当の変更と交際禁止の比較が本文で明確で省略",
         "hints": "評価権限と担当変更後の影響を問うヒントを残す",
-        "background": "周囲の疑いが消えないという一般説明は未確認で省略 v2.1の背景説明を復元。",
+        "background": "評価担当を替えても残る権限を示し、周囲が疑っているとは決めない。",
         "terms": "同意と昇進の定義は判断を助ける追加情報にならず省略"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-20-01-l3",
@@ -3684,28 +3684,28 @@
     {
       "id": "r6-20-02-l3-conv",
       "level": 3,
-      "fingerprint": "000d977ef310f23537407bdd72784171f2f7d5974f4497b93fbb6a30a4edb767",
+      "fingerprint": "30a3c84575833a9c3c96d895a5b3f66aa77abe3f58eb4fb47d6f60a2eabb3a6f",
       "decisions": {
         "summary": "職場の介入と趣味の支えは質問内で明確なので省略",
         "hints": "仕事の具体的な支障と制限以外の方法を問うヒントを残す",
         "background": "場面の前提に合わせて解説を見直した。",
         "terms": "趣味と仕事の調整に追加用語はない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-20-03-l3",
       "level": 3,
-      "fingerprint": "7718b1d5d3f39b2212fce119966fcd6efb49342016a735f27806e21a3f8cf2ed",
+      "fingerprint": "d803e5774cf4d33d04105af22f067ce5a909eb71ef7eb78b19a510bc220777e4",
       "decisions": {
         "summary": "支出による機会配分と自由な買物は本文にあり省略",
         "hints": "対価で増える機会と無理な支出への説明を問うヒントを残す",
-        "background": "将来の余裕を使うという元の場面にない条件は省略 v2.1の背景説明を復元。",
+        "background": "支出に応じて機会を配ることへの異なる評価が分かる。",
         "terms": "推しの意味を残しヒントの対価は平易なお金に言い換える"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-20-03-l3-conv",
@@ -3736,28 +3736,28 @@
     {
       "id": "r6-20-05-l3",
       "level": 3,
-      "fingerprint": "ec4be7ce4d692f57d84789ca3d836abd456edb4423df5b49daced4100832f0cf",
+      "fingerprint": "8888c7cc41f464901280797a3ada784de17aaf093303180758a298546c757808",
       "decisions": {
         "summary": "設問と同じ人・条件を指すよう、要点を修正した。",
         "hints": "同意の条件を問い私生活と仕事の約束を比較する項目を残す",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「実演家等と芸能事務所、放送事業者等及びレコード会社との取引の適正化に関する指針（公正取引委員会）」。",
+        "background": "契約で私生活を制限することと仕事や報酬を減らすことを区別し、交際の隠蔽を推測しない。参照資料は「実演家等と芸能事務所、放送事業者等及びレコード会社との取引の適正化に関する指針（公正取引委員会）」。",
         "terms": "同意の定義は合意の自由さを議論する問いを先回りするため省略"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-20-06-l3",
       "level": 3,
-      "fingerprint": "2d99e0e01fc9da47759170ada946fac46f0bdb7695c9294cb16c147bf22a68e8",
+      "fingerprint": "647569339b9505d67eb85218556bdd4a6541316258fb0da8bd232f59f0b4973c",
       "decisions": {
         "summary": "本人の満足と周囲の勧めの条件が本文にあり省略",
         "hints": "本人の暮らしと将来の懸念や他のつながり方を問う項目を残す",
-        "background": "本人が実際に孤立していると読める追加説明は省略 v2.1の背景説明を復元。",
+        "background": "今の人間関係への満足と周囲が抱く将来への心配を比べられる。",
         "terms": "推しの基本的な意味を残す"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-20-07-l3",
@@ -3775,15 +3775,15 @@
     {
       "id": "r6-20-08-l3",
       "level": 3,
-      "fingerprint": "594b2626930efcc39ba8c15b4f7510b910926955128ba85168ad6847c1217646",
+      "fingerprint": "a69927644cf866de2b157ffb625b95f7d9036783f7ecbf4b5fb03bdae70179e4",
       "decisions": {
         "summary": "古参の優先と新しい参加者の機会は本文で明確で省略",
         "hints": "長期の貢献の測り方と新規参加の方法を問う項目を残す",
-        "background": "序列の意味の一般論は出典未確認で省略 v2.1の背景説明を復元。",
+        "background": "長年の支援と新たに参加する機会をどちらも扱える。",
         "terms": "長く支えるファンと初参加者は本文で分かる"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-20-09-l3",
@@ -3814,15 +3814,15 @@
     {
       "id": "FAN-J01-L3",
       "level": 3,
-      "fingerprint": "c3d1a5ed9bea86f1450ef43016f3c4286bc6c7bb5559824d8e9ca6e001eb5b4d",
+      "fingerprint": "dfe09d82aaf11a0800ad1cc3e00d2c18bf83c941ab25561e8bf6e013b5cd4489",
       "decisions": {
-        "summary": "独立した読み合わせ：共有のお金を前提にせず、元の問いの時間・お金の使い方への不満を示した。",
-        "hints": "不満の具体的な時間・支出と配分への不満を問う項目を残す",
-        "background": "嫉妬の理由について一般的な心理説明は加えない v2.1の背景説明を復元。",
+        "summary": "嫉妬の理由は未確定なので、イベントの理解と時間や支出への不満の有無を分ける。",
+        "hints": "不満の存在を前提にせず、本人への確かめ方とイベントの説明による受け止めの変化を聞く。",
+        "background": "恋人の発言から分かることを示し、予定を決めた順や支出が嫉妬の原因だと決めつけない。",
         "terms": "推し活を残し嫉妬の定義で理由を先に決めない"
       },
-      "reviewer": "/root/audit_d",
-      "independentReviewer": "/root/audit_f"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "FAN-J02-L3",
@@ -4087,15 +4087,15 @@
     {
       "id": "caregiving-005",
       "level": 4,
-      "fingerprint": "5b5b702a02dfd5db07d8a197af86c2fdfa787741bd2ef8c02525f40681eb6eb3",
+      "fingerprint": "e75623c44140e1678f486fc41181ebbfc65ef2cd14cd2e1e8a00c924985864a7",
       "decisions": {
         "summary": "子どもの介護離職を受け入れる判断は質問と場面から判断対象が読めるため、同義の要点は足さない。",
-        "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "子どもの介護離職を受け入れる判断の既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "hints": "子どもの申し出を受けるか決める前に、本人の仕事への考えとほかの介護の方法を検討できる。",
+        "background": "介護を受ける側の希望と、子どもの暮らしへの心配の両方を扱う。",
         "terms": "子どもの介護離職を受け入れる判断を読むため、介護の意味だけを残す。"
       },
-      "reviewer": "/root/audit_f",
-      "independentReviewer": "/root/audit_c"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "work-003",
@@ -4386,15 +4386,15 @@
     {
       "id": "relationship-010",
       "level": 4,
-      "fingerprint": "1807976131ddb8d3df6af71d62724e4e81f19f1003d1871cf832de484eff364c",
+      "fingerprint": "cbf993353446383e87244b4b601a7b7abaef4f02170f27e07fbcc4c28854a140",
       "decisions": {
-        "summary": "別の人を好きになった後の別れは質問と場面から判断対象が読めるため、同義の要点は足さない。",
-        "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "別の人を好きになった後の別れの既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "summary": "気持ちそのものと行動の両方を本文で尋ね、別れが決まったという前提を置かないため要点は省く。",
+        "hints": "別れる前提を外し、家族に紹介する約束を守るか考える際の伝え方と時期を尋ねる。",
+        "background": "気持ちの変化と行動のどちらを重視するかについて、異なる受け止め方を残す。",
         "terms": "別の人を好きになった後の別れは場面中の言葉で理解でき、追加の用語欄を置かない。"
       },
-      "reviewer": "/root/audit_f",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "relationship-011",
@@ -4568,15 +4568,15 @@
     {
       "id": "youth-pregnancy-012",
       "level": 4,
-      "fingerprint": "20c100752edfb818c189ffadd8ffd5230f08fac207bf23cca4f25dba2f334751",
+      "fingerprint": "0e6ac4aff2cad139d5c0cd3220149842ecca83e86258d6b10051dec8b12d5128",
       "decisions": {
         "summary": "妊娠した親友の秘密の約束は質問と場面から判断対象が読めるため、同義の要点は足さない。",
-        "hints": "妊娠した親友の秘密の約束について、前提や選ぶ行動を決めつける箇所を改め、理由・条件を話す問い返しにする。",
-        "background": "妊娠した親友の秘密の約束の既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "hints": "本人が秘密を望む理由と、相手と連絡が取れないことで二人に生じる難しさを聞く。",
+        "background": "親友との信頼や、友人だけで抱えることの限界を、誰に何を伝えるかを考える手がかりにする。",
         "terms": "妊娠した親友の秘密の約束は場面中の言葉で理解でき、追加の用語欄を置かない。"
       },
-      "reviewer": "/root/audit_f",
-      "independentReviewer": "/root/audit_c"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "youth-pregnancy-013",
@@ -4594,15 +4594,15 @@
     {
       "id": "youth-pregnancy-014",
       "level": 4,
-      "fingerprint": "a3565c128521c3446b561daebc8c6afd34e8f418cd258e250636f41cd78af539",
+      "fingerprint": "9bc6642415f50066793366bbeb2da07643228e8ac4d891e56343595d9654fa81",
       "decisions": {
         "summary": "妊娠の可能性を確かめる怖さは質問と場面から判断対象が読めるため、同義の要点は足さない。",
-        "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "妊娠の可能性を確かめる怖さの既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "hints": "結果を知る怖さと、確かめる前後に望む支えの違いを尋ねる。",
+        "background": "結果を知る不安と支援を得る時期を扱い、個別の医学的な手順は示さない。",
         "terms": "妊娠の可能性を確かめる怖さは場面中の言葉で理解でき、追加の用語欄を置かない。"
       },
-      "reviewer": "/root/audit_f",
-      "independentReviewer": "/root/audit_c"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "youth-pregnancy-015",
@@ -5491,15 +5491,15 @@
     {
       "id": "relationship-115",
       "level": 4,
-      "fingerprint": "e938f35abdb109abed3c64f900b9a46fabd3b7fabea57078b7d6fd9eb92c832c",
+      "fingerprint": "03b85a283103105f76aa807d657b6530fccc65332167a40d8040ebd64a0b72a3",
       "decisions": {
         "summary": "離婚を人生の失敗と捉えるかは質問と場面から判断対象が読めるため、同義の要点は足さない。",
-        "hints": "離婚を人生の失敗と捉えるかについて、理由や具体的な進め方を聞く既存の問い返しを採用。",
-        "background": "離婚を人生の失敗と捉えるかの既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "hints": "結婚が続いた長さのほかにも、自分が大切にしたい経験を話せる。",
+        "background": "結婚の継続や関係を終える選択への考え方を示し、離婚した人の人生を評価しない。",
         "terms": "離婚を人生の失敗と捉えるかは場面中の言葉で理解でき、追加の用語欄を置かない。"
       },
-      "reviewer": "/root/audit_b",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "relationship-116",
@@ -5699,15 +5699,15 @@
     {
       "id": "relationship-131",
       "level": 4,
-      "fingerprint": "278728cc24f9b6df3740dad267c463786a2ea48508f7a7afffb4644175913802",
+      "fingerprint": "1eca362eff14798f506b5fa1a697e6af1eda6eec1800d4f94a06c0a34192b86e",
       "decisions": {
-        "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
+        "summary": "受け入れられないのは昔の投稿だと示し、今の恋人の言葉と区別する。",
         "hints": "子どもを持たない人への過去のSNS発言について、理由や具体的な進め方を聞く既存の問い返しを採用。",
-        "background": "子どもを持たない人への過去のSNS発言の既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "background": "過去の発言と考え方の変化をどう受け止めるか、身近な相手の場合を考えられる。",
         "terms": "子どもを持たない人への過去のSNS発言を読むため、SNSの意味だけを残す。"
       },
-      "reviewer": "/root/audit_b",
-      "independentReviewer": "/root/audit_e"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "relationship-132",
@@ -5920,15 +5920,15 @@
     {
       "id": "relationship-148",
       "level": 4,
-      "fingerprint": "3601a341ad0b84333409338dd3e29034e8a9d71b4eff4c0dc9e475251045c28b",
+      "fingerprint": "81848e1f923c230442360862af1b4a4c16d78cd84873958d28202fbc7d3e1cc7",
       "decisions": {
-        "summary": "自分の異性の親友と相手への嫉妬の矛盾は質問と場面から判断対象が読めるため、同義の要点は足さない。",
-        "hints": "自分の異性の親友と相手への嫉妬の矛盾について、理由や具体的な進め方を聞く既存の問い返しを採用。",
-        "background": "自分の異性の親友と相手への嫉妬の矛盾の既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "summary": "矛盾を感じるかどうか自体を問うため、矛盾を前提にした要点は加えない。",
+        "hints": "互いの交友関係の自由と、その行動を制限するかを別に考えられる。",
+        "background": "嫉妬が湧いても相手の交友関係を尊重できる場合を示し、感情と行動を区別する。",
         "terms": "自分の異性の親友と相手への嫉妬の矛盾は場面中の言葉で理解でき、追加の用語欄を置かない。"
       },
-      "reviewer": "/root/edit_l4a",
-      "independentReviewer": "/root/v3_validator"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "relationship-149",
@@ -6167,15 +6167,15 @@
     {
       "id": "relationship-167",
       "level": 4,
-      "fingerprint": "d53f04b277a29440db60b1240ba449397a8acaab2e33c6717153c37b49347895",
+      "fingerprint": "56a1c497b4876f3a58c58ecaf7820646e802642fc12074ad1540da139497b889",
       "decisions": {
-        "summary": "恋人を嫌う家族の気持ちを隠す判断は質問と場面から判断対象が読めるため、同義の要点は足さない。",
-        "hints": "恋人を嫌う家族の気持ちを隠す判断について、前提や選ぶ行動を決めつける箇所を改め、理由・条件を話す問い返しにする。",
-        "background": "恋人を嫌う家族の気持ちを隠す判断の既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "summary": "家族にまた会いたいという恋人への最初の返事を本文で求めているため省く。",
+        "hints": "今は話さない人も、後で家族の気持ちを伝えるかを考えられる。",
+        "background": "家族の気持ちを伏せることや正直に伝えることへの考え方が、返事を選ぶ理由につながる。",
         "terms": "恋人を嫌う家族の気持ちを隠す判断は場面中の言葉で理解でき、追加の用語欄を置かない。"
       },
-      "reviewer": "/root/audit_b",
-      "independentReviewer": "/root/audit_e"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "relationship-168",
@@ -6258,15 +6258,15 @@
     {
       "id": "stigma-002",
       "level": 4,
-      "fingerprint": "b0da1005e33165fb1ad515d29fa37d4d8fbd0954e675199455cdeefb6839d00a",
+      "fingerprint": "da67c36a48976ad03da55fc06d318925723e9aecb2a93a297c9a5031e53823a4",
       "decisions": {
         "summary": "同僚の休みで重なる業務と子持ち様という呼称は質問と場面から判断対象が読めるため、同義の要点は足さない。",
-        "hints": "同僚の休みで重なる業務と子持ち様という呼称について、理由や具体的な進め方を聞く既存の問い返しを採用。",
-        "background": "同僚の休みで重なる業務と子持ち様という呼称の既存解説は出典未確認の一般化や価値の整理のため背景としては省略。 v2.1の背景説明を復元。",
+        "hints": "同僚への呼び名が自分の不満の伝えやすさに影響するかと、負担の調整を誰が担うかを聞く。",
+        "background": "仕事の負担への不満と、子どもがいる人全体への批判を分けて扱う。",
         "terms": "同僚の休みで重なる業務と子持ち様という呼称を読むため、子持ち様の意味だけを残す。"
       },
-      "reviewer": "/root/audit_b",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "stigma-003",
@@ -6427,15 +6427,15 @@
     {
       "id": "transport-001",
       "level": 4,
-      "fingerprint": "e2d8c69e7c5842af19d6c7b08d5c2b80341c760b4972f4592537fe6ceedf4338",
+      "fingerprint": "5ef29899e0f3a59e6aaf4107571ea3574e69a2077a98723025b0e9644853df2c",
       "decisions": {
         "summary": "省略：運転中の見落としと代替移動の問題は短い場面で読めるため、同じ説明を増やさない。",
         "hints": "採用・整理：危険の判断材料と本人と探す移動手段を残す。",
-        "background": "省略：交通政策や地域一般についての説明には出典がない。 v2.1の背景説明を復元。",
+        "background": "本人の自立と家族が考える安全を比較し、代わりの移動手段が一切ないとは決めない。",
         "terms": "省略：旧欄の自立を追加しなくても、運転中の見落としと代替移動の問題は短い場面で読める。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "privacy-001",
@@ -6453,15 +6453,15 @@
     {
       "id": "disaster-003",
       "level": 4,
-      "fingerprint": "23cc90267bf8d0e31e473a35a26df098af49de61a2f38ab01acca00624265d83",
+      "fingerprint": "663358042a615144ead1bfc96a3eb930900624427b672171b5c23f3dfa176d65",
       "decisions": {
-        "summary": "採用・独立再読で修正：分離場所なし・アレルギー・すぐ移動できないという三つの条件を保つ。",
+        "summary": "安全な場所がなく、アレルギーのある人が同室にいることを示す。すぐ移動するのは難しいとし、飼い主の判断にそろえる。",
         "hints": "採用・整理：アレルギーとペットの安全や場所の工夫を考えられる。",
-        "background": "省略：避難者一般の希望や動物への恐怖は場面外の説明。 v2.1の背景説明を復元。",
+        "background": "飼い主とほかの避難者がそれぞれ必要とすることを考えられる。",
         "terms": "省略：追加の専門語解説なしで、分離場所がなく移動も難しい受け入れ条件を整理する。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "consumer-001",
@@ -6934,54 +6934,54 @@
     {
       "id": "r6-01-01-l4",
       "level": 4,
-      "fingerprint": "31e84e7865a4bfb32a537e98b2a003cdd7138f30aad7c3441a8dade775d3e470",
+      "fingerprint": "f2e47c85e364c73df94a7b1137e3c35f48832ed575c6bc2a61902ab4653edba5",
       "decisions": {
         "summary": "省略：外国からの就労減少と介護待ちの関係は短い場面に明示されているため、同じ説明を増やさない。",
         "hints": "採用・整理：家族への影響による判断基準の変化を考える。",
-        "background": "省略：受入れとサービス維持の因果説明を現実の政策効果として示さない。 v2.1の背景説明を復元。",
+        "background": "受入れ体制への心配と家族の入居の遅れを示し、政策の利益を先に決めない。",
         "terms": "採用：介護は、この場面の「それでも、外国から働く人を減…」を読む助けになる。"
       },
-      "reviewer": "/root/audit_b",
-      "independentReviewer": "/root/audit_e"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-01-02-l4",
       "level": 4,
-      "fingerprint": "8f49c4c9aed8b19a80a41732aaf1876092c450c638433d29640ed2f89a9d906a",
+      "fingerprint": "3a5f48bd2d3c0ea40884ff251b5d2ff990630f4c1fc993f515965c6c1231ce70",
       "decisions": {
         "summary": "省略：外国人全員への見回りの可否は問いで分かるため、同じ説明を増やさない。",
         "hints": "採用・整理：事件当事者と無関係な住民、子どもへの別の対応を考える。",
-        "background": "場面の前提に合わせて解説を見直した。",
+        "background": "不安を訴えた子どもと賛同を求めた保護者を区別する。",
         "terms": "省略：旧欄の属性・統計を追加しなくても、外国人全員への見回りの可否は問いで分かる。"
       },
-      "reviewer": "/root/audit_b",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-01-03-l4",
       "level": 4,
-      "fingerprint": "31396b231a1d3ba1ee25663f8c9f90466fa1e08ab4d28066c33aeec46f4415f4",
+      "fingerprint": "76b7591eb031eb43ff9b0561dd6b8d6a750c13e83e28cea925d89726457f4c88",
       "decisions": {
         "summary": "省略：転職を制限する制度の判断は短い場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：育成費と転職の自由、働く条件を話し合える。",
-        "background": "省略：投資回収の一般論はこの場面の判断の整理にとどまる。 v2.1の背景説明を復元。",
+        "background": "転職を望む本人と事業を続けたい経営者の事情を示し、投資回収の動機を補わない。",
         "terms": "省略：追加の専門語解説なしで、転職を制限する制度の判断は短い場面で追える。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-01-04-l4",
       "level": 4,
-      "fingerprint": "aa5da23c0782d21df0bd2893683cc83dfde31c7049012a3955947b8716f99442",
+      "fingerprint": "daa7f277fe80225a6eba0bd990e3c6f0ac92b4c5dd1c2fbfc3d34d1b51d14ea7",
       "decisions": {
         "summary": "採用：同収入・資産で国籍により対象が分かれる案を整理する。",
         "hints": "採用・整理：過去の税負担と国籍以外の基準を検討できる。",
-        "background": "省略：実在制度の給付資格の解説としては出典がない。 v2.1の背景説明を復元。",
+        "background": "税を負担してきたことと、支援を受けられる条件の関係を考えられる。",
         "terms": "採用：国籍・給付は、この場面の「これまで税を払ってきたことを…」を読む助けになる。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-01-05-l4",
@@ -7025,15 +7025,15 @@
     {
       "id": "r6-02-01-l4",
       "level": 4,
-      "fingerprint": "3abe1d57651f291239dcb9021fd2ee4095f1dae69353da0b36febb2c4ed3f8f9",
+      "fingerprint": "65c56d6c923d8a35c21307b05ea339c090e3795df064e472f180226c804aaa8b",
       "decisions": {
         "summary": "省略：修繕収入を失う撮影制限の是非は問いに明示されているため、同じ説明を増やさない。",
         "hints": "採用・整理：撮影時間や修繕費の別手段を検討できる。",
-        "background": "省略：宗教施設の観光収入について一般化する出典がない。 v2.1の背景説明を復元。",
+        "background": "参拝の環境を守ることと修繕に使う収入の関係を考えられる。",
         "terms": "省略：旧欄の信仰を追加しなくても、修繕収入を失う撮影制限の是非は問いに明示されている。"
       },
-      "reviewer": "/root/audit_b",
-      "independentReviewer": "/root/editorial_review"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-02-02-l4",
@@ -7090,15 +7090,15 @@
     {
       "id": "r6-03-01-l4",
       "level": 4,
-      "fingerprint": "f6d0290836689a2a483565ee901b72f4fd3bd84adebec31961c06a73fb48da03",
+      "fingerprint": "e14a1145267e6417ff5c95461ab8e3246fac403df4538d6d0018dae42340a1fb",
       "decisions": {
         "summary": "省略：輸入品価格と職場の雇用の関係は問いと場面で明示されているため、同じ説明を増やさない。",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "省略：通貨政策の一般的な効果を確認していない。 v2.1の背景説明を復元。",
+        "background": "家計が助かることと自分の仕事への影響を比べられる。",
         "terms": "採用：円安・円高は、この場面の「輸入品を安くする政策で職場の…」を読む助けになる。"
       },
-      "reviewer": "/root/audit_b",
-      "independentReviewer": "/root/audit_e"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-03-02-l4",
@@ -7142,28 +7142,28 @@
     {
       "id": "r6-04-01-l4",
       "level": 4,
-      "fingerprint": "e25771d0ecdf7252c5ab3c1a7298aaee353d26cbe9a28e9c9450fc63bcbc6a70",
+      "fingerprint": "dfd19296abdb913f177b16174bcc6ee9f6dfd2249868e022d9e1e9382139232d",
       "decisions": {
         "summary": "省略：若い人の保険料と自分の年金という対象は明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：生活維持の条件と過去の予定をどう扱うか話せる。",
-        "background": "省略：世代平均と内部差に関する背景データがない。 v2.1の背景説明を復元。",
+        "background": "予定していた生活費と若い世代の保険料の関係に絞り、受給者の負担感を決めつけない。",
         "terms": "採用：年金・保険料は、この場面の「若い人の保険料を下げるために…」を読む助けになる。旧欄の世代は判断対象の理解に不要なので外す。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-04-02-l4",
       "level": 4,
-      "fingerprint": "16483a1248ddb172cc98b31dd1095f0476e8dd741340e665e7fd656a1e445cab",
+      "fingerprint": "f03f2c7b7d6b7cc608985c03a8c08997ff1228e07f0fbd920b1efd1449fc73b8",
       "decisions": {
         "summary": "省略：自己負担上限の据置きを求める判断は短い場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：治療と生活、家族の保険料の影響を考えられる。",
-        "background": "省略：実際の医療費制度の財源説明を確認していない。 v2.1の背景説明を復元。",
+        "background": "治療費の自己負担と家族の保険料の両方を考えられる。",
         "terms": "採用：自己負担上限・保険料は、この場面の「自分の医療費を抑えるため、自…」を読む助けになる。旧欄の分担は判断対象の理解に不要なので外す。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-04-03-l4",
@@ -7181,15 +7181,15 @@
     {
       "id": "r6-04-04-l4",
       "level": 4,
-      "fingerprint": "24d781efc0fdbe729e4032c255f626740245a6ba3bfb06fd62bf56c7efc541a8",
+      "fingerprint": "58bbdc1a91552c59576dd34cd69da5cdc2a5b4a04b06722f34e36f5dac06b3d7",
       "decisions": {
         "summary": "省略：貯金を先に使うという制度の評価は場面で明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：必要性と節約への評価の扱いを検討する。",
-        "background": "省略：私生活の調査を伴うという場面外の説明を外す。 v2.1の背景説明を復元。",
+        "background": "同じ理由で収入を失った二人の貯金に焦点を当て、困窮の原因の調査を持ち込まない。",
         "terms": "省略：旧欄の資産・困窮を追加しなくても、貯金を先に使うという制度の評価は場面で明確。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-04-05-l4",
@@ -7233,54 +7233,54 @@
     {
       "id": "r6-05-01-l4",
       "level": 4,
-      "fingerprint": "0d7f73a7fdd2bfb8901964622dfcb06b9711ac92121e9ed30538f28a76ad1236",
+      "fingerprint": "4d203e1d1e6d9dcece882e91318de7c5caa374387fbf8cc08a65c19fd0d91adc",
       "decisions": {
         "summary": "省略：子どもを持たない自分の増税という対象は明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：不確かな効果に負う費用と負担理由を考える。",
-        "background": "省略：困る家庭へ支える目的との比較は場面にない。 v2.1の背景説明を復元。",
+        "background": "保育料の軽減、出生数への不確かな効果、自分の税負担を区別する。",
         "terms": "省略：追加の専門語解説なしで、子どもを持たない自分の増税という対象は明確。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-05-02-l4",
       "level": 4,
-      "fingerprint": "a55ee2085aba44163894011ff9c08c40d0ca01aa86f93426491f7532b97b16dc",
+      "fingerprint": "ca5b55e6a70363a7cd64768b7334ce6244a9ce26b6e0b78dfa698b750faae244",
       "decisions": {
         "summary": "省略：補助継続を求める判断は問いと場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：現在の雇用と補助終了後の見通しを考える。",
-        "background": "省略：人口減少地域の支出効果を確認した資料がない。 v2.1の背景説明を復元。",
+        "background": "自分の会社の雇用を守ることと仕事の転換への支出を比べられる。",
         "terms": "採用：補助金は、この場面の「自分の会社と従業員の仕事を守…」を読む助けになる。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-05-03-l4",
       "level": 4,
-      "fingerprint": "cb8aa8111b4a8f5d657591cfd77e31e533652565a18fefeb0ce34d166e88781a",
+      "fingerprint": "a7a2b0eb96dc4c882df60e81a59ba58e891c7637c0ea7b00511e2066bd8db4f0",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "採用・整理：守りたい暮らしと残る費用を話し合える。",
-        "background": "省略：少人数地域一般のサービス維持の実態は未確認。 v2.1の背景説明を復元。",
+        "background": "道路や水道の費用と住み慣れた場所を離れることを示し、集落の人数は仮定しない。",
         "terms": "省略：旧欄の自治体を追加しなくても、移転費だけでなく家や墓、残る他者負担をまとめる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-06-01-l4",
       "level": 4,
-      "fingerprint": "ddc3d89e6bd57d54a08f66168e0d9c6eb3ca1eba155ee5123003fc62fbe50916",
+      "fingerprint": "c2c68aac0b3ee3c22fb8f61886cd5ae628dda0d6cdccfa7b60c28f7d4fd88666",
       "decisions": {
         "summary": "省略：工場閉鎖と雇用の影響は問いに明示されているため、同じ説明を増やさない。",
         "hints": "採用・整理：当面の仕事と移行支援の条件を考える。",
-        "background": "省略：産業別の環境負担一般の説明は出典未確認。 v2.1の背景説明を復元。",
+        "background": "排出基準の変更が働く場所によって異なる負担をもたらし得ることが分かる。",
         "terms": "採用：排出量は、この場面の「工場閉鎖で今の仕事がなくなる…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-06-02-l4",
@@ -7324,41 +7324,41 @@
     {
       "id": "r6-06-05-l4",
       "level": 4,
-      "fingerprint": "2a7118f17e2d23738c1d6eca3da812d16692afc64c802fa7c6f9f41d8a9d0abb",
+      "fingerprint": "9bda6d36c53269dec7eda80bb91de75c7352a87f7e915396a3dfb29f88c8421a",
       "decisions": {
         "summary": "省略：作物の変更と公費での継続は問いで具体化されているため、同じ説明を増やさない。",
         "hints": "採用・整理：伝統と家業の区別や負担を求める理由を考える。",
-        "background": "省略：産業転換一般の説明は具体的な場面を越える。 v2.1の背景説明を復元。",
+        "background": "作物を守ることと変化に合わせることを生産者の立場で比べられる。",
         "terms": "採用：公費は、この場面の「昔からの作物を公費で作り続け…」を読む助けになる。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-06-06-l4",
       "level": 4,
-      "fingerprint": "8161a5217a9fa9fa13e586e7a3c53f73c66f44ceffc8bdeda22a79670797a7ff",
+      "fingerprint": "d04d2a420fcf9386e401cea1558d4b256d2d311341103ff9076ff1c4d657b96a",
       "decisions": {
         "summary": "省略：誇張した見出しを使うかは問い自体で明確ため、同じ説明を増やさない。",
-        "hints": "採用・整理：不確実さの伝え方と信頼への影響を考える。",
-        "background": "省略：危機報道の伝達効果を示す出典がない。 v2.1の背景説明を復元。",
+        "hints": "用語の「不確実性」と表現をそろえ、見出しから予測の幅を伝える方法と読者の信頼を尋ねる。",
+        "background": "専門家の予測には幅があることを示し、記事の読者数や受け止め方を断定しない。",
         "terms": "採用：不確実性は、この場面の「読んでもらうために、危機を実…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-07-01-l4",
       "level": 4,
-      "fingerprint": "ccf1893e7464e4605a2b532d66ae5c2e875e5fe90d6da7e536dbec39d58b2e66",
+      "fingerprint": "d5fe17c19966c2f47daeec0f2bcecba881fc61692bcb1cefcd798654a7bf066a",
       "decisions": {
         "summary": "省略：真偽不明の拡散という判断は短い場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：確認手段と誤情報の場合の救助への影響を考える。",
-        "background": "省略：未確認情報が救助に役立つという一般論は未確認。 v2.1の背景説明を復元。",
+        "background": "急いで救助の情報を広める利点と誤報の影響の両方を考えられる。",
         "terms": "省略：旧欄の拡散を追加しなくても、真偽不明の拡散という判断は短い場面で追える。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-07-02-l4",
@@ -7402,41 +7402,41 @@
     {
       "id": "r6-07-05-l4",
       "level": 4,
-      "fingerprint": "f51fbe64abda95731c2d066d2b1b22a68b04654e141b63ae89bb21f106752f7d",
+      "fingerprint": "01150f66598693eb60cd076116f155f033cd29c24d1e6b087f4ccaffdd71b8b0",
       "decisions": {
         "summary": "省略：統計に何を併記するかは問いで具体的に示されているため、同じ説明を増やさない。",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "省略：一般的な報道の切り口はヒントで考え、出典なしの解説は外す。 v2.1の背景説明を復元。",
+        "background": "見出しと冒頭の数字を選ぶことが読者の印象に影響し得ると分かる。",
         "terms": "採用：統計は、この場面の「政策に都合のよい数字だけを選…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-07-06-l4",
       "level": 4,
-      "fingerprint": "824d7b0e68d777d27c6ff3adbaae25745f22f2bfa3711c2d983a647adebfcaa5",
+      "fingerprint": "51863289b6ad8c023aeb33c7f8be9364866c6de1deb55d09f575d04452ab34f1",
       "decisions": {
         "summary": "省略：見出しへ性別を入れる対象は短い場面で分かるため、同じ説明を増やさない。",
         "hints": "採用・整理：被害を伝える必要性と集団への一般化を話せる。",
-        "background": "省略：性別表記の社会的な効果の出典がない。 v2.1の背景説明を復元。",
+        "background": "性別を本文にも載せる前提を保ち、見出しで伝える効果と一般化の懸念を示す。",
         "terms": "省略：旧欄の配慮を追加しなくても、見出しへ性別を入れる対象は短い場面で分かる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-07-07-l4",
       "level": 4,
-      "fingerprint": "e198e347d876a6b1ce596b1017a4aa6852cd783ea787fd57ef7e68018a7525a0",
+      "fingerprint": "6008a99fb776c40a6e7e58c4c238496db13245428624aa1010f12088e1f6ad31",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "省略：食品の不安と発信の効果について確認した資料がない。 v2.1の背景説明を復元。",
+        "background": "購入しない理由を公にしたことと、注文が減ったことを分けて記す。",
         "terms": "省略：追加の専門語解説なしで、投稿が基準違反を主張していない条件を明示する。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-08-01-l4",
@@ -7467,15 +7467,15 @@
     {
       "id": "r6-08-03-l4",
       "level": 4,
-      "fingerprint": "3535f3f9a077d6a37195e1ec5ec7266df7fee9cc9e2e1e3d95376d99a9114bc9",
+      "fingerprint": "c53f86d2e3daa706eae56ad850f76eff0f94389fa9c5f54d4271e738bd6a5d91",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "採用・整理：AIに任せた責任と双方の損失を調整する問いを残す。",
-        "background": "省略：AI委譲一般の意図のずれを確認した出典がない。 v2.1の背景説明を復元。",
+        "background": "AIに許した範囲と本人の意図のずれや取引先の負担を考えられる。",
         "terms": "採用：AIは、この場面の「AIが注文したことを理由に、…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-08-04-l4",
@@ -7532,15 +7532,15 @@
     {
       "id": "r6-09-03-l4",
       "level": 4,
-      "fingerprint": "80c3b8f15d077828898c9f3452d5ff96763408c4c85d57a6ed3e8f92d2562e80",
+      "fingerprint": "2a023beaba73574963efd427e2e09636cf8f1f9805009d0e11fe25ad5e728dcd",
       "decisions": {
         "summary": "採用：事実の公開と処分後の相手の訴えを区別する。",
         "hints": "採用・整理：発信の今の目的と続く不利益を話し合える。",
-        "background": "省略：公開後の再出発への一般的な効果を確認していない。 v2.1の背景説明を復元。",
+        "background": "投稿の拡散と再就職難の因果を断定しない。誰の実名かは原文のまま保留する。",
         "terms": "省略：旧欄の拡散を追加しなくても、事実の公開と処分後の相手の訴えを区別する。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-09-04-l4",
@@ -7571,15 +7571,15 @@
     {
       "id": "r6-09-06-l4",
       "level": 4,
-      "fingerprint": "623a77cdde8d5d6d474e9e8e4ed6d338397a843a53692f984a227289108d4d3f",
+      "fingerprint": "5d23cf40e2a4b302c7314d80354a7d7d4bafb70a4d55c7e6d8e565787a845b46",
       "decisions": {
         "summary": "省略：学校と自分のどちらが支払うかは問いに書かれているため、同じ説明を増やさない。",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "省略：法的な権利侵害の判断は出典がなく掲載しない。 v2.1の背景説明を復元。",
+        "background": "無料表示の経緯と学校・作成者の費用負担を区別し、学校を公共機関と仮定しない。",
         "terms": "採用：無断転載は、この場面の「作者への支払いを学校に求める…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-09-07-l4",
@@ -7649,15 +7649,15 @@
     {
       "id": "r6-10-05-l4",
       "level": 4,
-      "fingerprint": "f96e7f79e965984fbdbafe603d8ce42ca3e7aed8024f41e0eca9d6b8baf8c762",
+      "fingerprint": "fb55899553ed9fe9f68364e2b45e00792e6c4359b4bc3a96f7ac951c67672ace",
       "decisions": {
         "summary": "省略：例外送金と家主への延期依頼は問いに示されているため、同じ説明を増やさない。",
         "hints": "採用・整理：確認目的と期限に対応する手段を検討する。",
-        "background": "省略：送金規制の効果や負担の一般論は出典未確認。 v2.1の背景説明を復元。",
+        "background": "送金の確認と家賃の期限が重なることに絞り、書類が不足したとは決めない。",
         "terms": "省略：追加の専門語解説なしで、例外送金と家主への延期依頼は問いに示されている。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-10-06-l4",
@@ -7675,28 +7675,28 @@
     {
       "id": "r6-11-01-l4",
       "level": 4,
-      "fingerprint": "79e690b4c9be24341bacc9f88d8e4c0d6569712122976e9aa1531de007a156d4",
+      "fingerprint": "004310fade4246ad9022819c4804fdd3fc88321f5f38e1037f0767775849f1b6",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "採用・整理：法的に安全な方法を断定せず伝え方を具体化する。",
-        "background": "省略：ハラスメント警戒の一般的な育成効果の出典がない。 v2.1の背景説明を復元。",
+        "background": "伝え方への不安と練習の機会を失った部下を示し、苦情の内容は推測しない。",
         "terms": "省略：旧欄のハラスメント・昇進を追加しなくても、助言を避けることによる機会減少を条件として整理する。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-11-02-l4",
       "level": 4,
-      "fingerprint": "95dedcee2b914678110d4046bba58142b44b26e7e78800c5116491ae1d760548",
+      "fingerprint": "72984f80b2b837e638e3dc0640a3d200d6dd2585a70e32b674fa457c023bf560",
       "decisions": {
         "summary": "省略：値下げへの同意と雇用の判断は問いと場面で追えるため、同じ説明を増やさない。",
         "hints": "本文で確かめられる事情とまだ分からない事情を踏まえ、判断を深めるヒントにした。",
         "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「よくある質問コーナー（取適法） — 公正取引委員会」「取適法・振興法 — 公正取引委員会」。",
         "terms": "場面で使われる語の対象と意味を確認し、用語の説明を修正した。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-11-03-l4",
@@ -7766,15 +7766,15 @@
     {
       "id": "r6-12-03-l4",
       "level": 4,
-      "fingerprint": "07d148686c60c270887bad2115ffc1cb7d8cf177532f8c0999a7ff901dd2c1be",
+      "fingerprint": "98136b1aad025ad4519d0aea44e8946c260b716a24785e2494025dbdfc1836c0",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "採用・整理：機会の差や努力の扱いを検討できる。",
-        "background": "省略：所得区分と教育格差の現実の効果は確認していない。 v2.1の背景説明を復元。",
+        "background": "所得区分の境目と試験の得点を受験生の立場から考えられる。",
         "terms": "採用：所得は、この場面の「点数が低くても、所得の低い家…」を読む助けになる。旧欄の家計は判断対象の理解に不要なので外す。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-12-04-l4",
@@ -7805,28 +7805,28 @@
     {
       "id": "r6-13-01-l4",
       "level": 4,
-      "fingerprint": "a9d56282c7704876389ffaef76eb7f1354533914decbf554be6f832a08b899aa",
+      "fingerprint": "2a88e1a4cc38d5253dff679d3fb99eb003a4b18cbda05b36f13560d8fef8735c",
       "decisions": {
         "summary": "省略：本人が望まない共有を認めるかは問いで明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：共有される不安と情報の範囲を話し合える。",
-        "background": "省略：家庭支援一般の孤立対策の効果を確認していない。 v2.1の背景説明を復元。",
+        "background": "行政への情報提供を望まないことと、支援全般を望まないことを分ける。",
         "terms": "省略：追加の専門語解説なしで、本人が望まない共有を認めるかは問いで明確。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-13-02-l4",
       "level": 4,
-      "fingerprint": "15c9ca9185dd26f8785041c4665cb568e1984b5114096072067f5f25115d8a68",
+      "fingerprint": "b357314c419af1e357a61538a6e96b1f7eeb812bd140bb9e86b5e1b9138150b6",
       "decisions": {
-        "summary": "省略：成人家族の緊急支援を求める対象は短い場面で分かるため、同じ説明を増やさない。",
-        "hints": "採用・整理：専門家の説明と本人の拒否を聞く方法を考える。",
-        "background": "省略：生命危険の判定や医療手順の助言はこの欄で行わない。 v2.1の背景説明を復元。",
+        "summary": "成人の家族が拒んだのは家族の介入であると本文に示したため、要点は省く。",
+        "hints": "本人が望まない範囲と、専門家の支援に対する希望を分け、家族の心配との区別を尋ねる。",
+        "background": "家族の介入を拒んでいることと専門家の支援への希望を分け、医療判断の案内ではないことを残す。",
         "terms": "省略：追加の専門語解説なしで、成人家族の緊急支援を求める対象は短い場面で分かる。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-13-03-l4-conv",
@@ -7844,28 +7844,28 @@
     {
       "id": "r6-13-03-l4",
       "level": 4,
-      "fingerprint": "eea320be32d95d5ae0e4eab646198c5f625babdf98bbedc26abb8fa4d79a8cc7",
+      "fingerprint": "f81fbe197f2e964b5baa271f434c12794c9e5698dfb31e74c19e3eaad24fd0a9",
       "decisions": {
-        "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
+        "summary": "新設と引き換えに減る相談枠と、現利用者の代わりの相談先が未定であることを整理する。",
         "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "場面の前提に合わせて解説を見直した。",
+        "background": "新設に賛成するかを問わず、新たな利用者と継続相談を受けている人への影響を比べられる。",
         "terms": "省略：追加の専門語解説なしで、増額できない予算での新設と既存枠縮小を整理する。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-13-04-l4",
       "level": 4,
-      "fingerprint": "887a3ece9a7cd9a66bba353c1ed8c9a242bbfada9d7538179bd48689895141ca",
+      "fingerprint": "84bb8697743b87b25347730d5f1d6e0de42824ca5bee9d2c2912ec4bc7e25311",
       "decisions": {
-        "summary": "省略：困窮理由による順位変更は問いと短い場面で追えるため、同じ説明を増やさない。",
-        "hints": "改稿後の設定で、関係する人の理由や判断が変わる条件を考えられるようにした。",
-        "background": "本文の設定や問いに沿う説明に整え、当事者の意図や結果に関する前提を確かめた。",
+        "summary": "家賃の期限と支援を始める時点が本文から分かるため省く。",
+        "hints": "困窮の経緯が確認項目に影響するかと、確認前後の支援を分けて尋ねる。",
+        "background": "支払期限と確認に必要な時間の関係に絞り、別の問いで扱う一人分の予算の配分とは分ける。",
         "terms": "省略：追加の専門語解説なしで、困窮理由による順位変更は問いと短い場面で追える。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-13-05-l4",
@@ -7896,15 +7896,15 @@
     {
       "id": "r6-14-02-l4",
       "level": 4,
-      "fingerprint": "f7a367856b905c757bc57b16bb9454dd8624f42adac588eff15a89b7f4a4d065",
+      "fingerprint": "7a686d5935daa44da77734b30ab4e37ae540b8e4ee0ff18922b989ee20d40970",
       "decisions": {
         "summary": "省略：自分の国旗を傷つけた行為への刑罰という対象は明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：不快感と刑罰、所有者や目的の違いを考える。",
-        "background": "省略：表現の自由と財産権の制度上の範囲は未確認。 v2.1の背景説明を復元。",
+        "background": "旗を用意したことだけから所有者を決めず、侮辱を感じることと処罰の判断を分ける。",
         "terms": "省略：旧欄の侮辱・国旗・財産を追加しなくても、自分の国旗を傷つけた行為への刑罰という対象は明確。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-14-03-l4",
@@ -7922,41 +7922,41 @@
     {
       "id": "r6-14-04-l4",
       "level": 4,
-      "fingerprint": "0ce87432d00dc2d70a3538b85877e8c74d90a7aaed980481f3b6c61042ea786e",
+      "fingerprint": "72130471a1198f83acf27add43745fc100db1d4692fcfe02c7ab7e102fe87891",
       "decisions": {
         "summary": "省略：公約撤回後の選挙やり直しという対象は明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：撤回の説明と有権者が確認する機会を話し合える。",
-        "background": "省略：政党交渉や委任範囲の制度説明に出典がない。 v2.1の背景説明を復元。",
+        "background": "公約が投票の決め手だった人にとっての信任と政策の妥協を扱える。",
         "terms": "採用：公約・議席は、この場面の「公約を取り下げた政党が合流し…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-14-05-l4",
       "level": 4,
-      "fingerprint": "68e9759fdca469e80979d254f1222bc32aef846e211492172becdb644b307b2a",
+      "fingerprint": "7f3e7bd63806894350b9dbd9efd18d6b89bd6c92f3beae590a03894428a62800",
       "decisions": {
         "summary": "省略：防衛施設を受け入れる判断は短い場面で分かるため、同じ説明を増やさない。",
         "hints": "採用・整理：防衛効果と地元負担を評価する視点を考える。",
-        "background": "省略：特定の情勢への予測や軍事効果の一般化はしない。 v2.1の背景説明を復元。",
+        "background": "地元の説明会での二つの見通しを示し、増設の効果を予測しない。",
         "terms": "採用：抑止力は、この場面の「国を守るためなら、その施設を…」を読む助けになる。旧欄の有事は判断対象の理解に不要なので外す。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-14-06-l4",
       "level": 4,
-      "fingerprint": "f5edd133a653123876dd2ad3c9c9b6dc12c6108b1d6c0831548751eabdc125de",
+      "fingerprint": "8378190948e9ba435004abd73f84274096b96b8b33a4cd1fd8e7a974b7671c79",
       "decisions": {
         "summary": "省略：外国との協力打切りという対象は短い場面で追えるため、同じ説明を増やさない。",
         "hints": "本文で確かめられる事情とまだ分からない事情を踏まえ、判断を深めるヒントにした。",
-        "background": "省略：自治体と国の外交関係の制度説明を確認していない。 v2.1の背景説明を復元。",
+        "background": "国の方針、雇用への影響、相手政府による住民の拘束を区別して示す。",
         "terms": "採用：自治体・首長は、この場面の「国が関係を続けていても、自治…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-15-01-l4",
@@ -7987,28 +7987,28 @@
     {
       "id": "r6-15-03-l4",
       "level": 4,
-      "fingerprint": "6ce55e5eaa9bd64729266a9152107d2ce749031e91c56e1c3e38929775db2e2e",
+      "fingerprint": "24a0ad8609346d2e9a0c57d9a0375f30728cab6c8489e261acf267e7b6d3d11a",
       "decisions": {
         "summary": "省略：専用車両と通勤混雑は問いに明示されているため、同じ説明を増やさない。",
         "hints": "採用・整理：対策効果や代わりの方法を比較できる。",
-        "background": "省略：性別別の施設一般への説明はこの設定を越える。 v2.1の背景説明を復元。",
+        "background": "被害防止と混雑の見込みを示し、利用者の安心感を断定しない。",
         "terms": "省略：追加の専門語解説なしで、専用車両と通勤混雑は問いに明示されている。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-15-04-l4",
       "level": 4,
-      "fingerprint": "2a28e16c6e71377455bfdfedbfbb729c5c62184186b2e3d54e2b22dcfc299df6",
+      "fingerprint": "15f131076c6ee6fe5ff616063feb9681306a0bf641665cb062d4342fc24c3ea5",
       "decisions": {
         "summary": "省略：料金統一の判断は短い場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：価格差の説明と従業員への影響を検討する。",
-        "background": "省略：客層調整の一般的な効果について出典がない。 v2.1の背景説明を復元。",
+        "background": "料金の公平さと店の雇用を続ける責任を考えられる。",
         "terms": "省略：旧欄の差別を追加しなくても、料金統一の判断は短い場面で追える。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-15-05-l4",
@@ -8026,15 +8026,15 @@
     {
       "id": "r6-15-06-l4",
       "level": 4,
-      "fingerprint": "808965a6bfbf10679d9f25494c5f6d7fcac57c31a1e8e358c10530af7af13216",
+      "fingerprint": "baaaf73d4986835c6b53940c1501b56fc72abffac2dd7597a90988459c22911f",
       "decisions": {
         "summary": "採用：収入減と両者の仕事・家事育児の変更をまとめる。",
         "hints": "採用・整理：家計と相手の希望を含め、働き方を話し合える。",
-        "background": "省略：仕事の希望が他者を狭めるという一般論は未確認。 v2.1の背景説明を復元。",
+        "background": "働く時間の希望と家族の負担が互いに影響することを示せる。",
         "terms": "省略：旧欄の家計・分担を追加しなくても、収入減と両者の仕事・家事育児の変更をまとめる。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-15-07-l4",
@@ -8052,15 +8052,15 @@
     {
       "id": "r6-16-01-l4",
       "level": 4,
-      "fingerprint": "2b62a9e1b9fe1f10d0a93e82cbd6f378a4fdc27a111bae328368505a0910ecd5",
+      "fingerprint": "6566e7decea9b9d5c3555a3755e88536526e9bd086bc14e9cd90739b58d74267",
       "decisions": {
         "summary": "省略：接客配置の対象と理由は短い場面で分かるため、同じ説明を増やさない。",
         "hints": "採用・整理：店の維持と従業員への影響を検討する。",
-        "background": "省略：外見の好みが固定されるという説明に出典がない。 v2.1の背景説明を復元。",
+        "background": "客の好みを接客の配置に反映するときの影響を考えられる。",
         "terms": "省略：追加の専門語解説なしで、接客配置の対象と理由は短い場面で分かる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-16-02-l4",
@@ -8078,15 +8078,15 @@
     {
       "id": "r6-16-03-l4",
       "level": 4,
-      "fingerprint": "9fdf6b52af62dcfd7d901348efdea14143ec62c56ccdf31ad226cc2be355877d",
+      "fingerprint": "13513f363381c015c1b186a3023bb3f88aac2ff58e025328991a15d6436ee37f",
       "decisions": {
         "summary": "省略：父親だけへの安全確認の対応は場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：確認協力と異議申し立てを両立できるか考える。",
-        "background": "省略：属性による疑いの一般論を背景として繰り返さない。 v2.1の背景説明を復元。",
+        "background": "職員の説明と受付での扱いの違いを示し、個別に疑う根拠の有無を断定しない。",
         "terms": "省略：旧欄の属性を追加しなくても、父親だけへの安全確認の対応は場面で追える。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-16-04-l4",
@@ -8143,15 +8143,15 @@
     {
       "id": "r6-16-08-l4",
       "level": 4,
-      "fingerprint": "ca5202093c857749b52969107e03e8cbb7b1c50a3cc596848bdee99f51a10176",
+      "fingerprint": "3565516960b2bc43c3a7d03d5e60376931312e1746bcb02c6d87102639ea9f86",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "採用・整理：見方の違いの確認と運用の改善を検討する。",
-        "background": "省略：制度上の差別認定の手続を裏付ける資料がない。 v2.1の背景説明を復元。",
+        "background": "店の説明を踏まえ、本人が希望する仕事を試す機会と配置の見直しに焦点を戻す。",
         "terms": "省略：旧欄の差別を追加しなくても、差別の認定と配置変更の要求を別に整理する。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-17-01-l4",
@@ -8182,28 +8182,28 @@
     {
       "id": "r6-17-03-l4",
       "level": 4,
-      "fingerprint": "f84f1815fb25aba15f4d959466e56b04b19518a0d234fcc01723cd272cb0bee3",
+      "fingerprint": "9ea7a33c410ec0a2d5923cdd31cbc7c431d890c057e60ce87a08f683238e8a7f",
       "decisions": {
         "summary": "省略：養育費と面会の関係は問いと短い場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：別に扱うことを先に決めず、子どもへの影響を考える。",
-        "background": "解説で触れる事実と資料の適用範囲を確認した。参照資料は「民法等の一部を改正する法律（父母の離婚後等の子の養育に関する見直し）について — 法務省」「離婚後｜共同養育計画作成支援ページ — 法務省」。",
+        "background": "二つの取り決めを関連づけたときの子どもへの影響が分かる。参照資料は「民法等の一部を改正する法律（父母の離婚後等の子の養育に関する見直し）について — 法務省」「離婚後｜共同養育計画作成支援ページ — 法務省」。",
         "terms": "採用：養育費は、この場面の「養育費を払わない親に支払いを…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-17-04-l4",
       "level": 4,
-      "fingerprint": "44a7377b59e025a0fbf704c94ee6df42c0cae905872ab9c883a7cb78326fb948",
+      "fingerprint": "86bcd8426753654982cc766ecb7858e44cb16aa0a67bd08bc7e829636705f9b2",
       "decisions": {
         "summary": "採用・独立再読で修正：政策の目的と、代わりの仕事の収入では家賃に足りない可能性を分けて保つ。",
         "hints": "採用・整理：搾取への効果と移行先の生活条件を考える。",
-        "background": "省略：性産業一般の規制効果は未確認であり断定しない。 v2.1の背景説明を復元。",
+        "background": "処罰の目的と、今働く人の収入への影響の両方を扱える。",
         "terms": "採用：搾取は、この場面の「搾取を減らすことを目的とする…」を読む助けになる。旧欄の性産業・所得は判断対象の理解に不要なので外す。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-17-05-l4",
@@ -8221,15 +8221,15 @@
     {
       "id": "r6-17-06-l4",
       "level": 4,
-      "fingerprint": "33c559222a31f97ff5a491792badb7cb643ea05868cd28082626258f4e67f4c9",
+      "fingerprint": "1b7150aeb979318204d6eab7db6f213e0b431df1b242a9f0f1321295ddee3b95",
       "decisions": {
         "summary": "省略：金銭を渡す交際の継続という判断は明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：断る条件と交際への希望を検討する。",
-        "background": "省略：同意の有無は場面で確定しておらず補わない。 v2.1の背景説明を復元。",
+        "background": "家賃の援助によって相手が選べることに差が生じる可能性を考えられる。",
         "terms": "省略：旧欄の同意・所得を追加しなくても、金銭を渡す交際の継続という判断は明確。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-18-01-l4",
@@ -8273,28 +8273,28 @@
     {
       "id": "r6-18-04-l4",
       "level": 4,
-      "fingerprint": "2db473959c3543f7f495923bb29ce75b6b412ed07805a3159029422e8a6c6c66",
+      "fingerprint": "aff877629447c6efdff61ba5cb0d2f70391b1de5a1c417421fc68152f63789f5",
       "decisions": {
         "summary": "省略：介護を担う期待と時間の負担は問いと場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：未婚なら時間があると決めず、担える範囲を話し合う。",
-        "background": "省略：未婚者一般への期待の実態を確認した出典がない。 v2.1の背景説明を復元。",
+        "background": "婚姻状況から時間の余裕を推測することと実際の介護の分担を分けられる。",
         "terms": "省略：旧欄の介護を追加しなくても、介護を担う期待と時間の負担は問いと場面で追える。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-19-01-l4",
       "level": 4,
-      "fingerprint": "9a9da349b86c15787d594fc4f52fea9cfea411d954ece78a7a6a77bee56d38ce",
+      "fingerprint": "6607d3f3e66514b799627009080732f2ae9dab74bf2092d85577335ae74a9edc",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "採用・整理：問いの反復を外し、活動と不倫の評価を分けて考える。",
-        "background": "省略：仕事の制裁に関する一般的な規範を背景で確定しない。 v2.1の背景説明を復元。",
+        "background": "好きな人かどうかと活動の継続を求める基準を分けて考えられる。",
         "terms": "採用：不倫は、この場面の「今回は活動を続けてほしいと思…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-19-02-l4",
@@ -8338,15 +8338,15 @@
     {
       "id": "r6-19-05-l4",
       "level": 4,
-      "fingerprint": "1411e9272434e877f2f18178b22d733def80382fbfbacdbe2f204eb534be9eed",
+      "fingerprint": "ce197432d81712753c9e2a95ec8ce89593fcc1c615dc00d0e8e62b3164a98720",
       "decisions": {
         "summary": "改稿した場面と、問いで判断する内容に合わせて要点を整えた。",
         "hints": "採用・整理：支出の意味と二人の話し合いを考える。",
-        "background": "省略：支出が愛情を意味するとの一般化はしない。 v2.1の背景説明を復元。",
+        "background": "家計の合意と記念日の過ごし方が持つ意味を別々に考えられる。",
         "terms": "採用：配偶者は、この場面の「金額の配分を理由に愛情を疑わ…」を読む助けになる。旧欄の家計・誠実は判断対象の理解に不要なので外す。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-19-06-l4",
@@ -8364,67 +8364,67 @@
     {
       "id": "r6-19-07-l4",
       "level": 4,
-      "fingerprint": "8d37b3ebcc8626427e82132706a299a04ee8156097c506c89677d455c5a0ba64",
+      "fingerprint": "2ff64c9e194ed67d16b77437431c7e24957c0190ef35e324a5b2e015c302a96a",
       "decisions": {
         "summary": "採用：合意後に第三者にも関係が育った状況を整理する。",
         "hints": "採用・整理：合意変更と第三者の関係への影響を考える。",
-        "background": "省略：婚姻形式の話はこの設定にない。 v2.1の背景説明を復元。",
+        "background": "交際の合意、その後の感情、相手の恋人との関係を示し、婚姻関係は仮定しない。",
         "terms": "省略：追加の専門語解説なしで、合意後に第三者にも関係が育った状況を整理する。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-19-08-l4",
       "level": 4,
-      "fingerprint": "487a28825175947833c9f60de85eb16bb8913521b14b7c4e07ba789f51761a89",
+      "fingerprint": "a15b1074eb6b58134593ead07091494d62c335d45e9a4f718f8473faf54dbf1e",
       "decisions": {
         "summary": "省略：職歴と嘘を分ける対象は問いで明示されているため、同じ説明を増やさない。",
         "hints": "採用・整理：拒絶への怖さを聞いた後の信頼を検討する。",
-        "background": "省略：尋ねられて嘘をついたとの事情は場面にない。 v2.1の背景説明を復元。",
+        "background": "結婚後に嘘を知った時点にそろえ、結婚前に質問した事実を付け足さない。",
         "terms": "省略：追加の専門語解説なしで、職歴と嘘を分ける対象は問いで明示されている。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-19-09-l4",
       "level": 4,
-      "fingerprint": "68dc331caf6212e834a78064df2dff98c561bb6e5d7130a9832f2a97888b94b9",
+      "fingerprint": "379c1956e8c870497b9187387528fb57a66587df445e488ae4869b9a6908bdf6",
       "decisions": {
         "summary": "省略：補償後の公表の是非は問いと短い場面で分かるため、同じ説明を増やさない。",
         "hints": "採用・整理：解消しない気持ちと公表の影響を話し合える。",
-        "background": "省略：制裁をどこまで認めるかは結論でなく対話に委ねる。 v2.1の背景説明を復元。",
+        "background": "公表に望む変化と配偶者への影響を、自分が話す立場で考えられるようにする。",
         "terms": "採用：配偶者・補償は、この場面の「不倫をした配偶者を許せなくて…」を読む助けになる。旧欄の不倫は判断対象の理解に不要なので外す。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "r6-19-10-l4",
       "level": 4,
-      "fingerprint": "786b263d7e376b3e0efcd3c872e5230f6005cf8acaea53093c4fb8833c2e582b",
+      "fingerprint": "0c48dcbf453bddcdb22e7fa020b4a37a8a2f713dbc30baa13247d1535c4c532f",
       "decisions": {
         "summary": "省略・独立再読で整理：評価権限を外れるための異動と昇進機会の喪失は質問に明記されており、要点は同義反復になる。",
         "hints": "採用・整理：本人の認識と周囲への影響を検討する。",
-        "background": "省略：権限と同意一般の効果に出典がない。 v2.1の背景説明を復元。",
+        "background": "職場での権限と交際を続けるための異動に伴う負担を考えられる。",
         "terms": "採用：昇進は、この場面の「部下との交際を続けるなら、自…」を読む助けになる。旧欄の同意・対等は判断対象の理解に不要なので外す。"
       },
-      "reviewer": "/root/edit_l4b",
-      "independentReviewer": "/root/edit_l3b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "r6-20-04-l4",
       "level": 4,
-      "fingerprint": "439526c635fea246db4762a9f4771e4b9e02b7f6a332bbee9706425ed41ab253",
+      "fingerprint": "b99eb0fbbb16e65b1ecabb5dd802682ce7b4af05c3b941b35029c0997cae550a",
       "decisions": {
         "summary": "省略：活動方針を変える要求は短い場面で追えるため、同じ説明を増やさない。",
         "hints": "採用・整理：支援からの期待と本人の選択を考えられる。",
-        "background": "省略：支援が所有感へ変わるという心理説明は未確認。 v2.1の背景説明を復元。",
+        "background": "身近な会場に通いたい気持ちを所有感と評さず、公演の機会の変化を示す。",
         "terms": "採用：推しは、この場面の「推しに、自分の望まない活動方…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_b"
     },
     {
       "id": "r6-20-05-l4",
@@ -8442,41 +8442,41 @@
     {
       "id": "r6-20-06-l4",
       "level": 4,
-      "fingerprint": "7edc68712f265140fb94e773860b2f89411704b4d599b1cf4092a2dee8427078",
+      "fingerprint": "d4e9808405f0d5e3d9aa719d70e3a4549e29d06496b1d1ecdb75248610907419",
       "decisions": {
         "summary": "省略：今の満足と将来への助言は問い自体で示されているため、同じ説明を増やさない。",
         "hints": "採用・整理：自分の希望と将来の可能性を考える。",
         "background": "場面の前提に合わせて解説を見直した。",
         "terms": "採用：推しは、この場面の「恋愛を望んでいなくても、将来…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_e"
     },
     {
       "id": "r6-20-07-l4",
       "level": 4,
-      "fingerprint": "37bda0fe084368f8f02b4b2d0b5d71a911a0aa0454714a67db2b2308d9520afc",
+      "fingerprint": "6befc8f2945d65edbdad30513fe3a3f84412334f51edb8f2ac2e304825382b78",
       "decisions": {
         "summary": "省略：過去の応援を理由にする支持継続は問いで明確ため、同じ説明を増やさない。",
         "hints": "採用・整理：今の政策と過去の費用を分けて考える。",
-        "background": "省略：愛着が政治判断を縛る一般的効果の出典がない。 v2.1の背景説明を復元。",
+        "background": "政策への期待とこれまでの支援を示し、過去の費用に判断が縛られるとは決めない。",
         "terms": "採用：推しは、この場面の「その人が自分の大切な政策を撤…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_c"
     },
     {
       "id": "r6-20-08-l4",
       "level": 4,
-      "fingerprint": "64feb335d01b9f1b46ea6c2a4bb1ddba4cac56fea38e01deb800388293187f95",
+      "fingerprint": "58ba106f7b1dbeda4ddf0e04f21f39da9df6f646970eff691b7921690261a172",
       "decisions": {
         "summary": "省略：長期会員の枠縮小という判断対象は問いに具体化されているため、同じ説明を増やさない。",
         "hints": "採用・整理：失うものと新規ファンの目的を話し合える。",
-        "background": "省略：古参・新規の序列の一般的な意味を断定しない。 v2.1の背景説明を復元。",
+        "background": "長く応援した人の機会と新しいファンが参加する機会を比較できる。",
         "terms": "採用：推しは、この場面の「新しいファンが公演に来やすく…」を読む助けになる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_d"
     },
     {
       "id": "r6-20-09-l4",
@@ -8559,15 +8559,15 @@
     {
       "id": "FAN-B02-L4",
       "level": 4,
-      "fingerprint": "b900a42332d030a2fd0eb190bb48a331f04e362bd4668e586be4ebf2e402bb15",
+      "fingerprint": "5b84bdf6bfae734c9f8b18ea5d87765d8f3cb649e990d60cefdaa1c694e5627f",
       "decisions": {
-        "summary": "設問と同じ人・条件を指すよう、要点を修正した。",
+        "summary": "家計への負担や約束が同じ二組で、助言する相手を区別する。",
         "hints": "採用・整理：条件の反復を外し、助言基準と本人の希望を考える。",
-        "background": "場面の前提に合わせて解説を見直した。",
+        "background": "後回しにされたと感じた人の気持ちを嫉妬と断定せず、助言が同じ場合にも判断の根拠を考えられる。",
         "terms": "場面で使われる語の対象と意味を確認し、用語の説明を修正した。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_b"
+      "reviewer": "/root",
+      "independentReviewer": "/root/cards_f"
     },
     {
       "id": "FAN-G01-L4",
@@ -8624,15 +8624,15 @@
     {
       "id": "dating-app-001",
       "level": 4,
-      "fingerprint": "b10711c72c61326a11fffe151e0a58e218ab133c9f3d9bd6089e0ef76dc2a1fb",
+      "fingerprint": "75119a3548b22dcf7d23b252d7e788d82af382b84ff4ff5e6f6466663ae66bed",
       "decisions": {
         "summary": "省略。次の更新を前に、利用料と今月の結果を比較できる場面にした。",
-        "hints": "採用。出せる金額と、結果を自分の魅力に結びつけるかを考えられる。",
+        "hints": "一人という結果の評価を決めず、費用に見合う出会いと、結果から自分について分かることを尋ねる。",
         "background": "省略。アプリの仕組みに関する説明を加えずに、利用する本人の判断を話せる。",
         "terms": "省略。更新通知に沿って課金を続けるかを考えられる。"
       },
-      "reviewer": "/root/editorial_review",
-      "independentReviewer": "/root/audit_d"
+      "reviewer": "/root",
+      "independentReviewer": "/root/check_questions"
     },
     {
       "id": "sexless-marriage-001",
@@ -8997,7 +8997,7 @@
       "id": "dating-app-001",
       "field": "question",
       "before": "ほとんどマッチしない状況でも、あなたは課金を続けますか？続けるとしたら、どこまで許容できますか？",
-      "after": "あなたなら、来月も課金を続ける？"
+      "after": "今夜、自動更新を止める？　決めるとき、今月マッチしたのが一人だったことをどう受け止める？"
     },
     {
       "id": "dating-app-001",
@@ -9207,7 +9207,7 @@
       "id": "support-008",
       "field": "question",
       "before": "友達がほかの人の持ち物を隠している。先生へ伝えることを「チクる」と責められたら、助けを求めることとの違いをどう説明する？",
-      "after": "友達が、同級生が次の授業で使う筆箱を隠した。「あとで返す」と言うけれど、同級生はもう探している。あなたならどうする？　先生に知らせて「チクった」と責められたら、知らせた理由をどう話す？"
+      "after": "次の授業で同級生が使う筆箱を、友達が隠した。友達は「あとで返す」と言うけれど、同級生はもう探している。あなたならどうする？　もし先生に知らせて「チクった」と責められたら、知らせた理由をどう話す？"
     },
     {
       "id": "support-011",
@@ -9237,7 +9237,7 @@
       "id": "bullying-008",
       "field": "question",
       "before": "友達が誰かを仲間外れにしていたらどうする？",
-      "after": "昼休み、友達はいつも一緒に過ごす一人だけを誘わずに集まっていた。あなたなら、誰にどう関わる？"
+      "after": "昼休み、友達が集まっている。いつも一緒に過ごす仲間のうち、一人だけが誘われていないことに気づいた。あなたなら、誰にどう関わる？"
     },
     {
       "id": "bullying-009",
@@ -9627,7 +9627,7 @@
       "id": "support-010",
       "field": "question",
       "before": "約束を守ることと、必要なら大人につなぐことの境界を、あなたはどこに置く？",
-      "after": "友達との約束を守るか、繰り返される被害を止めるために先生などの大人に相談するか、あなたなら何を基準に決める？"
+      "after": "「先生には言わない」と約束したあなたは、被害を止めるために先生に相談するかどうか、何を基準に決める？　ほかの大人に頼めることはある？"
     },
     {
       "id": "support-010",
@@ -11397,7 +11397,7 @@
       "id": "r6-15-02-l3",
       "field": "question",
       "before": "女性の少ない分野を増やす目的なら、生活に困っている男性が対象外でも、この奨学金を続けてよいと思う？",
-      "after": "女性の少ない分野で学ぶ女性を増やすために、経済的に余裕のある女性が応募でき、生活に困っている男性が対象外になる奨学金を続けてよい？"
+      "after": "同じように進学費用に困っていても、女性は応募でき、男性は応募できない。奨学金の目的を踏まえて、家計の収入を問わず、応募を女性に限る条件に賛成する？"
     },
     {
       "id": "r6-15-04-l3",
@@ -11517,7 +11517,7 @@
       "id": "r6-18-04-l3",
       "field": "question",
       "before": "独身で子どもがいない人の趣味や休息も、家族の世話と同じように仕事の配分で尊重するべき？",
-      "after": "会社が残業や転勤を割り振るとき、家族の世話をする時間と、独身で子どもがいない人の休息や私生活の時間は、同じ重さで考慮するべき？"
+      "after": "会社が残業や転勤を頼むとき、家族の世話をする時間と、自分のために使う時間や休息を同じ重さで考えるべき？　結婚や子どもの有無で、引き受けやすさをどこまで判断していい？"
     },
     {
       "id": "r6-18-04-l3",
@@ -11631,7 +11631,7 @@
       "id": "FAN-J01-L3",
       "field": "question",
       "before": "推し活への理解不足なのか、時間やお金が推し活に偏った不満なのか、どう見分ける？",
-      "after": "恋人の嫉妬に、推し活の内容が伝わっていないことや、二人で過ごす時間・お金の使い方への不満がそれぞれ関わっているかは、何を手がかりに判断する？"
+      "after": "恋人の言葉だけでは、まだ分からないことは何？　嫉妬の理由を知るために、推し活の内容や、二人で過ごす時間、お金の使い方について、恋人に何を聞いてみたい？"
     },
     {
       "id": "FAN-J02-L3",
@@ -11751,7 +11751,7 @@
       "id": "caregiving-005",
       "field": "question",
       "before": "自分の介護のために子どもが仕事を辞めると言ったら、受け入れる？",
-      "after": "自分の介護のために子どもが退職を申し出た。受け入れるかどうか、子どもが仕事を辞めた後の暮らしについて何を話し合って決める？"
+      "after": "介護が必要になったあなたに、子どもが「仕事を辞めて、私が介護しようか」と言った。あなたなら、そうしてもらいたい？　もし子どもが仕事を辞めたら二人の暮らしがどう変わるか、決める前に何を話し合いたい？"
     },
     {
       "id": "work-003",
@@ -11865,7 +11865,7 @@
       "id": "relationship-010",
       "field": "question",
       "before": "他に好きな人ができたから別れるのは、悪いことだと思う？",
-      "after": "別れを切り出すまでのどんな行動を不誠実だと考える？　別の人への気持ちが生まれたこと自体も、その判断に含める？"
+      "after": "別の人を好きになったあと、今の恋人に対してどんな行動を取ったら、不誠実だと思う？　別の人を好きになったこと自体も、不誠実だと思う？"
     },
     {
       "id": "relationship-011",
@@ -11937,13 +11937,13 @@
       "id": "youth-pregnancy-012",
       "field": "question",
       "before": "親友から『誰にも言わないで』と言われたら、どこまで約束を守る？",
-      "after": "親友に「誰にも言わないで」と頼まれ、約束したとする。二人だけで抱えるのが難しくなっても、親友が秘密にしてほしいと言い続けたら、その約束をどこまで守る？　誰かに助けを求めるとしたら、何を考えて決める？"
+      "after": "親友と「誰にも言わない」と約束した。相手と連絡が取れず、親友はまだ秘密にしたいと言う。あなたにも支えが必要になったら、親友にどう伝える？　誰に何を話せるか、二人でどう決める？"
     },
     {
       "id": "youth-pregnancy-014",
       "field": "question",
       "before": "確かめることを先延ばしにしてしまうと思う？",
-      "after": "結果を知るのが怖いとき、すぐ確かめるか、先延ばしにするかをどう考える？　そのとき、どんな支えがほしい？"
+      "after": "結果を知るのが怖いとき、確かめる時期をどう考える？　まだ結果が分からないうちに、どんな支えがほしい？"
     },
     {
       "id": "youth-pregnancy-015",
@@ -12417,7 +12417,7 @@
       "id": "relationship-131",
       "field": "question",
       "before": "それでも過去の言葉を気にする？",
-      "after": "その言葉を受け入れられないまま、今の恋人と付き合い続けるかどうかを何で決める？"
+      "after": "あなたは今も、恋人の昔の投稿を受け入れられない。考え方は変わったと言う恋人と、これからも付き合うかどうかを何で決める？"
     },
     {
       "id": "relationship-132",
@@ -12543,7 +12543,7 @@
       "id": "relationship-167",
       "field": "question",
       "before": "家族が恋人を嫌っていても、そのことを恋人に隠し続けるのは誠実だと思う？",
-      "after": "次に恋人が家族に会う前に、家族の気持ちを伝える？　伝えるなら、どこまで話す？"
+      "after": "また家族に会いたいと言う恋人に、あなたならまず何と答える？　その言葉を選ぶのはなぜ？"
     },
     {
       "id": "relationship-167",
@@ -13353,7 +13353,7 @@
       "id": "r6-13-03-l4",
       "field": "question",
       "before": "今通っている女性の一部が相談を続けられなくなる可能性があっても、男性向けの相談窓口を新設する？",
-      "after": "今の相談枠を減らして新しい窓口を始める？　始めるなら、今通っている人への支援について何を引き受ける？"
+      "after": "今の相談枠を減らして新しい窓口を始める？　今通っている人の次の相談先が決まっていないことは、あなたの判断にどう影響する？"
     },
     {
       "id": "r6-13-03-l4",
@@ -13365,7 +13365,7 @@
       "id": "r6-13-04-l4",
       "field": "question",
       "before": "支援する人を選ぶとき、困った理由で優先順位を変える？",
-      "after": "家賃の支払いが迫る中で、何を確かめた時点で支援を始める？　急いで始める場合でも、困窮した理由によって二人の優先順位を変える？"
+      "after": "家賃の支払いが迫る中で、何を確かめた時点で支援を始める？　支援を始めてからでも確かめられることは何？"
     },
     {
       "id": "r6-13-04-l4",
@@ -13611,7 +13611,7 @@
       "id": "r6-20-06-l4",
       "field": "question",
       "before": "恋愛を望んでいなくても、将来出会いにくくなると言われたら、今から交際を始める？",
-      "after": "今は恋愛を望んでいなくても、将来の出会いが心配で、友人の紹介を受ける？　今の暮らしと将来の選択肢のどちらに、どんな時間を使いたい？"
+      "after": "あなたなら、友人の紹介を受ける？　将来の出会いについて友人の話を聞いて、今の時間の使い方を変えたいと思う？"
     },
     {
       "id": "r6-20-07-l4",
@@ -13665,7 +13665,7 @@
       "id": "FAN-B02-L4",
       "field": "question",
       "before": "二つの相談に同じ基準で答える？片方だけに我慢や推し活をやめるよう勧める？",
-      "after": "嫉妬を感じている人と推し活をしている人に、それぞれどう助言する？　二組で助言が変わるなら、その理由は何？"
+      "after": "後回しにされたと感じている人と、推し活をしている人に、それぞれどう助言する？　二組に同じ助言をする？　それはなぜ？"
     },
     {
       "id": "FAN-G01-L4",
@@ -14523,7 +14523,7 @@
       "id": "r6-11-02-l4",
       "field": "question",
       "before": "下請け会社が代金の値下げに同意したなら、自社の雇用を守るため受け入れる？",
-      "after": "相手が断れば取引が途切れかねない中で、自社の雇用を守るために、その価格で次の契約を結ぶ？"
+      "after": "下請け会社が申し出た価格で、次の契約を結ぶ？　自社の雇用と、相手の従業員の賃金への影響をどう考える？"
     },
     {
       "id": "r6-12-04-l4",
@@ -14679,7 +14679,7 @@
       "id": "FAN-B02-L4",
       "field": "scenario",
       "before": "友人の相談が二件ある。彼女が彼氏の推し活に嫉妬している件と、彼氏が彼女の推し活に嫉妬している件。課金の額、遠征の回数、二人の約束、家計への影響は同じとする。",
-      "after": "友人から似た相談を二件受けた。どちらの二人も、推し活の支出を月一万円まで、遠征は年二回までと決め、その約束を守っている。家計への負担は同じ。それでも一人が『予定を楽しそうに話すたび、自分は後回しにされた気がする』と感じている。一組は彼女が、もう一組は彼氏がそう感じている。"
+      "after": "友人から似た相談を二件受けた。どちらの組も、推し活の支出は月一万円まで、遠征は年二回までと決め、約束を守っている。家計への負担も同じだ。推し活をしている人が予定を楽しそうに話すたび、恋人は「自分は後回しにされた気がする」と感じている。一組では彼女が、もう一組では彼氏がそう感じている。"
     },
     {
       "id": "FAN-G01-L4",
@@ -14721,7 +14721,7 @@
       "id": "bridge-043",
       "field": "question",
       "before": "共通の友達から「最近、あの子に避けられてる？」と聞かれた。理由を内緒で聞いているなら、何と答える？",
-      "after": "友達から「あの子にからかわれるのが嫌で距離を置いてる。内緒ね」と聞いた。その子に「私、避けられてる？」と聞かれたら、何と答える？"
+      "after": "友達のアキがあなたに「レンにからかわれるのが嫌で、レンと距離を置いてるんだ。内緒にしてね」と話した。後でレンがあなたに「アキは私のこと、避けてる？」と聞いてきた。あなたなら、レンに何と答える？"
     },
     {
       "id": "bridge-045",
@@ -14859,7 +14859,7 @@
       "id": "bridge-090",
       "field": "question",
       "before": "友達の悪口に黙っていたら、賛成したことにされた。誰にどう訂正したい？",
-      "after": "みんなが友達の悪口を言う間、黙っていた。後で「君もそう思ってたよね」と言われた。黙っていた自分にも、誤解を解く責任はある？"
+      "after": "みんなが友達の悪口を言っていた。あなたは賛成できなかったけれど、黙っていた。後で「君もそう思ってたよね」と言われた。自分から誤解を解く責任はあると思う？"
     },
     {
       "id": "bridge-091",
@@ -14877,7 +14877,7 @@
       "id": "bridge-093",
       "field": "question",
       "before": "悪口を言われた子が「先生に言ったのは誰？」と聞いてきた。自分が伝えたと名乗る？",
-      "after": "友達の悪口が続いたので、友達には黙って先生に相談した。後でその友達に「先生には知られたくなかった。誰が言ったの？」と聞かれたら、名乗る？"
+      "after": "友達が何度も悪口を言われていたので、あなたはその友達には黙って先生に相談した。後で友達に「先生には知られたくなかった。誰が先生に話したの？」と聞かれたら、自分だと伝える？"
     },
     {
       "id": "bridge-094",
@@ -15195,7 +15195,7 @@
       "id": "bridge-182",
       "field": "question",
       "before": "友達に貸した少額のお金を何度も忘れられている。金額以上に気になるのはどんなこと？",
-      "after": "友達に百円を貸した。返してと頼むたびに「忘れてた」と言われる。次に「貸して」と言われたら、少額でも貸すのをためらう？"
+      "after": "友達に百円を貸した。返してと頼むたびに「忘れてた」と言われる。次にまた「貸して」と言われたら、これまでのやり取りは、貸すかどうかの判断にどう影響する？"
     },
     {
       "id": "bridge-183",
@@ -15465,7 +15465,7 @@
       "id": "bridge-237",
       "field": "question",
       "before": "友達が信仰を理由に食べられない物があると教えてくれた。みんなで店を選ぶとき、どこまで事情を話す？",
-      "after": "友達から、信仰上の理由で豚肉を食べないと聞いた。みんなで店を選ぶとき、食べられない物だけ伝えるのと、理由も話すのとでは何が違う？"
+      "after": "友達から、信仰上の理由で豚肉を食べないと聞いた。みんなで店を選ぶとき、豚肉を食べないことやその理由を、誰がどこまで話すか、あなたなら友達とどう相談する？"
     },
     {
       "id": "bridge-238",
@@ -15603,7 +15603,7 @@
       "id": "bridge-270",
       "field": "question",
       "before": "人前で失敗した映像を、成長の記録として残そうと言われた。いつか見返したくなると思う？",
-      "after": "発表で言葉が出なくなった場面を、先生が「成長の記録になる」と動画に残そうとしている。今は見たくない。後で見返せるように取っておく？"
+      "after": "発表であなたが言葉に詰まった場面を、先生が「成長の記録になる」と動画に残そうとしている。今は見たくないけれど、後で見返せるように残しておきたい？"
     },
     {
       "id": "bridge-272",
@@ -15699,7 +15699,7 @@
       "id": "bridge-293",
       "field": "question",
       "before": "毎週の見送りを頼まれていた子が一人で帰りたいと言い出した。頼んできた親にどう伝える？",
-      "after": "近所の人に頼まれ、毎週、習い事の帰りにその家の子を送っている。子どもは「一人で帰りたい」と言う。親子それぞれの希望をどう受け止める？"
+      "after": "近所の子の親に頼まれて、あなたは毎週、習い事の帰りにその子を家まで送っている。子どもは「一人で帰りたい」と言う。親子それぞれの希望をどう受け止める？"
     },
     {
       "id": "bridge-294",
@@ -15748,6 +15748,108 @@
       "field": "question",
       "before": "大切な人に「味方なら賛成して」と言われた。反対しながら味方でいることをどう示せる？",
       "after": "大切な人に「味方なら賛成して」と言われた。意見が違っても味方でいたいとき、何て答える？"
+    },
+    {
+      "id": "bridge-253",
+      "field": "question",
+      "before": "近所の店を残したいけれど、遠くの店の方が安い。地域を応援するためにどこまで出費を増やせる？",
+      "after": "近所の店を残したいけれど、遠くの店の方が安い。高くても近所の店で買うかどうか、何を大事にして決める？"
+    },
+    {
+      "id": "bridge-277",
+      "field": "question",
+      "before": "抽選で当たった席を、何年も外れている人に譲ってほしいと頼まれた。過去の結果をどう考える？",
+      "after": "抽選で当たった席を譲ってほしいと頼まれた。その席を希望している人は、何年も抽選に外れている。席を譲るかどうか、これまでの抽選結果をどのくらい考えて決める？"
+    },
+    {
+      "id": "justice-004",
+      "field": "scenario",
+      "before": "更生が進んだと判断された受刑者の仮釈放を、被害を受けた人が強く望んでいない。",
+      "after": "受刑者の更生が進んだと判断された。被害を受けた人には「その受刑者を仮釈放してほしくない」という強い気持ちがある。"
+    },
+    {
+      "id": "youth-pregnancy-l3-014",
+      "field": "question",
+      "before": "本人との約束を守りながら必要な支援につなぐには、誰に何を相談する？",
+      "after": "「誰にも言わない」と約束したあなたなら、友達にどんな助けが必要か、どう確かめる？　ほかの人に相談するとしたら、誰が何を話すか、友達とどう決める？"
+    },
+    {
+      "id": "gender-l3-009",
+      "field": "question",
+      "before": "被害を受けた人が男性か女性かで、「被害者らしさ」の感じ方は変わると思う？",
+      "after": "被害を受けた人が男性か女性かで、あなたがその人に抱く印象は変わる？　どうしてそう思う？"
+    },
+    {
+      "id": "gender-l3-012",
+      "field": "question",
+      "before": "母親が仕事を優先すると『子どもがかわいそう』と言われやすいのに、父親なら同じように言われないとしたら公平？",
+      "after": "子どもの迎えは二人で分担している。母親が残業したときだけ、知人が「子どもがかわいそう」と言ったことをどう受け止める？　どうしてそう思う？"
+    },
+    {
+      "id": "r6-03-03-l3",
+      "field": "question",
+      "before": "今の生活を守るために、まだ投票できない世代へ負担を回してよいと思う？",
+      "after": "この案で今の家計が助かるとしたら、まだ投票できない世代の負担が将来増える可能性をどこまで受け入れてよいと思う？"
+    },
+    {
+      "id": "r6-12-03-l3",
+      "field": "question",
+      "before": "家庭の経済状況を入試で考慮するために、経済的に余裕のある高得点者が不合格になってもよいと思う？",
+      "after": "進学費用を出しにくい家庭の受験生に加点することをどう考える？　その結果、試験の点数がより高い別の受験生が不合格になる場合、何を公平の基準にする？"
+    },
+    {
+      "id": "r6-13-02-l3",
+      "field": "question",
+      "before": "命に関わる危険が差し迫っている場合、本人が拒否しても家族へ情報を伝えてよい？本人との信頼関係を損なうおそれがあっても？",
+      "after": "本人が望んでいなくても、専門家が家族に知らせてよいと思う？　知らせた場合と知らせなかった場合、本人の安全や専門家への信頼にどんな影響がありそう？"
+    },
+    {
+      "id": "r6-20-02-l3-conv",
+      "field": "question",
+      "before": "仕事への遅刻が続く場合、周囲や職場は、夜に趣味へ使う時間を減らすよう求めてよい？趣味が本人の生活の支えでも？",
+      "after": "遅刻をなくすために、職場は勤務時間外の趣味の時間を減らすよう求めてよい？　その趣味が本人の生活の支えでも？"
+    },
+    {
+      "id": "relationship-115",
+      "field": "question",
+      "before": "結婚が続かなかったとしても、離婚を人生の失敗だと思わずにいられる？",
+      "after": "離婚を決めた今、「離婚は人生の失敗だ」という考えを、あなたはどう受け止める？　どんなことが、あなたの受け止め方に影響している？"
+    },
+    {
+      "id": "relationship-148",
+      "field": "question",
+      "before": "自分でも矛盾していると分かっていたら、その感情をどう扱う？",
+      "after": "自分に異性の親友がいることと、恋人の交友関係に嫉妬することを、あなたは矛盾だと感じる？　その嫉妬にどう向き合う？"
+    },
+    {
+      "id": "stigma-002",
+      "field": "question",
+      "before": "仕事の負担を減らすため、同僚と職場のそれぞれに何を求める？",
+      "after": "その呼び方を聞いたあなたは、何度も仕事を引き受けていることを、休んだ同僚と職場にどう伝える？　それぞれに何を変えてほしい？"
+    },
+    {
+      "id": "transport-001",
+      "field": "question",
+      "before": "生活の移動手段がなくても、家族として運転をやめるよう強く求める？",
+      "after": "車がないと買い物や通院が難しい。免許の返納を拒んでいる家族に、あなたなら運転をやめるようどこまで強く求める？"
+    },
+    {
+      "id": "disaster-003",
+      "field": "question",
+      "before": "このような状況で、避難所はペットをどこで、どう受け入れるべき？",
+      "after": "アレルギーのある人の安全も考えて、あなたは避難所の担当者に、ペットをどこでどう受け入れてほしいと伝える？　自分では何を引き受けられる？"
+    },
+    {
+      "id": "r6-13-02-l4",
+      "field": "question",
+      "before": "本人が拒んでも、緊急の支援を求める？",
+      "after": "緊急の支援が必要な今、あなたは家族としてどこまで関わる？　専門家に助けを求めるとき、本人の希望をどう伝える？"
+    },
+    {
+      "id": "r6-13-02-l4",
+      "field": "scenario",
+      "before": "成人したあなたの家族が、何日も食事や水分をほとんど取れなくなった。専門家から緊急の支援が必要だと説明されたが、本人は家族の介入を拒んでいる。",
+      "after": "あなたの家族の一人は成人で、ここ何日も食事や水分をほとんど取れなくなった。専門家から緊急の支援が必要だと説明されたが、本人は家族の介入を拒んでいる。"
     }
   ]
 }
