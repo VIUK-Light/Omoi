@@ -1541,20 +1541,6 @@
   "support-008": {
     "question": [
       {
-        "ruby": "友達",
-        "reading": "ともだち"
-      },
-      {
-        "text": "が、"
-      },
-      {
-        "ruby": "同級生",
-        "reading": "どうきゅうせい"
-      },
-      {
-        "text": "が"
-      },
-      {
         "ruby": "次",
         "reading": "つぎ"
       },
@@ -1569,6 +1555,13 @@
         "text": "で"
       },
       {
+        "ruby": "同級生",
+        "reading": "どうきゅうせい"
+      },
+      {
+        "text": "が"
+      },
+      {
         "ruby": "使う",
         "reading": "つかう"
       },
@@ -1577,14 +1570,28 @@
         "reading": "ふでばこ"
       },
       {
-        "text": "を"
+        "text": "を、"
+      },
+      {
+        "ruby": "友達",
+        "reading": "ともだち"
+      },
+      {
+        "text": "が"
       },
       {
         "ruby": "隠し",
         "reading": "かくし"
       },
       {
-        "text": "た。「あとで"
+        "text": "た。"
+      },
+      {
+        "ruby": "友達",
+        "reading": "ともだち"
+      },
+      {
+        "text": "は「あとで"
       },
       {
         "ruby": "返す",
@@ -1612,7 +1619,7 @@
         "reading": "さがし"
       },
       {
-        "text": "ている。あなたならどうする？　"
+        "text": "ている。あなたならどうする？　もし"
       },
       {
         "ruby": "先生",
@@ -2224,7 +2231,14 @@
         "reading": "ともだち"
       },
       {
-        "text": "はいつも"
+        "text": "が"
+      },
+      {
+        "ruby": "集まっ",
+        "reading": "あつまっ"
+      },
+      {
+        "text": "ている。いつも"
       },
       {
         "ruby": "一緒",
@@ -2238,29 +2252,32 @@
         "reading": "すごす"
       },
       {
-        "ruby": "一",
-        "reading": "いち"
+        "ruby": "仲間",
+        "reading": "なかま"
       },
       {
-        "ruby": "人",
-        "reading": "にん"
+        "text": "のうち、"
       },
       {
-        "text": "だけを"
+        "ruby": "一人",
+        "reading": "ひとり"
+      },
+      {
+        "text": "だけが"
       },
       {
         "ruby": "誘わ",
         "reading": "さそわ"
       },
       {
-        "text": "ずに"
+        "text": "れていないことに"
       },
       {
-        "ruby": "集まっ",
-        "reading": "あつまっ"
+        "ruby": "気づい",
+        "reading": "きづい"
       },
       {
-        "text": "ていた。あなたなら、"
+        "text": "た。あなたなら、"
       },
       {
         "ruby": "誰",
@@ -8265,21 +8282,14 @@
         "reading": "ともだち"
       },
       {
-        "text": "から「あの"
-      },
-      {
-        "ruby": "子",
-        "reading": "こ"
-      },
-      {
-        "text": "にからかわれるのが"
+        "text": "のアキがあなたに「レンにからかわれるのが"
       },
       {
         "ruby": "嫌",
         "reading": "いや"
       },
       {
-        "text": "で"
+        "text": "で、レンと"
       },
       {
         "ruby": "距離",
@@ -8289,67 +8299,64 @@
         "text": "を"
       },
       {
-        "ruby": "置",
-        "reading": "お"
+        "ruby": "置い",
+        "reading": "おい"
       },
       {
-        "text": "いてる。"
+        "text": "てるんだ。"
       },
       {
         "ruby": "内緒",
         "reading": "ないしょ"
       },
       {
-        "text": "ね」と"
+        "text": "にしてね」と"
       },
       {
-        "ruby": "聞",
-        "reading": "き"
+        "ruby": "話し",
+        "reading": "はなし"
       },
       {
-        "text": "いた。その"
+        "text": "た。"
       },
       {
-        "ruby": "子",
-        "reading": "こ"
+        "ruby": "後で",
+        "reading": "あとで"
       },
       {
-        "text": "に「"
+        "text": "レンがあなたに「アキは"
       },
       {
         "ruby": "私",
         "reading": "わたし"
       },
       {
-        "text": "、"
+        "text": "のこと、"
       },
       {
-        "ruby": "避",
-        "reading": "さ"
+        "ruby": "避け",
+        "reading": "さけ"
       },
       {
-        "text": "けられてる？」と"
+        "text": "てる？」と"
       },
       {
-        "ruby": "聞",
-        "reading": "き"
+        "ruby": "聞い",
+        "reading": "きい"
       },
       {
-        "text": "かれたら、"
+        "text": "てきた。あなたなら、レンに"
       },
       {
-        "ruby": "何",
-        "reading": "なん"
+        "ruby": "何と",
+        "reading": "なんと"
       },
       {
-        "text": "と"
+        "ruby": "答える",
+        "reading": "こたえる"
       },
       {
-        "ruby": "答",
-        "reading": "こた"
-      },
-      {
-        "text": "える？"
+        "text": "？"
       }
     ]
   },
@@ -12174,32 +12181,32 @@
         "text": "を"
       },
       {
-        "ruby": "言",
-        "reading": "い"
+        "ruby": "言っ",
+        "reading": "いっ"
       },
       {
-        "text": "う"
+        "text": "ていた。あなたは"
       },
       {
-        "ruby": "間",
-        "reading": "あいだ"
+        "ruby": "賛成",
+        "reading": "さんせい"
       },
       {
-        "text": "、"
+        "text": "できなかったけれど、"
       },
       {
-        "ruby": "黙",
-        "reading": "だま"
+        "ruby": "黙っ",
+        "reading": "だまっ"
       },
       {
-        "text": "っていた。"
+        "text": "ていた。"
       },
       {
-        "ruby": "後",
-        "reading": "あと"
+        "ruby": "後で",
+        "reading": "あとで"
       },
       {
-        "text": "で「"
+        "text": "「"
       },
       {
         "ruby": "君",
@@ -12209,32 +12216,25 @@
         "text": "もそう"
       },
       {
-        "ruby": "思",
-        "reading": "おも"
+        "ruby": "思っ",
+        "reading": "おもっ"
       },
       {
-        "text": "ってたよね」と"
+        "text": "てたよね」と"
       },
       {
-        "ruby": "言",
-        "reading": "い"
+        "ruby": "言わ",
+        "reading": "いわ"
       },
       {
-        "text": "われた。"
-      },
-      {
-        "ruby": "黙",
-        "reading": "だま"
-      },
-      {
-        "text": "っていた"
+        "text": "れた。"
       },
       {
         "ruby": "自分",
         "reading": "じぶん"
       },
       {
-        "text": "にも、"
+        "text": "から"
       },
       {
         "ruby": "誤解",
@@ -12244,18 +12244,22 @@
         "text": "を"
       },
       {
-        "ruby": "解",
-        "reading": "と"
-      },
-      {
-        "text": "く"
+        "ruby": "解く",
+        "reading": "とく"
       },
       {
         "ruby": "責任",
         "reading": "せきにん"
       },
       {
-        "text": "はある？"
+        "text": "はあると"
+      },
+      {
+        "ruby": "思う",
+        "reading": "おもう"
+      },
+      {
+        "text": "？"
       }
     ]
   },
@@ -12452,21 +12456,32 @@
         "reading": "ともだち"
       },
       {
-        "text": "の"
+        "text": "が"
+      },
+      {
+        "ruby": "何",
+        "reading": "なん"
+      },
+      {
+        "ruby": "度",
+        "reading": "ど"
+      },
+      {
+        "text": "も"
       },
       {
         "ruby": "悪口",
         "reading": "わるぐち"
       },
       {
-        "text": "が"
+        "text": "を"
       },
       {
-        "ruby": "続",
-        "reading": "つづ"
+        "ruby": "言わ",
+        "reading": "いわ"
       },
       {
-        "text": "いたので、"
+        "text": "れていたので、あなたはその"
       },
       {
         "ruby": "友達",
@@ -12476,11 +12491,11 @@
         "text": "には"
       },
       {
-        "ruby": "黙",
-        "reading": "だま"
+        "ruby": "黙っ",
+        "reading": "だまっ"
       },
       {
-        "text": "って"
+        "text": "て"
       },
       {
         "ruby": "先生",
@@ -12497,11 +12512,8 @@
         "text": "した。"
       },
       {
-        "ruby": "後",
-        "reading": "あと"
-      },
-      {
-        "text": "でその"
+        "ruby": "後で",
+        "reading": "あとで"
       },
       {
         "ruby": "友達",
@@ -12518,11 +12530,11 @@
         "text": "には"
       },
       {
-        "ruby": "知",
-        "reading": "し"
+        "ruby": "知ら",
+        "reading": "しら"
       },
       {
-        "text": "られたくなかった。"
+        "text": "れたくなかった。"
       },
       {
         "ruby": "誰",
@@ -12532,25 +12544,39 @@
         "text": "が"
       },
       {
-        "ruby": "言",
-        "reading": "い"
+        "ruby": "先生",
+        "reading": "せんせい"
       },
       {
-        "text": "ったの？」と"
+        "text": "に"
       },
       {
-        "ruby": "聞",
-        "reading": "き"
+        "ruby": "話し",
+        "reading": "はなし"
       },
       {
-        "text": "かれたら、"
+        "text": "たの？」と"
       },
       {
-        "ruby": "名乗",
-        "reading": "なの"
+        "ruby": "聞か",
+        "reading": "きか"
       },
       {
-        "text": "る？"
+        "text": "れたら、"
+      },
+      {
+        "ruby": "自分",
+        "reading": "じぶん"
+      },
+      {
+        "text": "だと"
+      },
+      {
+        "ruby": "伝える",
+        "reading": "つたえる"
+      },
+      {
+        "text": "？"
       }
     ]
   },
@@ -20529,81 +20555,99 @@
         "text": "に"
       },
       {
-        "ruby": "百円",
-        "reading": "ひゃくえん"
+        "ruby": "百",
+        "reading": "ひゃく"
+      },
+      {
+        "ruby": "円",
+        "reading": "えん"
       },
       {
         "text": "を"
       },
       {
-        "ruby": "貸",
-        "reading": "か"
+        "ruby": "貸し",
+        "reading": "かし"
       },
       {
-        "text": "した。"
+        "text": "た。"
       },
       {
-        "ruby": "返",
-        "reading": "かえ"
+        "ruby": "返し",
+        "reading": "かえし"
       },
       {
-        "text": "してと"
+        "text": "てと"
       },
       {
-        "ruby": "頼",
-        "reading": "たの"
+        "ruby": "頼む",
+        "reading": "たのむ"
       },
       {
-        "text": "むたびに「"
+        "text": "たびに「"
       },
       {
-        "ruby": "忘",
-        "reading": "わす"
+        "ruby": "忘れ",
+        "reading": "わすれ"
       },
       {
-        "text": "れてた」と"
+        "text": "てた」と"
       },
       {
-        "ruby": "言",
-        "reading": "い"
+        "ruby": "言わ",
+        "reading": "いわ"
       },
       {
-        "text": "われる。"
+        "text": "れる。"
       },
       {
-        "ruby": "次",
-        "reading": "つぎ"
+        "ruby": "次に",
+        "reading": "つぎに"
       },
       {
-        "text": "に「"
+        "text": "また「"
       },
       {
-        "ruby": "貸",
-        "reading": "か"
+        "ruby": "貸し",
+        "reading": "かし"
       },
       {
-        "text": "して」と"
+        "text": "て」と"
       },
       {
-        "ruby": "言",
-        "reading": "い"
+        "ruby": "言わ",
+        "reading": "いわ"
       },
       {
-        "text": "われたら、"
+        "text": "れたら、これまでの"
       },
       {
-        "ruby": "少額",
-        "reading": "しょうがく"
+        "ruby": "やり取り",
+        "reading": "やりとり"
       },
       {
-        "text": "でも"
+        "text": "は、"
       },
       {
-        "ruby": "貸",
-        "reading": "か"
+        "ruby": "貸す",
+        "reading": "かす"
       },
       {
-        "text": "すのをためらう？"
+        "text": "かどうかの"
+      },
+      {
+        "ruby": "判断",
+        "reading": "はんだん"
+      },
+      {
+        "text": "にどう"
+      },
+      {
+        "ruby": "影響",
+        "reading": "えいきょう"
+      },
+      {
+        "text": "する？"
       }
     ]
   },
@@ -25936,18 +25980,18 @@
         "text": "を"
       },
       {
-        "ruby": "食",
-        "reading": "た"
+        "ruby": "食べ",
+        "reading": "たべ"
       },
       {
-        "text": "べないと"
+        "text": "ないと"
       },
       {
-        "ruby": "聞",
-        "reading": "き"
+        "ruby": "聞い",
+        "reading": "きい"
       },
       {
-        "text": "いた。みんなで"
+        "text": "た。みんなで"
       },
       {
         "ruby": "店",
@@ -25957,60 +26001,60 @@
         "text": "を"
       },
       {
-        "ruby": "選",
-        "reading": "えら"
+        "ruby": "選ぶ",
+        "reading": "えらぶ"
       },
       {
-        "text": "ぶとき、"
+        "text": "とき、"
       },
       {
-        "ruby": "食",
-        "reading": "た"
+        "ruby": "豚肉",
+        "reading": "ぶたにく"
       },
       {
-        "text": "べられない"
+        "text": "を"
       },
       {
-        "ruby": "物",
-        "reading": "もの"
+        "ruby": "食べ",
+        "reading": "たべ"
       },
       {
-        "text": "だけ"
-      },
-      {
-        "ruby": "伝",
-        "reading": "つた"
-      },
-      {
-        "text": "えるのと、"
+        "text": "ないことやその"
       },
       {
         "ruby": "理由",
         "reading": "りゆう"
       },
       {
-        "text": "も"
+        "text": "を、"
       },
       {
-        "ruby": "話",
-        "reading": "はな"
+        "ruby": "誰",
+        "reading": "だれ"
       },
       {
-        "text": "すのとでは"
+        "text": "がどこまで"
       },
       {
-        "ruby": "何",
-        "reading": "なに"
+        "ruby": "話す",
+        "reading": "はなす"
       },
       {
-        "text": "が"
+        "text": "か、あなたなら"
       },
       {
-        "ruby": "違",
-        "reading": "ちが"
+        "ruby": "友達",
+        "reading": "ともだち"
       },
       {
-        "text": "う？"
+        "text": "とどう"
+      },
+      {
+        "ruby": "相談",
+        "reading": "そうだん"
+      },
+      {
+        "text": "する？"
       }
     ]
   },
@@ -27478,18 +27522,18 @@
         "text": "を"
       },
       {
-        "ruby": "残",
-        "reading": "のこ"
+        "ruby": "残し",
+        "reading": "のこし"
       },
       {
-        "text": "したいけれど、"
+        "text": "たいけれど、"
       },
       {
-        "ruby": "遠",
-        "reading": "とお"
+        "ruby": "遠く",
+        "reading": "とおく"
       },
       {
-        "text": "くの"
+        "text": "の"
       },
       {
         "ruby": "店",
@@ -27506,39 +27550,60 @@
         "text": "が"
       },
       {
-        "ruby": "安",
-        "reading": "やす"
+        "ruby": "安い",
+        "reading": "やすい"
       },
       {
-        "text": "い。"
+        "text": "。"
       },
       {
-        "ruby": "地域",
-        "reading": "ちいき"
+        "ruby": "高く",
+        "reading": "たかく"
+      },
+      {
+        "text": "ても"
+      },
+      {
+        "ruby": "近所",
+        "reading": "きんじょ"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "店",
+        "reading": "みせ"
+      },
+      {
+        "text": "で"
+      },
+      {
+        "ruby": "買う",
+        "reading": "かう"
+      },
+      {
+        "text": "かどうか、"
+      },
+      {
+        "ruby": "何",
+        "reading": "なに"
       },
       {
         "text": "を"
       },
       {
-        "ruby": "応援",
-        "reading": "おうえん"
+        "ruby": "大事",
+        "reading": "だいじ"
       },
       {
-        "text": "するためにどこまで"
+        "text": "にして"
       },
       {
-        "ruby": "出費",
-        "reading": "しゅっぴ"
+        "ruby": "決める",
+        "reading": "きめる"
       },
       {
-        "text": "を"
-      },
-      {
-        "ruby": "増",
-        "reading": "ふ"
-      },
-      {
-        "text": "やせる？"
+        "text": "？"
       }
     ]
   },
@@ -29131,21 +29196,21 @@
         "reading": "はっぴょう"
       },
       {
-        "text": "で"
+        "text": "であなたが"
       },
       {
         "ruby": "言葉",
         "reading": "ことば"
       },
       {
-        "text": "が"
+        "text": "に"
       },
       {
-        "ruby": "出",
-        "reading": "で"
+        "ruby": "詰まっ",
+        "reading": "つまっ"
       },
       {
-        "text": "なくなった"
+        "text": "た"
       },
       {
         "ruby": "場面",
@@ -29183,11 +29248,11 @@
         "text": "に"
       },
       {
-        "ruby": "残",
-        "reading": "のこ"
+        "ruby": "残そ",
+        "reading": "のこそ"
       },
       {
-        "text": "そうとしている。"
+        "text": "うとしている。"
       },
       {
         "ruby": "今",
@@ -29201,28 +29266,25 @@
         "reading": "み"
       },
       {
-        "text": "たくない。"
+        "text": "たくないけれど、"
       },
       {
-        "ruby": "後",
-        "reading": "あと"
+        "ruby": "後で",
+        "reading": "あとで"
       },
       {
-        "text": "で"
+        "ruby": "見返せる",
+        "reading": "みかえせる"
       },
       {
-        "ruby": "見返",
-        "reading": "みかえ"
+        "text": "ように"
       },
       {
-        "text": "せるように"
+        "ruby": "残し",
+        "reading": "のこし"
       },
       {
-        "ruby": "取",
-        "reading": "と"
-      },
-      {
-        "text": "っておく？"
+        "text": "ておきたい？"
       }
     ]
   },
@@ -29769,18 +29831,53 @@
         "text": "で"
       },
       {
-        "ruby": "当",
-        "reading": "あ"
+        "ruby": "当たっ",
+        "reading": "あたっ"
       },
       {
-        "text": "たった"
+        "text": "た"
       },
       {
         "ruby": "席",
         "reading": "せき"
       },
       {
-        "text": "を、"
+        "text": "を"
+      },
+      {
+        "ruby": "譲っ",
+        "reading": "ゆずっ"
+      },
+      {
+        "text": "てほしいと"
+      },
+      {
+        "ruby": "頼ま",
+        "reading": "たのま"
+      },
+      {
+        "text": "れた。その"
+      },
+      {
+        "ruby": "席",
+        "reading": "せき"
+      },
+      {
+        "text": "を"
+      },
+      {
+        "ruby": "希望",
+        "reading": "きぼう"
+      },
+      {
+        "text": "している"
+      },
+      {
+        "ruby": "人",
+        "reading": "ひと"
+      },
+      {
+        "text": "は、"
       },
       {
         "ruby": "何",
@@ -29794,53 +29891,57 @@
         "text": "も"
       },
       {
-        "ruby": "外",
-        "reading": "はず"
-      },
-      {
-        "text": "れている"
-      },
-      {
-        "ruby": "人",
-        "reading": "ひと"
+        "ruby": "抽選",
+        "reading": "ちゅうせん"
       },
       {
         "text": "に"
       },
       {
-        "ruby": "譲",
-        "reading": "ゆず"
+        "ruby": "外れ",
+        "reading": "はずれ"
       },
       {
-        "text": "ってほしいと"
+        "text": "ている。"
       },
       {
-        "ruby": "頼",
-        "reading": "たの"
+        "ruby": "席",
+        "reading": "せき"
       },
       {
-        "text": "まれた。"
+        "text": "を"
       },
       {
-        "ruby": "過去",
-        "reading": "かこ"
+        "ruby": "譲る",
+        "reading": "ゆずる"
       },
       {
-        "text": "の"
+        "text": "かどうか、これまでの"
+      },
+      {
+        "ruby": "抽選",
+        "reading": "ちゅうせん"
       },
       {
         "ruby": "結果",
         "reading": "けっか"
       },
       {
-        "text": "をどう"
+        "text": "をどのくらい"
       },
       {
-        "ruby": "考",
-        "reading": "かんが"
+        "ruby": "考え",
+        "reading": "かんがえ"
       },
       {
-        "text": "える？"
+        "text": "て"
+      },
+      {
+        "ruby": "決める",
+        "reading": "きめる"
+      },
+      {
+        "text": "？"
       }
     ]
   },
@@ -31344,18 +31445,25 @@
         "text": "の"
       },
       {
-        "ruby": "人",
-        "reading": "ひと"
+        "ruby": "子",
+        "reading": "こ"
+      },
+      {
+        "text": "の"
+      },
+      {
+        "ruby": "親",
+        "reading": "おや"
       },
       {
         "text": "に"
       },
       {
-        "ruby": "頼",
-        "reading": "たの"
+        "ruby": "頼ま",
+        "reading": "たのま"
       },
       {
-        "text": "まれ、"
+        "text": "れて、あなたは"
       },
       {
         "ruby": "毎週",
@@ -31372,32 +31480,39 @@
         "text": "の"
       },
       {
-        "ruby": "帰",
-        "reading": "かえ"
+        "ruby": "帰り",
+        "reading": "かえり"
       },
       {
-        "text": "りにその"
-      },
-      {
-        "ruby": "家の子",
-        "reading": "いえのこ"
-      },
-      {
-        "text": "を"
-      },
-      {
-        "ruby": "送",
-        "reading": "おく"
-      },
-      {
-        "text": "っている。"
+        "text": "にその"
       },
       {
         "ruby": "子",
         "reading": "こ"
       },
       {
-        "text": "どもは「"
+        "text": "を"
+      },
+      {
+        "ruby": "家",
+        "reading": "いえ"
+      },
+      {
+        "text": "まで"
+      },
+      {
+        "ruby": "送っ",
+        "reading": "おくっ"
+      },
+      {
+        "text": "ている。"
+      },
+      {
+        "ruby": "子ども",
+        "reading": "こども"
+      },
+      {
+        "text": "は「"
       },
       {
         "ruby": "一人",
@@ -31407,18 +31522,18 @@
         "text": "で"
       },
       {
-        "ruby": "帰",
-        "reading": "かえ"
+        "ruby": "帰り",
+        "reading": "かえり"
       },
       {
-        "text": "りたい」と"
+        "text": "たい」と"
       },
       {
-        "ruby": "言",
-        "reading": "い"
+        "ruby": "言う",
+        "reading": "いう"
       },
       {
-        "text": "う。"
+        "text": "。"
       },
       {
         "ruby": "親子",
@@ -31435,11 +31550,11 @@
         "text": "をどう"
       },
       {
-        "ruby": "受け止",
-        "reading": "うけと"
+        "ruby": "受け止める",
+        "reading": "うけとめる"
       },
       {
-        "text": "める？"
+        "text": "？"
       }
     ]
   },
