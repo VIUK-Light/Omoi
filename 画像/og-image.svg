@@ -1,15 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
-  <title id="title">Omoi｜重い話までできる質問カード</title>
-  <desc id="description">違う考えを知るために。白い背景に明朝体の文字と、質問カードを表す図形。</desc>
-  <rect width="1200" height="630" fill="#faf9f6"/>
-  <g fill="#ffffff" stroke="#e8e5df" stroke-width="1.5">
-    <rect x="963" y="-118" width="330" height="370" rx="20" transform="rotate(22 1128 67)"/>
-    <rect x="833" y="472" width="330" height="370" rx="20" transform="rotate(-28 998 657)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">Omoi｜『omoi』をつたえあおう</title>
+  <rect width="1200" height="630" fill="#fffaf0"/>
+  <g transform="translate(600 290) rotate(-4) translate(-600 -290)" stroke="#23222b" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 『omoi』を -->
+    <g stroke-width="8">
+      <path d="M343 219V133H403V151H362V219Z M766 219V305H706V287H747V219Z"/>
+      <path transform="translate(788 196) rotate(6)" d="M6 17Q34 21 58 13M33 3Q26 25 10 40C38 17 46 34 46 57M75 28C15 47 13 77 70 69"/>
+    </g>
+    <g stroke-width="19">
+      <path d="M436 179C393 173 376 261 423 264C475 267 484 182 436 179Z"/>
+      <path d="M501 181L497 259C497 201 553 134 547 251C550 188 599 129 589 258"/>
+      <path d="M659 174C612 178 614 265 652 258C697 252 700 170 659 174Z"/>
+      <path d="M717 178L713 255"/>
+      <circle cx="720" cy="138" r="14" fill="#ee674e" stroke="none"/>
+    </g>
+    <!-- つ た え あ お う -->
+    <g stroke-width="9" transform="translate(328 326)">
+      <path d="M3 27C94-9 94 60 34 67"/>
+      <path d="M96 22Q115 24 139 16M121 3Q116 44 100 72M137 34Q152 29 167 32M134 54Q130 76 170 68"/>
+      <path d="M208 3L236 10M192 28L241 21L193 71C235 27 216 81 259 66"/>
+      <path d="M288 17Q318 19 347 11M311 0Q300 41 316 67M338 24C322 71 274 86 286 55C296 27 361 20 351 55Q348 68 333 74"/>
+      <path d="M379 23Q406 24 424 14M405 3L405 63C405 84 366 62 386 49C410 31 457 32 446 56Q441 68 426 68M438 11L453 23"/>
+      <path d="M501 3L530 11M484 34C548 5 549 56 507 76"/>
+    </g>
   </g>
-  <g fill="#181816" font-family="'Hiragino Mincho ProN', 'Yu Mincho', serif" font-weight="400">
-    <text x="80" y="178" font-family="'Times New Roman', Times, serif" font-size="86">Omoi</text>
-    <text x="80" y="316" font-size="68">重い話までできる質問カード</text>
-    <path d="M 84 367 H 212" stroke="#181816" stroke-width="3"/>
-    <text x="82" y="447" font-size="38" letter-spacing="3">違う考えを知るために。</text>
+  <g fill="#23222b" text-anchor="middle" font-family="Liberation Serif, Times New Roman, serif" font-size="54">
+    <text x="600" y="540">Omoi</text>
+  </g>
+  <g stroke="#23222b" stroke-linecap="round" stroke-width="9">
+    <g transform="translate(162 288) rotate(-14)">
+      <path fill="#ff926f" stroke="none" d="M-20 87C-149 71-132-91 1-92C120-94 136 17 82 62L100 99L48 81Q19 90-20 87Z"/>
+      <path d="M20-31v20M62-31v20M26 11q14 18 29 0M84-94l9-25M108-75l24-14"/>
+    </g>
+    <g transform="translate(1046 316) rotate(12)">
+      <path fill="#9eafff" stroke="none" d="M-78 53Q-115 12-90-55C-72-111 65-109 92-49C124 28 78 107-37 76L-95 99Z"/>
+      <path d="M-61-17q9-16 18 0M-24-17q9-16 18 0M-48 8q13 20 26 0M-70-95l-14-26M-96-75l-25-12"/>
+    </g>
   </g>
 </svg>
