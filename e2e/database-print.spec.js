@@ -58,10 +58,8 @@ test('database selection supports three fixed card sizes and matching paper orie
   const detailQuestion = level4Questions.find(question => question.id === 'social-media-003');
   const printDetailCard = page.locator('.print-card').filter({ hasText: detailQuestion.question });
   await page.locator('#optDetail').check();
-  await expect(page.locator('#printOverflowWarning')).toBeVisible();
-  await expect(page.locator('#printOverflowWarning')).toContainText('一部のカードで内容がはみ出る可能性');
-  await expect(printDetailCard.locator('.print-card-extra').filter({ hasText: '背景説明' }))
-    .toContainText('背景説明');
+  await expect(printDetailCard.locator('.print-card-detail')).toContainText(detailQuestion.detail.text);
+  await expect(page.locator('#printOverflowWarning')).toBeHidden();
   await page.locator('#optDetail').uncheck();
   await expect(page.locator('#printOverflowWarning')).toBeHidden();
   await page.locator('#optDetail').check();
@@ -357,6 +355,50 @@ test('database selection supports three fixed card sizes and matching paper orie
   fullLandscapeMediaBoxes.forEach(([, width, height]) => {
     expect(Number(width)).toBeGreaterThan(Number(height));
   });
+});
+
+test('long explanations, hints and terms fit without shrinking neighbouring cards', async ({ page }) => {
+  const ids = ['relationship-290', 'bridge-001', 'social-media-003', 'ethics-sexual-crime-001'];
+  const longest = level4Questions.find(q => q.id === ids[0]);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/画面/印刷/print-cards.html#printIds=' + ids.join(','));
+  const cards = page.locator('.print-card');
+  await expect(cards).toHaveCount(ids.length);
+  const shortQuestion = cards.nth(1).locator('.print-card-question');
+  const originalSize = await shortQuestion.evaluate(el => getComputedStyle(el).fontSize);
+  await page.locator('#optHints').check();
+  await page.locator('#optId').check();
+  await page.locator('#optDetail').check();
+  await expect(page.locator('#printButton')).toBeEnabled();
+  await expect(shortQuestion).toHaveCSS('font-size', originalSize);
+
+  for (const [size, orientation, pages] of [
+    ['compact', null, 1], ['half', 'portrait', 2], ['half', 'landscape', 2],
+    ['full', 'landscape', 4], ['full', 'portrait', 4],
+  ]) {
+    await page.locator('#cardSize').selectOption(size);
+    if (orientation) await page.locator('#' + size + 'Orientation').selectOption(orientation);
+    for (const large of size === 'compact' ? [false] : [false, true]) {
+      if (orientation) await page.locator('#optLarge').setChecked(large);
+      await expect(page.locator('.print-page')).toHaveCount(pages);
+      await expect(cards.first().locator('.print-card-detail')).toContainText(longest.detail.text);
+      await expect(cards.first().locator('.print-card-hints li')).toHaveText(longest.hints);
+      await expect(page.locator('#printOverflowWarning')).toBeHidden();
+      for (const media of ['screen', 'print']) {
+        await page.emulateMedia({ media });
+        if (media === 'print') await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+        const clipped = await page.locator('.print-card-content').evaluateAll(contents =>
+          contents.filter(c => c.scrollHeight > c.clientHeight || c.scrollWidth > c.clientWidth)
+            .map(c => c.closest('.print-card').querySelector('.print-card-meta').textContent)
+        );
+        expect(clipped, [size, orientation, large, media].join(' ')).toEqual([]);
+      }
+      await page.emulateMedia({ media: 'screen' });
+    }
+  }
+  await page.locator('#optDetail').uncheck();
+  await page.locator('#optHints').uncheck();
+  await expect(cards.first()).not.toHaveAttribute('data-fit');
 });
 
 test('print preview retains the clicking tab’s ordered selection through loading and reload', async ({ page, context }) => {

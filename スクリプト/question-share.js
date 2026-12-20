@@ -3,11 +3,9 @@
 // 問いのインデックスは questions-index.json の index フィールドに対応する。
 // 追加は末尾のみを許可し、既存インデックスの安定性を保つ。
 
-const LEGACY_SHARE_WORD_COUNT = 12;
-const SHARE_WORD_COUNT = 13; // 832 bits - 既存743問 + 将来の追加分
-const SHARE_BIT_COUNT = SHARE_WORD_COUNT * 64;
-const LEGACY_SHARE_BYTES = LEGACY_SHARE_WORD_COUNT * 8;
-const SHARE_BYTES = SHARE_WORD_COUNT * 8;
+// 既存リンクと互換性を保つため、選択範囲が収まる最小の形式を使う。
+const SHARE_WORD_COUNTS = [12, 13, 16];
+const SHARE_BIT_COUNT = SHARE_WORD_COUNTS[SHARE_WORD_COUNTS.length - 1] * 64;
 
 function indicesToWords(indices, wordCount) {
     const words = new Array(wordCount).fill(0n);
@@ -63,10 +61,7 @@ function encodeSharePayload(indices) {
         return value > max ? value : max;
     }, -1);
     if (maxIndex >= SHARE_BIT_COUNT) return "";
-    // 旧クライアント互換のため、768bit以内なら96バイトでエンコードする。
-    const wordCount = maxIndex >= LEGACY_SHARE_WORD_COUNT * 64
-        ? SHARE_WORD_COUNT
-        : LEGACY_SHARE_WORD_COUNT;
+    const wordCount = SHARE_WORD_COUNTS.find(count => maxIndex < count * 64);
     const words = indicesToWords(indices, wordCount);
     const bytes = wordsToBytes(words);
     return bytesToBase64Url(bytes);
@@ -76,10 +71,8 @@ function decodeSharePayload(str) {
     if (typeof str !== "string" || str === "") return [];
     try {
         const bytes = base64UrlToBytes(str);
-        let wordCount;
-        if (bytes.length === LEGACY_SHARE_BYTES) wordCount = LEGACY_SHARE_WORD_COUNT;
-        else if (bytes.length === SHARE_BYTES) wordCount = SHARE_WORD_COUNT;
-        else return [];
+        const wordCount = bytes.length / 8;
+        if (!SHARE_WORD_COUNTS.includes(wordCount)) return [];
         const words = bytesToWords(bytes, wordCount);
         const indices = [];
         for (let w = 0; w < wordCount; w++) {

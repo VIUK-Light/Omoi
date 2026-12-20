@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-// レベル2は80問。対話モードでは問いを切り詰めず、すべてルームに渡る
+// レベル2は351問。対話モードでは問いを切り詰めず、すべてルームに渡る
 const level2 = JSON.parse(fs.readFileSync(
     path.join(__dirname, '..', 'データ/質問/level2.json'), 'utf8'
 ));
