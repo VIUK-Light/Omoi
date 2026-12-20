@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const origin = "https://omoi.viuk-light.org";
+const shareImage = "画像/og-image-v2.png";
+const shareImageUrl = new URL(shareImage, origin).href;
 
 const publicPages = [
     {
@@ -203,14 +205,20 @@ function checkInternalLinks(page, html) {
     }
 }
 
+function checkShareImage(file, html) {
+    const ogImage = metaValue(html, "property", "og:image");
+    const twitterImage = metaValue(html, "name", "twitter:image");
+    if (ogImage !== shareImageUrl || twitterImage !== shareImageUrl) {
+        errors.push(`${file}: OGP and Twitter image must use ${shareImageUrl}`);
+    }
+}
+
 for (const page of publicPages) {
     const html = read(page.file);
     const title = titleValue(html);
     const description = metaValue(html, "name", "description");
     const canonical = linkValue(html, "canonical");
     const robots = metaValue(html, "name", "robots").toLowerCase();
-    const ogImage = metaValue(html, "property", "og:image");
-    const twitterImage = metaValue(html, "name", "twitter:image");
     const jsonLd = jsonLdValues(html, page);
     const types = structuredDataTypes(jsonLd);
 
@@ -250,9 +258,7 @@ for (const page of publicPages) {
         errors.push(`${page.file}: og:url must match canonical`);
     }
 
-    if (ogImage !== `${origin}/%E7%94%BB%E5%83%8F/og-image.png` || twitterImage !== ogImage) {
-        errors.push(`${page.file}: OGP and Twitter image must use ${origin}/%E7%94%BB%E5%83%8F/og-image.png`);
-    }
+    checkShareImage(page.file, html);
 
     if (!metaValue(html, "property", "og:image:alt")) {
         errors.push(`${page.file}: og:image:alt is missing`);
@@ -296,6 +302,10 @@ for (const page of noindexPages) {
         errors.push(`${page}: expected noindex robots metadata`);
     }
 
+    if (page === "画面/対話/question.html") {
+        checkShareImage(page, html);
+    }
+
     checkInternalLinks({ file: page, url: `${origin}/${page}` }, html);
 }
 
@@ -333,13 +343,16 @@ if (!read("robots.txt").includes(`Sitemap: ${origin}/sitemap.xml`)) {
     errors.push("robots.txt: sitemap directive is missing or incorrect");
 }
 
-for (const asset of new Set(["画像/og-image.png", "画像/viuk-light.svg", "画像/omoi-icon.svg"])) {
+const shareImages = [shareImage, "画像/og-image.png", "og-image.png"];
+for (const asset of [...shareImages, "画像/viuk-light.svg", "画像/omoi-icon.svg"]) {
     if (!fs.existsSync(path.join(root, asset))) {
         errors.push(`${asset}: referenced asset does not exist`);
     }
 }
 
-checkPngDimensions("画像/og-image.png", 1200, 630);
+for (const image of shareImages) {
+    checkPngDimensions(image, 1200, 630);
+}
 
 if (errors.length > 0) {
     console.error(`SEO verification failed with ${errors.length} error(s).`);
