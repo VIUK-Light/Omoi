@@ -40,7 +40,7 @@ export function validateV3Review({ review, currentByLevel, baseByLevel, currentR
             continue;
         }
         total += after.length;
-        if (after.length < before.length || (level === 2 && after.length !== before.length)) {
+        if (after.length < before.length || (level === 2 && after.length !== before.length + 271)) {
             add("changed_card_count", `Level ${level} card count changed.`);
         }
         const originals = new Map(before.map(record => [record.id, record]));
@@ -81,7 +81,7 @@ export function validateV3Review({ review, currentByLevel, baseByLevel, currentR
             if (level >= 3) eligible.set(record.id, record);
         }
     }
-    if (total !== 749) add("wrong_total_count", "The v3 preview must retain all 749 active Level 2/3/4 cards.");
+    if (total !== 1020) add("wrong_total_count", "Omoi v3.02 must contain 1020 active Level 2/3/4 cards.");
     if (eligible.size !== 669) add("wrong_review_scope", "The review must cover all 669 Level 3/4 cards.");
 
     const reviewed = new Set();
@@ -141,7 +141,7 @@ export function verifyRepository(repositoryRoot) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     if (process.argv.includes("--help")) {
-        console.log("Usage: node tools/verify-v3-review.mjs [--summary]\nChecks complete independent review, Level 1 retirement, and preservation of the 749 active questions.");
+        console.log("Usage: node tools/verify-v3-review.mjs [--summary]\nChecks complete independent review, Level 1 retirement, and preservation of the 1020 active questions.");
     } else {
         try {
             const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

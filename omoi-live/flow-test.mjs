@@ -389,14 +389,14 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   console.log("helpers delivered; over-limit helpers rejected");
 }
 
-// 6. 問いは切り詰めずにすべて受け付ける（本流の全問は level2〜4 の合計 749問）
+// 6. 問いは切り詰めずにすべて受け付ける（本流の全問は level2〜4 の合計 1020問）
 {
   const post = questions => fetch(BASE + "/api/rooms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ questions, turnstileToken: "test" })
   });
-  const total = 749;
+  const total = 1020;
   const response = await post(Array.from({ length: total }, (_, i) => ({ question: `問い${i + 1}`, scenario: "" })));
   expectOrThrow(response.ok, `${total}問のルームが作れない`);
   const info = await response.json();
@@ -407,7 +407,7 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   expectOrThrow(welcome.state.total === total, `ルームの問い数が違う: ${welcome.state.total}`);
   host.ws.close();
 
-  const tooMany = await post(Array.from({ length: 1001 }, (_, i) => ({ question: `問い${i + 1}`, scenario: "" })));
+  const tooMany = await post(Array.from({ length: total + 1 }, (_, i) => ({ question: `問い${i + 1}`, scenario: "" })));
   expectOrThrow(tooMany.status === 400, "問い数の上限超過が拒否されていない");
   const tooLarge = await post(Array.from({ length: 250 }, () => ({ question: "問い", scenario: "あ".repeat(3000) })));
   expectOrThrow(tooLarge.status === 400, "合計サイズの上限超過が拒否されていない");

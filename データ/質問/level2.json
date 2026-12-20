@@ -246,7 +246,7 @@
   {
     "id": "support-008",
     "category": "school_and_youth",
-    "question": "友達が、同級生が次の授業で使う筆箱を隠した。「あとで返す」と言うけれど、同級生はもう探している。あなたならどうする？　先生に知らせて「チクった」と責められたら、知らせた理由をどう話す？",
+    "question": "次の授業で同級生が使う筆箱を、友達が隠した。友達は「あとで返す」と言うけれど、同級生はもう探している。あなたならどうする？　もし先生に知らせて「チクった」と責められたら、知らせた理由をどう話す？",
     "level": 2,
     "sensitivity": 2,
     "topic": "support",
@@ -324,7 +324,7 @@
   {
     "id": "bullying-008",
     "category": "school_and_youth",
-    "question": "昼休み、友達はいつも一緒に過ごす一人だけを誘わずに集まっていた。あなたなら、誰にどう関わる？",
+    "question": "昼休み、友達が集まっている。いつも一緒に過ごす仲間のうち、一人だけが誘われていないことに気づいた。あなたなら、誰にどう関わる？",
     "level": 2,
     "sensitivity": 2,
     "topic": "bullying",
@@ -954,6 +954,3137 @@
     "question": "クラスで合唱を強く勧めた友達が、準備を始めたみんなに「歌が苦手な人もいるし、劇にしない？」と言った。意見が変わったことをどう受け止める？",
     "level": 2,
     "sensitivity": 1,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-036",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "友達に「絶対に誰にも言わないと約束して」と言われた。話を聞く前にどこまで約束できる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-037",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "親友から「春に遠くへ引っ越すけど、まだ内緒ね」と聞いた。仲間が「来年の旅行、あの子の分も予約しよう」と言ったら、何て返す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-038",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "友達から「家族のけんかが毎晩続いている。誰にも言わないで」と打ち明けられた。心配で自分も眠れないとき、誰にどこまで相談していいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-039",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "一緒にバンドを始めた友達が「練習がつらくて抜けたい。理由は内緒にして」と言う。ほかのメンバーに理由を聞かれたら、どう答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-040",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "友達が自分の失敗を打ち明けた直後に「今の話は忘れて」と言った。次に会ったとき、どう接する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-041",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "親友が秘密を話した後で「あなたの秘密も教えて」と言う。親友を信頼していても、話さずにいたいことがある。何て返す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-042",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "「君にしか言えない」と悩みを打ち明けた友達が、後日、別の人にも相談したと聞いた。最初の言葉を今はどう受け止める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-043",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "友達のアキがあなたに「レンにからかわれるのが嫌で、レンと距離を置いてるんだ。内緒にしてね」と話した。後でレンがあなたに「アキは私のこと、避けてる？」と聞いてきた。あなたなら、レンに何と答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-044",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "友達が昔隠していた失敗を自分から笑い話にした。別の集まりでその話をしてもいいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-045",
+    "category": "relationships_and_communication",
+    "topic": "秘密を預かる負担",
+    "question": "本番の前日、主役が練習に来ない。事情を知る仲間は「理由は言えない」と言う。代役を決める前に、どこまで聞きたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-046",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "みんなの前で「当番をさぼった」と友達に責められた。後で二人きりのときに「当番表を見間違えた」と謝られた。みんなの前でも訂正してほしいと頼む？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-047",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "友達が謝ってくれたけれど、まだ一緒に遊ぶ気にはなれない。「もう仲直りできたよね？」と聞かれたら、どう答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-048",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "傷つけた相手に「もう話したくない」と言われた。謝りたい気持ちをどう扱う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-049",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "友達から借りた時計を壊してしまった。友達のおじいさんの形見だという。同じ型の時計が手に入るとしたら、どんな埋め合わせを考える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-050",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "けんかの後、友達が何も言わずにいつも通り席を空けてくれた。仲直りに言葉はどれくらい必要？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-051",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "友達から届いた謝罪の文は、別の友達がほとんど書いたと知った。受け止め方は変わる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-052",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "連絡もなく一時間遅れた友達が、会うなり遅れた理由を話し始めた。先に「ごめん」があるかどうかで、話の聞き方は変わる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-053",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "友達に謝ったら「気にしてない」と言われた。その後も距離を感じるなら、もう一度話題にする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-054",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "けんかしていた友達二人が仲直りした。一人から「けんか中、あの子は私のことを何て言ってた？」と聞かれたら、どこまで話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-055",
+    "category": "relationships_and_communication",
+    "topic": "謝罪と関係の修復",
+    "question": "店の予約を頼んだ友達がまた予約を忘れ、みんなで一時間待った。今回はすぐに謝ってくれた。次も任せるか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-056",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "親友が新しい仲間と過ごすようになった。寂しいと伝えることが相手の負担になるのはどんなとき？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-057",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "毎日一緒に帰っていた友達から「週に何日かは一人で帰りたい」と言われた。理由も聞きたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-058",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "友達が電話をくれるのは、悩みを聞いてほしいときだけ。こちらが相談したい日は「今は余裕がない」と言われる。どんな関係なら、支え合えていると感じる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-059",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "昔助けてくれた友達と今は話が合わない。受けた恩は、付き合いを続ける理由になる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-060",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "友達が自分と同じ服を買い、口ぐせまでまねるようになった。まねされてうれしいときと、気になるときの違いは何？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-061",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "二人で始めた趣味を自分だけ続けたい。辞めたい友達から「一緒に辞めよう」と言われたらどう答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-062",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "何年も連絡を取っていない友達から結婚式に招かれた。出席するか決めるとき、今の関係と昔の思い出のどちらを重く見る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-063",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "仲間で集まるとき、いつも誘うのは自分だ。たまには誘われたいけれど、自分から声をかけないと集まる機会がなくなりそうだ。次はどうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-064",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "親友に「一番の友達は誰？」と聞かれた。友情に順位をつけることをどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-065",
+    "category": "relationships_and_communication",
+    "topic": "友情の距離",
+    "question": "疎遠になった友達から、毎年、二人が出会った日に「また遊ぼう」と連絡が来る。会うつもりがなくても「またね」と返すのはどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-066",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "恋人が二人のけんかを親友に相談していた。自分のことをどこまで話していいか、二人で決めたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-067",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "恋人と毎週会えるのは日曜だけ。その日に、ずっと通いたかった講座が始まる。受講を決める前に、どこまで恋人と相談する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-068",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "誕生日に恋人と親友を呼びたい。恋人は「君の親友といると緊張する」と言う。二人を同じ集まりに誘う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-069",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "恋人から「前の恋人にもらった物は使わないで」と言われた。今も使う理由をどこまで説明する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-070",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "恋人は付き合っていることを仲間に話したい。自分はまだ二人だけの秘密にしておきたい。いつ誰に話すか、どう決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-071",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "夢を追って遠くの町に引っ越すことが決まった。恋人が「そばで応援したい。一緒に住もう」と言う。まだ一緒に暮らす決心がつかないなら、何を伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-072",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "恋人に「忙しくても寝る前には声が聞きたい」と言われた。毎日の約束にする前に何を話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-073",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "恋人が二人で会う時間を増やすために好きな活動を辞めたと後から知った。何を感じ、恋人にどう伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-074",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "別れた二人を今も同じ集まりに誘っている。一人から「しばらく別々に誘って」と頼まれた。次の集まりはどうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-075",
+    "category": "relationships_and_communication",
+    "topic": "恋人との境界線",
+    "question": "恋人に「嫌なことがあった日は、言わなくても察してほしい」と言われた。相手の気持ちを察することを、恋人同士でどこまで求めていいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "romance"
+    ]
+  },
+  {
+    "id": "bridge-076",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "クラスで自由に二人組を作るたびに同じ人が残る。次も自由に選びたいとき、何ができる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-077",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "昼休みに一人でいる子を誘うといつも断られる。誘い続けることが負担かどうか、どう確かめる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-078",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "転校生の案内係になった。休み時間も一緒にいるよう先生に頼まれたら、どこまで引き受ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-079",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "部活を辞めた仲間が打ち上げに来たいと言う。最後まで続けた人だけで祝いたいという声にどう答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-080",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "クラスの連絡用チャットで、放課後に遊ぶ約束が決まった。チャットに入っていない子が一人いる。遊びの誘いも全員に届ける必要があると思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-081",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "前に自分を仲間外れにした人が今は一人でいる。同じ班に誘うかどうか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-082",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "修学旅行で同じ部屋になりたくない相手がいる。理由を相手に知らせずに部屋を替えてもらうことをどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-083",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "休みがちな同級生の席にみんなの荷物が置かれるようになった。本人がいない間、その席をどう扱いたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-084",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "クラス全員で写る写真を撮りたい。一人が「自分抜きで撮って」と言ったら、もう一度誘う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-085",
+    "category": "school_and_youth",
+    "topic": "仲間外れと居場所",
+    "question": "「いつも同じ人としか話せないから、給食の席はくじで決めよう」と言う子も、「仲のいい子となら安心して食べられる」と言う子もいる。どう決めたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-086",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "友達がからかわれるたびに自分も笑ってしまった。今から友達に話すなら、何を伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-087",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "先生が、発表で言い間違えた同級生のまねをして笑いを取った。同級生も笑っていたけれど、自分は気になった。先生にそのことを伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-088",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "友達の悪口が書かれた紙を拾った。友達は前に「陰で何か言われていたら教えて」と言っていた。紙をそのまま見せる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-089",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "同級生へのからかいを止めた後で、本人に「あの場では助けてほしくなかった」と言われた。次はどう動く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-090",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "みんなが友達の悪口を言っていた。あなたは賛成できなかったけれど、黙っていた。後で「君もそう思ってたよね」と言われた。自分から誤解を解く責任はあると思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-091",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "クラスでからかいが続き、先生が「その場にいた人は全員、からかわれた子に謝ろう」と言った。止めようとした人も一緒に謝る意味はある？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-092",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "友達が、いつも自分たちを厳しく叱る先輩の口調をまねて笑いを取っている。先輩のいないところで、こうやって気を晴らすことをどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-093",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "友達が何度も悪口を言われていたので、あなたはその友達には黙って先生に相談した。後で友達に「先生には知られたくなかった。誰が先生に話したの？」と聞かれたら、自分だと伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-094",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "昔、あなたをからかっていた同級生が、今はみんなに親切だ。周りがその人を褒めるとき、昔のことを話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-095",
+    "category": "school_and_youth",
+    "topic": "からかいを見たとき",
+    "question": "クラスでからかいについて話し合うとき、からかわれた人が教室を出たいと言う。残った人だけで何を話していい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "bullying"
+    ]
+  },
+  {
+    "id": "bridge-096",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "班の発表の後、先生が発表役の自分だけを褒めた。下調べをした友達は「みんなの前で名前を出されるのは苦手」と言っていた。先生に何と答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-097",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "班の五人が一枚ずつ絵を描いた。展示できるのは四枚だけ。出来のよい絵を選ぶ案と、くじで決める案が出た。あなたならどう決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-098",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "班の課題で下調べをした人が、仕上げの日に休んだ。その人の分まで残りの人で仕上げたら、提出する作品にその人の名前も入れる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-099",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "班の仲を取り持つのに時間を使い、作業が進まなかった人がいる。貢献をどう評価する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-100",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "別の班に移った人が「前の班で自分が出した案を、今の班でも使いたい」と言う。前の班でもその案で準備が進んでいる。両方の班で使っていいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-101",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "班の中で、お互いの働きに点をつけることになった。仲のいい友達に低い点をつけたら、理由を本人に話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-102",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "先生が班の中で一番頑張った人を一人選ぶように言った。選びたくないとき、どう答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-103",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "締め切りは明日。班の一人が発表原稿を書き直した。読みやすくなったけれど、みんなで選んだ例が消えている。このまま提出するか、どう決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-104",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "班の発表が時間を超え、班長だけが先生に呼ばれた。長引いたのは自分の説明で、班長は「先生には私から話すよ」と言う。自分も一緒に行く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-105",
+    "category": "school_and_youth",
+    "topic": "評価と見えない貢献",
+    "question": "文化祭の出店に使えるお金は各班同じだ。うちの班だけ、家族の店から材料を無料でもらえる。その分のお金を飾り付けに使うのは公平だと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school",
+      "friendship"
+    ]
+  },
+  {
+    "id": "bridge-106",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "最後の試合に、実力のある後輩と三年間控えだった先輩のどちらか一人が出られる。何を基準に選ぶ？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-107",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "部長に選ばれた友達が「本当は断りたい」と言う。ほかに立候補者がいないとき、どんな声をかける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-108",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "部活で一人が遅刻すると全員が走る決まりがある。仲間の行動にどこまで責任を持てる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-109",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "けがで試合に出られない仲間が「今はみんなの試合を見るのもつらい」と言う。それでも応援に来てほしいと思ったら、その気持ちを伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-110",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "大会前なので練習日を増やしたい人が多い。「これ以上増えたら続けられない」と言う仲間もいる。練習の日数をどう決めたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-111",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "選手を決めた先生が理由を話してくれない。選ばれなかった人にどんな説明が必要だと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-112",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "部活では一年生だけが朝早く来て道具を並べる。後輩が「全員の当番制にしたい」と言う。自分も一年生のときに苦労した経験は、判断にどう影響する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-113",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "大会で自分に負けた相手が泣いている。目の前で仲間と喜びたい気持ちをどう表す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-114",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "受験勉強のために今すぐ部活を辞めたい人がいる。その人が抜けると人数が足りず、大会に出られない。大会まで残ってほしいと頼む？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-115",
+    "category": "school_and_youth",
+    "topic": "部活動と競争",
+    "question": "大会に出られるのは、友達と自分のうち一人だけ。自分が見つけた練習のこつを友達に教える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-116",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "先生に合格しやすい学校を勧められた。落ちるかもしれなくても第一志望の学校を受けたいとき、先生に何を分かってほしい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-117",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "友達と同じ学校に行く約束をした後で別の学校に興味が湧いた。迷っている段階で友達に話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-118",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "親が自分のために学校の見学を予約した。行く気がない学校でも一度は見に行く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-119",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "進路を早く決めた友達を、先生が「みんなも見習って」と褒めた。まだ迷っている人もいるクラスで、そう褒めることをどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-120",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "得意な科目を生かせる進路と、苦手でも好きなことを学べる進路で迷っている。先生にはどちらを応援してほしい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-121",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "友達と同じ学校を受けて、自分だけが合格した。友達から結果を聞かれる前に、自分から伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-122",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "卒業文集に全員が将来の夢を書くことになった。夢はあるけれど、まだ誰にも言いたくない。どこまで書くかは、自分で決めていいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-123",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "先生に「君ならもっと上の学校に行ける」と言われた。今の志望校を選んだ理由をどう伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-124",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "親の仕事を継ぐつもりだと周りに思われている。別の道も考えていると誰に最初に話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-125",
+    "category": "school_and_youth",
+    "topic": "進路と期待",
+    "question": "「友達と同じ学校を選んで後悔した」と先輩に言われた。自分にとっては友達が一緒だと心強い。先輩の経験をどれくらい参考にする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "student",
+      "school"
+    ]
+  },
+  {
+    "id": "bridge-126",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "親が諦めた夢を自分に託していると知った。同じ夢を追ってきた自分の気持ちをどう確かめる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-127",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "家族から「近くに住んでくれると安心」と言われた。住む場所を選ぶとき、その安心をどれだけ重く見る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-128",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "習い事を辞めたくなった。親が半年先まで月謝を払っていて、辞めてもお金は戻らない。辞める時期を決めるとき、月謝のことをどれくらい考える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-129",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "親が親戚に自分の成績を自慢する。喜んでくれるのはうれしいけれど、話してほしくないときはどうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-130",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "毎年家族で集まる日に、親友が初めて舞台に立つ。家族とは今年も会う約束をしていた。どちらに行くか、何を大事にして決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-131",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "一人暮らしを始めたら、親から「毎晩、帰ったら連絡して」と頼まれた。親の心配にどこまで応えたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-132",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "家族の勧めた進路に「自分で決めたい」と答えたら、「昔は素直だったのに」と言われた。自分の意見を通すことと、素直でいることは両立する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-133",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "親が「苦労して買った家だから、いつかはあなたに住んでほしい」と言う。自分はまだ住む場所を決めていない。今どこまで約束できる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-134",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "ずっと続けてきた陸上をやめたくなった。大会のたびに応援に来てくれる家族に話すなら、まだ迷っているうち？　自分で決めてから？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-135",
+    "category": "family_and_care",
+    "topic": "家族の期待と自立",
+    "question": "習い事の送り迎えのために、親が仕事を減らしていたと後から知った。来年も続けるかどうかを決めるとき、そのことをどう考える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-136",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "自分が中学生のときの門限は夕方六時。中学生になった弟は七時まで遊べる。同じ年齢でもきょうだいで門限が違うことをどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-137",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "きょうだいの一人だけ、学校が遠くて電車代がかかる。親が毎月渡すお金に、その子の分だけ電車代を足すのは公平だと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-138",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "弟と妹がけんかをするたび、親に「一番上なんだから、間に入って」と頼まれる。年上だというだけで、どこまで引き受ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-139",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "前に大切な食器を割ったとき、兄が親に黙っていてくれた。今度は兄が食器を割った。前にかばってもらったことは、黙っている理由になる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-140",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "就職したい妹に進学を勧めてほしいと親に頼まれた。自分も進学がいいと思うなら、妹にどう話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-141",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "弟が家を出てから、実家の庭の手入れを一人でしている。弟は帰省した日くらいゆっくりしたいと言う。手伝ってほしいと頼む？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-142",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "きょうだいの表彰式と自分の舞台が重なり、親は片方にしか行けない。二人とも親に来てほしいとき、きょうだいでどう話し合う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-143",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "親の仕事の悩みをいつも聞いている姉が「私ばかりで疲れた」と言う。自分なら、どこまで関わる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-144",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "子どものころ二人で使っていたピアノを姉が売りたいと言う。置き場所に困っているのは姉で、自分も今は弾いていない。思い出があるから残してほしいと頼める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-145",
+    "category": "family_and_care",
+    "topic": "きょうだいの公平",
+    "question": "きょうだいに「親には言わないで」と進路の変更を相談された。親から様子を聞かれたらどうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family"
+    ]
+  },
+  {
+    "id": "bridge-146",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "一人で買い物に行きたい祖父が、最近よく道に迷う。付き添いを断られたらどんな相談をする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-147",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "父は通院の付き添いにいつも姉を希望する。姉はそのたびに仕事を休んでいる。父の希望と姉の負担を、家族でどう考えたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-148",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "長く立つのがつらくなった親が「夕飯くらいは一人で作りたい」と言う。途中で何度も休む様子を見たら、どんなときに手を貸す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-149",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "家族の世話をしている友達に「会っている間は家のことを忘れたい」と言われた。その後、友達が疲れて見える日にも、家の話はしないでおく？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-150",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "見守りのために毎日電話をかけていたら、親に「監視されているみたい」と言われた。何を変える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-151",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "親の世話を、きょうだいで分担している。一人は毎日食事を届け、もう一人は費用を負担している。負担が偏っていないか、何を目安にする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-152",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "家族の世話を休むたびに「代わってもらってごめん」と謝る人がいる。頼まれたときに交代するのと、先に休む日を決めておくのとでは、何が違う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-153",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "親の部屋を歩きやすく片付けたい。親が「物の場所を変えないで」と言うなら、何から話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-154",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "家族の付き添いで予定を何度も断る友達がいる。誘いを続けるほかに、どんな付き合い方ができる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-155",
+    "category": "family_and_care",
+    "topic": "身近な世話と本人の希望",
+    "question": "世話を受ける家族がお礼に毎回お金を渡そうとする。受け取ると二人の関係はどう変わりそう？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "family",
+      "care"
+    ]
+  },
+  {
+    "id": "bridge-156",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "定時に帰った同僚のことを、残業中の人たちが「手伝ってくれてもいいのに」と話していた。自分の仕事も今終わった。帰るか手伝うか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-157",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "休日に仕事の連絡が届いた。自分がすぐ返事をすると、ほかの人にも同じ速さが求められそうだ。どうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-158",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "同僚に頼まれて、休みの日に何度も代わりに働いた。「来月もお願い」と言われた。たまには引き受けてもいいけれど、毎回は難しい。どう伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-159",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "職場で新人の相談に乗っていると、自分の仕事が締め切りに間に合わない。「いつでも聞いて」と言った手前、相談の時間を区切ってもいいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-160",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "同僚と休みたい日が重なった。休めるのは一人だけだ。お互いの理由を比べて、どちらが休むか決めるのをどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-161",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "職場の食事会で次の仕事の担当がほぼ決まった。欠席した同僚がその役を希望していたと知っている。翌日の会議で、もう一度みんなで決めようと提案する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-162",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "退職が決まった同僚の仕事を、後任が決まるまで頼まれた。引き受ける前に何を約束してほしい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-163",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "一人の同僚が毎朝早く来て、みんなの机を拭いている。「好きでやってる」と言うけれど、その人が休むと誰も拭かない。当番にした方がいいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-164",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "自分の仕事を早く終えると、いつも次の仕事を頼まれる。今日は明日の準備に時間を使いたい。仕事が終わったことを、すぐ周りに知らせる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-165",
+    "category": "work_and_economy",
+    "topic": "仕事の負担と断る自由",
+    "question": "忙しい時期に新人が休憩を取らず働いている。自分も休めていないとき、どんな声をかける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-166",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "同僚に話した案が会議でその人の案として採用された。その場で自分の名前も出してほしいと伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-167",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "上司の指示どおりに商品を発送したら、約束の日に間に合わなかった。お客さんから理由を聞かれたら、社内のやりとりをどこまで話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-168",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "新人の失敗を自分で直せばすぐ終わる。本人に任せると仲間が待つ。何を基準に決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-169",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "同僚の入力ミスを上司に報告したら、同僚だけが注意された。確認を忘れた自分にも、どれくらい責任があると思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-170",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "仕事を辞める理由を上司に聞かれた。残る仲間のために職場への不満をどこまで伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-171",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "友達に「君の職場で働きたい。紹介して」と頼まれた。人柄は好きだけど、よく待ち合わせに遅れる人だ。職場に紹介するか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-172",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "後輩の仕事は丁寧だけど、何度か締め切りに遅れている。明日の会議で後輩の評価が決まる。その前に、本人とどんな話をしておきたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-173",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "いつも厳しい先輩が自分だけをかばってくれた。次にその人が後輩を強く責めたら、どう動く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-174",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "同じ仕事をしている同僚から給料を聞かれた。待遇の差を確かめるためなら教えたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-175",
+    "category": "work_and_economy",
+    "topic": "職場での信頼と評価",
+    "question": "職場で匿名の意見を集めたら、書いた人が分かる内容があった。全員に原文を見せる約束をどう扱う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "work"
+    ]
+  },
+  {
+    "id": "bridge-176",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "旅行の宿が決まった後、友達に「この金額だと行けない。みんなには言わないで」と頼まれた。宿を変えようと自分から切り出す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-177",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "友達が会うたびに食事代を出してくれる。対等に付き合えていると感じるのはどんなとき？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-178",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "友達にお金を貸した。返す約束の日はまだ先だけど、その友達が高い靴を買った。買い物のことを本人に何か言う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-179",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "仲間の一人が祝い金を集め始めた。金額は自由でも誰がいくら出したか見えることをどう思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-180",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "お金に困っている友達の作品を買いたい。応援のために買うことを本人に伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-181",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "友達に仕事を頼んだら「友達だから無料でいい」と言われた。どんな頼み事ならお金を払いたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-182",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "友達に百円を貸した。返してと頼むたびに「忘れてた」と言われる。次にまた「貸して」と言われたら、これまでのやり取りは、貸すかどうかの判断にどう影響する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-183",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "グループで使う道具を買い、一人が代金を立て替えた。購入に賛成したけれど、一度使っただけでグループを抜けた人にも、同じ額を払ってもらう？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-184",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "友達が生活費を貸してほしいと言う。貸すか決めるために、お金の使い道をどこまで聞ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-185",
+    "category": "relationships_and_communication",
+    "topic": "友人との経済格差",
+    "question": "友達と二人で作った小物が売れた。材料費の大半は友達が出し、作業のほとんどは自分がした。材料費を返した後、残ったお金をどう分ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "friendship",
+      "money"
+    ]
+  },
+  {
+    "id": "bridge-186",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "友達に悩みを相談しようとしたら、「忘れないように録音していい？」と聞かれた。後で消す約束があれば、話しやすさは変わる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-187",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "卒業するとき、クラスの中だけで集合写真を見せ合うことに全員が同意した。十年後、同じ顔ぶれのチャットに載せる前に、もう一度みんなに聞く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-188",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "幼いころの自分の写真を、親が今もネットで公開している。子どもが成長したら、親から「このまま載せていい？」と聞き直してほしい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-189",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "「集合時間の変更を友達に伝えなかった」とみんなに責められた。友達からの「了解」という返信を見せれば誤解は解ける。見せる前に本人に聞く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-190",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "別れた相手から二人の写真を全部消してほしいと言われた。自分だけが見る写真も消す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-191",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "友達が落としたスマホに家族から着信があった。本人に代わって出るかどうか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-192",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "家族で位置情報を共有している。一人だけ共有をやめたいと言ったら、理由を聞く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-193",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "集まりの録画を、欠席した仲間に送る約束をした。途中で一人が家族の悩みを話している。その部分を残すかどうかは誰が決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-194",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "友達から届いた手紙の一節に助けられた。名前を伏せて人前で読むなら、何を確かめたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-195",
+    "category": "technology_media_and_privacy",
+    "topic": "記録と共有の境界",
+    "question": "仲間で使っている有料の写真アルバムを解約したい。「写真を保存しておいてね」と知らせても一人だけ返事がない。いつまで自分で料金を払って待つ？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "privacy"
+    ]
+  },
+  {
+    "id": "bridge-196",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "友達がみんなに勧めている店で、注文していない品の代金まで請求されたという投稿を見た。事実か分からないうちに友達に知らせる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-197",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "「あの店は閉店する」と書いた投稿が間違いだと分かり、すぐ消した。訂正のためにもう一度店の名前を出すと、かえってうわさが広がりそうだ。どうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-198",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "友達が明日の集合時刻を間違えて投稿した。もう何人もその投稿を見ている。友達にだけ知らせるか、みんなに見える場所で訂正するか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-199",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "「下書きは一人で、仕上げはみんなでやった」と話したら、前半だけが広まり、全部一人で作ったと褒められた。どんなときに誤解を解きたいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-200",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "店で質問したら、店員に笑われて傷ついた。ネットの口コミに日時を書くと、担当した人が分かるかもしれない。どこまで詳しく書く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-201",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "友達が昔、同級生をばかにした投稿が広まった。今はからかいを止める側だと知っている。「今もこんな人？」と聞かれたら、何て答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-202",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "友達に紹介した募金について「集まったお金がどこに届くか分からない」と指摘された。主催者から返事が来る前に、友達に何を伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-203",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "自分が打ち明けた体験を友達が小説にした。名前は違うけれど、仲間が読めば自分だと分かる。書き直してほしいと頼むか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-204",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "よく見ている動画の配信者が、紹介した数字の誤りを認めて謝った。次にその人の話を信じるかどうか、謝罪のほかに何を見る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-205",
+    "category": "technology_media_and_privacy",
+    "topic": "発信と訂正",
+    "question": "新しい仲間を募集する動画に、本番の楽しい場面だけを入れた。毎朝の練習の大変さも、入る前にどこまで伝える責任があると思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "technology",
+      "media"
+    ]
+  },
+  {
+    "id": "bridge-206",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "体調が悪くて何度か約束を延期したら、友達に「もう会いたくないのかな」と言われた。詳しい事情は話したくないけれど、また会いたい。何て返す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-207",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "体調が戻ったばかりの仲間が、一日中立ちっぱなしの受付を引き受けたいと言う。本人は「もう大丈夫」と言っている。どこまで心配を伝える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-208",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "具合の悪い友達に「一人で休みたい」と言われた。自分は心配でそばにいたい。どんなことが分かれば、安心してその場を離れられる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-209",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "体調を崩して学校を休んだ友達が、その日に遊園地の写真を投稿した。撮った日は分からない。「ずる休みだ」と言う人がいたら、どう答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-210",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "体調に波がある人が予定を当日まで決められない。予約が必要な集まりにどう誘う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-211",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "仲間が病名を打ち明けてから、周りは負担を減らそうとその人に仕事を頼まなくなった。気遣いと決めつけの境目はどこにあると思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-212",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "体調が悪くて先に帰った友達のことを、みんなが心配している。詳しい事情を知るのは自分だけ。本人に連絡がつかない今、どこまで話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-213",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "文化祭の準備で疲れている友達に少し休んでほしい。でも、本人は「忙しくしている方が気が楽」と言う。仕事を代わろうと申し出る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-214",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "通院を続ける友達に会うたびに体調を聞いている。心配が負担になっていないか、どう確かめる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-215",
+    "category": "health_and_disability",
+    "topic": "体調を伝える範囲",
+    "question": "朝は体調が悪いので、仲間が集合を昼に変えてくれた。その分、早く帰る人は少ししか参加できなかった。次も昼にしてほしいと頼む？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health"
+    ]
+  },
+  {
+    "id": "bridge-216",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "予約した店に車いすを使う仲間が入れないと分かった。本人が「今回は行かない」と言ったら、店を変える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-217",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "聞こえにくい仲間が「話し合いを文字でも見たい」と言う。別の人は「発言が記録に残ると話しづらい」と言う。どんな約束があれば一緒に話せそう？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-218",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "話し合いの資料は当日、全員に同時に配る約束だ。読むのに時間がかかる仲間が「前日に読みたい」と言う。いつ誰に配るのが公平だと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-219",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "人混みが苦手な友達が会場の外で待ちたいと言う。一緒に待つかどうか、どう決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-220",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "駅で白いつえを持った人が立ち止まっている。誰かを待っているのか、道に迷っているのかは分からない。声をかけるか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-221",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "長く立てない友達が列を離れて近くのベンチで休んだ。自分のところに戻ってきたとき、後ろの人に「割り込み？」と聞かれた。どう答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-222",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "話すのに時間がかかる友達から「言葉に詰まったら助けて。でも、できるだけ自分で言いたい」と頼まれた。どんなときに口を挟む？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-223",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "みんなで太鼓の演奏を聴きに行く。大きな音が苦手な友達は離れて聴きたい。前の席を希望する人もいる。一緒に座るかどうか、どう決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-224",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "松葉づえをついている友達と駅に着いた。エレベーターを使うと集合に遅れそうだ。友達に「先に行って」と言われたら、どうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-225",
+    "category": "health_and_disability",
+    "topic": "参加しやすさと選択",
+    "question": "手を動かしにくい友達が絵の色と構図を決め、頼まれた自分が筆を動かした。展示する絵に誰の名前を入れるか、どう決めたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "health",
+      "disability"
+    ]
+  },
+  {
+    "id": "bridge-226",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "友達に「家族の前だけは前の名前で呼んで」と頼まれた。ほかの仲間はそのことを知らない。家族も来る集まりの前に、友達と何を相談する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-227",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "集まりで「男性だけ、机を運んで」と頼まれた。自分は力仕事が得意で、運ぶのも嫌ではない。頼まれ方について何か言う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-228",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "女性だからと毎回お茶出しを任される人がいる。本人が何も言わないとき、周りから役割を変えようと提案する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-229",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "友達が「男なのに泣いちゃってごめん」と言う。声をかけるとき、「男なのに」という言葉にも触れる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-230",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "劇で王子役を男子の中から選んだ後、女子の一人が「私も王子役に挑戦したかった」と言った。もう一度、希望者を募る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-231",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "父も母も月に一度出張する。親戚は母にだけ「その間、子どもはどうするの？」と聞く。そばで聞いていたら、何か言う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-232",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "髪を短くした友達が「家族に、もっと女の子らしくって言われた。この髪形、どう思う？」と聞いてきた。何て返す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-233",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "卒業記念のペンを男女で色分けして注文した。「自分で色を選びたい」と言う人がいる。人気の色は全員分ない。どうやって決めたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-234",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "結婚した友達に、これからも前の名字で呼んでほしいと頼まれた。周りから「どうして前の名字で呼ぶの？」と聞かれたら、どこまで答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-235",
+    "category": "gender_sexuality_and_identity",
+    "topic": "名前と性別の決めつけ",
+    "question": "自己紹介で名前と性別を言う人が続いた。次は自分の番だ。みんなと同じことを話さなくてもいいと感じられるのは、どんな雰囲気のとき？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "gender"
+    ]
+  },
+  {
+    "id": "bridge-236",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "家族でお参りに行く日に、一人が「一緒に行くけど、手は合わせたくない」と言う。家族で同じことをするのは、どれくらい大事だと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-237",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "友達から、信仰上の理由で豚肉を食べないと聞いた。みんなで店を選ぶとき、豚肉を食べないことやその理由を、誰がどこまで話すか、あなたなら友達とどう相談する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-238",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "地域の祭りで、太鼓をたたく役は昔から同じ家の人が受け継いできた。最近引っ越してきた人も希望している。今年の担い手をどう決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-239",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "親戚の集まりでは、いつも一番若い人が食事を運ぶ。去年まで自分の役だったけれど、今年は年下のいとこが初めて来た。その人に任せる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-240",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "友達の家で食事の前にお祈りが始まり、「一緒にどう？」と誘われた。その信仰がない自分なら、どこまで一緒にする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-241",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "地元の言葉で話すと昔の友達とは打ち解けやすい。でも、新しく来た仲間には伝わりにくい。みんなで話すとき、どこまで話し方を変える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-242",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "家に代々伝わるひな人形を、毎年半日かけて手入れしてきた人が、もう続けられないと言う。家族の思い出を残すために、自分ならどこまで引き受ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-243",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "友達が出身国のお祝いについて聞かれ、「うちではやらないから」と答えた。それでも周りが説明を求めている。自分なら会話に入る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-244",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "祭りの踊りで、初めての人も参加できるように難しい足さばきを省こうという案が出た。長く踊ってきた人は「そこが見せ場だ」と言う。どうしたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-245",
+    "category": "culture_religion_and_history",
+    "topic": "信仰と慣習への参加",
+    "question": "亡くなった人をしのぶ会で、楽しい話をしたい人と静かに過ごしたい人がいる。どんな時間にしたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "culture"
+    ]
+  },
+  {
+    "id": "bridge-246",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "家の前の街路樹で部屋に日が入らない。夏はその木陰でバスを待つ人も多い。枝を切ってほしいと頼む？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-247",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "公園で遊ぶ子どもの声が、夜勤明けの人にはつらい。近所の人同士でどんな相談ができる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-248",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "町内の掃除に出られない人には、代わりにお金を払ってもらう案が出た。時間にもお金にも余裕がない人がいたら、どんな分担なら納得できる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-249",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "ごみを出す曜日を何度も間違えている近所の人がいる。本人にそっと伝えるか、町内全体に曜日を知らせ直すか、どう決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-250",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "空き地をどう使うか、近所の親子は「遊び場に」、隣の住民は「静かな庭に」と希望している。すぐ隣に住む人の意見をどれくらい重く見る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-251",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "防犯のための明るい照明が隣の家の寝室を照らしている。夜道の安心と眠りやすさをどう両立する？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-252",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "地域の行事で使い捨ての皿をやめると、片付ける人の負担が増える。誰が決定に加わるといい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-253",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "近所の店を残したいけれど、遠くの店の方が安い。高くても近所の店で買うかどうか、何を大事にして決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-254",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "花壇を世話してきた人が引退する。次の当番が決まらなければ花壇はなくなる。自分は当番を引き受けられなくても、花壇を残してほしいと言える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-255",
+    "category": "society_public_policy_and_environment",
+    "topic": "近所の暮らしと負担",
+    "question": "引っ越してきた人に「近所の集まりには参加しません」と言われた。災害のときに備えて、連絡先だけでも交換しようと持ちかける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "politics",
+      "environment"
+    ]
+  },
+  {
+    "id": "bridge-256",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "大雨で友達の家が水につかり、家具を買い直すお金に困っていると聞いた。早く募金を始めたいけれど、事情を人に話していいか分からない。本人に聞く前に何ができる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-257",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "友達に頼まれてコンクールに作文を送ろうとしたら、題名に誤字を見つけた。締め切りは目前で、友達に連絡がつかない。自分で直してから送る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-258",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "友達のために席を取っていたら、疲れた様子の人に座りたいと言われた。どんな事情なら席を譲る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-259",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "忙しそうな友達に相談せず、司会を別の人に代わってもらった。後で友達に「楽しみにしていたのに」と言われた。新しい司会役も準備を始めている。今からどうする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-260",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "友達が大切にしている古い写真の傷や色あせを、内緒で直して贈りたい。元の写真をそのまま残せる場合と、元に戻せない場合で、判断は変わる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-261",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "道に迷った人を案内したら、「お礼に、あなたの名前をSNSで紹介したい」と言われた。名前を出してもいいか、何で決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-262",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "落とした財布を届けてくれた人に「お礼はいりません」と言われた。お礼の手紙だけでも送りたい。届けた人にとって、どこからが負担になると思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-263",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "友達の夢を応援して応募先を探した。本人がまだ動きたくないと言ったら、集めた情報を渡す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-264",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "代表に選ばれず落ち込んでいる仲間を励ます会を開きたい。本人はその話に触れてほしくないかもしれない。周りに声をかける前に、本人に聞く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-265",
+    "category": "ethics_and_decision_making",
+    "topic": "善意と相手の意思",
+    "question": "一度だけ友達の店の品出しを手伝ったら、「来週も来てくれると思ってた」と言われた。次は行けない。代わりの人を探す責任はあると思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-266",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "ずっと目標にしてきた賞を友達が取った。心から喜べないときも、すぐにお祝いを伝えたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-267",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "努力したのに結果が出なかったとき「頑張ったから十分」と言われた。どんなときならその言葉が届く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-268",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "前のバンドで練習を何度も休み、本番までに曲を覚えられなかった。今は毎回練習に行ける。新しいバンドに入るとき、前のことを話しておく？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-269",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "自分が辞めた後にチームの成績が上がった。自分の役割を振り返るなら、結果のほかに何を見る？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-270",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "発表であなたが言葉に詰まった場面を、先生が「成長の記録になる」と動画に残そうとしている。今は見たくないけれど、後で見返せるように残しておきたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-271",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "何度挑戦しても届かない目標がある。目標を変えることと諦めることに違いはある？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-272",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "苦労して取った資格を使わない道に進みたい。進路を決めるとき、資格を取るのにかけた時間をどう考える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-273",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "仲間の期待に応えたくて、まだ弾けない曲を「弾ける」と言ってしまった。練習すれば本番に間に合うかもしれない。今のうちに言い直す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-274",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "自分では納得できない作品が一番高く評価された。次に作るとき、誰の評価を頼りにする？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-275",
+    "category": "self_and_values",
+    "topic": "失敗と自分の価値",
+    "question": "大会での失敗を後輩に話してほしいと頼まれた。失敗から学んだことは伝えたいけれど、当日のことは思い出したくない。どこまで話すか、どう決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-276",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "友達と出かける約束をした日に、急に遠くへ引っ越す別の友達から「会えるのはその日だけ」と誘われた。先に約束した友達に日を変えてほしいと頼む？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-277",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "抽選で当たった席を譲ってほしいと頼まれた。その席を希望している人は、何年も抽選に外れている。席を譲るかどうか、これまでの抽選結果をどのくらい考えて決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-278",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "みんなで行く旅行の行き先を多数決で決める。候補の一つは旅費が高く、一人だけ参加できない。投票する前に、その候補を外す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-279",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "作品の受付係をしていたら、友達が締め切りに一分遅れて来た。受け付けるかどうか、自分で判断する？　別の係の人に任せる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-280",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "先着順の申し込みを始めた時刻に、一部の人だけ案内が届いていなかった。すでに取れた枠をどう扱う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-281",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "合宿で「夜九時までに宿に戻ろう」とみんなで決めた。最初に遅れたのは、そう提案した人だった。ほかの人が遅れたときとは受け止め方が変わる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-282",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "文化祭の準備で、二人がそれぞれ借りた筆を洗い忘れ、使えなくしてしまった。一人はすぐに名乗り出て、もう一人は聞かれて初めて話した。二人への対応を変える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-283",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "一人だけ会費の支払いを待つことにした。本人は理由を秘密にしたいと言う。ほかの人に「どうしてあの人だけ？」と聞かれたら、何を話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-284",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "部費の値上げは、前に多数決で見送った。道具を買い替えるための値上げなら、今は部長の自分が決めていいと言われた。もう一度みんなに聞く？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-285",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "四人で一時間ずつ残って片付けるか、一人が四時間残るかで迷っている。一人が「自分が全部やる」と言えば、それで決めていい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-286",
+    "category": "ethics_and_decision_making",
+    "topic": "約束と公平な判断",
+    "question": "旅行の日程を決める話し合いで最後まで黙っていた人が、決定後に「反対だった」と話した。どんな場合なら決め直したい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-287",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "地域の子どもに無料で勉強を教えてきた。受験まで続けてほしいと言われたら、自分の休みをどこまで使える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-288",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "「代わりが見つかるまで」と引き受けた会計係を、一年続けた。まだ後任はいない。辞める日を自分で決めてもいいと思う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-289",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "友達と始めた相談会で、悩みを聞くのがつらくなり、しばらく休むことにした。相談に来る人に「私のせい？」と聞かれたら、どこまで理由を話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-290",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "地域の行事のまとめ役を断ったら「名前だけでいい」と頼まれた。当日は参加できないけれど、案内には自分の名前が責任者として載る。引き受ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-291",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "長く務めた代表を辞めた後も、仲間が自分に「どう決めたらいい？」と聞いてくる。新しい代表に任せたいとき、どこまで答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-292",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "自分が呼びかけて始めた勉強会に、今は自分だけが通えない。会を終えるかどうかを誰が決める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-293",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "近所の子の親に頼まれて、あなたは毎週、習い事の帰りにその子を家まで送っている。子どもは「一人で帰りたい」と言う。親子それぞれの希望をどう受け止める？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-294",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "毎回仲間を車で迎えに行っている。次は運転を休みたいけれど、自分が車を出さないと参加できない人もいる。どこまで引き受ける？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-295",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "会計係を引き継ぐ人が「今までの記録の付け方を全部変えたい」と言う。これまで担当してきた自分は、どこまで口を出す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-296",
+    "category": "ethics_and_decision_making",
+    "topic": "役目を降りる責任",
+    "question": "毎年務めてきた行事の司会を今年は別の人に任せたい。自分が指名したら、その人は断りにくいかもしれない。次の人をどう決めたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "ethics"
+    ]
+  },
+  {
+    "id": "bridge-297",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "尊敬する人が、自分の大切にしている考えを笑った。その人のほかの言葉も違って聞こえるようになる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-298",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "話し合いでは自分だけが反対だと思って黙っていた。休憩中、一人にだけ打ち明けたら「私も反対。でも名前は出さないで」と言われた。話し合いが再開したら、自分の意見を言う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-299",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "友達が校則を変えるために署名を集めている。案には反対だけれど、頑張っている友達を応援したい。署名用紙を配るのを手伝う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-300",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "以前強く反対した案に今は賛成している。当時その案を出した人に、何を話しておきたい？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-301",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "町内の集まりで、親が「うちは全員、お祭りをやめるのに賛成です」と言った。自分は続けてほしい。その場で自分の意見を言う？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-302",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "親しい人と話すたびに同じ話題で言い争いになる。その話を避けると、二人の関係はどう変わりそう？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-303",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "みんなの前では自分の意見に反対した人が、後で「本当は賛成だった」と言った。どんな事情なら納得できる？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-304",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "友達に「部活を辞めようか迷ってる。どう思う？」と聞かれた。自分の一言で友達の気持ちが決まりそうだ。まだ考えがまとまらなくても、今の意見を話す？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-305",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "大切な人に「味方なら賛成して」と言われた。意見が違っても味方でいたいとき、何て答える？",
+    "level": 2,
+    "sensitivity": 2,
+    "labels": [
+      "values"
+    ]
+  },
+  {
+    "id": "bridge-306",
+    "category": "self_and_values",
+    "topic": "意見の違いと自分の立場",
+    "question": "意見が合わずに離れた友達から、また会いたいと連絡が来た。お互いの考えが変わっていなくても会いたい？",
+    "level": 2,
+    "sensitivity": 2,
     "labels": [
       "values"
     ]

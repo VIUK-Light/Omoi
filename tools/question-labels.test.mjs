@@ -96,9 +96,14 @@ test('generated label files match the current question data', () => {
         labels: labelDefinitions.map(label => ({ ...label }))
     });
 
-    const rows = [2, 3, 4].flatMap(level => read(`level${level}.json`));
-    assert.equal(rows.length, 749);
-    assert.equal(rows.filter(row => row.labels.includes('student')).length, 120);
+    // 旧リンクの先頭749件を保ち、v3.02の低レベル追加分は末尾に並べる。
+    const low = read('level2.json');
+    const rows = [...low.slice(0, 80), ...read('level3.json'), ...read('level4.json'), ...low.slice(80)];
+    assert.equal(rows.length, 1020);
+    for (const row of low.slice(80)) {
+        assert.deepEqual(assignQuestionLabels(row), row.labels, row.id);
+    }
+    assert.equal(rows.filter(row => row.labels.includes('student')).length, 170);
     for (const row of rows) {
         assert.deepEqual(validateLabelList(row.labels), []);
         assert.equal(row.labels.includes('student'), row.category === 'school_and_youth');

@@ -52,6 +52,16 @@ const categoryDefaults = Object.freeze({
 
 // topicの語から細分類を補う。categoryの既定ラベルは必ず残す。
 const topicRules = Object.freeze([
+    { test: /^恋人との境界線$/, labels: ["romance"] },
+    { test: /^(仲間外れと居場所|からかいを見たとき)$/, labels: ["bullying"] },
+    { test: /^評価と見えない貢献$/, labels: ["friendship"] },
+    { test: /^身近な世話と本人の希望$/, labels: ["care"] },
+    { test: /^友人との経済格差$/, labels: ["money"] },
+    { test: /^記録と共有の境界$/, labels: ["privacy"] },
+    { test: /^発信と訂正$/, labels: ["media"] },
+    { test: /^参加しやすさと選択$/, labels: ["disability"] },
+    { test: /^近所の暮らしと負担$/, labels: ["environment"] },
+
     { test: /jealousy|infidelity|romance|marriage|oshi_|dating|falling_for|betrayal|remarriage/, labels: ["romance"] },
     { test: /family|parent|parenthood|divorce|child|sibling/, labels: ["family"] },
     { test: /values|changing_your_mind|self_label/, labels: ["values"] },

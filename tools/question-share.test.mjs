@@ -32,7 +32,7 @@ test('decodes legacy 96-byte payloads and new 104-byte payloads', () => {
 });
 
 test('rejects out-of-range indices and invalid payload lengths', () => {
-    assert.equal(encodeSharePayload([832]), '');
+    assert.equal(encodeSharePayload([1024]), '');
     assert.deepEqual(decodeSharePayload(''), []);
     assert.deepEqual(decodeSharePayload('not-base64url'), []);
     // 95 bytes equivalent payload should be rejected by length check after decode
@@ -40,12 +40,15 @@ test('rejects out-of-range indices and invalid payload lengths', () => {
 });
 
 test('share bit count covers extended range', () => {
-    assert.equal(SHARE_BIT_COUNT, 832);
+    assert.equal(SHARE_BIT_COUNT, 1024);
+    const all = Array.from({ length: 1020 }, (_, index) => index);
+    assert.deepEqual(decodeSharePayload(encodeSharePayload(all)), all);
+    assert.deepEqual(decodeSharePayload(encodeSharePayload([832, 999])), [832, 999]);
 });
 
 test('ordered deck URLs keep IDs and order without a 200-card limit', () => {
     const { readOrderedDeckValue, parseOrderedDeckIds, setOrderedDeckIds } = require('../スクリプト/question-share.js');
-    const ids = Array.from({ length: 749 }, (_, i) => `example-question-${i}`).reverse();
+    const ids = Array.from({ length: 1020 }, (_, i) => `example-question-${i}`).reverse();
     const url = new URL('https://example.test/student-preview.html?mode=student&ids=support-004');
     assert.deepEqual(parseOrderedDeckIds(readOrderedDeckValue(url.searchParams, url.hash)), ['support-004']);
 

@@ -14,7 +14,7 @@ import { CODE_LENGTH, randomToken } from "./room-code.js";
 
 export { RoomDO, RateLimiterDO };
 
-const MAX_QUESTIONS = 1000; // 本流の全問（level2〜4 の合計 749問）より大きく保つ
+const MAX_QUESTIONS = 1020; // 本流の全問（level2〜4 の合計 1020問）以上に保つ
 const QUESTION_MAX = 600;
 const SCENARIO_MAX = 3000;
 // 助け舟(会話のヒント/問いの背景/用語)。本流の実データ(ヒント3本×38字、用語3件、

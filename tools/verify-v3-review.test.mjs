@@ -8,6 +8,7 @@ function fixture() {
     ]));
     const currentByLevel = structuredClone(baseByLevel);
     delete currentByLevel[1];
+    currentByLevel[2].push(...Array.from({ length: 271 }, (_, i) => ({ id: `added-${i}`, level: 2, question: `Added ${i}` })));
     currentByLevel[3][0].summary = [{ type: 'text', text: 'A reviewed aid.' }];
     const currentRaw = Object.fromEntries(Object.entries(currentByLevel).map(([level, rows]) => [level, JSON.stringify(rows)]));
     const baseRaw = Object.fromEntries(Object.entries(baseByLevel).map(([level, rows]) => [level, JSON.stringify(rows)]));
@@ -19,7 +20,7 @@ function fixture() {
     return { review: { version: 1, baseCommit: REVIEW_BASE_COMMIT, activeLevels: [...ACTIVE_LEVELS], records }, currentByLevel, baseByLevel, currentRaw, baseRaw };
 }
 
-test('complete independent review permits omitted helpers and preserves all 749 active core cards', () => {
+test('complete independent review permits omitted helpers and permits 271 appended Level 2 cards', () => {
     assert.deepEqual(validateV3Review(fixture()), []);
 });
 
