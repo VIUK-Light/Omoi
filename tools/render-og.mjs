@@ -9,7 +9,8 @@ try {
     const svg = await readFile(new URL('画像/og-image.svg', root), 'utf8');
     await page.setContent('<style>body{margin:0}</style>' + svg);
     const png = await page.screenshot();
-    for (const file of ['画像/og-image.png', 'og-image.png']) {
+    // Keep both unversioned URLs available for existing shares.
+    for (const file of ['画像/og-image-v2.png', '画像/og-image.png', 'og-image.png']) {
         await writeFile(new URL(file, root), png);
     }
 } finally {
