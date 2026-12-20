@@ -140,6 +140,32 @@
 .print-page[data-card-size="half"][data-orientation="portrait"].print-page-large .print-card-scenario { margin-bottom: 2mm; padding-left: 2mm; }
 .print-page[data-card-size="half"][data-orientation="portrait"].print-page-large .print-card-extra { margin-top: 2mm; }
 .print-page[data-card-size="half"][data-orientation="portrait"].print-page-large .print-card-footer { padding-top: 1.5mm; font-size: 8pt; }
+
+/* 収まらないカードだけ、まず文字サイズを維持して余白と行間を詰める。 */
+.print-page[data-card-size="full"] { --fit-padding: 5mm; --fit-leading: 1.5; --fit-smaller: 14pt; --fit-dense: 13pt; --fit-minimum: 12pt; }
+.print-page[data-card-size="half"] { --fit-padding: 3mm; --fit-leading: 1.35; --fit-smaller: 10pt; --fit-dense: 9pt; --fit-minimum: 8pt; }
+.print-page[data-card-size="half"][data-orientation="landscape"] { --fit-smaller: 11pt; --fit-dense: 10pt; }
+.print-page[data-card-size="compact"] { --fit-padding: 2.5mm; --fit-leading: 1.3; --fit-smaller: 8pt; --fit-dense: 7.5pt; --fit-minimum: 7pt; }
+#printSheets .print-card[data-fit] { padding: var(--fit-padding); }
+#printSheets .print-card[data-fit] .print-card-content { padding: 1mm 0; }
+#printSheets .print-card[data-fit] .print-card-label { margin-bottom: 0; }
+#printSheets .print-card[data-fit] .print-card-scenario { margin-bottom: 1mm; }
+#printSheets .print-card[data-fit] .print-card-question { margin-top: 1mm; line-height: var(--fit-leading); }
+#printSheets .print-card[data-fit] .print-card-copy { line-height: var(--fit-leading); }
+#printSheets .print-card[data-fit] .print-card-extra { margin-top: 1.5mm; }
+#printSheets .print-card[data-fit] .print-card-hints { margin-top: 2mm; }
+#printSheets .print-card[data-fit] .print-card-terms :is(dt, dd) { margin: 0; }
+
+/* 長文も問いの強調を残し、紙面の大きさに応じて本文の下限を設ける。 */
+.print-card[data-fit="smaller"] { --fit-size: var(--fit-smaller); }
+.print-card[data-fit="dense"] { --fit-size: var(--fit-dense); }
+.print-card:is([data-fit="minimum"], [data-fit="continuous"]) { --fit-size: var(--fit-minimum); --fit-leading: 1.25; }
+#printSheets .print-card[data-fit]:not([data-fit="tight"]) .print-card-copy { font-size: var(--fit-size); }
+#printSheets .print-card[data-fit]:not([data-fit="tight"]) .print-card-question { font-size: calc(var(--fit-size) * 1.4); }
+#printSheets .print-card[data-fit]:not([data-fit="tight"]) .print-card-label,
+#printSheets .print-card[data-fit]:not([data-fit="tight"]) .print-card-terms { font-size: min(11pt, var(--fit-size)); }
+#printSheets .print-card[data-fit="continuous"] .print-card-detail .print-card-copy { white-space: normal; }
+
 @media (max-width: 600px) {
     .print-cards-screen { padding: 12px; }
     .print-toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
