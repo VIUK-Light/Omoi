@@ -276,6 +276,9 @@ function contentOverflows(content) {
 
 function fitPrintCards() {
     const contents = Array.from(printSheets.querySelectorAll(".print-card-content"));
+    for (const card of printSheets.querySelectorAll(".print-card[data-fit]")) {
+        delete card.dataset.fit;
+    }
     if (cardSizeSelect.value === "full" && optLarge.checked) {
         // A full sheet holds one card. Recheck at the requested size before adjusting each sheet.
         for (const page of printSheets.querySelectorAll(".print-page")) {
@@ -290,8 +293,16 @@ function fitPrintCards() {
             content.closest(".print-page").classList.remove("print-page-large", "print-page-tight");
         }
     }
-    const compactWithDetail = cardSizeSelect.value === "compact" && optDetail.checked;
-    printOverflowWarning.hidden = !compactWithDetail && !contents.some(contentOverflows);
+    // 同じ用紙の短いカードはそのままにし、段階ごとに全件の計測と更新を分ける。
+    let overflowing = contents.filter(contentOverflows);
+    for (const fit of ["tight", "smaller", "dense", "minimum", "continuous"]) {
+        if (!overflowing.length) break;
+        for (const content of overflowing) {
+            content.closest(".print-card").dataset.fit = fit;
+        }
+        overflowing = overflowing.filter(contentOverflows);
+    }
+    printOverflowWarning.hidden = overflowing.length === 0;
 }
 
 if (typeof ResizeObserver !== "undefined") {
