@@ -132,8 +132,9 @@
         if (selectionIndices.length > 0) {
             const seen = new Set();
             const selected = [];
+            const byIndex = new Map(questions.map(q => [q.index, q]));
             for (const index of selectionIndices) {
-                const question = questions[index];
+                const question = byIndex.get(index);
                 if (!question || seen.has(question.id)) continue;
                 seen.add(question.id);
                 selected.push(question);
@@ -330,14 +331,14 @@
                 fetch("../../データ/索引/questions-index.json").catch(() => null)
             ]);
             if (!labelsRes.ok || !filterRes.ok) throw new Error("load failed");
-            const [labelsDoc, filterDoc] = await Promise.all([labelsRes.json(), filterRes.json()]);
+            const [labelsDoc, filterDoc] = await Promise.all([labelsRes.json(), filterRes.json().then(window.OmoiPublished?.index)]);
             labelsById = new Map((labelsDoc.labels ?? []).map(label => [label.id, label]));
             topicLabels = (labelsDoc.labels ?? [])
                 .filter(label => label.kind === "topic")
                 .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
             questions = Array.isArray(filterDoc.questions) ? filterDoc.questions : [];
             if (indexRes && indexRes.ok) {
-                const indexDoc = await indexRes.json();
+                const indexDoc = await indexRes.json().then(window.OmoiPublished?.index);
                 const all = Array.isArray(indexDoc.questions) ? indexDoc.questions : [];
                 scenarioById = new Map(
                     all

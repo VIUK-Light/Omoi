@@ -1,13 +1,7 @@
 // 対話モード: 選択画面のチェックからOmoi Liveへの遷移を検証する。
 // ルームサーバーはモックで置き換え、本流側の挙動だけを見る。
 const { test, expect } = require('@playwright/test');
-const fs = require('fs');
-const path = require('path');
-
-// レベル2は351問。対話モードでは問いを切り詰めず、すべてルームに渡る
-const level2 = JSON.parse(fs.readFileSync(
-    path.join(__dirname, '..', 'データ/質問/level2.json'), 'utf8'
-));
+const level2 = require('./published-deck').filter(q => q.level === 2);
 
 // 本流側は localStorage の omoiLiveOrigin でオリジンを差し替えられるため、
 // テストではモック用オリジンを使い、デプロイURLに依存しない

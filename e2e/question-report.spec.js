@@ -30,7 +30,7 @@ async function openReportDeck(page, { failFirst = false } = {}) {
     return reports;
 }
 
-test('a report stays on the opened question and sends only its single-question link', async ({ page }) => {
+test('a report stays on the opened question without sending text or a URL', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-01T00:00:00Z') });
     await page.clock.pauseAt(new Date('2026-12-01T00:01:00Z'));
     const reports = await openReportDeck(page);
@@ -46,9 +46,9 @@ test('a report stays on the opened question and sends only its single-question l
     expect(await submit.isDisabled()).toBe(true);
     const [submitted] = reports;
     expect(submitted.questionId).toBe('support-001');
-    const url = new URL(submitted.sourceUrl);
-    expect(url.hash).toBe('');
-    expect(Object.fromEntries(url.searchParams)).toEqual({ level: String(submitted.level), id: 'support-001' });
+    expect(submitted.level).toBe(2);
+    expect(submitted).not.toHaveProperty('sourceUrl');
+    expect(submitted).not.toHaveProperty('question');
     await page.keyboard.press('Escape');
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#questionProgress')).toHaveText('2 / 2');

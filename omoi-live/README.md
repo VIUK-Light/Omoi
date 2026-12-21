@@ -3,6 +3,12 @@
 Omoi の対話モードと授業モードのルーム同期サーバー。
 Cloudflare Workers + Durable Objects で動く。UI は `public/`、API と WebSocket は `src/`。
 
+## 質問報告
+
+`POST /api/report-question` はレート制限と Turnstile を確認してから、質問 ID、レベル、理由、補足だけを Workspace に渡します。質問文、回答、URL、端末 ID、IP アドレス、認証トークンは渡しません。報告はルームの記録とは別に Workspace で受け付け、管理者が30日間確認できます。受け付けられない場合は HTTP 503 を返します。公開 Issue を作成する処理と、そのための GitHub トークンは不要です。
+
+デプロイ前に Workspace の D1 に `0008_question_reports.sql` を適用し、`QuestionReports` をエクスポートする Worker を先に反映します。`wrangler.jsonc` の [サービスバインディング](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/rpc/) `QUESTION_REPORTS` は同じアカウントの `viuk-light-dashboard` のエントリーポイント `QuestionReports` に接続します。Omoi のルートで `node --test tools/question-report.test.mjs` を実行すると、送信内容と障害時の動作を検証できます。
+
 ## 揮発性の設計
 
 - 入力された意見はこの DO の storage にだけ存在する
@@ -48,7 +54,7 @@ npm run dev:live
 
 リポジトリのルートで実行します。開発用の `.dev.vars` がなければ作成し、Worker がテストモードで起動した場合は、ルーム作成と入室時の外部 Turnstile の読み込みを省略します。
 
-`wrangler dev` と `wrangler deploy` は本流の質問・ふりがなデータから `public/reading-assets/` を生成します。
+`wrangler dev` と `wrangler deploy` は本流の質問・ふりがなデータと `データ/質問/workspace.json` の公開差分から `public/reading-assets/` を生成します。質問文と状況説明の組み合わせで読みを照合します。文面を変えた場合は原本を使っているルーム用の読みも残します。同じ文面で読みを修正した場合は公開差分を優先します。
 
 本流 Omoi からローカルのルームサーバーを使って確認するときは、
 `npm run dev:live` を起動してから Live Server(5501等)で開く。
@@ -102,7 +108,7 @@ node omoi-live/health-check.mjs
 
 ## CI デプロイ（GitHub Actions）
 
-`.github/workflows/deploy-live.yml` が `main` への push（omoi-live / theme 関連ファイルが変わったとき）と手動実行でデプロイします。この端末の OAuth は不要です。
+`.github/workflows/deploy-live.yml` が `main` への push（Omoi Live、テーマ、質問原本、ふりがな、公開差分やその読み込み処理が変わったとき）と手動実行でデプロイします。この端末の OAuth は不要です。
 
 事前設定（リポジトリの Settings → Secrets and variables → Actions）:
 

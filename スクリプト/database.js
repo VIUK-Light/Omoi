@@ -30,7 +30,7 @@ function normalizeSearch(value) {
 async function loadData() {
     const [labelsDoc, indexDoc, detailIndexDoc] = await Promise.all([
         fetch("../../データ/索引/labels.json").then(r => r.json()),
-        fetch("../../データ/索引/questions-index.json").then(r => r.json()),
+        fetch("../../データ/索引/questions-index.json").then(r => r.json()).then(window.OmoiPublished?.index),
         fetch("../../データ/索引/question-details-index.json").then(r => r.json())
     ]);
     if (!Array.isArray(indexDoc.questions) || !Array.isArray(detailIndexDoc.questions)) {
@@ -71,7 +71,10 @@ async function loadData() {
     // restore selection
     try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        if (Array.isArray(saved)) saved.forEach(id => selectedIds.add(id));
+        if (Array.isArray(saved)) {
+            const available = new Set(questions.map(q => q.id));
+            saved.filter(id => available.has(id)).forEach(id => selectedIds.add(id));
+        }
     } catch (e) {}
 
     render();
@@ -186,6 +189,15 @@ function renderCard(q) {
         summary.textContent = "全情報を見る";
         details.append(summary);
 
+        // Build the full reference material only when this question is opened.
+        details.addEventListener("toggle", () => appendDetails(details, q), { once: true });
+        card.append(details);
+    }
+
+    return card;
+}
+
+function appendDetails(details, q) {
         const metadata = [
             ["追加日", formatAddedDate(q.addedDate)],
             ["カテゴリ", q.category],
@@ -315,16 +327,11 @@ function renderCard(q) {
             }
             details.append(block);
         }
-        card.append(details);
-    }
-
-    return card;
 }
 
 function render() {
     const list = filteredQuestions();
-    dbList.replaceChildren();
-    list.forEach(q => dbList.append(renderCard(q)));
+    dbList.replaceChildren(...list.map(renderCard));
     dbCount.textContent = `${list.length}問を表示（全${questions.length}問）`;
     updateSelectedCount();
 }
