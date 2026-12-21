@@ -52,7 +52,7 @@ function readSelection() {
 }
 
 async function loadData() {
-    const indexDoc = await fetch("../../データ/索引/questions-index.json").then(r => r.json());
+    const indexDoc = await fetch("../../データ/索引/questions-index.json").then(r => r.json()).then(window.OmoiPublished?.index);
     questions = indexDoc.questions ?? [];
     render();
 }

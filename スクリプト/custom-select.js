@@ -734,7 +734,7 @@ async function loadIndex() {
         }
         const [labelsDocument, indexDocument] = await Promise.all([
             labelsResponse.json(),
-            indexResponse.json()
+            indexResponse.json().then(window.OmoiPublished?.index)
         ]);
         labelsById = validateLabelsDocument(labelsDocument);
         topicLabels = [...labelsById.values()]

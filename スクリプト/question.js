@@ -805,14 +805,17 @@ async function loadLevelDataset(levelValue, signal) {
         })
     ]);
     validateQuestions(questions, levelValue);
-    if (furigana === undefined) return { questions, furigana: {} };
+    const published = readings => window.OmoiPublished
+        ? window.OmoiPublished.level(questions, levelValue, readings)
+        : { questions, furigana: readings };
+    if (furigana === undefined) return published({});
     try {
         validateFurigana(questions, furigana);
     } catch (error) {
         console.warn("Omoi: ふりがなの検証に失敗しました。ふりがななしで表示します。", error);
-        return { questions, furigana: {} };
+        return published({});
     }
-    return { questions, furigana };
+    return published(furigana);
 }
 
 function levelsForSession() {
@@ -836,7 +839,7 @@ async function loadSharedIds(signal) {
     if (!indices.length) return [];
     const response = await fetch("../../データ/索引/question-filter-index.json", { signal });
     if (!response.ok) throw new Error("共有された問いの索引を読み込めませんでした。");
-    const { questions } = await response.json();
+    const { questions } = await response.json().then(window.OmoiPublished?.index);
     const ids = new Map(questions.map(question => [question.index, question.id]));
     return indices.map(index => ids.get(index)).filter(Boolean);
 }
@@ -2718,10 +2721,8 @@ if (reportButton && reportDialog) {
             const payload = {
                 questionId: reportQuestion.id,
                 level: reportQuestion.level,
-                question: reportQuestion.question,
                 reason,
                 note,
-                sourceUrl: buildShareUrl(reportQuestion),
                 turnstileToken: token,
                 clientId: window.OmoiLive ? window.OmoiLive.clientId() : null
             };

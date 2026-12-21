@@ -9,6 +9,8 @@ on:
       - 'スタイル/theme.css'
       - 'スクリプト/theme.js'
       - 'スクリプト/vendor/budoux/**'
+      - 'データ/質問/workspace.json'
+      - 'スクリプト/published-questions.js'
       - 'データ/質問/level[234].json'
       - 'データ/質問/level[234]-furigana.json'
       - '.github/workflows/deploy-live.yml'

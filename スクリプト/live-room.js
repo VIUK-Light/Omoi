@@ -338,10 +338,15 @@
     }
 
     // level の問いデータからカードを作る
+    async function loadPublishedLevel(response, level) {
+        const rows = await response.json();
+        return window.OmoiPublished ? (await window.OmoiPublished.level(rows, level)).questions : rows;
+    }
+
     async function cardsForLevel(level) {
         const response = await fetch("../../データ/質問/level" + level + ".json", { cache: "no-store" });
         if (!response.ok) throw new Error("問いデータを読み込めませんでした。");
-        const data = await response.json();
+        const data = await loadPublishedLevel(response, level);
         if (!Array.isArray(data)) throw new Error("問いデータが不正です。");
         return data.map(toCard);
     }
@@ -353,7 +358,7 @@
         for (const level of ["2", "3", "4"]) {
             const response = await fetch("../../データ/質問/level" + level + ".json", { cache: "no-store" });
             if (!response.ok) throw new Error("問いデータを読み込めませんでした。");
-            const data = await response.json();
+            const data = await loadPublishedLevel(response, level);
             for (const question of data) byId.set(question.id, question);
         }
         return byId;
@@ -377,7 +382,7 @@
         for (const level of ["2", "3", "4"]) {
             const response = await fetch("../../データ/質問/level" + level + ".json", { cache: "no-store" });
             if (!response.ok) throw new Error("問いデータを読み込めませんでした。");
-            const data = await response.json();
+            const data = await loadPublishedLevel(response, level);
             for (const question of data) byId.set(question.id, question);
         }
         const cards = [];

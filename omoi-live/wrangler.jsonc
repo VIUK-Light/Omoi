@@ -6,6 +6,9 @@
   "name": "omoi-live",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
+  "services": [
+    { "binding": "QUESTION_REPORTS", "service": "viuk-light-dashboard", "entrypoint": "QuestionReports" }
+  ],
   "build": {
     "command": "node build-reading-assets.mjs",
     "watch_dir": ["./src", "../データ/質問", "../スクリプト/vendor/budoux"]
