@@ -32,7 +32,7 @@ test('decodes legacy 96-byte payloads and new 104-byte payloads', () => {
 });
 
 test('rejects out-of-range indices and invalid payload lengths', () => {
-    assert.equal(encodeSharePayload([1024]), '');
+    assert.equal(encodeSharePayload([2048]), '');
     assert.deepEqual(decodeSharePayload(''), []);
     assert.deepEqual(decodeSharePayload('not-base64url'), []);
     // 95 bytes equivalent payload should be rejected by length check after decode
@@ -40,7 +40,8 @@ test('rejects out-of-range indices and invalid payload lengths', () => {
 });
 
 test('share bit count covers extended range', () => {
-    assert.equal(SHARE_BIT_COUNT, 1024);
+    assert.equal(SHARE_BIT_COUNT, 2048);
+    assert.deepEqual(decodeSharePayload(encodeSharePayload([1024, 2047])), [1024, 2047]);
     const all = Array.from({ length: 1020 }, (_, index) => index);
     assert.deepEqual(decodeSharePayload(encodeSharePayload(all)), all);
     assert.deepEqual(decodeSharePayload(encodeSharePayload([832, 999])), [832, 999]);

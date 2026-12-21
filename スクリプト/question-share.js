@@ -4,7 +4,7 @@
 // 追加は末尾のみを許可し、既存インデックスの安定性を保つ。
 
 // 既存リンクと互換性を保つため、選択範囲が収まる最小の形式を使う。
-const SHARE_WORD_COUNTS = [12, 13, 16];
+const SHARE_WORD_COUNTS = [12, 13, 16, 32];
 const SHARE_BIT_COUNT = SHARE_WORD_COUNTS[SHARE_WORD_COUNTS.length - 1] * 64;
 
 function indicesToWords(indices, wordCount) {
