@@ -573,7 +573,7 @@ function load() {
     ])
         .then(responses => {
             if (!responses[0].ok || !responses[1].ok || !responses[2].ok) throw new Error("load failed");
-            return Promise.all([responses[0].json(), responses[1].json(), responses[2].json()]);
+            return Promise.all([responses[0].json(), responses[1].json().then(window.OmoiPublished?.index), responses[2].json()]);
         })
         .then(([labelsDocument, indexDocument, detailsDocument]) => {
             for (const label of labelsDocument.labels ?? []) {

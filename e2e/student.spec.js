@@ -1,5 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
+const deck = require('./published-deck');
+const light = deck.filter(q => q.sensitivity !== 4);
+const lightCount = light.length;
+const studentCount = deck.filter(q => q.labels.includes('student')).length;
+const lightStudentCount = light.filter(q => q.labels.includes('student')).length;
+const classroomTopics = new Set(['school', 'bullying', 'friendship', 'family', 'care', 'romance', 'media',
+  'technology', 'privacy', 'politics', 'environment', 'culture', 'ethics', 'crime']);
+const classroomCount = light.filter(q => q.labels.some(label => classroomTopics.has(label))).length;
+
 test.describe.configure({ timeout: 60000 });
 
 const ready = { timeout: 20000 };
@@ -30,17 +39,17 @@ test('the teacher picker keeps its filters when a first check precedes select al
   await expect(page.locator('#avoidHeavy')).toBeChecked(ready);
   await page.locator('#togglePicker').click();
   const choices = page.locator('#questionPicker .question-pick');
-  await expect(page.locator('#questionPickerStatus')).toContainText('616問中');
+  await expect(page.locator('#questionPickerStatus')).toContainText(lightCount + '問中');
   await choices.first().locator('label').click();
   await page.locator('#selectAllQuestions').click();
-  await expect(page.locator('#studentTotal')).toHaveText('616問');
+  await expect(page.locator('#studentTotal')).toHaveText(lightCount + '問');
   await page.locator('#nextButton').click();
-  await expect(page.locator('.student-preview-item')).toHaveCount(616, ready);
+  await expect(page.locator('.student-preview-item')).toHaveCount(lightCount, ready);
   await expect(page.locator('.student-preview-badge-heavy')).toHaveCount(0);
   await page.locator('#backLink').click();
   await expect(page.locator('#avoidHeavy')).toBeChecked(ready);
   await page.locator('#togglePicker').click();
-  await expect(page.locator('#questionPickerStatus')).toContainText('616問中');
+  await expect(page.locator('#questionPickerStatus')).toContainText(lightCount + '問中');
 });
 
 test('classroom mode keeps the depth filter and avoids heavy additions after a light individual choice', async ({ page }) => {
@@ -139,17 +148,17 @@ test('student quick start and the safety note reflect the same avoid-heavy setti
   await expect(page.locator('#safetyNote')).toBeVisible();
   await page.locator('#avoidHeavy').check();
   await expect(page.locator('#safetyNote')).toBeHidden();
-  await expect(page.locator('#quickStartDescription')).toContainText('101問');
+  await expect(page.locator('#quickStartDescription')).toContainText(lightStudentCount + '問');
   await expect(page.locator('#studentBreakdown')).toContainText('重い内容を除外');
   await page.locator('#avoidHeavy').uncheck();
   await expect(page.locator('#safetyNote')).toBeVisible();
-  await expect(page.locator('#quickStartDescription')).toContainText('170問');
+  await expect(page.locator('#quickStartDescription')).toContainText(studentCount + '問');
   await page.locator('#avoidHeavy').check();
   await page.locator('#quickStartButton').click();
-  await expect(page.locator('#questionProgress')).toHaveText('1 / 101', ready);
+  await expect(page.locator('#questionProgress')).toHaveText('1 / ' + lightStudentCount, ready);
 });
 
-test('quick start opens the 170 student questions without a settings detour', async ({ page }) => {
+test('quick start opens all student questions without a settings detour', async ({ page }) => {
   await page.goto('/画面/選択/select.html');
   await page.locator('label[for="modeStudent"]').click();
   await page.locator('#nextButton').click();
@@ -162,13 +171,13 @@ test('quick start opens the 170 student questions without a settings detour', as
   await page.locator('#quickStartButton').click();
   await expect(page).toHaveURL(/\/question\.html\?mode=student/);
   await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
-  await expect(page.locator('#questionProgress')).toHaveText('1 / 170');
+  await expect(page.locator('#questionProgress')).toHaveText('1 / ' + studentCount);
   await expect(page.locator('#sharedQuestionNotice')).toBeHidden();
 
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')));
   expect(saved.version).toBe(3);
   expect(saved.mode).toBe('student');
-  expect(saved.ids).toHaveLength(170);
+  expect(saved.ids).toHaveLength(studentCount);
   expect(saved.student.source).toBe('default');
 });
 
@@ -426,7 +435,7 @@ test('classroom quick start honors the avoid-heavy option', async ({ page }) => 
   const url = new URL(page.url());
   expect(url.searchParams.get('classroom')).toBe('1');
   expect(url.searchParams.get('heavy')).toBe('1');
-  await expect(page.locator('#questionProgress')).toHaveText('1 / 101');
+  await expect(page.locator('#questionProgress')).toHaveText('1 / ' + lightStudentCount);
 });
 
 test('teacher quick start opens a Live classroom set after switching from student settings', async ({ page }) => {
@@ -445,7 +454,7 @@ test('teacher quick start opens a Live classroom set after switching from studen
   expect(url.searchParams.get('role')).toBe('teacher');
   expect(url.searchParams.get('classroom')).toBe('1');
   expect(url.searchParams.get('heavy')).toBe('1');
-  await expect(page.locator('#previewTotal')).toHaveText('101問', ready);
+  await expect(page.locator('#previewTotal')).toHaveText(lightStudentCount + '問', ready);
   await expect(page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' })).toBeEnabled();
 });
 
@@ -461,7 +470,7 @@ async function savedDeck(page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')).ids);
 }
 
-test('a 490-card classroom set keeps its order through preview, sharing, playback and printing', async ({ page, context, browser }) => {
+test('a filtered classroom set keeps its order through preview, sharing, playback and printing', async ({ page, context, browser }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openSettings(page);
   for (const theme of ['bullying', 'family', 'media', 'politics']) await chooseTheme(page, theme);
@@ -469,13 +478,13 @@ test('a 490-card classroom set keeps its order through preview, sharing, playbac
   await page.locator('#classroomStart').check();
   await page.locator('#avoidHeavy').check();
 
-  await expect(page.locator('#studentTotal')).toHaveText('490問');
+  await expect(page.locator('#studentTotal')).toHaveText(classroomCount + '問');
   await page.locator('#nextButton').click();
   const preview = page.locator('.student-preview-question');
-  await expect(preview).toHaveCount(490);
+  await expect(preview).toHaveCount(classroomCount);
   const expected = await preview.allTextContents();
   const ids = orderedIds(page.url());
-  expect(ids).toHaveLength(490);
+  expect(ids).toHaveLength(classroomCount);
   expect(new URL(page.url()).searchParams.has('ids')).toBe(false);
   await page.reload();
   await expect(preview).toHaveText(expected);
@@ -488,7 +497,7 @@ test('a 490-card classroom set keeps its order through preview, sharing, playbac
   try {
     const recipient = await secondContext.newPage();
     await recipient.goto(sharedUrl);
-    await expect(recipient.locator('#questionProgress')).toHaveText('1 / 490', ready);
+    await expect(recipient.locator('#questionProgress')).toHaveText('1 / ' + classroomCount, ready);
     expect(await savedDeck(recipient)).toEqual(ids);
   } finally {
     await secondContext.close();
@@ -501,12 +510,12 @@ test('a 490-card classroom set keeps its order through preview, sharing, playbac
   await expect(preview).toHaveText(expected);
 
   await page.locator('#startButton').click();
-  await expect(page.locator('#questionProgress')).toHaveText('1 / 490', ready);
+  await expect(page.locator('#questionProgress')).toHaveText('1 / ' + classroomCount, ready);
   expect(await savedDeck(page)).toEqual(ids);
   await page.locator('#nextQuestionButton').click();
-  await expect(page.locator('#questionProgress')).toHaveText('2 / 490');
+  await expect(page.locator('#questionProgress')).toHaveText('2 / ' + classroomCount);
   await page.reload();
-  await expect(page.locator('#questionProgress')).toHaveText('2 / 490', ready);
+  await expect(page.locator('#questionProgress')).toHaveText('2 / ' + classroomCount, ready);
   expect(await savedDeck(page)).toEqual(ids);
 });
 

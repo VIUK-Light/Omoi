@@ -93,6 +93,7 @@
             const datasets = await Promise.all([2, 3, 4].map(level =>
                 fetch(`../../データ/質問/level${level}.json`)
                     .then(response => (response.ok ? response.json() : []))
+                    .then(async rows => window.OmoiPublished ? (await window.OmoiPublished.level(rows, level)).questions : rows)
                     .catch(() => [])
             ));
             for (const dataset of datasets) {
@@ -837,8 +838,9 @@
             const indices = window.OmoiShare.decodeSharePayload(params.get("sel") || "");
             if (indices.length > 0) {
                 selectedQuestionIds.clear();
+                const byIndex = new Map(questions.map(q => [q.index, q]));
                 for (const index of indices) {
-                    const question = questions[index];
+                    const question = byIndex.get(index);
                     if (question) selectedQuestionIds.add(question.id);
                 }
                 if (selectedQuestionIds.size > 0) {
@@ -919,7 +921,7 @@
             }
             const [labelsDocument, filterDocument] = await Promise.all([
                 labelsResponse.json(),
-                filterResponse.json()
+                filterResponse.json().then(window.OmoiPublished?.index)
             ]);
 
             labelsById = validateLabelsDocument(labelsDocument);

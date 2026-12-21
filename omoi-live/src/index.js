@@ -14,7 +14,7 @@ import { CODE_LENGTH, randomToken } from "./room-code.js";
 
 export { RoomDO, RateLimiterDO };
 
-const MAX_QUESTIONS = 1020; // 本流の全問（level2〜4 の合計 1020問）以上に保つ
+const MAX_QUESTIONS = 2048; // 共有番号の上限。全体のサイズ制限も適用する。
 const QUESTION_MAX = 600;
 const SCENARIO_MAX = 3000;
 // 助け舟(会話のヒント/問いの背景/用語)。本流の実データ(ヒント3本×38字、用語3件、
@@ -209,59 +209,6 @@ async function checkReportLimit(env, request, clientId) {
     return checkRateLimit(env, checks, REPORT_WINDOW_MS);
 }
 
-
-
-async function createGitHubIssue(env, payload) {
-    const token = env && env.GITHUB_TOKEN;
-    if (!token) return { ok: false, reason: "missing-github-token" };
-    const repo = (env && env.GITHUB_REPO) || "VIUK-Light/Omoi";
-    const reasonLabels = {
-        "inappropriate": "question-report:inappropriate",
-        "typo": "question-report:typo",
-        "factual": "question-report:factual",
-        "other": "question-report:other"
-    };
-    const label = reasonLabels[payload.reason] || "question-report:other";
-    const title = "[問い報告] " + payload.questionId + " - " + payload.reason;
-    const body = [
-        "## 報告された問い",
-        "",
-        "- ID: " + payload.questionId,
-        "- レベル: " + payload.level,
-        "- 理由: " + payload.reason,
-        "",
-        "### 問い",
-        payload.question,
-        "",
-        "### 補足",
-        payload.note || "（なし）",
-        "",
-        "### メタ情報",
-        "- 報告時刻: " + new Date().toISOString(),
-        "- 報告元: " + (payload.sourceUrl || "")
-    ].join("\n");
-    try {
-        const res = await fetch("https://api.github.com/repos/" + repo + "/issues", {
-            method: "POST",
-            headers: {
-                "Authorization": "Bearer " + token,
-                "Accept": "application/vnd.github+json",
-                "Content-Type": "application/json",
-                "User-Agent": "Omoi-Live"
-            },
-            body: JSON.stringify({ title, body, labels: ["question-report", label] })
-        });
-        if (!res.ok) {
-            const text = await res.text();
-            return { ok: false, reason: "github-" + res.status, detail: text.slice(0, 300) };
-        }
-        const data = await res.json();
-        return { ok: true, issueUrl: data.html_url, issueNumber: data.number };
-    } catch (error) {
-        return { ok: false, reason: "github-error" };
-    }
-}
-
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -354,7 +301,7 @@ export default {
             return json({ error: "could not allocate room code" }, 500);
         }
 
-        // 問いの報告（GitHub Issue を作成）
+        // 問いの報告（Workspaceの非公開の受信箱へ）
         if (request.method === "POST" && path === "/api/report-question") {
             let body;
             try { body = await request.json(); }
@@ -375,25 +322,24 @@ export default {
             if (!turnstile.ok) {
                 return json({ error: "turnstile verification failed", reason: turnstile.reason }, 403);
             }
+            if (!body || typeof body !== "object") return json({ error: "invalid report" }, 400);
             const questionId = typeof body.questionId === "string" ? body.questionId.trim() : "";
             const level = Number(body.level);
-            const question = typeof body.question === "string" ? body.question.trim() : "";
             const reason = typeof body.reason === "string" ? body.reason.trim() : "";
             const note = typeof body.note === "string" ? body.note.trim() : "";
-            if (!/^[A-Za-z0-9_-]{1,80}$/.test(questionId) || !question || question.length > QUESTION_MAX ||
+            if (!/^[A-Za-z0-9_-]{1,80}$/.test(questionId) ||
                 ![2,3,4].includes(level) || !reason || note.length > NOTE_MAX) {
                 return json({ error: "invalid report" }, 400);
             }
             const allowedReasons = new Set(["inappropriate", "typo", "factual", "other"]);
             if (!allowedReasons.has(reason)) return json({ error: "invalid reason" }, 400);
-            // 旧版がセット全体のURLを送っても、公開するのは対象の1問のみ。
-            const link = new URL("https://omoi.viuk-light.org/画面/対話/question.html");
-            link.searchParams.set("level", String(level));
-            link.searchParams.set("id", questionId);
-            const sourceUrl = link.href;
-            const result = await createGitHubIssue(env, { questionId, level, question, reason, note, sourceUrl });
-            if (!result.ok) return json({ error: "report failed", reason: result.reason, detail: result.detail }, 502);
-            return json({ ok: true, issueUrl: result.issueUrl, issueNumber: result.issueNumber });
+            // Only forward the report. Never forward request headers, deck URLs, free-form
+            // question text, client IDs or Turnstile tokens. No public fallback on errors.
+            try {
+                const result = await env.QUESTION_REPORTS.submit({ questionId, level, reason, note });
+                if (result?.ok === true) return json({ ok: true });
+            } catch { /* no report data in logs */ }
+            return json({ error: "report unavailable" }, 503);
         }
 
         // 入室前に、入力が必要な項目を返す。

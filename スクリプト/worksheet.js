@@ -53,8 +53,9 @@
             : [];
         const seen = new Set();
         const result = [];
+        const byIndex = new Map(allQuestions.map(q => [q.index, q]));
         for (const index of indices) {
-            const q = allQuestions[index];
+            const q = byIndex.get(index);
             if (!q || seen.has(q.id)) continue;
             seen.add(q.id);
             result.push(q);
@@ -296,7 +297,7 @@
                 labelsPromise
             ]);
             if (!res.ok) throw new Error("load failed");
-            const doc = await res.json();
+            const doc = await res.json().then(window.OmoiPublished?.index);
             labelMetaById = new Map(
                 (Array.isArray(labelsDoc?.labels) ? labelsDoc.labels : [])
                     .map(label => [label.id, label])
