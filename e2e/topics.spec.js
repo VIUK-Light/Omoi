@@ -197,9 +197,9 @@ test('先頭は検索した話題で、製品の案内は最後にある', async
 
 test('ほかの特集リンクは、ページにない件数を名乗らない', async ({ page }) => {
   const expected = {
-    [social]: ['哲学対話の問い', '道徳の授業案'],
-    [philosophy]: ['社会問題の問い', '道徳の授業案'],
-    [education]: ['哲学対話の問い', '社会問題の問い'],
+    [social]: ['哲学対話の問い', '道徳の授業案', '質問一覧をすべて見る'],
+    [philosophy]: ['社会問題の問い', '道徳の授業案', '質問一覧をすべて見る'],
+    [education]: ['哲学対話の問い', '社会問題の問い', '質問一覧をすべて見る'],
   };
   for (const path of [social, philosophy, education]) {
     await page.goto(path);
