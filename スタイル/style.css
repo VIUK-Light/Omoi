@@ -302,3 +302,67 @@ h1 {
     color: var(--text);
     text-underline-offset: 4px;
 }
+
+/* 特集への入口。本編の「はじめる」より目立たせず、中身が分かる一文を添える。 */
+.home-topics {
+    box-sizing: border-box;
+    width: min(100% - 48px, 880px);
+    margin: 24px auto 0;
+}
+
+.home-topics h2 {
+    margin: 0 0 10px;
+    color: color-mix(in srgb, var(--omoi-ink, #111111) 72%, var(--omoi-page, #ffffff));
+    font-size: 14px;
+}
+
+.home-topics ul {
+    display: grid;
+    gap: 0 36px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+html[lang] .home-topics a {
+    display: block;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 14px 0;
+    border-top: 1px solid var(--omoi-border, #b7b7b7);
+    color: var(--omoi-ink, var(--text));
+    text-decoration: none;
+}
+
+.home-topics strong {
+    display: block;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.home-topics span {
+    display: block;
+    margin-top: 2px;
+    color: color-mix(in srgb, var(--omoi-ink, #111111) 72%, var(--omoi-page, #ffffff));
+    font-size: 14px;
+    line-height: 1.7;
+    word-break: auto-phrase;
+}
+
+.home-topics a:focus-visible {
+    outline: 2px solid var(--omoi-focus, #24566b);
+    outline-offset: 4px;
+}
+
+@media (hover: hover) {
+    .home-topics a:hover strong {
+        text-decoration: underline;
+        text-underline-offset: 5px;
+    }
+}
+
+@media (min-width: 720px) {
+    .home-topics ul {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
