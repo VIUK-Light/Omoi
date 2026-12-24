@@ -3,7 +3,11 @@ const { test, expect } = require('@playwright/test');
 const social = '/topics/social-issues/';
 const philosophy = '/topics/philosophy/';
 const education = '/education/';
-const question = page => page.locator('[data-part="question"]');
+const promo = {
+  [social]: '.topic-live',
+  [philosophy]: '.topic-live',
+  [education]: '.lesson-live',
+};
 
 test.describe('JavaScriptを使わない場合', () => {
   test.use({ javaScriptEnabled: false });
@@ -11,32 +15,31 @@ test.describe('JavaScriptを使わない場合', () => {
     for (const path of [social, philosophy]) {
       await page.goto(path);
       await expect(page.locator('li[data-id] h3')).toHaveCount(20);
+      await expect(page.locator('li[data-id] h3').first()).toBeVisible();
       await expect(page.locator('li[data-id] h3').last()).toBeVisible();
-      await expect(question(page)).not.toBeEmpty();
       await expect(page.getByRole('button')).toHaveCount(0);
     }
     await page.goto(education);
     await expect(page.getByRole('row')).toHaveCount(5);
+    await expect(page.locator('.lesson-board .question')).toBeVisible();
     await expect(page.locator('.screen img:visible')).toHaveCount(2);
   });
 });
 
-test('社会問題: 順に進み、場面・ヒント・背景・言葉の意味を読める', async ({ page }) => {
+test('社会問題: 場面・ヒント・背景・言葉の意味を一覧で読める', async ({ page }) => {
   await page.goto(social);
-  await expect(page.locator('[data-part="number"]')).toHaveText('7 / 20');
-  await page.getByRole('button', { name: '次の問い' }).click();
-  const next = page.locator('li[data-id]').nth(7);
-  await expect(question(page)).toHaveText(await next.locator('h3').textContent());
-  await expect(question(page)).toBeFocused();
-  await expect(page.locator('[data-part="setting"]')).toHaveText(await next.locator('[data-scene]').textContent());
+  await expect(page.locator('li[data-id]')).toHaveCount(20);
+  await expect(page.locator('#q-technology-005 h3')).toHaveText('多くの人の暮らしが楽になるとしても、一部の人の仕事がなくなるAIの導入を社会は受け入れるべきだと思う？');
+  await expect(page.locator('#q-technology-005 [data-scene]')).toContainText('企業がAIを導入すると');
 
   const item = page.locator('#q-r6-10-02-l3');
   await item.locator('summary').click();
   for (const name of ['考えるヒント', 'この問いの背景', '言葉の意味']) {
     await expect(item.getByRole('heading', { name, exact: true })).toBeVisible();
   }
-  await item.getByRole('link', { name: 'Omoiで開く' }).click();
-  await expect(page.locator('#questionText')).toContainText('運営会社は被害を補償するべき？', { timeout: 20000 });
+  await expect(page.locator('.social-list').getByRole('link', { name: 'Omoiで開く' })).toHaveCount(0);
+  await page.locator('.topic-live').getByRole('link', { name: 'Omoiで別の問いを選ぶ' }).click();
+  await expect(page).toHaveURL(/select\.html/);
 });
 
 test('問いごとのリンクを共有でき、開くとその問いが出る', async ({ page, context }) => {
@@ -54,43 +57,29 @@ test('問いごとのリンクを共有でき、開くとその問いが出る',
   await expect(item).toBeInViewport();
 
   await page.goto(`${philosophy}#q-bridge-108`);
-  await expect(question(page)).toHaveText('仲間の行動にどこまで責任を持てる？');
-  await expect(question(page)).toBeInViewport();
+  await expect(page.locator('#q-bridge-108 h3')).toHaveText('仲間の行動にどこまで責任を持てる？');
+  await expect(page.locator('#q-bridge-108')).toBeInViewport();
 });
 
-test('哲学対話: 20問を重複なく引き、さらに問える', async ({ page }) => {
+test('哲学対話: 20問を一覧で読め、さらに問う文も残る', async ({ page }) => {
   await page.goto(philosophy);
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  const seen = new Set([await question(page).textContent()]);
-  for (let i = 0; i < 19; i++) {
-    await page.getByRole('button', { name: '別の問いを引く' }).click();
-    seen.add(await question(page).textContent());
-  }
-  expect(seen.size).toBe(20);
-  await expect(page.locator('#deeper')).toBeHidden();
-  await page.getByRole('button', { name: 'さらに問う' }).click();
-  await expect(page.locator('#deeper')).toBeVisible();
-
-  const row = page.locator('#q-bridge-192');
-  for (let i = 0; i < 2; i++) {
-    await row.getByRole('link').click();
-    await expect(question(page)).toHaveText(await row.locator('h3').textContent());
-    await expect(question(page)).toBeInViewport();
-    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  }
-  // 続きの問いは、いま表示している問いのまとまりに合わせる。
-  await page.getByRole('button', { name: 'さらに問う' }).click();
-  await expect(page.locator('[data-part="deeper-text"]')).toHaveText(await page.locator('#group-3 .aside span').textContent());
-  expect(errors).toEqual([]);
+  const questions = page.locator('li[data-id] h3');
+  await expect(questions).toHaveCount(20);
+  const texts = await questions.allTextContents();
+  expect(new Set(texts).size).toBe(20);
+  await expect(page.locator('#group-1 .aside span')).toHaveText('相手にとっての優しさと、自分が安心できる行動は同じでしょうか。');
+  await page.locator('.thinking-uses a[href="#q-bridge-192"]').click();
+  await expect(page.locator('#q-bridge-192')).toBeInViewport();
+  await page.locator('.topic-live').getByRole('link', { name: '質問カードを選ぶ' }).click();
+  await expect(page).toHaveURL(/select\.html/);
 });
 
 test('教育: 授業の問いを選んだ状態で準備画面とワークシートへ進める', async ({ page }) => {
   await page.goto(education);
-  await page.getByRole('link', { name: 'この問いで準備する' }).click();
+  await page.locator('.lesson-live').getByRole('link', { name: 'この問いで準備する' }).click();
   await expect(page.locator('body')).toContainText('反対はないよね', { timeout: 20000 });
   await page.goto(education);
-  await page.getByRole('link', { name: 'ワークシートを作る' }).click();
+  await page.locator('.lesson-live').getByRole('link', { name: 'ワークシートを作る' }).click();
   await expect(page.locator('body')).toContainText('反対はないよね', { timeout: 20000 });
 
   await page.goto(education);
@@ -124,33 +113,46 @@ test('トップには特集へのリンクを並べない', async ({ page }) => 
   for (const path of [social, philosophy, education]) await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
 });
 
-test('同じ問いのリンクを押し直すと、その問いに戻る', async ({ page }) => {
-  for (const [path, link, next] of [
-    [philosophy, '.thinking-uses a[href="#q-bridge-192"]', '別の問いを引く'],
-    [social, '.number[href="#q-ethics-002"]', '次の問い'],
-  ]) {
+test('先頭は検索した話題で、製品の案内は最後にある', async ({ page }) => {
+  for (const path of [social, philosophy, education]) {
     await page.goto(path);
-    const id = (await page.locator(link).getAttribute('href')).slice(3);
-    await page.locator(link).click();
-    await expect(page.locator('[data-stage]')).toHaveAttribute('data-id', id);
-    await page.getByRole('button', { name: next }).click();
-    await expect(page.locator('[data-stage]')).not.toHaveAttribute('data-id', id);
-    await page.locator(link).click();
-    await expect(page.locator('[data-stage]')).toHaveAttribute('data-id', id);
+    const heading = page.locator('h1');
+    await expect(heading).toBeVisible();
+    await expect(heading).not.toContainText('Omoi');
+    const lead = page.locator('main .lead, main h1 + p').first();
+    await expect(lead).toBeVisible();
+    await expect(lead).not.toContainText('Omoi');
+    await expect(page.locator('main').getByRole('link', { name: /Omoiで|質問カードを選ぶ|この問いで準備する|ワークシートを作る/ })).toHaveCount(
+      path === education ? 2 : 1
+    );
+    const order = await page.evaluate((promoSelector) => {
+      const main = document.querySelector('main');
+      const nodes = [...main.children];
+      const more = nodes.findIndex(node => node.classList.contains('topic-more'));
+      const promoIndex = nodes.findIndex(node => node.matches(promoSelector));
+      const firstText = (main.querySelector('h1')?.textContent || '') + (main.querySelector('.lead')?.textContent || '');
+      return { more, promoIndex, last: nodes.length - 1, firstText, hasStage: Boolean(main.querySelector('[data-stage]')) };
+    }, promo[path]);
+    expect(order.hasStage, path).toBe(false);
+    expect(order.more, path).toBeGreaterThan(-1);
+    expect(order.promoIndex, path).toBe(order.last);
+    expect(order.promoIndex, path).toBeGreaterThan(order.more);
+    expect(order.firstText, path).not.toMatch(/Omoi|Live|この問いで話す/);
   }
 });
 
-test('一覧から選んだ問いは、続けて引く問いに混ざらない', async ({ page }) => {
-  await page.goto(philosophy);
-  const stage = page.locator('[data-stage]');
-  await page.getByRole('button', { name: '別の問いを引く' }).click();
-  const first = await stage.getAttribute('data-id');
-  const picked = await page.locator('.thinking-list li[data-id]').evaluateAll((items, first) =>
-    items.map(item => item.dataset.id).find(id => id !== first && id !== 'relationship-001'), first);
-  await page.locator(`.thinking-list a[href="#q-${picked}"]`).click();
-  for (let i = 0; i < 17; i++) {
-    await page.getByRole('button', { name: '別の問いを引く' }).click();
-    await expect(stage).not.toHaveAttribute('data-id', picked);
+test('同じ問いのリンクを押し直すと、その問いに戻る', async ({ page }) => {
+  for (const [path, link] of [
+    [philosophy, '.thinking-uses a[href="#q-bridge-192"]'],
+    [social, '.number[href="#q-ethics-002"]'],
+  ]) {
+    await page.goto(path);
+    const id = (await page.locator(link).getAttribute('href')).slice(1);
+    await page.locator(link).click();
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator(link).click();
+    await expect(page.locator(`#${id}`)).toBeInViewport();
   }
 });
 
@@ -160,12 +162,11 @@ test('共有できないときは、いま見ている問いのリンクを出�
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } });
   });
   await page.goto(social);
-  await page.getByRole('button', { name: '次の問い' }).click();
-  const id = await page.locator('[data-stage]').getAttribute('data-id');
-  await page.locator('[data-stage] [data-share]').click();
+  const item = page.locator('#q-ethics-002');
+  await item.getByRole('button', { name: '共有' }).click();
   const link = page.locator('[role="status"] a');
   await expect(link).toBeVisible();
-  await expect(link).toHaveText(new RegExp(`#q-${id}$`));
+  await expect(link).toHaveText(/#q-ethics-002$/);
 });
 
 test('教育: ダーク表示から印刷しても黒板の問いが読める', async ({ page }) => {
