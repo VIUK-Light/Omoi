@@ -177,6 +177,21 @@ test('先頭は検索した話題で、製品の案内は最後にある', async
   }
 });
 
+test('ほかの特集リンクは、ページにない件数を名乗らない', async ({ page }) => {
+  const expected = {
+    [social]: ['哲学対話の問い', '道徳の授業案'],
+    [philosophy]: ['社会問題の問い', '道徳の授業案'],
+    [education]: ['哲学対話の問い', '社会問題の問い'],
+  };
+  for (const path of [social, philosophy, education]) {
+    await page.goto(path);
+    const labels = await page.locator('.topic-more strong').allTextContents();
+    expect(labels, path).toEqual(expected[path]);
+    expect(labels.join(''), path).not.toMatch(/120/);
+    if (path !== education) await expect(page.locator('li[data-id] h3')).toHaveCount(20);
+  }
+});
+
 test('同じ問いのリンクを押し直すと、その問いに戻る', async ({ page }) => {
   for (const [path, link] of [
     [philosophy, '.thinking-uses a[href="#q-bridge-192"]'],
