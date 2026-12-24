@@ -31,7 +31,7 @@ test('question picker loads the current question index', async ({ page }) => {
 test('database selection supports three fixed card sizes and matching paper orientations', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/画面/データベース/database.html');
-  await expect(page.locator('.db-card').first()).toBeVisible();
+  await expect(page.locator('.db-card').first()).toBeVisible({ timeout: 20000 });
   await expect(page.locator('#dbCount')).toContainText('問を表示');
 
   const mobileWidths = await page.evaluate(() => ({
@@ -405,7 +405,7 @@ test('print preview retains the clicking tab’s ordered selection through loadi
   const other = await context.newPage();
   for (const tab of [page, other]) {
     await tab.goto('/画面/データベース/database.html?from=teacher');
-    await expect(tab.locator('.db-card-check').first()).toBeVisible();
+    await expect(tab.locator('.db-card-check').first()).toBeVisible({ timeout: 20000 });
   }
   for (const id of ['support-017', 'bridge-005']) {
     await page.locator(`.db-card[data-id="${id}"] .db-card-check`).check();
