@@ -79,6 +79,8 @@ GitHub上では返信も解決済みの操作もしていません。
 
 CodeRabbitの指摘1件（Self-Careで一覧から選んだ問いがURLに残り、「選んだ問いも記録しません」と食い違う）は正しく、`e6b425e` で修正してテストを追加しました。
 
+**未修正（Low）**：Self-Careを `#q-…` 付きのURLで開いてから一覧で別の問いを選ぶと、最初の `#q-…` がURLに残ったままになります。選んだ問いは記録されません。直すなら `shared/question-reader.mjs` の `if (!quiet) history.replaceState(null, '', link.hash);` を `history.replaceState(null, '', quiet ? location.pathname + location.search : link.hash);` にして、テストを足します。
+
 **Omoi PR（Cursor BugbotとCodeRabbit、どれも軽微）**：正しい指摘だったので `b2d4c7c` ですべて直し、画面の動きにはテストを追加しました。
 
 - URLと同じ問いのリンクを押し直しても、その問いに戻らない
