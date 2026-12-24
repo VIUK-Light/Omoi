@@ -17,8 +17,8 @@
 
 ### CI（資料作成時点、最新コミット）
 
-- Omoi：`verify`、CodeQLと、2つある `test` の片方は成功。もう片方の `test`、CodeRabbit、Cursor Bugbotは実行中。
-- Series：CodeQLは成功、Cursor Bugbotは完了（neutral）。2つの `test` とCodeRabbitは実行中。
+- Omoi：`verify`、2つの `test`、CodeQLはすべて成功。Cursor Bugbotは完了。CodeRabbitだけ実行中。
+- Series：CodeQLは成功、Cursor Bugbotは完了。2つの `test` とCodeRabbitは実行中。
 - どちらも、1つ前のコミットのCIは失敗なしで終わっています。
 
 ## 2. ユーザーの指示
@@ -66,7 +66,9 @@
 - 最後の修正後のe2eは一部だけです。Omoiは特集とトップの11件、Seriesは特集・トップ・共有メタ情報の29件で、すべて成功しました。
 - 未確認：実機のSafari / iOS、スクリーンリーダーでの操作。
 
-## 5. 自動レビューの指摘（Series PR、Cursor Bugbot）
+## 5. 自動レビューの指摘
+
+**Series PR（Cursor Bugbot）**
 
 | 指摘 | 調べた結果 |
 |---|---|
@@ -76,9 +78,14 @@
 
 GitHub上では返信も解決済みの操作もしていません。
 
+**Omoi PR（Cursor Bugbot、どちらもLow）**：コードを読むと指摘どおりです。未修正なので、直すならここから始めてください。
+
+1. `スクリプト/topics.js:83`：「次の問い」「別の問いを引く」はURLの `#q-…` を変えません。そのため、URLと同じ問いのリンクをもう一度押しても、その問いに戻りません。同じURLを押したときの処理が `.thinking-list` のリンクにしかなく、社会問題の番号リンク（`.number`）と、哲学の「家族と・友達と・学校で」のリンクが対象外です。対象を広げ、`e2e/topics.spec.js` にテストを足します。
+2. `tools/sync-reading.mjs:73-81`：最初の1問の分野名（社会問題の `field`）と「さらに問う」の文（哲学の `deeper-text`）は、同期も確認もしていません。今の表示への影響はなく、最初の1問を差し替えたときにずれる可能性があります。
+
 ## 6. 残っていること
 
-1. 両PRの最新コミットのCIとCodeRabbitの結果を確認する。失敗があれば原因を調べる。
+1. Seriesの `test` と、両PRのCodeRabbitの結果を確認する。失敗があれば原因を調べる。
 2. マージはユーザーが判断する（まだ頼まれていない）。
 3. マージして公開されたら、両方のトップから特集リンクが消えたことと、特集6ページの表示を確認する。
 
