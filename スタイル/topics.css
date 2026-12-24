@@ -19,7 +19,7 @@ html:not(.js) [data-js] { display: none !important; }
 .skip-link:focus { transform: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.topic-header, main, .topic-more, .topic-footer { width: min(100% - 48px, 1040px); margin-inline: auto; }
+.topic-header, main, .topic-footer { width: min(100% - 48px, 1040px); margin-inline: auto; }
 .topic-header { display: flex; align-items: center; gap: 18px; min-height: 60px; }
 .topic-header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .topic-header .brand { margin-right: auto; font-size: 20px; font-weight: 700; }
@@ -51,7 +51,7 @@ a.text-button { display: inline-flex; align-items: center; }
 .screen .for-dark, :is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .screen .for-light { display: none; }
 :is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .screen .for-dark { display: block; }
 
-.topic-more { margin-top: clamp(72px, 10vw, 112px); padding-top: 24px; border-top: 1px solid var(--omoi-border); }
+.topic-more { width: 100%; margin-top: clamp(72px, 10vw, 112px); padding-top: 24px; border-top: 1px solid var(--omoi-border); }
 .topic-more h2 { color: var(--omoi-muted); font-size: 15px; }
 .topic-more ul { display: grid; gap: 4px 40px; margin-top: 6px; }
 .topic-more a { display: block; padding: 10px 0; text-decoration: none; }
@@ -62,18 +62,12 @@ a.text-button { display: inline-flex; align-items: center; }
 @media (min-width: 640px) { .topic-more ul { grid-template-columns: 1fr 1fr; } }
 
 /* ---- 社会問題: 分野から探し、条件を読んで比べる ---- */
-.social-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px clamp(36px, 6vw, 76px); padding-top: clamp(24px, 5vw, 56px); }
+.social-top { padding-top: clamp(24px, 5vw, 56px); }
 .social-top h1 { font-size: clamp(27px, 3.7vw, 40px); letter-spacing: -.02em; }
 :is(h1, h2) span { display: inline-block; }
-.social-top .lead { margin-top: 18px; }
-.social-stage { padding: clamp(20px, 3.4vw, 34px); border: 1px solid var(--omoi-border); border-radius: 14px; background: var(--omoi-page); }
-.social-stage .field { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; font-size: 14px; }
-.social-stage .field span + span { color: var(--omoi-muted); }
-.social-stage .question { margin-top: 24px; font-size: clamp(20px, 2.5vw, 26px); font-weight: 700; line-height: 1.7; word-break: auto-phrase; }
-.social-stage .question:focus { outline: none; }
-.stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 26px; }
+.social-top .lead { max-width: 42em; margin-top: 18px; }
 
-.social-body { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: clamp(36px, 6vw, 76px); margin-top: clamp(64px, 9vw, 104px); }
+.social-body { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: clamp(36px, 6vw, 76px); margin-top: clamp(36px, 6vw, 64px); }
 .social-toc { position: sticky; top: 24px; align-self: start; }
 .social-toc h2 { font-size: 15px; color: var(--omoi-muted); }
 .social-toc li { border-top: 1px solid var(--omoi-border); }
@@ -98,7 +92,7 @@ html[lang] .item-foot > .open { color: var(--omoi-ink); }
 .social-list details dt { font-weight: 700; }
 .social-list .aside { margin-top: 20px; font-weight: 600; }
 
-.topic-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 36px clamp(36px, 6vw, 76px); align-items: center; margin-top: clamp(72px, 10vw, 120px); }
+.topic-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 36px clamp(36px, 6vw, 76px); align-items: center; margin-top: clamp(48px, 8vw, 88px); }
 .topic-live h2 { font-size: clamp(23px, 3vw, 30px); }
 .topic-live p { margin-top: 14px; }
 .topic-live figcaption { margin-top: 12px; }
@@ -106,31 +100,23 @@ html[lang] .item-foot > .open { color: var(--omoi-ink); }
 .topic-live .screens { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; }
 .topic-live .screen img { aspect-ratio: 600 / 1160; object-fit: cover; object-position: top; }
 
-/* ---- 哲学対話: 一つの問いを真ん中に置き、問い直していく ---- */
+/* ---- 哲学対話: 一覧を先に読み、問い直していく ---- */
 .thinking h1, .thinking .lead { text-align: center; }
-.thinking h1 { padding-top: clamp(20px, 4vw, 44px); font-size: 20px; line-height: 1.6; }
-.thinking h1 small { display: block; color: var(--omoi-muted); font-size: 15px; font-weight: 400; }
-.thinking-stage { display: grid; align-content: center; min-height: clamp(340px, 52svh, 480px); max-width: 820px; margin: 0 auto; padding: 24px 0; text-align: center; }
-.thinking-stage .setting { max-width: 34em; margin: 0 auto 22px; color: var(--omoi-muted); font-size: 16px; }
-.thinking-stage .question { font-size: clamp(25px, 4.4vw, 42px); font-weight: 700; line-height: 1.65; text-wrap: balance; word-break: auto-phrase; }
-.thinking-stage .question:focus { outline: none; }
-.thinking-stage .deeper { margin: 28px auto 0; padding-top: 22px; border-top: 1px solid var(--omoi-border); font-size: 17px; }
-.thinking-stage .deeper b { display: block; color: var(--omoi-muted); font-size: 13px; font-weight: 600; }
-.thinking .stage-actions { justify-content: center; }
-.thinking .lead { max-width: 37em; margin: 44px auto 0; }
-.thinking-list { max-width: 900px; margin: clamp(72px, 10vw, 120px) auto 0; }
+.thinking h1 { padding-top: clamp(20px, 4vw, 44px); font-size: clamp(27px, 3.7vw, 40px); line-height: 1.5; letter-spacing: -.02em; }
+.thinking h1 small { display: block; margin-top: 8px; color: var(--omoi-muted); font-size: 16px; font-weight: 400; }
+.thinking .lead { max-width: 37em; margin: 18px auto 0; }
+.thinking-list { max-width: 900px; margin: clamp(40px, 7vw, 72px) auto 0; }
 .thinking-list > h2 { text-align: center; font-size: 17px; }
-.thinking-list > p { text-align: center; color: var(--omoi-muted); font-size: 15px; }
 .thinking-list section { margin-top: 72px; }
 .thinking-list section > h2 { text-align: center; font-size: clamp(24px, 3.6vw, 34px); }
 .thinking-list ol { display: grid; grid-template-columns: 1fr 1fr; gap: 34px clamp(32px, 6vw, 72px); margin-top: 34px; }
-.thinking-list li a { display: block; text-decoration: none; }
 .thinking-list li h3 { font-size: 18px; line-height: 1.75; text-wrap: pretty; }
+.thinking-list li:target h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .thinking-list .setting { display: block; color: var(--omoi-muted); font-size: 15px; line-height: 1.8; margin-bottom: 4px; }
 .thinking-list li:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: 420px; margin-inline: auto; }
 .thinking-list .aside { margin-top: 36px; text-align: center; font-weight: 600; }
 .thinking-list .aside b { display: block; color: var(--omoi-muted); font-size: 13px; }
-@media (hover: hover) { .thinking-list li a:hover h3, .social-toc a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } }
+@media (hover: hover) { .social-toc a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } }
 .thinking-uses { max-width: 900px; margin: clamp(72px, 10vw, 120px) auto 0; }
 .thinking-uses h2 { font-size: clamp(22px, 3vw, 28px); text-align: center; }
 .thinking-uses dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px clamp(24px, 4vw, 48px); margin-top: 30px; }
@@ -139,7 +125,7 @@ html[lang] .item-foot > .open { color: var(--omoi-ink); }
 .thinking .topic-live { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); max-width: 900px; margin-inline: auto; }
 
 @media (max-width: 860px) {
-    .social-top, .social-body, .topic-live, .thinking .topic-live { grid-template-columns: minmax(0, 1fr); }
+    .social-body, .topic-live, .thinking .topic-live { grid-template-columns: minmax(0, 1fr); }
     .social-top { padding-top: 16px; }
     .social-toc { position: static; }
     .social-toc ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
@@ -147,9 +133,7 @@ html[lang] .item-foot > .open { color: var(--omoi-ink); }
     .thinking .topic-live .screen { width: min(72%, 280px); margin-inline: auto; }
 }
 @media (max-width: 599px) {
-    .topic-header, main, .topic-more, .topic-footer { width: calc(100% - 40px); }
-    .social-stage { margin-inline: -4px; padding: 20px 18px; }
-    .stage-actions .button { flex: 1 1 auto; padding-inline: 14px; }
+    .topic-header, main, .topic-footer { width: calc(100% - 40px); }
     .social-list li[data-id] { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
     .social-list li h3 { font-size: 18px; }
     .thinking-list ol, .thinking-uses dl { grid-template-columns: minmax(0, 1fr); }
@@ -160,4 +144,3 @@ html[lang] .item-foot > .open { color: var(--omoi-ink); }
 .topic-status { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 5; max-width: calc(100% - 40px); padding: 10px 18px; border-radius: 10px; background: var(--omoi-ink); color: var(--omoi-page); font-size: 14px; transform: translateX(-50%); }
 .topic-status a { color: inherit; overflow-wrap: anywhere; }
 .topic-status:empty { opacity: 0; pointer-events: none; }
-.thinking-stage .stage-actions { margin-top: 34px; }

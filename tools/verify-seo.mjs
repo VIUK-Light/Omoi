@@ -244,6 +244,10 @@ for (const page of publicPages) {
         errors.push(`${page.file}: title is missing`);
     }
 
+    if (page.file !== "index.html" && page.file !== "画面/案内/guide.html" && /^(Omoi|Omoi for)\b/.test(title)) {
+        errors.push(`${page.file}: title must start with the search topic`);
+    }
+
     if (!description) {
         errors.push(`${page.file}: meta description is missing`);
     }

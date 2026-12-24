@@ -34,6 +34,7 @@
 .lesson-live ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 48px); margin-top: 24px; counter-reset: step; }
 .lesson-live ol li { counter-increment: step; font-size: 15px; }
 .lesson-live ol li::before { content: counter(step); display: block; font-size: 22px; font-weight: 700; line-height: 1.5; }
+.lesson-live { margin-top: clamp(48px, 8vw, 88px); }
 .lesson-live .screens { display: grid; grid-template-columns: 1.58fr 1fr; gap: clamp(18px, 3vw, 36px); margin-top: 40px; align-items: start; }
 @media (max-width: 760px) {
     .lesson-facts { grid-template-columns: 1fr 1.6fr; }
