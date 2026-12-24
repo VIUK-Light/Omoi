@@ -19,6 +19,24 @@ const publicPages = [
         favicon: "../../画像/viuk-light.svg",
         url: `${origin}/%E7%94%BB%E9%9D%A2/%E6%A1%88%E5%86%85/guide.html`,
         requiredTypes: ["WebSite", "WebPage", "BreadcrumbList"]
+    },
+    {
+        file: "topics/social-issues/index.html",
+        favicon: "/画像/omoi-icon.svg",
+        url: `${origin}/topics/social-issues/`,
+        requiredTypes: ["WebPage"]
+    },
+    {
+        file: "topics/philosophy/index.html",
+        favicon: "/画像/omoi-icon.svg",
+        url: `${origin}/topics/philosophy/`,
+        requiredTypes: ["WebPage"]
+    },
+    {
+        file: "education/index.html",
+        favicon: "/画像/omoi-icon.svg",
+        url: `${origin}/education/`,
+        requiredTypes: ["WebPage"]
     }
 ];
 
