@@ -53,6 +53,29 @@ const pages = [
   },
 ];
 
+const plain = html => html.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+  .replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
+
+// 一覧の構造化データは、書き出したあとの本文から作る。本文と別に質問を持たない。
+function withItemList(html) {
+  const url = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
+  const entries = [...html.matchAll(/^  <li id="(q-[^"]+)"[\s\S]*?<h3>([^<]+)<\/h3>/gm)];
+  const slot = /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/;
+  const data = JSON.parse(html.match(slot)[2]);
+  const page = data['@graph'].find(node => node['@type'] === 'WebPage');
+  const list = {
+    '@type': 'ItemList',
+    '@id': `${url}#list`,
+    name: data['@graph'].find(node => node['@type'] === 'BreadcrumbList').itemListElement.at(-1).name,
+    numberOfItems: entries.length,
+    itemListElement: entries.map(([, id, name], i) => ({ '@type': 'ListItem', position: i + 1, name: plain(name), url: `${url}#${id}` })),
+  };
+  page.mainEntity = { '@id': list['@id'] };
+  data['@graph'] = [...data['@graph'].filter(node => node['@type'] !== 'ItemList'), list];
+  const json = JSON.stringify(data).replaceAll('<', '\\u003c');
+  return html.replace(slot, (_, open, _old, close) => open + json + close);
+}
+
 for (const { path, dataset, item } of pages) {
   const source = JSON.parse(read(dataset));
   const questions = new Map((source.questions ?? source).map(q => [q.id, q]));
@@ -63,12 +86,12 @@ for (const { path, dataset, item } of pages) {
     assert(q, '掲載する質問を確認してください: ' + id);
     return q;
   };
-  const updated = html.replace(/^  <li [^>]*data-id="([^"]+)"[^>]*>[\s\S]*?^  <\/li>$/gm, (_, id) => {
+  const updated = withItemList(html.replace(/^  <li [^>]*data-id="([^"]+)"[^>]*>[\s\S]*?^  <\/li>$/gm, (_, id) => {
     assert(!seen.includes(id), '重複した質問: ' + id);
     seen.push(id);
     const q = find(id);
     return `  <li id="q-${id}" data-id="${id}" data-open="${openUrl(q)}">\n    ${item(q, seen.length)}\n  </li>`;
-  });
+  }));
   assert.equal(seen.length, 20, path);
 
   if (process.argv.includes('--write')) writeFileSync(new URL(path, root), updated);
