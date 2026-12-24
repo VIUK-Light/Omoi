@@ -17,7 +17,7 @@ function split(q) {
   if (q.scenario) return { scene: q.scenario, question: text };
   let depth = 0;
   let end = 0;
-  [...text].forEach((char, i) => {
+  text.split('').forEach((char, i) => {
     if (char === '「') depth++;
     else if (char === '」') depth--;
     else if (char === '。' && !depth && i < text.length - 1) end = i + 1;
@@ -75,7 +75,10 @@ for (const { path, dataset, item } of pages) {
   const id = html.match(/data-stage="\w+" data-id="([^"]+)"/)?.[1];
   assert(seen.includes(id), `${path}: 最初の問いを一覧から選んでください`);
   const { scene, question } = split(find(id));
-  for (const [name, text] of [['setting', scene], ['question', question], ['number', `${seen.indexOf(id) + 1} / 20`]]) {
+  const group = html.match(/<section id="group-\d+"[\s\S]*?<\/section>/g).find(section => section.includes(`data-id="${id}"`));
+  const field = group.match(/<h2>([^<]+)<\/h2>/)[1];
+  const deeper = group.match(/class="aside"[\s\S]*?<span>([^<]+)<\/span>/)?.[1] ?? '';
+  for (const [name, text] of [['field', field], ['deeper-text', deeper], ['setting', scene], ['question', question], ['number', `${seen.indexOf(id) + 1} / 20`]]) {
     updated = updated.replace(new RegExp(`(data-part="${name}"[^>]*>)[^<]*`), (_, open) => open + escape(text));
   }
   updated = updated.replace(/(data-part="open" href=")[^"]*/, (_, open) => open + openUrl(find(id)));

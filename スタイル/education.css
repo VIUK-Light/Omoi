@@ -57,7 +57,8 @@
     html, body { background: #fff !important; color: #000 !important; }
     body { font-size: 10.5pt; line-height: 1.55; }
     .page-background, .theme-control, .topic-header, .topic-more, .topic-footer, .skip-link, .lesson-actions, .lesson-bar, .lesson-live { display: none !important; }
-    main.lesson { width: 100%; }
+    /* ダーク表示のまま印刷しても、紙では白地に黒で読めるようにする。 */
+    main.lesson { --omoi-page: #fff; --omoi-surface: #fff; --omoi-ink: #000; --omoi-muted: #444; --omoi-border: #888; width: 100%; color: #000; }
     .lesson-top { padding: 0; }
     .lesson-top h1 { font-size: 18pt; }
     .lesson-facts { grid-template-columns: .7fr .6fr 1.2fr 1.6fr; margin-top: 10px; }
