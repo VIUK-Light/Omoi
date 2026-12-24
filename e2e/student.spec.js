@@ -399,6 +399,8 @@ test('the teacher dashboard opens card printing through the question database', 
   await page.locator('#cardSize').selectOption('full');
   await expect(page.locator('#fullOrientation')).toBeVisible();
   await page.getByRole('link', { name: /データベースに戻る/ }).click();
+  await expect(page).toHaveURL(/\/database\.html\?from=teacher$/);
+  await expect(page.locator('.db-card-check').first()).toBeVisible(ready);
   await expect(page.locator('.db-card-check').first()).toBeChecked();
   await page.getByRole('link', { name: /教師向けダッシュボードへ/ }).click();
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
