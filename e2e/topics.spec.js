@@ -101,11 +101,11 @@ test('教育: 授業の問いを選んだ状態で準備画面とワークシー
 });
 
 for (const colorScheme of ['light', 'dark']) {
-  test(`特集ページとトップは横にはみ出さず、押しやすい大きさを保つ (${colorScheme})`, async ({ page }) => {
+  test(`特集ページは横にはみ出さず、押しやすい大きさを保つ (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    for (const path of [social, philosophy, education, '/']) {
+    for (const path of [social, philosophy, education]) {
       await page.goto(path);
       for (const width of [320, 390, 430, 768, 1440]) {
         await page.setViewportSize({ width, height: 844 });
@@ -118,3 +118,8 @@ for (const colorScheme of ['light', 'dark']) {
     expect(errors).toEqual([]);
   });
 }
+
+test('トップには特集へのリンクを並べない', async ({ page }) => {
+  await page.goto('/');
+  for (const path of [social, philosophy, education]) await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
+});
