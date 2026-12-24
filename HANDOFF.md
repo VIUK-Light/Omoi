@@ -9,7 +9,7 @@
 | リポジトリ | `VIUK-Light/Omoi` | `VIUK-Light/Omoi-for-Series` |
 | PR | https://github.com/VIUK-Light/Omoi/pull/61 | https://github.com/VIUK-Light/Omoi-for-Series/pull/25 |
 | ブランチ | `claude/feature-pages-redesign` → `main` | 同じ |
-| 最新コミット | `f384d8a` | `6976451` |
+| 最新コミット | `f384d8a` | `e6b425e` |
 
 - コードはすべてpush済みです。未保存の変更はありません。
 - どちらのPRも未マージで、`main` との衝突はありません。公開サイトはマージするまで変わりません。
@@ -18,8 +18,7 @@
 ### CI（資料作成時点、最新コミット）
 
 - Omoi：`verify`、2つの `test`、CodeQLはすべて成功。Cursor Bugbotは完了。CodeRabbitだけ実行中。
-- Series：CodeQLは成功、Cursor Bugbotは完了。2つの `test` とCodeRabbitは実行中。
-- どちらも、1つ前のコミットのCIは失敗なしで終わっています。
+- Series：`e6b425e` をpushした直後で、CIはこれから。1つ前の `6976451` はCodeQLが成功、2つの `test` は結果を確認していない。
 
 ## 2. ユーザーの指示
 
@@ -63,7 +62,7 @@
 - e2eの全件実行は、最後の修正より前に行いました。
   - Omoi：129件中128件が成功。`e2e/database-print.spec.js:360` は、作業環境では変更前のコードでも失敗しました。
   - Series：177件中175件が成功。1件は追加したテストの不備で、修正済み。もう1件の `e2e/adults-online.spec.js:276` は時間切れで、再実行では成功しました。
-- 最後の修正後のe2eは一部だけです。Omoiは特集とトップの11件、Seriesは特集・トップ・共有メタ情報の29件で、すべて成功しました。
+- 最後の修正後のe2eは一部だけです。Omoiは特集とトップの11件、Seriesは特集・トップ・共有メタ情報の29件で、すべて成功しました。`e6b425e` のあとは、Seriesの特集の9件とunit testを再実行して成功しています。
 - 未確認：実機のSafari / iOS、スクリーンリーダーでの操作。
 
 ## 5. 自動レビューの指摘
@@ -77,6 +76,8 @@
 | `/us/?game=` が再読み込みで効かない | 該当する機能は取り消し済みで、今のPRにはない |
 
 GitHub上では返信も解決済みの操作もしていません。
+
+CodeRabbitの指摘1件（Self-Careで一覧から選んだ問いがURLに残り、「選んだ問いも記録しません」と食い違う）は正しく、`e6b425e` で修正してテストを追加しました。
 
 **Omoi PR（Cursor Bugbot、どちらもLow）**：コードを読むと指摘どおりです。未修正なので、直すならここから始めてください。
 
