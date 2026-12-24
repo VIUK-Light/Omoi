@@ -7,6 +7,9 @@
 .lesson-facts div + div { border-left: 1px solid var(--line); }
 .lesson-facts dt { color: var(--omoi-muted); font-size: 13px; }
 .lesson-facts dd { font-weight: 700; line-height: 1.6; }
+.lesson-toc ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.lesson-toc a { display: flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-inner); background: var(--card); font-size: 15px; font-weight: 600; line-height: 1.5; text-decoration: none; }
+@media (hover: hover) { .lesson-toc a:hover { background: var(--hover); } }
 .lesson > section:not(.lesson-live) { margin-top: 20px; }
 .lesson section:not(.lesson-live) h2 { font-size: clamp(19px, 2.2vw, 22px); }
 :is(.lesson-board, .lesson-plan, .lesson-care) { padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
@@ -48,7 +51,7 @@
     @page { margin: 14mm; }
     html, body { background: #fff !important; color: #000 !important; }
     body { font-size: 10.5pt; line-height: 1.55; }
-    .page-background, .theme-control, .topic-header, .topic-more, .topic-footer, .skip-link, .lesson-actions, .lesson-bar, .lesson-live { display: none !important; }
+    .page-background, .theme-control, .topic-header, .topic-more, .topic-footer, .skip-link, .lesson-toc, .lesson-actions, .lesson-bar, .lesson-live { display: none !important; }
     /* ダーク表示のまま印刷しても、紙では白地に黒で読めるようにする。 */
     main.lesson { --omoi-page: #fff; --omoi-surface: #fff; --omoi-ink: #000; --omoi-muted: #444; --omoi-border: #888; --card: #fff; --hover: #fff; --line: #888; width: 100%; color: #000; }
     .lesson-top { padding: 0; }
