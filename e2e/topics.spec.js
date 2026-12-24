@@ -246,3 +246,13 @@ test('教育: ダーク表示から印刷しても黒板の問いが読める', 
   await expect(page.locator('.lesson-board')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('.lesson-board .question')).toHaveCSS('color', 'rgb(0, 0, 0)');
 });
+
+test('教育: 目次から授業案の各見出しへ移れる', async ({ page }) => {
+  await page.goto('/education/');
+  const links = page.locator('.lesson-toc a');
+  await expect(links).toHaveText(await page.locator('.lesson > section:not(.lesson-live) > h2').allTextContents());
+  for (const link of await links.all()) {
+    await link.click();
+    await expect(page.locator(`${await link.getAttribute('href')} > h2`)).toBeInViewport();
+  }
+});

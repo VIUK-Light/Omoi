@@ -7,6 +7,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 :root:is([data-theme="light"], :not([data-theme])) { --omoi-muted: #555555; --canvas: #f3f3f3; }
 :root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) { --canvas: var(--omoi-page); --card: var(--omoi-surface); --hover: var(--omoi-hover); }
 html:root { background: var(--canvas); }
+html body { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif; }
 body { margin: 0; color: var(--omoi-ink); line-height: 1.85; }
 html[lang] :is(main, .topic-header, .topic-footer) a:not(.button, .text-button, .guide) { color: inherit; }
 a { text-underline-offset: 4px; }
