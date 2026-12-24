@@ -37,7 +37,7 @@ const pages = [
     path: 'topics/philosophy/index.html', dataset: 'データ/質問/level2.json',
     item(q) {
       const { scene, question } = split(q);
-      return `<a href="#q-${q.id}">${scene ? `<span class="setting" data-scene>${escape(scene)}</span>` : ''}<h3>${escape(question)}</h3></a>`;
+      return `${scene ? `<span class="setting" data-scene>${escape(scene)}</span>` : ''}<h3>${escape(question)}</h3>`;
     },
   },
   {
@@ -47,11 +47,34 @@ const pages = [
       return `<a class="number" href="#q-${q.id}" aria-label="問い${number}へのリンク">${number}</a><div>
       <p class="scene"><b>場面</b><span data-scene>${escape(scene)}</span></p>
       <h3>${escape(question)}</h3>
-      <div class="item-foot">${background(q)}<a class="text-button open" href="${openUrl(q)}">Omoiで開く</a><button type="button" class="text-button" data-js data-share>共有</button></div>
+      <div class="item-foot">${background(q)}<button type="button" class="text-button" data-js data-share>共有</button></div>
     </div>`;
     },
   },
 ];
+
+const plain = html => html.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+  .replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
+
+// 一覧の構造化データは、書き出したあとの本文から作る。本文と別に質問を持たない。
+function withItemList(html) {
+  const url = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
+  const entries = [...html.matchAll(/^  <li id="(q-[^"]+)"[\s\S]*?<h3>([^<]+)<\/h3>/gm)];
+  const slot = /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/;
+  const data = JSON.parse(html.match(slot)[2]);
+  const page = data['@graph'].find(node => node['@type'] === 'WebPage');
+  const list = {
+    '@type': 'ItemList',
+    '@id': `${url}#list`,
+    name: data['@graph'].find(node => node['@type'] === 'BreadcrumbList').itemListElement.at(-1).name,
+    numberOfItems: entries.length,
+    itemListElement: entries.map(([, id, name], i) => ({ '@type': 'ListItem', position: i + 1, name: plain(name), url: `${url}#${id}` })),
+  };
+  page.mainEntity = { '@id': list['@id'] };
+  data['@graph'] = [...data['@graph'].filter(node => node['@type'] !== 'ItemList'), list];
+  const json = JSON.stringify(data).replaceAll('<', '\\u003c');
+  return html.replace(slot, (_, open, _old, close) => open + json + close);
+}
 
 for (const { path, dataset, item } of pages) {
   const source = JSON.parse(read(dataset));
@@ -63,25 +86,13 @@ for (const { path, dataset, item } of pages) {
     assert(q, '掲載する質問を確認してください: ' + id);
     return q;
   };
-  let updated = html.replace(/^  <li [^>]*data-id="([^"]+)"[^>]*>[\s\S]*?^  <\/li>$/gm, (_, id) => {
+  const updated = withItemList(html.replace(/^  <li [^>]*data-id="([^"]+)"[^>]*>[\s\S]*?^  <\/li>$/gm, (_, id) => {
     assert(!seen.includes(id), '重複した質問: ' + id);
     seen.push(id);
     const q = find(id);
     return `  <li id="q-${id}" data-id="${id}" data-open="${openUrl(q)}">\n    ${item(q, seen.length)}\n  </li>`;
-  });
+  }));
   assert.equal(seen.length, 20, path);
-
-  // 最初に見せる1問もHTMLに入れておき、読み込み直後から読めるようにする。
-  const id = html.match(/data-stage="\w+" data-id="([^"]+)"/)?.[1];
-  assert(seen.includes(id), `${path}: 最初の問いを一覧から選んでください`);
-  const { scene, question } = split(find(id));
-  const group = html.match(/<section id="group-\d+"[\s\S]*?<\/section>/g).find(section => section.includes(`data-id="${id}"`));
-  const field = group.match(/<h2>([^<]+)<\/h2>/)[1];
-  const deeper = group.match(/class="aside"[\s\S]*?<span>([^<]+)<\/span>/)?.[1] ?? '';
-  for (const [name, text] of [['field', field], ['deeper-text', deeper], ['setting', scene], ['question', question], ['number', `${seen.indexOf(id) + 1} / 20`]]) {
-    updated = updated.replace(new RegExp(`(data-part="${name}"[^>]*>)[^<]*`), (_, open) => open + escape(text));
-  }
-  updated = updated.replace(/(data-part="open" href=")[^"]*/, (_, open) => open + openUrl(find(id)));
 
   if (process.argv.includes('--write')) writeFileSync(new URL(path, root), updated);
   else assert(updated === html, path + ' の質問を --write で更新してください');

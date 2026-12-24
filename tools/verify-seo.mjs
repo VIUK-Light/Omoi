@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const origin = "https://omoi.viuk-light.org";
 const shareImage = "画像/og-image-v2.png";
-const shareImageUrl = new URL(shareImage, origin).href;
 
 const publicPages = [
     {
@@ -24,19 +23,22 @@ const publicPages = [
         file: "topics/social-issues/index.html",
         favicon: "/画像/omoi-icon.svg",
         url: `${origin}/topics/social-issues/`,
-        requiredTypes: ["WebPage"]
+        shareImage: "画像/特集/og-social-issues.png",
+        requiredTypes: ["WebPage", "BreadcrumbList", "ItemList"]
     },
     {
         file: "topics/philosophy/index.html",
         favicon: "/画像/omoi-icon.svg",
         url: `${origin}/topics/philosophy/`,
-        requiredTypes: ["WebPage"]
+        shareImage: "画像/特集/og-philosophy.png",
+        requiredTypes: ["WebPage", "BreadcrumbList", "ItemList"]
     },
     {
         file: "education/index.html",
         favicon: "/画像/omoi-icon.svg",
         url: `${origin}/education/`,
-        requiredTypes: ["WebPage"]
+        shareImage: "画像/特集/og-education.png",
+        requiredTypes: ["WebPage", "BreadcrumbList"]
     }
 ];
 
@@ -223,7 +225,8 @@ function checkInternalLinks(page, html) {
     }
 }
 
-function checkShareImage(file, html) {
+function checkShareImage(file, html, image = shareImage) {
+    const shareImageUrl = new URL(image, origin).href;
     const ogImage = metaValue(html, "property", "og:image");
     const twitterImage = metaValue(html, "name", "twitter:image");
     if (ogImage !== shareImageUrl || twitterImage !== shareImageUrl) {
@@ -242,6 +245,10 @@ for (const page of publicPages) {
 
     if (!title) {
         errors.push(`${page.file}: title is missing`);
+    }
+
+    if (page.file !== "index.html" && page.file !== "画面/案内/guide.html" && /^(Omoi|Omoi for)\b/.test(title)) {
+        errors.push(`${page.file}: title must start with the search topic`);
     }
 
     if (!description) {
@@ -276,7 +283,7 @@ for (const page of publicPages) {
         errors.push(`${page.file}: og:url must match canonical`);
     }
 
-    checkShareImage(page.file, html);
+    checkShareImage(page.file, html, page.shareImage);
 
     if (!metaValue(html, "property", "og:image:alt")) {
         errors.push(`${page.file}: og:image:alt is missing`);
@@ -361,7 +368,7 @@ if (!read("robots.txt").includes(`Sitemap: ${origin}/sitemap.xml`)) {
     errors.push("robots.txt: sitemap directive is missing or incorrect");
 }
 
-const shareImages = [shareImage, "画像/og-image.png", "og-image.png"];
+const shareImages = [...new Set(publicPages.map((page) => page.shareImage || shareImage)), "画像/og-image.png", "og-image.png"];
 for (const asset of [...shareImages, "画像/viuk-light.svg", "画像/omoi-icon.svg"]) {
     if (!fs.existsSync(path.join(root, asset))) {
         errors.push(`${asset}: referenced asset does not exist`);
