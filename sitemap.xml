@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-        <loc>https://omoi.viuk-light.org/</loc>
-        <lastmod>2026-11-26</lastmod>
-    </url>
-    <url>
-        <loc>https://omoi.viuk-light.org/%E7%94%BB%E9%9D%A2/%E6%A1%88%E5%86%85/guide.html</loc>
-        <lastmod>2026-11-26</lastmod>
-    </url>
+    <url><loc>https://omoi.viuk-light.org/</loc></url>
+    <url><loc>https://omoi.viuk-light.org/%E7%94%BB%E9%9D%A2/%E6%A1%88%E5%86%85/guide.html</loc></url>
+    <url><loc>https://omoi.viuk-light.org/topics/social-issues/</loc></url>
+    <url><loc>https://omoi.viuk-light.org/topics/philosophy/</loc></url>
+    <url><loc>https://omoi.viuk-light.org/education/</loc></url>
 </urlset>
