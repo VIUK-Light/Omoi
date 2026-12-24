@@ -115,12 +115,13 @@ test('トップには特集へのリンクを並べない', async ({ page }) => 
   await expect(page.locator('.theme-control')).toBeVisible();
 });
 
-test('一覧ページのヘッダーはVIUK-Lightの印だけで、使い方と表示設定を出さない', async ({ page }) => {
+test('一覧ページのヘッダーはVIUK-Lightの印と名前で、使い方と表示設定を出さない', async ({ page }) => {
   for (const path of [social, philosophy, education]) {
     await page.goto(path);
     const header = page.locator('.topic-header');
     await expect(header.locator('img[src="/画像/viuk-light-mark.png"]')).toBeVisible();
-    await expect(header.getByRole('link', { name: 'トップへ戻る' })).toHaveAttribute('href', '/');
+    await expect(header.getByText('VIUK-Light', { exact: true })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'VIUK-Light、トップへ戻る' })).toHaveAttribute('href', '/');
     await expect(header).not.toContainText('Omoi');
     await expect(header.getByRole('link', { name: '使い方' })).toHaveCount(0);
     await expect(page.locator('.theme-control')).toBeHidden();
