@@ -99,9 +99,11 @@ html[lang] .item-foot > .open { color: var(--omoi-ink); }
 .topic-live .topic-free { margin-top: 18px; font-size: 18px; font-weight: 700; }
 .topic-live figcaption { margin-top: 12px; }
 .topic-live .button { margin-top: 24px; min-height: 56px; padding: 14px 32px; background: var(--omoi-ink); color: var(--omoi-page); font-size: 18px; font-weight: 700; }
+.topic-live .topic-detail { margin-top: 16px; }
+.topic-live .topic-detail a { font-weight: 700; }
 :is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .topic-live .button:not(.is-quiet) { background: var(--omoi-primary); color: var(--omoi-on-primary); }
 .topic-live .screens { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; }
-.topic-live .screen img { aspect-ratio: 600 / 1160; object-fit: cover; object-position: top; }
+.topic-live .screen img { aspect-ratio: 390 / 844; object-fit: cover; object-position: top; }
 
 /* ---- 哲学対話: 一覧を先に読み、問い直していく ---- */
 .thinking h1, .thinking .lead { text-align: center; }
@@ -125,15 +127,14 @@ html[lang] .item-foot > .open { color: var(--omoi-ink); }
 .thinking-uses dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px clamp(24px, 4vw, 48px); margin-top: 30px; }
 .thinking-uses dt { font-size: 18px; font-weight: 700; }
 .thinking-uses dd { font-size: 15px; }
-.thinking .topic-live { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); max-width: 900px; margin-inline: auto; }
+.thinking .topic-live { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 
 @media (max-width: 860px) {
     .social-body, .topic-live, .thinking .topic-live { grid-template-columns: minmax(0, 1fr); }
     .social-top { padding-top: 16px; }
     .social-toc { position: static; }
     .social-toc ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-    .topic-live .screens, .thinking .topic-live .screen { max-width: 460px; }
-    .thinking .topic-live .screen { width: min(72%, 280px); margin-inline: auto; }
+    .topic-live .screens { max-width: 460px; }
 }
 @media (max-width: 599px) {
     .topic-header, main, .topic-footer { width: calc(100% - 40px); }

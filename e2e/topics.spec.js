@@ -38,7 +38,7 @@ test('社会問題: 場面・ヒント・背景・言葉の意味を一覧で読
     await expect(item.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(page.locator('.social-list').getByRole('link', { name: 'Omoiで開く' })).toHaveCount(0);
-  await page.locator('.topic-live').getByRole('link', { name: 'Omoiで別の問いを選ぶ' }).click();
+  await page.locator('.topic-live').getByRole('link', { name: 'Omoiを開く' }).click();
   await expect(page).toHaveURL(/select\.html/);
 });
 
@@ -70,17 +70,14 @@ test('哲学対話: 20問を一覧で読め、さらに問う文も残る', asyn
   await expect(page.locator('#group-1 .aside span')).toHaveText('相手にとっての優しさと、自分が安心できる行動は同じでしょうか。');
   await page.locator('.thinking-uses a[href="#q-bridge-192"]').click();
   await expect(page.locator('#q-bridge-192')).toBeInViewport();
-  await page.locator('.topic-live').getByRole('link', { name: '質問カードを選ぶ' }).click();
+  await page.locator('.topic-live').getByRole('link', { name: 'Omoiを開く' }).click();
   await expect(page).toHaveURL(/select\.html/);
 });
 
-test('教育: 授業の問いを選んだ状態で準備画面とワークシートへ進める', async ({ page }) => {
+test('教育: 最後の案内からOmoiを開け、印刷では授業案だけが残る', async ({ page }) => {
   await page.goto(education);
-  await page.locator('.lesson-live').getByRole('link', { name: 'この問いで準備する' }).click();
-  await expect(page.locator('body')).toContainText('反対はないよね', { timeout: 20000 });
-  await page.goto(education);
-  await page.locator('.lesson-live').getByRole('link', { name: 'ワークシートを作る' }).click();
-  await expect(page.locator('body')).toContainText('反対はないよね', { timeout: 20000 });
+  await page.locator('.lesson-live').getByRole('link', { name: 'Omoiを開く' }).click();
+  await expect(page).toHaveURL(/select\.html/);
 
   await page.goto(education);
   await page.emulateMedia({ media: 'print' });
@@ -158,22 +155,43 @@ test('先頭は検索した話題で、製品の案内は最後にある', async
     const lead = page.locator('main .lead, main h1 + p').first();
     await expect(lead).toBeVisible();
     await expect(lead).not.toContainText('Omoi');
-    await expect(page.locator('main').getByRole('link', { name: /Omoiで|質問カードを選ぶ|この問いで準備する|ワークシートを作る/ })).toHaveCount(
-      path === education ? 2 : 1
-    );
+    await expect(page.locator('main').getByRole('link', { name: 'Omoiを開く' })).toHaveCount(1);
     const order = await page.evaluate((promoSelector) => {
       const main = document.querySelector('main');
       const nodes = [...main.children];
       const more = nodes.findIndex(node => node.classList.contains('topic-more'));
       const promoIndex = nodes.findIndex(node => node.matches(promoSelector));
       const firstText = (main.querySelector('h1')?.textContent || '') + (main.querySelector('.lead')?.textContent || '');
-      return { more, promoIndex, last: nodes.length - 1, firstText, hasStage: Boolean(main.querySelector('[data-stage]')) };
+      const promo = main.querySelector(promoSelector);
+      const images = [...(promo?.querySelectorAll('img') || [])].map(img => img.getAttribute('src') || '');
+      return {
+        more,
+        promoIndex,
+        last: nodes.length - 1,
+        firstText,
+        hasStage: Boolean(main.querySelector('[data-stage]')),
+        promoText: promo?.textContent || '',
+        images,
+        openHref: promo?.querySelector('a.button')?.getAttribute('href') || '',
+        detailHref: promo?.querySelector('.topic-detail a')?.getAttribute('href') || '',
+      };
     }, promo[path]);
     expect(order.hasStage, path).toBe(false);
     expect(order.more, path).toBeGreaterThan(-1);
     expect(order.promoIndex, path).toBe(order.last);
     expect(order.promoIndex, path).toBeGreaterThan(order.more);
     expect(order.firstText, path).not.toMatch(/Omoi|Live|この問いで話す/);
+    expect(order.promoText, path).toContain('こんな質問がOmoiでできるよ');
+    expect(order.promoText, path).toContain('Omoi');
+    expect(order.promoText, path).not.toMatch(/Live/);
+    expect(order.openHref, path).toBe('/画面/選択/select.html');
+    expect(order.detailHref, path).toBe('https://viuk-light.org/');
+    expect(order.images, path).toEqual([
+      '/画像/特集/omoi-select-light.webp',
+      '/画像/特集/omoi-select-dark.webp',
+      '/画像/特集/omoi-question-light.webp',
+      '/画像/特集/omoi-question-dark.webp',
+    ]);
   }
 });
 
