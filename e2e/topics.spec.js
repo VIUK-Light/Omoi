@@ -128,6 +128,27 @@ test('一覧ページのヘッダーはVIUK-Lightの印と名前で、使い方�
   }
 });
 
+test('問いはページでいちばん大きく読め、無償であることは最後の案内にある', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of [social, philosophy, education]) {
+      await page.goto(path);
+      const sizes = await page.evaluate((promoSelector) => {
+        const question = document.querySelector(promoSelector === '.lesson-live' ? '.lesson-board .question' : 'li[data-id] h3');
+        const others = [...document.querySelectorAll('main h1, main h2, main p, main .lead, main .scene, main .setting')]
+          .filter(node => !node.closest(promoSelector) && node !== question);
+        const questionSize = parseFloat(getComputedStyle(question).fontSize);
+        const otherMax = Math.max(...others.map(node => parseFloat(getComputedStyle(node).fontSize)));
+        const top = (document.querySelector('h1')?.textContent || '') + (document.querySelector('.lead')?.textContent || '');
+        return { questionSize, otherMax, top, promoText: document.querySelector(promoSelector)?.textContent || '' };
+      }, promo[path]);
+      expect(sizes.questionSize, `${path} ${width}`).toBeGreaterThan(sizes.otherMax);
+      expect(sizes.top, path).not.toMatch(/無償|無料/);
+      expect(sizes.promoText, path).toContain('無償');
+    }
+  }
+});
+
 test('先頭は検索した話題で、製品の案内は最後にある', async ({ page }) => {
   for (const path of [social, philosophy, education]) {
     await page.goto(path);
