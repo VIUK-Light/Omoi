@@ -123,3 +123,56 @@ test('トップには特集へのリンクを並べない', async ({ page }) => 
   await page.goto('/');
   for (const path of [social, philosophy, education]) await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
 });
+
+test('同じ問いのリンクを押し直すと、その問いに戻る', async ({ page }) => {
+  for (const [path, link, next] of [
+    [philosophy, '.thinking-uses a[href="#q-bridge-192"]', '別の問いを引く'],
+    [social, '.number[href="#q-ethics-002"]', '次の問い'],
+  ]) {
+    await page.goto(path);
+    const id = (await page.locator(link).getAttribute('href')).slice(3);
+    await page.locator(link).click();
+    await expect(page.locator('[data-stage]')).toHaveAttribute('data-id', id);
+    await page.getByRole('button', { name: next }).click();
+    await expect(page.locator('[data-stage]')).not.toHaveAttribute('data-id', id);
+    await page.locator(link).click();
+    await expect(page.locator('[data-stage]')).toHaveAttribute('data-id', id);
+  }
+});
+
+test('一覧から選んだ問いは、続けて引く問いに混ざらない', async ({ page }) => {
+  await page.goto(philosophy);
+  const stage = page.locator('[data-stage]');
+  await page.getByRole('button', { name: '別の問いを引く' }).click();
+  const first = await stage.getAttribute('data-id');
+  const picked = await page.locator('.thinking-list li[data-id]').evaluateAll((items, first) =>
+    items.map(item => item.dataset.id).find(id => id !== first && id !== 'relationship-001'), first);
+  await page.locator(`.thinking-list a[href="#q-${picked}"]`).click();
+  for (let i = 0; i < 17; i++) {
+    await page.getByRole('button', { name: '別の問いを引く' }).click();
+    await expect(stage).not.toHaveAttribute('data-id', picked);
+  }
+});
+
+test('共有できないときは、いま見ている問いのリンクを出す', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } });
+  });
+  await page.goto(social);
+  await page.getByRole('button', { name: '次の問い' }).click();
+  const id = await page.locator('[data-stage]').getAttribute('data-id');
+  await page.locator('[data-stage] [data-share]').click();
+  const link = page.locator('[role="status"] a');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveText(new RegExp(`#q-${id}$`));
+});
+
+test('教育: ダーク表示から印刷しても黒板の問いが読める', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('omoi_theme', 'dark'));
+  await page.goto('/education/');
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.lesson-board')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.lesson-board .question')).toHaveCSS('color', 'rgb(0, 0, 0)');
+});

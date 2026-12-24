@@ -48,6 +48,7 @@
     async function share(item) {
         const url = new URL(`#q-${item.dataset.id}`, location.href).href;
         const text = item.querySelector("h3").textContent;
+        clearTimeout(share.timer);
         try {
             if (navigator.share) await navigator.share({ title: document.title, text, url });
             else {
@@ -55,15 +56,19 @@
                 status.textContent = "問いとリンクをコピーしました";
             }
         } catch (error) {
-            if (error.name !== "AbortError") status.textContent = "共有できませんでした。ページのアドレスをコピーしてください";
+            if (error.name === "AbortError") return;
+            const link = document.createElement("a");
+            link.href = link.textContent = url;
+            status.replaceChildren("共有できませんでした。このリンクをコピーしてください ", link);
+            return;
         }
-        clearTimeout(share.timer);
         share.timer = setTimeout(() => { status.textContent = ""; }, 5000);
     }
 
     function openFromHash() {
         const target = items.findIndex(item => `#q-${item.dataset.id}` === decodeURIComponent(location.hash));
         if (target < 0) return;
+        queue = queue.filter(i => i !== target);
         show(target);
         // 社会問題は一覧の該当位置で読めるため、画面の移動はブラウザに任せる。
         if (random) stage.scrollIntoView({ block: "start" });
@@ -80,9 +85,9 @@
     document.addEventListener("click", event => {
         const button = event.target.closest("[data-share]");
         if (button) share(button.closest("li[data-id]") ?? items[index]);
-        const link = event.target.closest('.thinking-list a[href^="#q-"]');
+        const link = event.target.closest('a[href^="#q-"]');
         if (link && link.hash === decodeURIComponent(location.hash)) {
-            event.preventDefault();
+            if (random) event.preventDefault();
             openFromHash();
         }
     });
