@@ -1,0 +1,75 @@
+/* 授業案。印刷しても一枚の進行表として使えるようにする。 */
+.lesson-top { padding-top: clamp(20px, 4vw, 48px); }
+.lesson-top h1 { font-size: clamp(27px, 4vw, 42px); letter-spacing: -.02em; }
+.lesson-top .lead { max-width: 42em; margin-top: 16px; }
+.lesson-facts { display: grid; grid-template-columns: .7fr .6fr 1.2fr 1.6fr; margin-top: 28px; border-block: 1px solid var(--omoi-border); }
+.lesson-facts div { padding: 14px 18px; }
+.lesson-facts div:first-child { padding-left: 0; }
+.lesson-facts div + div { border-left: 1px solid var(--omoi-border); }
+.lesson-facts dt { color: var(--omoi-muted); font-size: 13px; }
+.lesson-facts dd { font-weight: 700; line-height: 1.6; }
+.lesson > section { margin-top: clamp(52px, 7vw, 84px); }
+.lesson section h2 { font-size: clamp(21px, 2.7vw, 27px); }
+.lesson-board { padding: clamp(22px, 4vw, 44px); border: 1px solid var(--omoi-border); border-radius: 14px; background: var(--omoi-page); }
+.lesson .lesson-board h2 { font-size: 16px; }
+.lesson-board .scene { margin-top: 16px; font-size: 17px; }
+.lesson-board .question { margin-top: 22px; font-size: clamp(22px, 3.3vw, 32px); font-weight: 700; line-height: 1.65; text-wrap: balance; word-break: auto-phrase; }
+.lesson-aim { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--omoi-divider); }
+.lesson-aim strong { margin-right: 1em; }
+.lesson-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 24px; }
+.lesson-bar { display: flex; margin-top: 20px; border: 1px solid var(--omoi-border); border-radius: 10px; overflow: hidden; background: var(--omoi-page); }
+.lesson-bar li { min-width: 0; padding: 9px 12px; font-size: 13px; line-height: 1.6; }
+.lesson-bar li + li { border-left: 1px solid var(--omoi-border); }
+.lesson-bar li:nth-child(odd) { background: var(--omoi-surface); }
+.lesson-bar b { display: block; font-size: 14px; }
+.lesson-plan table { width: 100%; margin-top: 14px; border-collapse: collapse; }
+.lesson-plan :is(th, td) { padding: 16px 20px 16px 0; border-bottom: 1px solid var(--omoi-border); text-align: left; vertical-align: top; }
+.lesson-plan thead th { padding-block: 8px; color: var(--omoi-muted); font-size: 13px; }
+.lesson-plan tbody th { width: 9.5em; white-space: nowrap; }
+.lesson-plan tbody th span { display: block; font-size: 14px; font-weight: 400; color: var(--omoi-muted); }
+.lesson-care ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px clamp(24px, 4vw, 48px); margin-top: 18px; }
+.lesson-care li { padding-top: 14px; border-top: 2px solid var(--omoi-ink); font-size: 15px; }
+.lesson-care strong, .lesson-live li strong { display: block; font-size: 17px; line-height: 1.6; }
+.lesson-live > p { margin-top: 10px; }
+.lesson-live ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 48px); margin-top: 24px; counter-reset: step; }
+.lesson-live ol li { counter-increment: step; font-size: 15px; }
+.lesson-live ol li::before { content: counter(step); display: block; font-size: 22px; font-weight: 700; line-height: 1.5; }
+.lesson-live .screens { display: grid; grid-template-columns: 1.58fr 1fr; gap: clamp(18px, 3vw, 36px); margin-top: 40px; align-items: start; }
+@media (max-width: 760px) {
+    .lesson-facts { grid-template-columns: 1fr 1.6fr; }
+    .lesson-facts div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .lesson-facts div:nth-child(n + 3) { border-top: 1px solid var(--omoi-border); }
+    .lesson-care ul, .lesson-live ol, .lesson-live .screens { grid-template-columns: minmax(0, 1fr); }
+    .lesson-live ol li { display: grid; grid-template-columns: 32px minmax(0, 1fr); }
+    .lesson-live ol li::before { grid-row: 1 / 3; font-size: 18px; }
+    .lesson-live .screens .screen:last-child { width: min(78%, 300px); }
+    .lesson-bar li { padding: 8px; font-size: 12px; }
+    .lesson-bar b { font-size: 12px; word-break: auto-phrase; }
+    .lesson-plan thead { position: absolute; clip-path: inset(50%); }
+    .lesson-plan :is(table, tbody, tr, th, td) { display: block; width: auto; padding: 0; border: 0; }
+    .lesson-plan tr { padding: 16px 0; border-bottom: 1px solid var(--omoi-border); }
+    .lesson-plan tbody th span { display: inline; margin-left: 12px; }
+    .lesson-plan td + td { margin-top: 6px; padding-left: 12px; border-left: 2px solid var(--omoi-border); }
+}
+@media (max-width: 599px) { .lesson-board { margin-inline: -4px; } .lesson-actions .button { flex: 1 1 100%; } }
+@media print {
+    @page { margin: 14mm; }
+    html, body { background: #fff !important; color: #000 !important; }
+    body { font-size: 10.5pt; line-height: 1.55; }
+    .page-background, .theme-control, .topic-header, .topic-more, .topic-footer, .skip-link, .lesson-actions, .lesson-bar, .lesson-live { display: none !important; }
+    /* ダーク表示のまま印刷しても、紙では白地に黒で読めるようにする。 */
+    main.lesson { --omoi-page: #fff; --omoi-surface: #fff; --omoi-ink: #000; --omoi-muted: #444; --omoi-border: #888; width: 100%; color: #000; }
+    .lesson-top { padding: 0; }
+    .lesson-top h1 { font-size: 18pt; }
+    .lesson-facts { grid-template-columns: .7fr .6fr 1.2fr 1.6fr; margin-top: 10px; }
+    .lesson-facts div { padding: 6px 12px !important; border-top: 0 !important; }
+    .lesson-care { font-size: 10pt; }
+    .lesson > section { margin-top: 16px; break-inside: avoid; }
+    .lesson section h2 { font-size: 13pt; }
+    .lesson-board { padding: 14px 18px; }
+    .lesson-board .question { font-size: 16pt; margin-top: 12px; }
+    .lesson-board .scene { font-size: 11pt; margin-top: 8px; }
+    .lesson-aim { margin-top: 12px; padding-top: 10px; }
+    .lesson-plan :is(th, td) { padding-block: 8px; }
+    .lesson-care ul { grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 8px; }
+}

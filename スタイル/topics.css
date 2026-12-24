@@ -1,0 +1,163 @@
+/* 特集ページ（社会問題・哲学対話・教育）。色と背景は theme.css の設定に従う。 */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* 文章を長く読むページなので、本編より背景の絵を控えめにし、補足の文字を一段濃くする。 */
+.page-background { opacity: .5; }
+:root:is([data-theme="light"], :not([data-theme])) { --omoi-muted: #555555; }
+body { margin: 0; color: var(--omoi-ink); line-height: 1.9; }
+html[lang] :is(main, .topic-header, .topic-more, .topic-footer) a:not(.button, .text-button, .guide) { color: inherit; }
+a { text-underline-offset: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:is(a, button, summary):focus-visible { outline: 2px solid var(--omoi-focus); outline-offset: 4px; }
+[id] { scroll-margin-top: 28px; }
+html:not(.js) [data-js] { display: none !important; }
+:is(h1, h2, h3, h4, p, dl, dd, ol, ul, figure) { margin: 0; }
+:is(ol, ul) { padding: 0; list-style: none; }
+:is(h1, h2, h3, h4) { line-height: 1.5; text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+:is(p, dd, td, li) { text-wrap: pretty; line-break: strict; overflow-wrap: anywhere; }
+.skip-link { position: absolute; top: 12px; left: 12px; z-index: 2; padding: 8px 12px; background: var(--omoi-ink); color: var(--omoi-page); transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.topic-header, main, .topic-more, .topic-footer { width: min(100% - 48px, 1040px); margin-inline: auto; }
+.topic-header { display: flex; align-items: center; gap: 18px; min-height: 60px; }
+.topic-header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.topic-header .brand { margin-right: auto; font-size: 20px; font-weight: 700; }
+.topic-header .guide { margin-right: 44px; color: var(--omoi-muted); font-size: 14px; }
+@media (min-width: 1140px) { .topic-header .guide { margin-right: 0; } }
+
+.button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 10px 26px;
+    border: 1px solid transparent; border-radius: 12px;
+    background: #555555; color: #ffffff;
+    font-size: 16px; line-height: 1.5; text-decoration: none;
+}
+.button.is-quiet { border-color: var(--omoi-border); background: var(--omoi-page); color: var(--omoi-ink); }
+:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .button:not(.is-quiet) { background: var(--omoi-primary); color: var(--omoi-on-primary); }
+.text-button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--omoi-muted); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+html[lang] a.text-button { color: var(--omoi-muted); }
+a.text-button { display: inline-flex; align-items: center; }
+@media (hover: hover) { .button:hover { opacity: .86; } .text-button:hover { color: var(--omoi-ink); } }
+
+/* 場面と問い。本編の質問画面と同じ見分け方にする。 */
+.scene { padding: 10px 16px; border-left: 2px solid var(--omoi-border); color: var(--omoi-ink); font-size: 16px; line-height: 1.9; }
+.scene b { display: block; margin-bottom: 2px; color: var(--omoi-muted); font-size: 13px; font-weight: 600; }
+
+/* 実際の画面の写し。表示テーマはページ内で切り替わるので、属性で出し分ける。 */
+.screen img { display: block; width: 100%; height: auto; border: 1px solid var(--omoi-border); border-radius: 18px; }
+.screen figcaption { margin-top: 12px; color: var(--omoi-muted); font-size: 14px; line-height: 1.75; }
+.screen strong { display: block; color: var(--omoi-ink); font-size: 16px; }
+.screen .for-dark, :is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .screen .for-light { display: none; }
+:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .screen .for-dark { display: block; }
+
+.topic-more { margin-top: clamp(72px, 10vw, 112px); padding-top: 24px; border-top: 1px solid var(--omoi-border); }
+.topic-more h2 { color: var(--omoi-muted); font-size: 15px; }
+.topic-more ul { display: grid; gap: 4px 40px; margin-top: 6px; }
+.topic-more a { display: block; padding: 10px 0; text-decoration: none; }
+.topic-more strong { display: block; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--omoi-border); }
+.topic-more span { color: var(--omoi-muted); font-size: 14px; }
+.topic-footer { display: flex; flex-wrap: wrap; gap: 0 22px; padding: 26px 0 32px; color: var(--omoi-muted); font-size: 13px; }
+.topic-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 640px) { .topic-more ul { grid-template-columns: 1fr 1fr; } }
+
+/* ---- 社会問題: 分野から探し、条件を読んで比べる ---- */
+.social-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px clamp(36px, 6vw, 76px); padding-top: clamp(24px, 5vw, 56px); }
+.social-top h1 { font-size: clamp(27px, 3.7vw, 40px); letter-spacing: -.02em; }
+:is(h1, h2) span { display: inline-block; }
+.social-top .lead { margin-top: 18px; }
+.social-stage { padding: clamp(20px, 3.4vw, 34px); border: 1px solid var(--omoi-border); border-radius: 14px; background: var(--omoi-page); }
+.social-stage .field { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; font-size: 14px; }
+.social-stage .field span + span { color: var(--omoi-muted); }
+.social-stage .question { margin-top: 24px; font-size: clamp(20px, 2.5vw, 26px); font-weight: 700; line-height: 1.7; word-break: auto-phrase; }
+.social-stage .question:focus { outline: none; }
+.stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 26px; }
+
+.social-body { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: clamp(36px, 6vw, 76px); margin-top: clamp(64px, 9vw, 104px); }
+.social-toc { position: sticky; top: 24px; align-self: start; }
+.social-toc h2 { font-size: 15px; color: var(--omoi-muted); }
+.social-toc li { border-top: 1px solid var(--omoi-border); }
+.social-toc ul { margin-top: 10px; }
+.social-toc a { display: block; padding: 11px 0; font-size: 15px; font-weight: 600; line-height: 1.6; text-decoration: none; word-break: auto-phrase; }
+.social-toc small { display: block; color: var(--omoi-muted); font-size: 13px; font-weight: 400; }
+.social-list section + section { margin-top: 72px; }
+.social-list section > h2 { padding-bottom: 14px; border-bottom: 2px solid var(--omoi-ink); font-size: clamp(22px, 2.8vw, 27px); }
+.social-list li[data-id] { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 26px 0 14px; border-bottom: 1px solid var(--omoi-border); }
+.social-list .number { font-size: 20px; font-weight: 700; line-height: 1.6; text-decoration: none; }
+.social-list li h3 { margin-top: 18px; font-size: 19px; line-height: 1.75; text-wrap: pretty; }
+.social-list li:target h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.item-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 24px; margin-top: 10px; }
+.item-foot > details[open] { flex: 1 0 100%; }
+html[lang] .item-foot > .open { color: var(--omoi-ink); }
+.social-list summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--omoi-muted); font-size: 15px; cursor: pointer; }
+.social-list summary::before { content: "＋"; margin-right: 8px; }
+.social-list details[open] summary::before { content: "－"; }
+.social-list summary::-webkit-details-marker { display: none; }
+.social-list details > div { display: grid; gap: 14px; padding: 6px 0 14px; font-size: 15px; }
+.social-list details h4 { color: var(--omoi-muted); font-size: 13px; }
+.social-list details dt { font-weight: 700; }
+.social-list .aside { margin-top: 20px; font-weight: 600; }
+
+.topic-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 36px clamp(36px, 6vw, 76px); align-items: center; margin-top: clamp(72px, 10vw, 120px); }
+.topic-live h2 { font-size: clamp(23px, 3vw, 30px); }
+.topic-live p { margin-top: 14px; }
+.topic-live figcaption { margin-top: 12px; }
+.topic-live .button { margin-top: 24px; }
+.topic-live .screens { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; }
+.topic-live .screen img { aspect-ratio: 600 / 1160; object-fit: cover; object-position: top; }
+
+/* ---- 哲学対話: 一つの問いを真ん中に置き、問い直していく ---- */
+.thinking h1, .thinking .lead { text-align: center; }
+.thinking h1 { padding-top: clamp(20px, 4vw, 44px); font-size: 20px; line-height: 1.6; }
+.thinking h1 small { display: block; color: var(--omoi-muted); font-size: 15px; font-weight: 400; }
+.thinking-stage { display: grid; align-content: center; min-height: clamp(340px, 52svh, 480px); max-width: 820px; margin: 0 auto; padding: 24px 0; text-align: center; }
+.thinking-stage .setting { max-width: 34em; margin: 0 auto 22px; color: var(--omoi-muted); font-size: 16px; }
+.thinking-stage .question { font-size: clamp(25px, 4.4vw, 42px); font-weight: 700; line-height: 1.65; text-wrap: balance; word-break: auto-phrase; }
+.thinking-stage .question:focus { outline: none; }
+.thinking-stage .deeper { margin: 28px auto 0; padding-top: 22px; border-top: 1px solid var(--omoi-border); font-size: 17px; }
+.thinking-stage .deeper b { display: block; color: var(--omoi-muted); font-size: 13px; font-weight: 600; }
+.thinking .stage-actions { justify-content: center; }
+.thinking .lead { max-width: 37em; margin: 44px auto 0; }
+.thinking-list { max-width: 900px; margin: clamp(72px, 10vw, 120px) auto 0; }
+.thinking-list > h2 { text-align: center; font-size: 17px; }
+.thinking-list > p { text-align: center; color: var(--omoi-muted); font-size: 15px; }
+.thinking-list section { margin-top: 72px; }
+.thinking-list section > h2 { text-align: center; font-size: clamp(24px, 3.6vw, 34px); }
+.thinking-list ol { display: grid; grid-template-columns: 1fr 1fr; gap: 34px clamp(32px, 6vw, 72px); margin-top: 34px; }
+.thinking-list li a { display: block; text-decoration: none; }
+.thinking-list li h3 { font-size: 18px; line-height: 1.75; text-wrap: pretty; }
+.thinking-list .setting { display: block; color: var(--omoi-muted); font-size: 15px; line-height: 1.8; margin-bottom: 4px; }
+.thinking-list li:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: 420px; margin-inline: auto; }
+.thinking-list .aside { margin-top: 36px; text-align: center; font-weight: 600; }
+.thinking-list .aside b { display: block; color: var(--omoi-muted); font-size: 13px; }
+@media (hover: hover) { .thinking-list li a:hover h3, .social-toc a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } }
+.thinking-uses { max-width: 900px; margin: clamp(72px, 10vw, 120px) auto 0; }
+.thinking-uses h2 { font-size: clamp(22px, 3vw, 28px); text-align: center; }
+.thinking-uses dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px clamp(24px, 4vw, 48px); margin-top: 30px; }
+.thinking-uses dt { font-size: 18px; font-weight: 700; }
+.thinking-uses dd { font-size: 15px; }
+.thinking .topic-live { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); max-width: 900px; margin-inline: auto; }
+
+@media (max-width: 860px) {
+    .social-top, .social-body, .topic-live, .thinking .topic-live { grid-template-columns: minmax(0, 1fr); }
+    .social-top { padding-top: 16px; }
+    .social-toc { position: static; }
+    .social-toc ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    .topic-live .screens, .thinking .topic-live .screen { max-width: 460px; }
+    .thinking .topic-live .screen { width: min(72%, 280px); margin-inline: auto; }
+}
+@media (max-width: 599px) {
+    .topic-header, main, .topic-more, .topic-footer { width: calc(100% - 40px); }
+    .social-stage { margin-inline: -4px; padding: 20px 18px; }
+    .stage-actions .button { flex: 1 1 auto; padding-inline: 14px; }
+    .social-list li[data-id] { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
+    .social-list li h3 { font-size: 18px; }
+    .thinking-list ol, .thinking-uses dl { grid-template-columns: minmax(0, 1fr); }
+    .thinking-list li:last-child:nth-child(odd) { max-width: none; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* 共有の結果。押した位置から離れていても見えるよう、画面の下に短く出す。 */
+.topic-status { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 5; max-width: calc(100% - 40px); padding: 10px 18px; border-radius: 10px; background: var(--omoi-ink); color: var(--omoi-page); font-size: 14px; transform: translateX(-50%); }
+.topic-status a { color: inherit; overflow-wrap: anywhere; }
+.topic-status:empty { opacity: 0; pointer-events: none; }
+.thinking-stage .stage-actions { margin-top: 34px; }
