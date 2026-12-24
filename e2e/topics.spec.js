@@ -111,6 +111,19 @@ for (const colorScheme of ['light', 'dark']) {
 test('トップには特集へのリンクを並べない', async ({ page }) => {
   await page.goto('/');
   for (const path of [social, philosophy, education]) await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '使い方' })).toBeVisible();
+  await expect(page.locator('.theme-control')).toBeVisible();
+});
+
+test('一覧ページのヘッダーはVIUK-Lightの印だけで、使い方と表示設定を出さない', async ({ page }) => {
+  for (const path of [social, philosophy, education]) {
+    await page.goto(path);
+    const header = page.locator('.topic-header');
+    await expect(header.getByRole('img', { name: 'VIUK-Light' })).toBeVisible();
+    await expect(header).not.toContainText('Omoi');
+    await expect(header.getByRole('link', { name: '使い方' })).toHaveCount(0);
+    await expect(page.locator('.theme-control')).toBeHidden();
+  }
 });
 
 test('先頭は検索した話題で、製品の案内は最後にある', async ({ page }) => {

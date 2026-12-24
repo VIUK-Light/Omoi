@@ -22,9 +22,10 @@ html:not(.js) [data-js] { display: none !important; }
 .topic-header, main, .topic-footer { width: min(100% - 48px, 1040px); margin-inline: auto; }
 .topic-header { display: flex; align-items: center; gap: 18px; min-height: 60px; }
 .topic-header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.topic-header .brand { margin-right: auto; font-size: 20px; font-weight: 700; }
-.topic-header .guide { margin-right: 44px; color: var(--omoi-muted); font-size: 14px; }
-@media (min-width: 1140px) { .topic-header .guide { margin-right: 0; } }
+.topic-header .brand { margin-right: auto; }
+.topic-header .brand img { display: block; width: 28px; height: 28px; }
+/* 一覧ページでは表示設定を出さない。本編の theme.js はそのまま使う。 */
+.theme-control { display: none !important; }
 
 .button {
     display: inline-flex; align-items: center; justify-content: center;
