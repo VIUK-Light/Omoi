@@ -3,9 +3,12 @@
     "test:e2e": "playwright test",
     "dev": "python3 tools/serve.py 4173",
     "dev:live": "cd omoi-live && npm run dev",
-    "dev:all": "python3 tools/serve.py 4173 & cd omoi-live && npm run dev"
+    "dev:all": "python3 tools/serve.py 4173 & cd omoi-live && npm run dev",
+    "build:welcome": "node tools/generate-welcome-theme.mjs"
   },
   "devDependencies": {
+    "@astryxdesign/core": "0.7.35",
+    "@astryxdesign/theme-neutral": "0.7.35",
     "@playwright/test": "^1.64.0",
     "kuromoji": "^0.1.2"
   }

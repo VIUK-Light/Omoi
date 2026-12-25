@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { finishCategoryGuide } = require('./welcome-guide');
 const rows = require('../データ/質問/level2.json');
 const base = rows.find(q => q.id === 'support-001');
 const card = { ...base, question: '明日、誰かの力になれるとしたら？' };
@@ -15,6 +16,7 @@ test('the public deck and the picker show the same static Workspace edits and ad
     await page.locator('#nextQuestionButton').click();
     await expect(page.locator('#questionText')).toHaveText(added.question);
     await page.goto('/画面/選択/custom-select.html');
+    await finishCategoryGuide(page);
     await page.locator('#tabQuestions').click();
     await page.locator('#questionSearch').fill('誰かの力になれるとしたら');
     await expect(page.locator('#questionPicker .question-pick')).toContainText([card.question]);
@@ -61,6 +63,7 @@ test('approved question and scenario readings render in a deck and match kana se
     await expect(page.locator('#questionText')).toHaveText(card.question);
     await expect(page.locator('#scenarioText')).toHaveText(card.scenario);
     await page.goto('/画面/選択/custom-select.html');
+    await finishCategoryGuide(page);
     await page.locator('#tabQuestions').click();
     await page.locator('#questionSearch').fill('あすはどうする');
     await expect(page.locator('#questionPicker .question-pick')).toContainText([card.question]);

@@ -1,0 +1,242 @@
+html:has(#welcome[open]) { overflow: hidden; }
+
+#welcome {
+    --welcome-inset: clamp(16px, 6vw, var(--spacing-7));
+    --welcome-gap: clamp(var(--spacing-4), 3.3svh, var(--spacing-7));
+    --welcome-control: min(var(--spacing-11), 48px);
+    box-sizing: border-box;
+    width: min(408px, 100% - 32px);
+    height: clamp(520px, 68svh, 556px);
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 2 * max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+    margin: auto;
+    padding: var(--spacing-3) 0 var(--welcome-inset);
+    border: 0;
+    border-radius: var(--radius-page);
+    box-shadow: var(--shadow-high);
+    background: var(--color-background-popover);
+    color: var(--color-text-primary);
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-break: strict;
+    -webkit-text-size-adjust: 100%;
+}
+
+#teacher-preview { display: none; }
+#welcome[open] { display: flex; flex-direction: column; }
+#welcome:not([open]), #welcome [hidden] { display: none; }
+#welcome::backdrop {
+    background: var(--omoi-backdrop);
+    background: color-mix(in srgb, var(--color-overlay) 64%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+/* 個別に選んだ配色ではホームと同じ色を使う。 */
+:root:is([data-theme="sepia"], [data-theme="night"], [data-theme^="viuk"]) #welcome {
+    --color-background-popover: var(--omoi-page);
+    --color-text-primary: var(--omoi-ink);
+    --color-text-secondary: var(--omoi-muted);
+    --color-border-emphasized: var(--omoi-border);
+    --color-accent: var(--omoi-primary);
+    --color-on-accent: var(--omoi-on-primary);
+}
+
+#welcome svg {
+    width: min(var(--spacing-5), 28px);
+    height: min(var(--spacing-5), 28px);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#welcome button {
+    flex: none;
+    cursor: pointer;
+    border: 0;
+    border-radius: var(--radius-full);
+    font: inherit;
+    touch-action: manipulation;
+}
+
+#welcome button:focus-visible {
+    outline: var(--focus-outline-width) solid var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+}
+
+#welcome button:active { opacity: .75; }
+
+.welcome-nav {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: var(--welcome-control);
+}
+
+#welcome-back:not([hidden]) {
+    position: absolute;
+    left: var(--spacing-3);
+    display: grid;
+    place-items: center;
+    width: var(--welcome-control);
+    height: var(--welcome-control);
+    background: transparent;
+    color: inherit;
+}
+
+#welcome-progress { display: flex; gap: var(--spacing-1); }
+#welcome-progress span {
+    width: min(var(--spacing-6), 28px);
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: var(--color-border-emphasized);
+}
+#welcome-progress .is-current { background: currentColor; }
+
+.welcome-body {
+    flex: 1;
+    display: grid;
+    align-items: safe center;
+    padding-inline: var(--welcome-inset);
+    margin-block: var(--spacing-3) var(--welcome-gap);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    font-size: clamp(var(--text-body-size), 3.85vw, 15px);
+    line-height: 1.75;
+    text-wrap: balance;
+}
+
+.welcome-body :where(h2, p, dl, dd, ol) { margin: 0; }
+
+.welcome-body h2 {
+    outline: none;
+    font-size: var(--text-heading-1-size);
+    font-weight: var(--text-heading-1-weight);
+    line-height: var(--text-heading-1-leading);
+    letter-spacing: -.025em;
+}
+
+.welcome-mark {
+    display: block;
+    margin: 0 auto var(--spacing-4);
+    width: 52px;
+    height: 52px;
+    background: currentColor;
+    mask: url("../画像/omoi-icon.svg") center / 145% no-repeat;
+}
+
+#welcome-intro, #teacher-live-intro { margin-top: var(--spacing-2); color: var(--color-text-secondary); }
+
+#welcome-sample::before {
+    display: block;
+    content: "";
+    width: var(--spacing-9);
+    height: 1px;
+    margin: var(--welcome-gap) auto;
+    background: var(--color-border-emphasized);
+}
+
+.welcome-prompt {
+    margin-top: var(--spacing-4);
+    font-size: clamp(1.3125rem, 6.5vw, 1.625rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.5;
+    letter-spacing: -.025em;
+}
+
+.welcome-features {
+    display: grid;
+    gap: var(--welcome-gap);
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: var(--spacing-9) auto 0;
+    text-align: left;
+    text-wrap: wrap;
+}
+
+.welcome-features div {
+    position: relative;
+    padding-left: var(--spacing-9);
+}
+
+.welcome-features :is(dt, strong) { font-size: var(--text-large-size); font-weight: var(--font-weight-semibold); }
+.welcome-features svg { position: absolute; left: 0; top: .26em; }
+.welcome-features :is(dd, p) { color: var(--color-text-secondary); }
+ol.welcome-features { padding-left: var(--spacing-6); }
+.welcome-features li { padding-left: var(--spacing-1); }
+.welcome-features li::marker { font-weight: var(--font-weight-semibold); }
+
+#welcome.welcome-brief { height: fit-content; padding-top: var(--welcome-inset); }
+.welcome-brief .welcome-body { margin-top: var(--spacing-1); }
+.welcome-brief .welcome-features,
+.teacher-welcome .welcome-features {
+    gap: min(var(--welcome-gap), var(--spacing-5));
+    margin-top: var(--welcome-gap);
+}
+
+#welcome #welcome-continue {
+    margin-inline: var(--welcome-inset);
+    min-height: 50px;
+    padding: min(var(--spacing-2), 10px) var(--spacing-3);
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+@media (hover: hover) {
+    #welcome #welcome-back:hover { background: var(--color-overlay-hover); }
+    #welcome #welcome-continue:hover { opacity: .9; }
+}
+
+@media (max-height: 640px), (max-width: 359px) {
+    #welcome { --welcome-gap: 14px; height: 480px; padding-block: 4px var(--spacing-4); }
+    .welcome-body { margin-block: 4px var(--spacing-3); font-size: var(--text-body-size); line-height: 1.6; }
+    .welcome-body h2 { font-size: var(--text-heading-2-size); }
+    #welcome .welcome-mark { width: 36px; height: 36px; margin-bottom: var(--spacing-2); }
+    .welcome-features { margin-top: var(--spacing-6); }
+    .welcome-features div { padding-left: var(--spacing-7); }
+    .welcome-prompt { font-size: 1.375rem; margin-top: var(--spacing-2); }
+    #welcome #welcome-continue { min-height: 44px; }
+}
+
+@media (max-height: 450px), (min-width: 460px) and (max-height: 520px) {
+    #welcome { --welcome-gap: 8px; width: min(600px, 100% - 32px); height: 356px; padding-block: 6px 10px; }
+    .welcome-nav { height: var(--spacing-8); }
+    .welcome-body { padding-inline: var(--spacing-4); margin-block: 0 var(--spacing-2); line-height: 1.4; }
+    #welcome .welcome-mark, #welcome-sample::before, .welcome-prompt br { display: none; }
+    #welcome-sample { margin-top: var(--spacing-4); }
+    .welcome-features { margin-top: var(--spacing-2); }
+    .welcome-features :is(dt, strong) { font-size: .9375rem; }
+    #welcome #welcome-continue { width: min(300px, 100% - 32px); margin-inline: auto; }
+}
+
+@media (max-height: 370px) {
+    #welcome.welcome-brief { padding-top: var(--spacing-2); }
+    .welcome-body { --welcome-gap: 4px; font-size: .8125rem; }
+    .teacher-welcome .welcome-body { line-height: 1.25; }
+    .welcome-body h2 { font-size: 1.125rem; }
+    .welcome-features :is(dt, strong) { font-size: .875rem; }
+    #teacher-live-intro { margin-top: var(--spacing-1); }
+}
+
+@media (forced-colors: active) {
+    #welcome { border: 1px solid CanvasText; }
+    #welcome #welcome-continue { border: 2px solid ButtonText; }
+    #welcome-title .welcome-mark, #welcome-progress span {
+        forced-color-adjust: none;
+        background: CanvasText;
+    }
+    #welcome-progress span:not(.is-current) { background: GrayText; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes welcome-read { from { opacity: 0; transform: translateY(4px); } }
+    .welcome-body section { animation: welcome-read var(--duration-medium-min) var(--ease-entrance); }
+}

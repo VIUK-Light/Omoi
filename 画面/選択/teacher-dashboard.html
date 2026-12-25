@@ -10,6 +10,12 @@
     <script src="../../スクリプト/theme.js"></script>
     <link rel="stylesheet" href="../../スタイル/theme.css">
     <link rel="stylesheet" href="../../スタイル/teacher-dashboard.css">
+    <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
+    <link rel="stylesheet" href="../../スタイル/welcome.css">
+    <link rel="stylesheet" href="../../スタイル/teacher-guide.css" id="teacher-guide-layout"
+          media="(min-width: 900px) and (min-height: 560px)">
+    <script src="../../スクリプト/teacher-guide.js" defer></script>
+    <script src="../../スクリプト/welcome.js" defer></script>
 </head>
 <body>
     <main class="select-screen teacher-dashboard">
@@ -78,5 +84,81 @@
             </section>
         </nav>
     </main>
+
+    <dialog id="welcome" class="teacher-welcome" aria-labelledby="teacher-guide-title" data-seen-key="omoi-teacher-welcome-seen" data-focus=".teacher-dashboard-action-primary" closedby="none">
+        <div class="welcome-nav">
+            <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <div id="welcome-progress" role="img"></div>
+        </div>
+
+        <div class="welcome-body">
+            <section data-next="授業の進め方を見る">
+                <h2 id="teacher-guide-title" autofocus tabindex="-1" aria-describedby="welcome-progress teacher-features">授業でできること</h2>
+                <dl id="teacher-features" class="welcome-features">
+                    <div>
+                        <dt data-example="select" data-caption="問いの絞り込み" data-alt="話の深さを「中」にして、「重い内容を避ける」にチェックを入れた設定画面">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                                <path d="M8 8h8M8 12h3m-3 4h2m3-1 1.5 1.5L17 13"/>
+                            </svg>
+                            問いを選ぶ
+                        </dt>
+                        <dd>「重い内容を避ける」で<wbr>特に配慮のいる問いを除けます。</dd>
+                    </div>
+                    <div>
+                        <dt data-example="worksheet" data-caption="配布用ワークシート" data-alt="学校でのスマホ利用を題材にした問いの下に、メモ欄があるワークシート">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1"/>
+                            </svg>
+                            教材を印刷する
+                        </dt>
+                        <dd>回答欄付きのワークシートや<wbr>質問カードを用意できます。</dd>
+                    </div>
+                    <div>
+                        <dt data-example="present" data-caption="教室での投影例" data-alt="「学校が休み時間までスマホの使用を禁止してよいと思う？」を投影し、回答を受付中">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 16H7l-5 3 1.4-5A7.5 7.5 0 1 1 17 8M21 18a6 6 0 1 0-3 2.5L22 22Z"/>
+                            </svg>
+                            クラスで話し合う
+                        </dt>
+                        <dd>教室に問いを投影して、<wbr>グループで意見を交わせます。</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section data-next="授業の準備へ" hidden>
+                <h2 id="teacher-live-title" tabindex="-1" aria-describedby="welcome-progress teacher-live-intro teacher-steps">Omoi Live school</h2>
+                <p id="teacher-live-intro">生徒が端末で答える授業モードです。</p>
+                <ol id="teacher-steps" class="welcome-features">
+                    <li>
+                        <strong data-example="confirm" data-caption="セットの確認画面" data-alt="入室条件の設定の下にある「Omoi Live schoolで授業を始める」ボタン">問いを確認する</strong>
+                        <p>「準備する」で問いを選びます。</p>
+                    </li>
+                    <li>
+                        <strong data-example="invite" data-caption="「授業ツール」の招待例（参加不可）" data-alt="ルームコードの下にある「QRコードを拡大」ボタン">生徒を招待する</strong>
+                        <p>QRコードかルームコードで<wbr>40人まで参加できます。</p>
+                    </li>
+                    <li>
+                        <strong data-example="visibility" data-caption="回答の公開範囲" data-alt="回答の設定内で「教師のみ」が選択されている状態">投影前に公開範囲を選ぶ</strong>
+                        <p>初期設定は「教師のみ」です。</p>
+                    </li>
+                </ol>
+            </section>
+        </div>
+        <button type="button" id="welcome-continue"></button>
+        <figure id="teacher-preview" aria-labelledby="teacher-caption">
+            <div id="teacher-frame"></div>
+            <figcaption>
+                <span id="teacher-caption"></span>
+                <button type="button" id="teacher-replay" aria-label="操作例をもう一度再生" title="もう一度再生">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>
+                    </svg>
+                </button>
+            </figcaption>
+        </figure>
+    </dialog>
 </body>
 </html>

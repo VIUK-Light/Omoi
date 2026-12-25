@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { finishWelcome, finishLevelGuide } = require('./welcome-guide');
 
 const completeCard = {
   id: 'normal-v3-helper', level: 3,
@@ -65,10 +66,12 @@ test('normal warning flow offers optional helpers without preview queries or dia
   await page.route('**/level3.json', route => route.fulfill({ json: level3Cards }));
   await page.route('**/level3-furigana.json', route => route.fulfill({ json: furiganaFor(level3Cards) }));
   await page.goto('/');
+  await finishWelcome(page);
   await page.getByRole('link', { name: 'はじめる', exact: true }).click();
   await page.locator('label[for="modeAll"]').click();
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/level-select\.html$/);
+  await finishLevelGuide(page);
   await page.locator('label[for="level3"]').click();
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/warning3\.html$/);
@@ -169,6 +172,7 @@ for (const prefix of ['/']) {
       await page.locator('#nextButton').click();
       await expect(page).toHaveURL(new RegExp(`${prefix === '/' ? '' : prefix}level-select.html`));
     }
+    await finishLevelGuide(page);
     const expectedLevels = ['pickup', '2', '3', '4'];
     await expect(page.locator('input[name="level"]')).toHaveCount(expectedLevels.length);
     expect(await page.locator('input[name="level"]').evaluateAll(inputs => inputs.map(input => input.value))).toEqual(expectedLevels);
