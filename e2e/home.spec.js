@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const { finishWelcome } = require('./home-guide');
 
 test('home catchcopy cycles through the thought words once per second and ends at Omoi', async ({ page }) => {
   await page.goto('/');
+  await finishWelcome(page);
 
   const word = page.locator('[data-catchcopy-word]');
   const fixedQuotes = await page.evaluate(() => Array.from(
@@ -52,6 +54,7 @@ test('home catchcopy cycles through the thought words once per second and ends a
 
 test('home opens mode selection and moves to level selection', async ({ page }) => {
   await page.goto('/');
+  await finishWelcome(page);
 
   await expect(page).toHaveTitle(/Omoi/);
   await expect(page.getByRole('heading', { name: 'Omoi v3', exact: true })).toBeVisible();
@@ -83,6 +86,7 @@ test('home opens mode selection and moves to level selection', async ({ page }) 
 test('theme can follow the device or be set manually across pages', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
+  await finishWelcome(page);
 
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-theme', 'dark');

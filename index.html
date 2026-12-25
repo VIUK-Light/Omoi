@@ -86,8 +86,10 @@
     }
     </script>
     <script src="スクリプト/theme.js"></script>
+    <script src="スクリプト/home-welcome.js" defer></script>
     <script src="スクリプト/home-catchcopy.js" defer></script>
     <link rel="stylesheet" href="スタイル/theme.css">
+    <link rel="stylesheet" href="スタイル/home-welcome.css">
 </head>
 
 <body>
@@ -144,5 +146,47 @@
             </a>
         </footer>
     </main>
+
+    <dialog id="welcome" aria-labelledby="welcome-title" closedby="none">
+        <div class="welcome-body">
+            <div class="welcome-scene">
+                <div id="welcome-preview">
+                    <div class="welcome-card">
+                        <div class="welcome-face">
+                            <span>質問カード</span>
+                            <strong>学校が休み時間まで<br>スマホの使用を<br>禁止してよいと思う？</strong>
+                        </div>
+                        <div class="welcome-face welcome-hint">
+                            <span>会話のヒント</span>
+                            <strong>学習中と休み時間で、<br>ルールを分ける<br>必要はある？</strong>
+                        </div>
+                    </div>
+                </div>
+                <svg class="welcome-voice" aria-hidden="true" viewBox="-117 -151 246 246">
+                    <use href="画像/og-image.svg#omoi-voice" transform="rotate(-14)"></use>
+                </svg>
+                <svg class="welcome-reply" aria-hidden="true" viewBox="-126 -152 246 246">
+                    <use href="画像/og-image.svg#omoi-reply" transform="rotate(12)"></use>
+                </svg>
+            </div>
+            <h2 id="welcome-title" tabindex="-1" autofocus aria-describedby="welcome-usage welcome-preview">Omoiへようこそ</h2>
+            <p id="welcome-usage">正解のない問いをひとつ選んで、<br>お互いの考えや理由を話してみましょう。</p>
+            <dl id="welcome-v3" hidden>
+                <div>
+                    <dt>会話のヒント</dt>
+                    <dd>別の角度から考えるための問いを読めます。</dd>
+                </div>
+                <div>
+                    <dt>Omoi Live</dt>
+                    <dd>みんなが書いた意見を同時に見られます。</dd>
+                </div>
+                <div>
+                    <dt>Omoi Live school</dt>
+                    <dd>クラスで意見を集め、班で話し合えます。</dd>
+                </div>
+            </dl>
+        </div>
+        <button id="welcome-continue" type="button">次へ</button>
+    </dialog>
 </body>
 </html>

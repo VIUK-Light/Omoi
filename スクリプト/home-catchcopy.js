@@ -6,7 +6,7 @@
         return;
     }
 
-    window.addEventListener("load", () => {
+    function startCatchcopy() {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
         }
@@ -28,5 +28,14 @@
                 window.clearInterval(interval);
             }
         }, 1000);
+    }
+
+    window.addEventListener("load", () => {
+        const welcome = document.getElementById("welcome");
+        if (welcome?.open) {
+            welcome.addEventListener("close", startCatchcopy, { once: true });
+        } else {
+            startCatchcopy();
+        }
     }, { once: true });
 })();

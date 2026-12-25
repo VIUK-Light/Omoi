@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { finishWelcome } = require('./home-guide');
 
 const completeCard = {
   id: 'normal-v3-helper', level: 3,
@@ -65,6 +66,7 @@ test('normal warning flow offers optional helpers without preview queries or dia
   await page.route('**/level3.json', route => route.fulfill({ json: level3Cards }));
   await page.route('**/level3-furigana.json', route => route.fulfill({ json: furiganaFor(level3Cards) }));
   await page.goto('/');
+  await finishWelcome(page);
   await page.getByRole('link', { name: 'はじめる', exact: true }).click();
   await page.locator('label[for="modeAll"]').click();
   await page.locator('#nextButton').click();
