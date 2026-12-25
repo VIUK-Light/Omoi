@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./home-guide');
+const { finishWelcome } = require('./welcome-guide');
 
 const completeCard = {
   id: 'normal-v3-helper', level: 3,

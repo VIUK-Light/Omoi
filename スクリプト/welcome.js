@@ -2,22 +2,16 @@
     const dialog = document.getElementById("welcome");
     if (!dialog?.showModal) return;
 
-    const key = "omoi-welcome-seen";
+    const key = dialog.dataset.seenKey;
     const stores = ["localStorage", "sessionStorage"];
-    for (const name of stores) {
-        try {
-            if (window[name].getItem(key)) return;
-        } catch {
-            // ストレージが制限されていても案内は表示できる。
-        }
-    }
-
+    const reopen = document.getElementById("welcome-reopen");
     const body = dialog.querySelector(".welcome-body");
     const pages = body.querySelectorAll("section");
     const progress = document.getElementById("welcome-progress");
     const back = document.getElementById("welcome-back");
     const next = document.getElementById("welcome-continue");
     let index = 0;
+    let returnFocus;
 
     pages.forEach(() => progress.append(document.createElement("span")));
 
@@ -37,6 +31,12 @@
         if (dialog.open) title.focus({ preventScroll: true });
     }
 
+    function openGuide(target) {
+        returnFocus = target;
+        showPage(0);
+        dialog.showModal();
+    }
+
     back.addEventListener("click", () => showPage(index - 1));
     next.addEventListener("click", () => {
         if (index < pages.length - 1) {
@@ -53,11 +53,22 @@
             }
         }
         dialog.close();
-        document.querySelector(".start-button").focus({ preventScroll: true });
+        returnFocus?.focus({ preventScroll: true });
     });
 
     // closedby に対応していないブラウザーでも、最後のボタンで案内を閉じる。
     dialog.addEventListener("cancel", (event) => event.preventDefault());
-    showPage(0);
-    dialog.showModal();
+    if (reopen) {
+        reopen.hidden = false;
+        reopen.addEventListener("click", () => openGuide(reopen));
+    }
+
+    for (const name of stores) {
+        try {
+            if (window[name].getItem(key)) return;
+        } catch {
+            // ストレージが制限されていても案内は表示できる。
+        }
+    }
+    openGuide(document.querySelector("[data-welcome-target]"));
 })();

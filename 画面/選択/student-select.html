@@ -29,6 +29,7 @@
                     ← 教師向けダッシュボードへ
                 </a>
                 <h1 id="studentHeading">学校・若者向けのOmoi</h1>
+                <p id="settingsGuide" class="custom-select-lead" hidden></p>
             </header>
 
             <div id="studentError" class="custom-error" role="alert" hidden>
@@ -39,16 +40,27 @@
             </div>
 
             <section class="student-role-step" id="roleStep" aria-labelledby="roleStepHeading">
+                <p class="student-role-lead">友人関係やいじめ、SNS。<br>身近な問いから、<wbr>互いの考えを聞き合えます。</p>
                 <h2 id="roleStepHeading">使うのは？</h2>
-                <p class="student-role-lead">使う人に合わせて、設定できる内容を変えます。</p>
-                <div class="student-role-cards" role="group" aria-label="使うのは">
-                    <button type="button" class="student-role-card" data-student-role="student">
-                        <strong>学生</strong>
-                        <small>テーマや深さを選んで始めます。</small>
+                <div class="student-roles" role="group" aria-labelledby="roleStepHeading">
+                    <button type="button" class="student-role" data-student-role="student">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/>
+                        </svg>
+                        <span>
+                            <strong>学生</strong>
+                            <small>テーマや話の深さを選べます。</small>
+                        </span>
                     </button>
-                    <a href="teacher-dashboard.html" class="student-role-card" data-student-role="teacher">
-                        <strong>教師</strong>
-                        <small>授業用の問いを選び、オンライン授業や教材を準備します。</small>
+                    <a href="teacher-dashboard.html" class="student-role" data-student-role="teacher">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="12" rx="2"/>
+                            <path d="M12 16v3m-5 2 5-2 5 2M7 8h10M7 12h5"/>
+                        </svg>
+                        <span>
+                            <strong>教師</strong>
+                            <small>授業で意見を集め、<wbr>教材も印刷できます。</small>
+                        </span>
                     </a>
                 </div>
             </section>

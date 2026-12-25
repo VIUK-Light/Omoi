@@ -3,8 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolveThemeTokens } from "@astryxdesign/core/theme/tokens";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
 
-const source = new URL("../スタイル/home-welcome.css", import.meta.url);
-const output = new URL("../スタイル/home-welcome-theme.css", import.meta.url);
+const source = new URL("../スタイル/welcome.css", import.meta.url);
+const output = new URL("../スタイル/welcome-theme.css", import.meta.url);
 const light = resolveThemeTokens(neutralTheme, { mode: "light" });
 const dark = resolveThemeTokens(neutralTheme, { mode: "dark" });
 const names = new Set();
@@ -32,7 +32,7 @@ ${declarations(dark, keys.filter(name => dark[name] !== light[name]))}
 
 if (process.argv.includes("--check")) {
     if (readFileSync(output, "utf8") !== result) {
-        throw new Error("Run npm run build:welcome to update home-welcome-theme.css");
+        throw new Error("Run npm run build:welcome to update welcome-theme.css");
     }
 } else {
     writeFileSync(output, result);

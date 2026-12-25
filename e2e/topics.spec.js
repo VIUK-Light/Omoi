@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./home-guide');
+const { finishWelcome } = require('./welcome-guide');
 
 const social = '/topics/social-issues/';
 const philosophy = '/topics/philosophy/';
