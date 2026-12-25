@@ -4,40 +4,46 @@
 
     const key = dialog.dataset.seenKey;
     const stores = ["localStorage", "sessionStorage"];
-    const reopen = document.getElementById("welcome-reopen");
+    for (const name of stores) {
+        try {
+            if (window[name].getItem(key)) return;
+        } catch {
+            // ストレージが制限されていても案内は表示できる。
+        }
+    }
+
     const body = dialog.querySelector(".welcome-body");
     const pages = body.querySelectorAll("section");
     const progress = document.getElementById("welcome-progress");
     const back = document.getElementById("welcome-back");
     const next = document.getElementById("welcome-continue");
     let index = 0;
-    let returnFocus;
 
-    pages.forEach(() => progress.append(document.createElement("span")));
+    if (progress) pages.forEach(() => progress.append(document.createElement("span")));
 
     function showPage(position) {
         index = position;
         pages.forEach((page, i) => {
             page.hidden = i !== index;
-            progress.children[i].classList.toggle("is-current", i === index);
+            progress?.children[i].classList.toggle("is-current", i === index);
         });
         const page = pages[index];
         const title = page.querySelector("h2");
         dialog.setAttribute("aria-labelledby", title.id);
-        progress.setAttribute("aria-label", `全${pages.length}ページの${index + 1}ページ目`);
-        back.hidden = index === 0;
+        progress?.setAttribute("aria-label", `全${pages.length}ページの${index + 1}ページ目`);
+        if (back) back.hidden = index === 0;
         next.textContent = page.dataset.next;
         body.scrollTop = 0;
+        page.dispatchEvent(new Event("welcome-page", { bubbles: true }));
         if (dialog.open) title.focus({ preventScroll: true });
     }
 
-    function openGuide(target) {
-        returnFocus = target;
+    function openGuide() {
         showPage(0);
         dialog.showModal();
     }
 
-    back.addEventListener("click", () => showPage(index - 1));
+    back?.addEventListener("click", () => showPage(index - 1));
     next.addEventListener("click", () => {
         if (index < pages.length - 1) {
             showPage(index + 1);
@@ -53,22 +59,14 @@
             }
         }
         dialog.close();
-        returnFocus?.focus({ preventScroll: true });
+        document.querySelector(dialog.dataset.focus)?.focus({ preventScroll: true });
     });
 
     // closedby に対応していないブラウザーでも、最後のボタンで案内を閉じる。
-    dialog.addEventListener("cancel", (event) => event.preventDefault());
-    if (reopen) {
-        reopen.hidden = false;
-        reopen.addEventListener("click", () => openGuide(reopen));
+    dialog.addEventListener("cancel", event => event.preventDefault());
+    if (dialog.dataset.trigger) {
+        document.querySelector(dialog.dataset.trigger)?.addEventListener("click", openGuide, { once: true });
+    } else {
+        openGuide();
     }
-
-    for (const name of stores) {
-        try {
-            if (window[name].getItem(key)) return;
-        } catch {
-            // ストレージが制限されていても案内は表示できる。
-        }
-    }
-    openGuide(document.querySelector("[data-welcome-target]"));
 })();

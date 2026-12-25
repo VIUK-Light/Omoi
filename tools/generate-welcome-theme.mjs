@@ -3,12 +3,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolveThemeTokens } from "@astryxdesign/core/theme/tokens";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
 
-const source = new URL("../スタイル/welcome.css", import.meta.url);
+const source = ["welcome", "teacher-guide"]
+    .map(name => readFileSync(new URL(`../スタイル/${name}.css`, import.meta.url), "utf8"))
+    .join("\n");
 const output = new URL("../スタイル/welcome-theme.css", import.meta.url);
 const light = resolveThemeTokens(neutralTheme, { mode: "light" });
 const dark = resolveThemeTokens(neutralTheme, { mode: "dark" });
 const names = new Set();
-for (const [, name] of readFileSync(source, "utf8").matchAll(/var\((--[\w-]+)/g)) {
+for (const [, name] of source.matchAll(/var\((--[\w-]+)/g)) {
     if (name.startsWith("--omoi-") || name.startsWith("--welcome-")) continue;
     if (!light[name] || !dark[name]) throw new Error(`Unknown Astryx token: ${name}`);
     names.add(name);
