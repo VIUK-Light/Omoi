@@ -225,7 +225,7 @@ test('the question picker filters by words and level and keeps a selected list',
   // カテゴリーで選んだ問いは、個別選択タブでも選択済みとして表示される。
   await expect(firstQuestion).toHaveAttribute('data-selected', 'true');
   await expect(firstQuestion).toContainText('カテゴリーに含む');
-  await expect(page.locator('#questionPickerHint')).toBeVisible();
+  await expect(page.locator('#selectionGuide')).toContainText('チェックを外した問い');
   await expect(page.locator('#customBreakdown')).toContainText('カテゴリー1件');
 
   const totalBefore = await page.locator('#customTotal').textContent();
@@ -246,8 +246,9 @@ test('the question picker filters by words and level and keeps a selected list',
     .click();
   await expect(page.locator('#customTotal')).toHaveText('1問');
   await expect(page.locator('#customBreakdown')).toContainText('個別1問');
-  await expect(page.locator('#questionPickerHint')).toBeHidden();
+  await expect(page.locator('#selectionGuide')).toContainText('組み合わせ');
   await page.locator('#tabQuestions').click();
+  await expect(page.locator('#selectionGuide')).toContainText('絞り込めます');
 
   await page.locator('[data-level-filter="all"]').click();
   await search.fill('血のつながり');
@@ -262,6 +263,10 @@ test('the question picker filters by words and level and keeps a selected list',
 test('category selection pre-checks its questions in the individual picker', async ({ page }) => {
   await page.goto('/画面/選択/custom-select.html');
   await expect(page.locator('#labelList input[value="school"]')).toHaveCount(1, ready);
+  const guide = page.locator('#selectionGuide');
+  await expect(guide).toContainText('組み合わせ');
+  const grid = page.locator('#labelList');
+  const initialTop = await grid.evaluate(el => el.offsetTop);
 
   await page.locator('#labelList label.label-card')
     .filter({ has: page.locator('input[value="school"]') })
@@ -269,10 +274,12 @@ test('category selection pre-checks its questions in the individual picker', asy
 
   const categoryTotal = Number((await page.locator('#customTotal').textContent()).replace('問', ''));
   expect(categoryTotal).toBeGreaterThan(1);
+  await expect(guide).toContainText('「個別に選ぶ」で問いを追加・除外');
+  expect(await grid.evaluate(el => el.offsetTop)).toBe(initialTop);
 
   await page.locator('#tabQuestions').click();
   await page.locator('#questionCategoryFilter').selectOption('school');
-  await expect(page.locator('#questionPickerHint')).toBeVisible();
+  await expect(guide).toContainText('チェックを外した問い');
 
   const pick = page.locator('#questionPicker .question-pick').first();
   await expect(pick).toHaveAttribute('data-selected', 'true');

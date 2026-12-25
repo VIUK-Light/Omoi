@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { finishWelcome } = require('./home-guide');
 const sample = require('../データ/質問/level2.json').find(q => q.id === 'bridge-036');
 
-test('a first visit introduces an Omoi question without starting a session', async ({ page }) => {
+test('a first visit introduces an Omoi question and three features without starting a session', async ({ page }) => {
   await page.goto('/');
   const dialog = page.getByRole('dialog');
   const heading = dialog.getByRole('heading');
@@ -17,16 +17,17 @@ test('a first visit introduces an Omoi question without starting a session', asy
 
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await expect(dialog).toHaveAccessibleName('二つの答え');
+  await expect(dialog).toHaveAccessibleName('Omoiでできること');
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目/);
-  await expect(dialog.locator('blockquote strong')).toHaveText(['「約束する」', '「今は約束できない」']);
+  await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*カテゴリー.*ヒント.*Omoi Live/);
+  await expect(dialog.locator('dt')).toHaveText(['問いを選ぶ', '対話を深める', '意見を見比べる']);
+  await expect(dialog.locator('blockquote')).toHaveCount(0);
   await expect(dialog.locator('#welcome-sample')).toBeHidden();
 
   await back.click();
   await expect(heading).toBeFocused();
   await expect(back).toBeHidden();
-  await dialog.getByRole('button', { name: '二人の回答例を読む' }).click();
+  await dialog.getByRole('button', { name: '次へ' }).click();
   await expect(dialog.getByRole('button')).toHaveCount(2);
   await dialog.getByRole('button', { name: 'ホームへ進む' }).press('Enter');
   await expect(dialog).toBeHidden();
@@ -44,10 +45,10 @@ test('only the final button marks the guide as read, with a fallback to tab stor
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: '二人の回答例を読む' }).click();
+  await page.getByRole('button', { name: '次へ' }).click();
   await page.keyboard.press('Escape');
   await page.mouse.click(5, 5);
-  await expect(page.getByRole('dialog')).toHaveAccessibleName('二つの答え');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Omoiでできること');
   await page.reload();
   await finishWelcome(page);
   await page.reload();
@@ -78,7 +79,7 @@ test('both steps stay centered with room for the backdrop and respect reduced mo
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('/');
   const dialog = page.getByRole('dialog');
-  for (const name of ['二人の回答例を読む', 'ホームへ進む']) {
+  for (const name of ['次へ', 'ホームへ進む']) {
     const button = dialog.getByRole('button', { name });
     await expect(dialog.locator('section:visible')).toHaveCSS('animation-name', 'none');
     for (const [width, height] of [[320, 320], [320, 480], [360, 640], [390, 844], [480, 320], [640, 320], [1280, 800]]) {
@@ -104,7 +105,7 @@ test('enlarged text scrolls inside the guide and each new step starts at the top
   const body = page.locator('.welcome-body');
   await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
   expect(await body.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: '二人の回答例を読む' }).click();
+  await page.getByRole('button', { name: '次へ' }).click();
   expect(await body.evaluate(el => el.scrollTop)).toBe(0);
   await expect(page.getByRole('button', { name: 'ホームへ進む' })).toBeInViewport({ ratio: 1 });
   await page.getByRole('button', { name: '前に戻る' }).click();

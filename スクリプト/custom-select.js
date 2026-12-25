@@ -14,7 +14,7 @@ const questionSearch = document.getElementById("questionSearch");
 const questionCategoryFilter = document.getElementById("questionCategoryFilter");
 const selectAllQuestionsButton = document.getElementById("selectAllQuestions");
 const showMoreQuestions = document.getElementById("showMoreQuestions");
-const questionPickerHint = document.getElementById("questionPickerHint");
+const selectionGuide = document.getElementById("selectionGuide");
 const selectedQuestionsCount = document.getElementById("selectedQuestionsCount");
 const selectedQuestionList = document.getElementById("selectedQuestionList");
 const clearQuestionsButton = document.getElementById("clearQuestions");
@@ -153,6 +153,22 @@ function filteredQuestions() {
     });
 }
 
+function updateSelectionGuide() {
+    if (!selectionGuide) return;
+    const hasCategories = selectedLabels.size > 0;
+    let hint;
+    if (labelsPanel.hidden) {
+        hint = hasCategories
+            ? "チェックを外した問いは出題されません。"
+            : "言葉や話の深さで問いを絞り込めます。";
+    } else {
+        hint = hasCategories
+            ? "「個別に選ぶ」で問いを追加・除外できます。"
+            : "カテゴリーと個別の問いを組み合わせられます。";
+    }
+    if (selectionGuide.textContent !== hint) selectionGuide.textContent = hint;
+}
+
 function updateLabelSection() {
     if (!labelSelectionSummary) return;
 
@@ -278,10 +294,6 @@ function renderSelectedQuestions() {
         }
     }
 
-    if (questionPickerHint) {
-        questionPickerHint.hidden = !indexReady || selectedLabels.size === 0;
-    }
-
     selected.forEach(function (question, index) {
         const item = document.createElement("li");
         item.className = "selected-question-item";
@@ -348,6 +360,7 @@ function updateSelectAllButton() {
 }
 
 function updateCustomUi() {
+    updateSelectionGuide();
     updateLabelSection();
     updatePickerCount();
     updateCustomSummary();
@@ -384,6 +397,7 @@ function setLoadingState() {
     indexReady = false;
     indexError = "";
 
+    updateSelectionGuide();
     renderLabelSkeletons();
     if (labelSelectionSummary) labelSelectionSummary.textContent = "読み込み中…";
     if (clearLabelsButton) clearLabelsButton.hidden = true;
@@ -838,6 +852,7 @@ function setActiveTab(name) {
     tabQuestions.tabIndex = showLabels ? -1 : 0;
     labelsPanel.hidden = !showLabels;
     questionsPanel.hidden = showLabels;
+    updateSelectionGuide();
 
     if (!showLabels) {
         renderQuestionPicker();
