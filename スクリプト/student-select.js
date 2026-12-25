@@ -304,7 +304,7 @@
         }
         const selectedCategories = selectedCategoryCount();
         if (selectedCategories > 0) {
-            themeSummary.textContent = `${selectedCategories}カテゴリーを選択中・${basePool().length}問（学校・若者向け以外も含む）`;
+            themeSummary.textContent = `${selectedCategories}カテゴリーを選択中・${basePool().length}問`;
             return;
         }
         const count = basePool().length;

@@ -22,9 +22,7 @@
                     ← 選び方に戻る
                 </a>
                 <h1 id="customHeading">問いを選ぶ</h1>
-                <p class="custom-select-lead">
-                    近いテーマからまとめて選ぶか、問いをひとつずつ選べます。組み合わせてもかまいません。
-                </p>
+                <p id="selectionGuide" class="custom-select-lead" aria-live="polite"></p>
             </header>
 
             <div class="custom-select-tabs" role="tablist" aria-label="問いの選び方">
@@ -49,8 +47,7 @@
                     aria-controls="questionsPanel"
                     tabindex="-1"
                 >
-                    <span class="tab-label-long">問いを個別に選ぶ</span>
-                    <span class="tab-label-short">個別に選ぶ</span>
+                    個別に選ぶ
                     <span id="questionPickerCount" class="tab-count" hidden>0問</span>
                 </button>
             </div>
@@ -147,9 +144,6 @@
                     </button>
                 </div>
 
-                <p id="questionPickerHint" class="question-picker-hint" hidden>
-                    カテゴリーで選んだ問いは、はじめから選択されています。チェックを外すと、その問いだけを出題から外せます。
-                </p>
                 <p id="questionPickerStatus" class="question-picker-status" role="status"></p>
                 <ul id="questionPicker" class="question-picker"></ul>
                 <button type="button" id="showMoreQuestions" class="show-more-questions" hidden>
