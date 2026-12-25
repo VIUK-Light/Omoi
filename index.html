@@ -86,8 +86,11 @@
     }
     </script>
     <script src="スクリプト/theme.js"></script>
+    <script src="スクリプト/welcome.js" defer></script>
     <script src="スクリプト/home-catchcopy.js" defer></script>
     <link rel="stylesheet" href="スタイル/theme.css">
+    <link rel="stylesheet" href="スタイル/welcome-theme.css">
+    <link rel="stylesheet" href="スタイル/welcome.css">
 </head>
 
 <body>
@@ -144,5 +147,65 @@
             </a>
         </footer>
     </main>
+
+    <dialog id="welcome" aria-labelledby="welcome-title" data-seen-key="omoi-welcome-seen" data-focus=".start-button" closedby="none">
+        <div class="welcome-nav">
+            <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <div id="welcome-progress" role="img"></div>
+        </div>
+
+        <div class="welcome-body">
+            <section data-next="次へ">
+                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-progress welcome-intro welcome-sample">
+                    <span class="welcome-mark" aria-hidden="true"></span>Omoiへ<wbr>ようこそ
+                </h2>
+                <p id="welcome-intro">重い話題も、<wbr>社会問題も、<wbr>話せる。</p>
+                <div id="welcome-sample">
+                    <!-- データ/質問/level2.json の bridge-036。初回に質問集全体を取得しない。 -->
+                    <p>友達に「絶対に誰にも言わないと<wbr>約束して」と言われた。</p>
+                    <p class="welcome-prompt">話を聞く前に<br>どこまで<wbr>約束できる？</p>
+                </div>
+            </section>
+
+            <section data-next="ホームへ進む" hidden>
+                <h2 id="welcome-features-title" tabindex="-1" aria-describedby="welcome-progress welcome-features">Omoiでできること</h2>
+                <dl id="welcome-features" class="welcome-features">
+                    <div>
+                        <dt>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+                            </svg>
+                            問いを選ぶ
+                        </dt>
+                        <dd>カテゴリーや深さで<wbr>探せます。</dd>
+                    </div>
+                    <div>
+                        <dt>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 16H7l-5 3 1.4-5A7.5 7.5 0 1 1 17 8"/>
+                                <path d="M21 18a6 6 0 1 0-3 2.5L22 22Z"/>
+                            </svg>
+                            対話を深める
+                        </dt>
+                        <dd>ヒントで視点を<wbr>広げられます。</dd>
+                    </div>
+                    <div>
+                        <dt>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="2"/>
+                                <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>
+                            </svg>
+                            Omoi Liveで意見を共有
+                        </dt>
+                        <dd>各自のスマホで答え、<wbr>全員の意見を一斉に見られます。</dd>
+                    </div>
+                </dl>
+            </section>
+        </div>
+
+        <button type="button" id="welcome-continue"></button>
+    </dialog>
 </body>
 </html>

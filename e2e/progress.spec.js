@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { finishWelcome, finishCategoryGuide } = require('./welcome-guide');
 
 test.describe.configure({ timeout: 60000 });
 
@@ -8,6 +9,7 @@ test('separate tabs retain their own pending custom selection', async ({ page, c
     const other = await context.newPage();
     for (const [tab, label] of [[page, 'school'], [other, 'technology']]) {
         await tab.goto('/画面/選択/custom-select.html');
+        if (tab === page) await finishCategoryGuide(tab);
         await tab.locator(`#labelList label:has(input[value="${label}"])`).click();
         await tab.locator('#nextButton').click();
         await expect(tab.locator('#confirmStartButton')).toBeEnabled(ready);
@@ -65,6 +67,7 @@ test('ending mid-way leaves a resume notice on the level screen, not the home sc
     await page.locator('#finishButton').click();
     await page.locator('#confirmFinishButton').click();
     await page.waitForURL('**/index.html');
+    await finishWelcome(page);
 
     await expect(page.locator('#resumeNotice')).toHaveCount(0);
 

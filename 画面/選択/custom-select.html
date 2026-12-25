@@ -11,6 +11,9 @@
     <script src="../../スクリプト/theme.js"></script>
     <script src="../../スクリプト/progress.js"></script>
     <link rel="stylesheet" href="../../スタイル/theme.css">
+    <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
+    <link rel="stylesheet" href="../../スタイル/welcome.css">
+    <script src="../../スクリプト/welcome.js" defer></script>
 </head>
 
 <body>
@@ -182,6 +185,32 @@
         <div class="selected-dialog-actions">
             <button type="button" id="clearQuestions" class="selected-clear">すべて解除</button>
         </div>
+    </dialog>
+
+    <dialog id="welcome" class="welcome-brief" aria-labelledby="welcome-title" closedby="none"
+            data-seen-key="omoi-custom-welcome-seen" data-focus="#tabLabels">
+        <div class="welcome-body">
+            <section data-next="問いを選ぶ">
+                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-features">問いの選び方</h2>
+                <dl class="welcome-features" id="welcome-features">
+                    <div>
+                        <dt>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+                            カテゴリーから選ぶ
+                        </dt>
+                        <dd>テーマに沿った問いを<wbr>まとめて選べます。</dd>
+                    </div>
+                    <div>
+                        <dt>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l2 2 4-4M12 6h9M3 13l2 2 4-4M12 13h9M12 20h9"/></svg>
+                            個別に選ぶ
+                        </dt>
+                        <dd>カテゴリーを選んだ後でも、<wbr>一問ずつ追加・除外できます。</dd>
+                    </div>
+                </dl>
+            </section>
+        </div>
+        <button type="button" id="welcome-continue"></button>
     </dialog>
 
     <script src="../../スクリプト/question-share.js"></script>

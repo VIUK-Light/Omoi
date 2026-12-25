@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { finishCategoryGuide, openStudentSettings } = require('./welcome-guide');
 
 const deck = require('./published-deck');
 const schoolCount = deck.filter(q => q.labels.includes('school')).length;
@@ -12,6 +13,7 @@ const readProgress = page => page.evaluate(() => JSON.parse(localStorage.getItem
 
 test('removing an overlapping question applies to the selection, shared link, Live and playback', async ({ page, context }) => {
   await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
   await page.locator('#tabQuestions').click();
   await page.locator('#questionCategoryFilter').selectOption('school');
   const first = page.locator('#questionPicker .question-pick').first();
@@ -58,6 +60,7 @@ test('removing an overlapping question applies to the selection, shared link, Li
 
 test('an exclusion survives unrelated category edits and editing after resume', async ({ page }) => {
   await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
   await customCategory(page, 'school').click();
   await page.locator('#tabQuestions').click();
   await page.locator('#questionCategoryFilter').selectOption('school');
@@ -92,6 +95,7 @@ test('an exclusion survives unrelated category edits and editing after resume', 
 
 test('custom confirmation disables start and sharing until an excluded question is restored', async ({ page }) => {
   await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
   await customCategory(page, 'values').click();
   await page.locator('#nextButton').click();
   await page.locator('.confirm-toggle').click();
@@ -119,7 +123,7 @@ test('student mode opens its settings screen and starts without a warning', asyn
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
   await expect(page.locator('html[data-student-select-ready="true"]')).toBeAttached(ready);
 
-  await page.locator('[data-student-role="student"]').click();
+  await openStudentSettings(page);
   await expect(page.getByRole('heading', { name: '自分で設定する' })).toBeVisible();
   await page.locator('#quickStartButton').click();
   await expect(page).toHaveURL(/\/question\.html\?mode=student(?:&[^#]*)?$/);
@@ -136,6 +140,7 @@ test('custom mode starts from selected categories without a warning', async ({ p
   await page.locator('label[for="modeCustom"]').click();
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/custom-select\.html$/);
+  await finishCategoryGuide(page);
   await expect(page.getByRole('heading', { name: '問いを選ぶ' })).toBeVisible();
   await expect(page.locator('#labelList input[value="school"]')).toHaveCount(1, ready);
 
@@ -163,6 +168,7 @@ test('custom mode starts from selected categories without a warning', async ({ p
 
 test('custom mode can start from an individually selected question', async ({ page }) => {
   await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
   await expect(page.locator('#labelList input[value="school"]')).toHaveCount(1, ready);
 
   await page.locator('#tabQuestions').click();
@@ -192,6 +198,7 @@ test('custom mode can start from an individually selected question', async ({ pa
 
 test('the question picker filters by words and level and keeps a selected list', async ({ page }) => {
   await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
   await expect(page.locator('#labelList input[value="school"]')).toHaveCount(1, ready);
 
   await page.locator('#tabQuestions').click();
@@ -261,6 +268,7 @@ test('the question picker filters by words and level and keeps a selected list',
 
 test('category selection pre-checks its questions in the individual picker', async ({ page }) => {
   await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
   await expect(page.locator('#labelList input[value="school"]')).toHaveCount(1, ready);
 
   await page.locator('#labelList label.label-card')
@@ -301,6 +309,7 @@ test('custom selection fits 320px and keeps the action bar visible', async ({ pa
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#labelList input[value="school"]')).toHaveCount(1, ready);
 
