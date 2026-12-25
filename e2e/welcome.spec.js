@@ -7,6 +7,7 @@ test('a first visit introduces the themes and three features without asking a qu
   const heading = dialog.getByRole('heading');
   const back = dialog.getByRole('button', { name: '前に戻る' });
   await expect(dialog).toHaveAccessibleName('Omoiへようこそ');
+  await expect(dialog.locator('#welcome-progress')).toHaveText('1 / 2');
   await expect(heading).toBeFocused();
   await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*人間関係.*社会問題.*人生の選択.*正解のない問い/);
   await expect(dialog).not.toContainText('？');
@@ -17,6 +18,7 @@ test('a first visit introduces the themes and three features without asking a qu
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveAccessibleName('Omoiでできること');
+  await expect(dialog.locator('#welcome-progress')).toHaveText('2 / 2');
   await expect(heading).toBeFocused();
   await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*カテゴリー.*ヒント.*Omoi Live.*スマホ.*全員の意見/);
   await expect(dialog.locator('dt')).toHaveText(['問いを選ぶ', '対話を深める', 'Omoi Liveで意見を共有']);
@@ -94,15 +96,8 @@ for (const path of ['/', '/画面/選択/teacher-dashboard.html']) {
         await page.setViewportSize({ width, height });
         await expect(button).toBeInViewport({ ratio: 1 });
         const box = await dialog.boundingBox();
-        if (path === '/') {
-          expect(box).toEqual({ x: 0, y: 0, width, height });
-          const body = await dialog.locator('.welcome-body').boundingBox();
-          const progress = await dialog.locator('#welcome-progress').boundingBox();
-          expect(Math.abs(body.y - (height - progress.y - progress.height))).toBeLessThan(1);
-        } else {
-          expect(box.x).toBeGreaterThanOrEqual(15);
-          expect(box.y).toBeGreaterThanOrEqual(15);
-        }
+        expect(box.x).toBeGreaterThanOrEqual(15);
+        expect(box.y).toBeGreaterThanOrEqual(15);
         expect(Math.abs(box.x * 2 + box.width - width)).toBeLessThan(1);
         expect(Math.abs(box.y * 2 + box.height - height)).toBeLessThan(1);
         const overflow = await dialog.locator('.welcome-body').evaluate(el =>
@@ -115,7 +110,7 @@ for (const path of ['/', '/画面/選択/teacher-dashboard.html']) {
 }
 
 for (const colorScheme of ['light', 'dark']) {
-  test('the four full-screen guides use the solid page color in ' + colorScheme, async ({ page }) => {
+  test('the four centered sheets and their backdrops are opaque in ' + colorScheme, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     const dialog = page.getByRole('dialog');
@@ -123,12 +118,23 @@ for (const colorScheme of ['light', 'dark']) {
       await page.goto(path);
       if (path.endsWith('student-select.html')) await page.locator('[data-student-role="student"]').click();
       await expect(dialog).toBeVisible();
-      expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
       const pageColor = await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor);
       expect(pageColor).toMatch(/^rgb\(/);
       await expect(dialog).toHaveCSS('background-color', pageColor);
-      await expect(dialog).toHaveCSS('box-shadow', 'none');
+      const backdrop = await dialog.evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor);
+      expect(backdrop).not.toBe('transparent');
+      expect(backdrop).not.toMatch(/^rgba|[\/]/);
+      expect(backdrop).not.toBe(pageColor);
       await expect(dialog.getByRole('heading')).toHaveCSS('mask-image', 'none', { pseudo: 'before' });
+      for (const [width, height] of [[390, 844], [1280, 800]]) {
+        await page.setViewportSize({ width, height });
+        const box = await dialog.boundingBox();
+        expect(box.width).toBe(width === 390 ? 358 : 600);
+        expect(Math.abs(box.x * 2 + box.width - width)).toBeLessThan(1);
+        expect(Math.abs(box.y * 2 + box.height - height)).toBeLessThan(1);
+        expect(await dialog.locator('.welcome-body').evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
+        await expect(dialog.locator('#welcome-continue')).toBeInViewport({ ratio: 1 });
+      }
     }
   });
 }

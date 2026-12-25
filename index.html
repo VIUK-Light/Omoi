@@ -149,6 +149,12 @@
     </main>
 
     <dialog id="welcome" aria-labelledby="welcome-title" data-seen-key="omoi-welcome-seen" data-focus=".start-button" closedby="none">
+        <div class="welcome-nav">
+            <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
+            </button>
+            <div id="welcome-progress" role="img" data-format="count"></div>
+        </div>
         <div class="welcome-body">
             <section data-next="次へ">
                 <h2 id="welcome-title" class="welcome-greeting" autofocus tabindex="-1" aria-describedby="welcome-progress welcome-intro"><span>Omoi</span>へようこそ</h2>
@@ -191,13 +197,7 @@
             </section>
         </div>
 
-        <div class="welcome-actions">
-            <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
-            </button>
-            <button type="button" id="welcome-continue"></button>
-        </div>
-        <div id="welcome-progress" role="img"></div>
+        <button type="button" id="welcome-continue"></button>
     </dialog>
 </body>
 </html>
