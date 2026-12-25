@@ -10,7 +10,7 @@
     <script src="../../スクリプト/theme.js"></script>
     <link rel="stylesheet" href="../../スタイル/theme.css">
     <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
-    <link rel="stylesheet" href="../../スタイル/welcome.css">
+    <link rel="stylesheet" href="../../スタイル/welcome-screen.css">
     <script src="../../スクリプト/welcome.js" defer></script>
 </head>
 
@@ -88,19 +88,17 @@
         </div>
     </main>
 
-    <dialog id="welcome" class="welcome-brief" aria-labelledby="welcome-title" closedby="none"
+    <dialog id="welcome" aria-labelledby="welcome-title" closedby="none"
             data-seen-key="omoi-level-welcome-seen" data-focus=".level-list input:enabled">
         <div class="welcome-body">
             <section data-next="レベルを選ぶ">
-                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-features">レベルの選び方</h2>
+                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-levels welcome-features">レベルの選び方</h2>
+                <dl id="welcome-levels">
+                    <div><dt>低</dt><dd>身近な話</dd></div>
+                    <div><dt>中</dt><dd>社会や倫理</dd></div>
+                    <div><dt>高</dt><dd>人生の選択</dd></div>
+                </dl>
                 <dl class="welcome-features" id="welcome-features">
-                    <div>
-                        <dt>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-5m7 5V9m7 11V4"/></svg>
-                            話題で選ぶ
-                        </dt>
-                        <dd>低は身近な話、中は社会や倫理、<wbr>高は人生の選択を扱います。</dd>
-                    </div>
                     <div>
                         <dt>
                             <svg viewBox="0 0 24 24" aria-hidden="true">

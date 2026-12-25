@@ -1,0 +1,177 @@
+/* 初回案内はページと同じ地色で画面全体を覆う。中央の本文だけがスクロールする。 */
+html:has(#welcome[open]) { overflow: hidden; }
+
+#welcome {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    overflow: hidden;
+    background: var(--omoi-page);
+    color: var(--omoi-ink);
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-break: strict;
+    -webkit-text-size-adjust: 100%;
+}
+
+#welcome::backdrop { background: var(--omoi-page, Canvas); }
+#welcome[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#welcome:not([open]), #welcome [hidden] { display: none; }
+
+.welcome-body {
+    min-height: 0;
+    width: min(100%, 34rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+.welcome-body :where(h2, dl, p, dd) { margin: 0; }
+.welcome-body h2 {
+    font-size: clamp(var(--text-heading-1-size), 6.6vw, 2rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    outline: none;
+}
+
+.welcome-body .welcome-greeting {
+    font-size: clamp(1.875rem, 8.4vw, 3rem);
+    letter-spacing: -.02em;
+}
+.welcome-greeting span { letter-spacing: -.04em; margin-right: .12em; }
+
+#welcome-intro {
+    margin-top: clamp(20px, 4vh, 32px);
+    font-size: clamp(.875rem, 4.25vw, 1.125rem);
+    line-height: 1.95;
+    color: var(--omoi-muted);
+}
+
+.welcome-features {
+    display: grid;
+    width: fit-content;
+    margin: clamp(24px, 5vh, 44px) auto 0;
+    text-align: left;
+    gap: clamp(20px, 3.5vh, 32px);
+    font-size: clamp(var(--text-body-size), 4vw, 1rem);
+    line-height: 1.7;
+}
+.welcome-features div { position: relative; padding-inline-start: var(--spacing-9); }
+.welcome-features dt { font-size: clamp(var(--text-large-size), 4.6vw, 1.125rem); font-weight: var(--font-weight-semibold); }
+.welcome-features dd { color: var(--omoi-muted); margin-top: var(--spacing-1); }
+.welcome-features svg { position: absolute; inset: .3em auto auto 0; }
+
+#welcome svg {
+    width: 1.3em;
+    height: 1.3em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.welcome-actions, #welcome > #welcome-continue { flex: none; margin-top: clamp(32px, 6vh, 56px); }
+.welcome-actions { display: flex; align-items: center; gap: var(--spacing-3); max-width: 100%; }
+#welcome button {
+    box-sizing: border-box;
+    margin-inline: 0;
+    padding: 0 min(6vw, var(--spacing-7));
+    min-width: min(12rem, 56vw);
+    min-height: 50px;
+    max-width: 100%;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    background: var(--omoi-primary);
+    color: var(--omoi-on-primary);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#welcome #welcome-back:not([hidden]) {
+    display: grid;
+    place-items: center;
+    min-width: max(50px, 1.5em);
+    padding: 0;
+    background: var(--omoi-surface);
+    color: var(--omoi-ink);
+}
+#welcome button:focus-visible {
+    outline: var(--focus-outline-width) solid var(--omoi-focus);
+    outline-offset: var(--focus-outline-offset);
+}
+#welcome-progress { display: flex; gap: 6px; margin-top: var(--spacing-6); }
+#welcome-progress span { width: 20px; height: 3px; border-radius: var(--radius-full); background: var(--omoi-divider); }
+#welcome-progress .is-current { background: var(--omoi-ink); }
+
+#welcome-levels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(26rem, 100%);
+    margin: clamp(24px, 5vh, 44px) auto 0;
+    font-size: clamp(.875rem, 4vw, 1rem);
+    line-height: 1.75;
+}
+#welcome-levels div + div { border-inline-start: 1px solid var(--omoi-divider); }
+#welcome-levels dt { font-weight: var(--font-weight-semibold); font-size: 1.2em; }
+#welcome-levels dd { color: var(--omoi-muted); }
+
+@media (max-width: 540px) {
+    .welcome-features { width: min(19em, 100%); text-wrap: balance; }
+}
+
+@media (max-height: 520px) {
+    #welcome { padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
+    .welcome-body h2 { font-size: var(--text-heading-1-size); }
+    .welcome-body .welcome-greeting { font-size: 1.875rem; }
+    #welcome-intro { margin-top: var(--spacing-4); font-size: clamp(var(--text-body-size), 4.25vw, .9375rem); line-height: 1.65; }
+    #welcome-levels, .welcome-features {
+        margin-top: var(--spacing-5);
+        font-size: var(--text-body-size);
+        line-height: 1.5;
+        gap: var(--spacing-4);
+    }
+    #welcome-levels { gap: 0; }
+    .welcome-features div { padding-inline-start: var(--spacing-7); }
+    .welcome-features dt { font-size: 1rem; }
+    .welcome-features dd { margin-top: 0; }
+    .welcome-actions, #welcome > #welcome-continue { margin-top: var(--spacing-6); }
+    #welcome-progress { margin-top: var(--spacing-3); }
+    #welcome button { min-height: 44px; }
+}
+
+@media (max-height: 390px) {
+    #welcome-levels, .welcome-features { margin-top: var(--spacing-3); line-height: 1.4; }
+    .welcome-body h2 { font-size: var(--text-heading-2-size); }
+    .welcome-features { gap: var(--spacing-2); }
+    .welcome-features dt { font-size: .9375rem; }
+    .welcome-actions, #welcome > #welcome-continue { margin-top: var(--spacing-3); }
+}
+
+@media (hover: hover) {
+    #welcome button:hover { background: var(--omoi-primary-hover); }
+    #welcome #welcome-back:hover { background: var(--omoi-hover); }
+}
+
+@media (forced-colors: active) {
+    #welcome button { border: 1px solid ButtonText; }
+    #welcome-progress span { forced-color-adjust: none; background: GrayText; }
+    #welcome-progress .is-current { background: CanvasText; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes welcome-enter { from { opacity: 0; transform: translateY(6px); } }
+    .welcome-body section { animation: welcome-enter var(--duration-medium-min) var(--ease-entrance); }
+}

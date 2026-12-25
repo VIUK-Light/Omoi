@@ -1,17 +1,16 @@
 const { test, expect } = require('@playwright/test');
 const { finishWelcome, finishTeacherGuide } = require('./welcome-guide');
-const sample = require('../データ/質問/level2.json').find(q => q.id === 'bridge-036');
 
-test('a first visit introduces an Omoi question and three features without starting a session', async ({ page }) => {
+test('a first visit introduces the themes and three features without asking a question', async ({ page }) => {
   await page.goto('/');
   const dialog = page.getByRole('dialog');
   const heading = dialog.getByRole('heading');
   const back = dialog.getByRole('button', { name: '前に戻る' });
   await expect(dialog).toHaveAccessibleName('Omoiへようこそ');
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*重い話題.*社会問題/);
-  const text = await dialog.locator('#welcome-sample').textContent();
-  expect(text.replace(/\s/g, '')).toBe(sample.question);
+  await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*人間関係.*社会問題.*人生の選択.*正解のない問い/);
+  await expect(dialog).not.toContainText('？');
+  await expect(dialog.locator('svg:visible, .welcome-mark')).toHaveCount(0);
   await expect(dialog.getByRole('button')).toHaveCount(1);
   await expect(dialog.locator('img, picture, video, input, textarea')).toHaveCount(0);
 
@@ -22,7 +21,8 @@ test('a first visit introduces an Omoi question and three features without start
   await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*カテゴリー.*ヒント.*Omoi Live.*スマホ.*全員の意見/);
   await expect(dialog.locator('dt')).toHaveText(['問いを選ぶ', '対話を深める', 'Omoi Liveで意見を共有']);
   await expect(dialog.locator('blockquote')).toHaveCount(0);
-  await expect(dialog.locator('#welcome-sample')).toBeHidden();
+  await expect(dialog.locator('dt svg:visible')).toHaveCount(3);
+  await expect(dialog.locator('#welcome-intro')).toBeHidden();
 
   await back.click();
   await expect(heading).toBeFocused();
@@ -94,8 +94,15 @@ for (const path of ['/', '/画面/選択/teacher-dashboard.html']) {
         await page.setViewportSize({ width, height });
         await expect(button).toBeInViewport({ ratio: 1 });
         const box = await dialog.boundingBox();
-        expect(box.x).toBeGreaterThanOrEqual(15);
-        expect(box.y).toBeGreaterThanOrEqual(15);
+        if (path === '/') {
+          expect(box).toEqual({ x: 0, y: 0, width, height });
+          const body = await dialog.locator('.welcome-body').boundingBox();
+          const progress = await dialog.locator('#welcome-progress').boundingBox();
+          expect(Math.abs(body.y - (height - progress.y - progress.height))).toBeLessThan(1);
+        } else {
+          expect(box.x).toBeGreaterThanOrEqual(15);
+          expect(box.y).toBeGreaterThanOrEqual(15);
+        }
         expect(Math.abs(box.x * 2 + box.width - width)).toBeLessThan(1);
         expect(Math.abs(box.y * 2 + box.height - height)).toBeLessThan(1);
         const overflow = await dialog.locator('.welcome-body').evaluate(el =>
@@ -103,6 +110,25 @@ for (const path of ['/', '/画面/選択/teacher-dashboard.html']) {
         expect(overflow, width + 'x' + height).toBe(false);
       }
       await button.click();
+    }
+  });
+}
+
+for (const colorScheme of ['light', 'dark']) {
+  test('the four full-screen guides use the solid page color in ' + colorScheme, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const dialog = page.getByRole('dialog');
+    for (const path of ['/', '/画面/選択/level-select.html', '/画面/選択/custom-select.html', '/画面/選択/student-select.html']) {
+      await page.goto(path);
+      if (path.endsWith('student-select.html')) await page.locator('[data-student-role="student"]').click();
+      await expect(dialog).toBeVisible();
+      expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+      const pageColor = await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor);
+      expect(pageColor).toMatch(/^rgb\(/);
+      await expect(dialog).toHaveCSS('background-color', pageColor);
+      await expect(dialog).toHaveCSS('box-shadow', 'none');
+      await expect(dialog.getByRole('heading')).toHaveCSS('mask-image', 'none', { pseudo: 'before' });
     }
   });
 }
@@ -165,7 +191,8 @@ test('the level guide explains depth, pickup and Live once without choosing a se
   const guide = page.getByRole('dialog', { name: 'レベルの選び方' });
   const heading = guide.getByRole('heading');
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/低は.*中は.*高は.*ピックアップ.*30問.*Omoi Live.*スマホ.*全員の意見/);
+  await expect(heading).toHaveAccessibleDescription(/低.*身近な話.*中.*社会や倫理.*高.*人生の選択.*ピックアップ.*30問.*Omoi Live.*スマホ.*全員の意見/);
+  await expect(guide.locator('#welcome-levels dt')).toHaveText(['低', '中', '高']);
   await expect(guide.getByRole('button')).toHaveCount(1);
   expect(await guide.locator('.welcome-body').evaluate(el =>
     el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)).toBe(false);

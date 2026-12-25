@@ -40,7 +40,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 ## 使い方
 
-初めてホームを開くと、Omoiに収録された問いを一つ紹介します。「次へ」を押すと、問いの選び方、会話のヒント、Omoi Liveについての短い案内が表示されます。「ホームへ進む」を押すと、案内を読み終えたことだけをブラウザに記録します。質問の進捗には影響しません。
+初めてホームを開くと、Omoiで話せるテーマを全画面で紹介します。「次へ」を押すと、問いの選び方、会話のヒント、Omoi Liveについての短い案内が表示されます。「ホームへ進む」を押すと、案内を読み終えたことだけをブラウザに記録します。質問の進捗には影響しません。
 
 「すべてから選ぶ」「自分で選ぶ」と「学校・若者向け」の「学生」では、それぞれ初回に使い方を1画面で案内します。
 
@@ -141,7 +141,7 @@ npm run dev:all
 
 ブラウザで `http://127.0.0.1:4173/` を開きます。クラウド環境のこのアドレスは利用者の端末から直接は開けないため、共有確認には本人限定の確認環境を使います。
 
-初回案内には [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。`スタイル/welcome.css` と `スタイル/teacher-guide.css` で参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
+初回案内には [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。通常の案内は `スタイル/welcome-screen.css` でOmoiの配色に合わせ、教師向けは `スタイル/welcome.css` と `スタイル/teacher-guide.css` で表示します。各CSSが参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
 
 ```sh
 node --test tools/*.test.mjs
