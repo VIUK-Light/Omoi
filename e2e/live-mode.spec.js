@@ -1,7 +1,7 @@
 // 対話モード: 選択画面のチェックからOmoi Liveへの遷移を検証する。
 // ルームサーバーはモックで置き換え、本流側の挙動だけを見る。
 const { test, expect } = require('@playwright/test');
-const { openTeacherDashboard, finishCategoryGuide } = require('./welcome-guide');
+const { openTeacherDashboard, finishCategoryGuide, finishLevelGuide } = require('./welcome-guide');
 const level2 = require('./published-deck').filter(q => q.level === 2);
 
 // 本流側は localStorage の omoiLiveOrigin でオリジンを差し替えられるため、
@@ -95,6 +95,7 @@ test('対話モードにチェックすると問いデータとともにOmoi Liv
   });
 
   await page.goto('/画面/選択/level-select.html');
+  await finishLevelGuide(page);
   await page.locator('label[for="level2"]').click();
   await page.locator('label[for="liveMode"]').click();
   await page.locator('#nextButton').click();
@@ -116,6 +117,7 @@ test('対話モードにチェックすると問いデータとともにOmoi Liv
 
 test('対話モードのチェックなしでは従来どおり質問画面へ進む', async ({ page }) => {
   await page.goto('/画面/選択/level-select.html');
+  await finishLevelGuide(page);
   await page.locator('label[for="level2"]').click();
   await page.locator('#nextButton').click();
   // 「前回の続き」復帰で追加パラメータが付くことがあるためパスだけを見る
