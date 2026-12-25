@@ -22,7 +22,6 @@
     const backToRole = document.getElementById("backToRole");
     const backToDashboard = document.getElementById("backToDashboard");
     const studentHeading = document.getElementById("studentHeading");
-    const settingsGuide = document.getElementById("settingsGuide");
     const quickStartSection = document.getElementById("studentQuickStart");
     const classroomToggle = document.getElementById("classroomToggle");
     const avoidHeavyInput = document.getElementById("avoidHeavy");
@@ -305,7 +304,7 @@
         }
         const selectedCategories = selectedCategoryCount();
         if (selectedCategories > 0) {
-            themeSummary.textContent = `${selectedCategories}カテゴリーを選択中・${basePool().length}問`;
+            themeSummary.textContent = `${selectedCategories}カテゴリーを選択中・${basePool().length}問（学校・若者向け以外も含む）`;
             return;
         }
         const count = basePool().length;
@@ -352,17 +351,9 @@
         backToDashboard.hidden = !teacherSettings;
         quickStartSection.hidden = Boolean(purpose);
         classroomToggle.hidden = Boolean(purpose);
-        settingsGuide.hidden = !roleChosen;
         if (purpose) {
             studentHeading.textContent = purpose === "live" ? "Omoi Live schoolの問いを選ぶ" : "ワークシートの問いを選ぶ";
             nextButton.textContent = "セットを確認する";
-            settingsGuide.textContent = purpose === "live"
-                ? "次の画面で問いを確認してから、授業用のルームを作れます。"
-                : "次の画面で問いを確認し、回答欄付きで印刷できます。";
-        } else {
-            settingsGuide.textContent = teacherSettings
-                ? "条件で絞り込むか、授業で扱う問いを一問ずつ選べます。"
-                : "話したくない問いは、答えずに次へ進めます。";
         }
     }
 

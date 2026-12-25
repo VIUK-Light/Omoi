@@ -24,6 +24,7 @@ html:has(#welcome[open]) { overflow: hidden; }
     -webkit-text-size-adjust: 100%;
 }
 
+#teacher-preview { display: none; }
 #welcome[open] { display: flex; flex-direction: column; }
 #welcome:not([open]), #welcome [hidden] { display: none; }
 #welcome::backdrop {
@@ -171,6 +172,9 @@ ol.welcome-features { padding-left: var(--spacing-6); }
 .welcome-features li { padding-left: var(--spacing-1); }
 .welcome-features li::marker { font-weight: var(--font-weight-semibold); }
 
+#welcome.welcome-brief { height: fit-content; padding-top: var(--welcome-inset); }
+.welcome-brief .welcome-body { margin-top: var(--spacing-1); }
+.welcome-brief .welcome-features,
 .teacher-welcome .welcome-features {
     gap: min(var(--welcome-gap), var(--spacing-5));
     margin-top: var(--welcome-gap);

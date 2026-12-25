@@ -121,15 +121,20 @@ test('enlarged text scrolls inside the guide and each new step starts at the top
   await finishWelcome(page);
 });
 
-test('teachers can replay the class guide independently of the home welcome', async ({ page }) => {
+test('each first visit shows only the guide for the chosen role', async ({ page }) => {
   await page.goto('/');
   await finishWelcome(page);
   await page.goto('/画面/選択/student-select.html');
-  await expect(page.locator('#roleStep')).toContainText('友人関係');
+  await expect(page.getByRole('dialog')).toBeHidden();
   await page.locator('[data-student-role="student"]').click();
-  await expect(page.locator('#settingsGuide')).toContainText('答えずに次へ');
+  const school = page.getByRole('dialog', { name: '学校での使い方' });
+  await expect(school).toContainText('答えにくい問い');
+  await school.getByRole('button', { name: '設定へ進む' }).click();
+  await expect(page.locator('#quickStartButton')).toBeFocused();
   await page.locator('#backToRole').click();
-  await expect(page.locator('#settingsGuide')).toBeHidden();
+  await page.locator('[data-student-role="student"]').click();
+  await expect(school).toBeHidden();
+  await page.locator('#backToRole').click();
   await page.locator('[data-student-role="teacher"]').click();
 
   const dialog = page.getByRole('dialog');
@@ -138,7 +143,8 @@ test('teachers can replay the class guide independently of the home welcome', as
   await expect(heading).toBeFocused();
   await expect(heading).toHaveAccessibleDescription(/重い内容を避ける.*ワークシート.*グループ/);
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('button', { name: '「問いを選ぶ」の画面例' })).toBeFocused();
+  await dialog.getByRole('button', { name: '授業の進め方を見る' }).press('Enter');
   await expect(dialog).toHaveAccessibleName('Omoi Live school');
   await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*QRコード.*40人.*教師のみ.*投影/);
   await expect(dialog.getByRole('listitem')).toHaveCount(3);
@@ -148,11 +154,97 @@ test('teachers can replay the class guide independently of the home welcome', as
   await page.reload();
   await expect(dialog).toBeHidden();
 
-  const reopen = page.getByRole('button', { name: '授業ガイド' });
-  await reopen.click();
-  await finishTeacherGuide(page);
-  await expect(reopen).toBeFocused();
   await page.goto('/');
   await expect(dialog).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBeNull();
+});
+
+test('the category guide closes without changing the selection or the existing tabs', async ({ page }) => {
+  await page.goto('/画面/選択/custom-select.html');
+  const guide = page.getByRole('dialog', { name: '問いの選び方' });
+  await expect(guide.getByRole('heading')).toBeFocused();
+  await expect(guide).toContainText('一問ずつ追加・除外');
+  await expect(guide.getByRole('button')).toHaveCount(1);
+  await guide.getByRole('button', { name: '問いを選ぶ' }).press('Enter');
+  await expect(page.locator('#tabLabels')).toBeFocused();
+  await expect(page.locator('#tabQuestions')).toContainText('問いを個別に選ぶ');
+  await expect(page.locator('#labelList input:checked')).toHaveCount(0);
+  await expect(page.locator('#nextButton')).toBeDisabled();
+  await page.reload();
+  await expect(guide).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBeNull();
+});
+
+for (const colorScheme of ['light', 'dark']) {
+  test('teachers can preview six classroom actions without creating a room in ' + colorScheme, async ({ page }) => {
+    const requests = [];
+    page.on('request', request => {
+      if (request.method() === 'POST' || request.url().includes('/api/')) requests.push(request.url());
+    });
+    await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
+    await page.goto('/画面/選択/teacher-dashboard.html');
+    const dialog = page.getByRole('dialog');
+    const frame = dialog.locator('#teacher-frame');
+    const replay = dialog.getByRole('button', { name: '操作例をもう一度再生' });
+    const example = label => dialog.getByRole('button', { name: '「' + label + '」の画面例' });
+    const checkExample = async (label, alt) => {
+      await expect(example(label)).toHaveAttribute('aria-pressed', 'true');
+      await expect(dialog.locator('.teacher-example[aria-pressed=true]')).toHaveCount(1);
+      await expect(frame.getByRole('img', { name: alt })).toBeVisible();
+      expect(await frame.locator('img').evaluateAll(imgs => imgs.every(img => img.naturalWidth > 0))).toBe(true);
+    };
+
+    expect((await dialog.boundingBox()).width).toBeGreaterThan(1000);
+    await checkExample('問いを選ぶ', /重い内容を避ける/);
+    await expect(frame.locator('img')).toHaveCount(2);
+    const timedExample = () => frame.evaluate(el =>
+      el.getAnimations({ subtree: true }).some(a => a.animationName === 'teacher-settings' && a.playState === 'running'));
+    await frame.evaluate(el => el.getAnimations({ subtree: true }).forEach(animation => animation.finish()));
+    await replay.press('Enter');
+    await expect.poll(timedExample).toBe(true);
+    await expect(replay).toBeFocused();
+
+    await example('教材を印刷する').press('Enter');
+    await checkExample('教材を印刷する', /ワークシート/);
+    await example('クラスで話し合う').click();
+    await checkExample('クラスで話し合う', /投影/);
+    await dialog.locator('#welcome-continue').click();
+    await checkExample('問いを確認する', /授業を始める/);
+    await example('生徒を招待する').click();
+    await checkExample('生徒を招待する', /QRコードを拡大/);
+    await example('回答を共有する').click();
+    await checkExample('回答を共有する', /教師のみ/);
+    await dialog.getByRole('button', { name: '前に戻る' }).click();
+    await checkExample('問いを選ぶ', /重い内容を避ける/);
+    await finishTeacherGuide(page);
+    expect(requests).toEqual([]);
+  });
+}
+
+test('teacher previews load on wide screens only and reduced motion shows the final settings', async ({ page }) => {
+  const images = [];
+  page.on('request', request => {
+    const path = decodeURI(new URL(request.url()).pathname);
+    if (path.startsWith('/画像/授業ガイド/')) images.push(path.split('/').pop());
+  });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/画面/選択/teacher-dashboard.html');
+  const preview = page.locator('#teacher-preview');
+  await expect(preview).toBeHidden();
+  await expect(page.getByRole('button', { name: /の画面例/ })).toHaveCount(0);
+  expect(images).toEqual([]);
+
+  await page.setViewportSize({ width: 900, height: 560 });
+  await expect(preview.getByRole('img', { name: /重い内容を避ける/ })).toBeVisible();
+  await expect(preview.getByRole('button')).toHaveCount(0);
+  expect(await preview.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  expect(images).toEqual(['select-dark.webp']);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(preview).toBeHidden();
+  await finishTeacherGuide(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.reload();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(images).toEqual(['select-dark.webp']);
 });

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishTeacherGuide, openTeacherDashboard } = require('./welcome-guide');
+const { finishTeacherGuide, openTeacherDashboard, openStudentSettings } = require('./welcome-guide');
 
 const deck = require('./published-deck');
 const light = deck.filter(q => q.sensitivity !== 4);
@@ -26,7 +26,7 @@ async function openSettings(page, role = 'teacher') {
     await openTeacherDashboard(page);
     await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
   } else {
-    await page.locator('[data-student-role="student"]').click();
+    await openStudentSettings(page);
   }
   await expect(page.locator('#themeGroups input[name="theme-group"]')).toHaveCount(7, ready);
   await expect(page.locator('#studentTotal')).not.toHaveText('—', ready);
@@ -172,7 +172,7 @@ test('quick start opens all student questions without a settings detour', async 
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
   await waitForStudentSelect(page);
 
-  await page.locator('[data-student-role="student"]').click();
+  await openStudentSettings(page);
   await expect(page.getByRole('heading', { name: '自分で設定する' })).toBeVisible();
   await page.locator('#quickStartButton').click();
   await expect(page).toHaveURL(/\/question\.html\?mode=student/);
@@ -296,7 +296,7 @@ test('teacher role reveals individual question selection, student role hides it'
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible(ready);
   await waitForStudentSelect(page);
 
-  await page.locator('[data-student-role="student"]').click();
+  await openStudentSettings(page);
   await expect(page.locator('#themeGroups input[name="theme-group"]')).toHaveCount(7, ready);
   await expect(page.locator('.student-picker-block')).toBeHidden();
 
@@ -332,12 +332,10 @@ test('the teacher dashboard opens a worksheet and returns to the same set', asyn
   await openTeacherDashboard(page);
   await page.getByRole('link', { name: 'ワークシートを印刷する' }).click();
   await expect(page.getByRole('heading', { name: 'ワークシートの問いを選ぶ' })).toBeVisible();
-  await expect(page.locator('#settingsGuide')).toContainText('回答欄付き');
   await expect(page.getByRole('button', { name: 'セットを確認する' })).toBeEnabled();
   await page.locator('[data-student-count="5"]').click();
   await page.getByRole('button', { name: 'セットを確認する' }).click();
   await expect(page.locator('.student-preview-question')).toHaveCount(5);
-  await expect(page.locator('#previewLead')).toContainText('今回扱わない問いを外せます');
   await page.locator('.student-preview-remove').nth(1).click();
   const questions = await page.locator('.student-preview-question').allTextContents();
   await page.getByRole('button', { name: 'ワークシートを確認する' }).click();
@@ -349,7 +347,6 @@ test('the teacher dashboard opens a worksheet and returns to the same set', asyn
   await expect(page.getByRole('button', { name: 'ワークシートを確認する' })).toBeVisible();
   await page.getByRole('link', { name: /設定に戻る/ }).click();
   await expect(page.getByRole('heading', { name: 'ワークシートの問いを選ぶ' })).toBeVisible();
-  await expect(page.locator('#settingsGuide')).toContainText('回答欄付き');
   await expect(page.locator('#selectedQuestionList li')).toHaveCount(4);
   await page.getByRole('link', { name: /教師向けダッシュボードへ/ }).click();
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();

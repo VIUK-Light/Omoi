@@ -15,4 +15,13 @@ async function openTeacherDashboard(page) {
   await finishTeacherGuide(page);
 }
 
-module.exports = { finishWelcome, finishTeacherGuide, openTeacherDashboard };
+async function finishCategoryGuide(page) {
+  await page.getByRole('dialog', { name: '問いの選び方' }).getByRole('button', { name: '問いを選ぶ' }).click();
+}
+
+async function openStudentSettings(page) {
+  await page.locator('[data-student-role="student"]').click();
+  await page.getByRole('dialog', { name: '学校での使い方' }).getByRole('button', { name: '設定へ進む' }).click();
+}
+
+module.exports = { finishWelcome, finishTeacherGuide, openTeacherDashboard, finishCategoryGuide, openStudentSettings };

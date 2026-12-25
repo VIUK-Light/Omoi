@@ -124,15 +124,12 @@
     min-width: 0;
 }
 
-#labelsPanel { margin-top: 8px; }
-
 .custom-section-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 44px;
-    margin-bottom: 4px;
+    margin-bottom: 12px;
 }
 
 .custom-section-meta {
@@ -967,6 +964,20 @@
 }
 
 /* 検索結果 */
+
+.question-picker-hint {
+    margin: 0;
+    padding: 10px 12px;
+
+    border: 1px solid var(--omoi-divider, #e8e8e8);
+    border-radius: 12px;
+    background: var(--omoi-surface, #f7f7f7);
+    color: var(--omoi-muted, #666);
+
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
 
 .question-picker-status {
     margin: 0;
