@@ -84,7 +84,10 @@ for (const path of ['/', '/画面/選択/teacher-dashboard.html']) {
     const button = dialog.locator('#welcome-continue');
     for (let step = 0; step < 2; step++) {
       await expect(dialog.locator('section:visible')).toHaveCSS('animation-name', 'none');
-      for (const [width, height] of [[320, 320], [320, 480], [360, 640], [390, 844], [480, 320], [640, 320], [1280, 720], [1280, 800]]) {
+      for (const [width, height] of [
+        [320, 320], [320, 480], [360, 640], [390, 421], [390, 451], [390, 844],
+        [480, 320], [640, 320], [1280, 720], [1280, 800],
+      ]) {
         await page.setViewportSize({ width, height });
         await expect(button).toBeInViewport({ ratio: 1 });
         const box = await dialog.boundingBox();
