@@ -89,6 +89,7 @@
     <script src="スクリプト/home-welcome.js" defer></script>
     <script src="スクリプト/home-catchcopy.js" defer></script>
     <link rel="stylesheet" href="スタイル/theme.css">
+    <link rel="stylesheet" href="スタイル/home-welcome-theme.css">
     <link rel="stylesheet" href="スタイル/home-welcome.css">
 </head>
 
@@ -148,45 +149,49 @@
     </main>
 
     <dialog id="welcome" aria-labelledby="welcome-title" closedby="none">
-        <div class="welcome-body">
-            <div class="welcome-scene">
-                <div id="welcome-preview">
-                    <div class="welcome-card">
-                        <div class="welcome-face">
-                            <span>質問カード</span>
-                            <strong>学校が休み時間まで<br>スマホの使用を<br>禁止してよいと思う？</strong>
-                        </div>
-                        <div class="welcome-face welcome-hint">
-                            <span>会話のヒント</span>
-                            <strong>学習中と休み時間で、<br>ルールを分ける<br>必要はある？</strong>
-                        </div>
-                    </div>
-                </div>
-                <svg class="welcome-voice" aria-hidden="true" viewBox="-117 -151 246 246">
-                    <use href="画像/og-image.svg#omoi-voice" transform="rotate(-14)"></use>
-                </svg>
-                <svg class="welcome-reply" aria-hidden="true" viewBox="-126 -152 246 246">
-                    <use href="画像/og-image.svg#omoi-reply" transform="rotate(12)"></use>
-                </svg>
-            </div>
-            <h2 id="welcome-title" tabindex="-1" autofocus aria-describedby="welcome-usage welcome-preview">Omoiへようこそ</h2>
-            <p id="welcome-usage">正解のない問いをひとつ選んで、<br>お互いの考えや理由を話してみましょう。</p>
-            <dl id="welcome-v3" hidden>
-                <div>
-                    <dt>会話のヒント</dt>
-                    <dd>別の角度から考えるための問いを読めます。</dd>
-                </div>
-                <div>
-                    <dt>Omoi Live</dt>
-                    <dd>みんなが書いた意見を同時に見られます。</dd>
-                </div>
-                <div>
-                    <dt>Omoi Live school</dt>
-                    <dd>クラスで意見を集め、班で話し合えます。</dd>
-                </div>
-            </dl>
+        <div class="welcome-nav">
+            <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <div id="welcome-progress" role="img"></div>
         </div>
-        <button id="welcome-continue" type="button">次へ</button>
+
+        <div class="welcome-body">
+            <section data-next="二人の回答例を読む">
+                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-progress welcome-intro welcome-sample">
+                    <span class="welcome-mark" aria-hidden="true"></span>Omoiへ<wbr>ようこそ
+                </h2>
+                <p id="welcome-intro">正解のない問いから、<wbr>互いを知る。</p>
+                <div id="welcome-sample">
+                    <!-- データ/質問/level2.json の bridge-036。初回に質問集全体を取得しない。 -->
+                    <p>友達に「絶対に誰にも言わないと<wbr>約束して」と言われた。</p>
+                    <p class="welcome-prompt">話を聞く前に<br>どこまで<wbr>約束できる？</p>
+                </div>
+            </section>
+
+            <section data-next="ホームへ進む" hidden>
+                <h2 id="welcome-answers-title" tabindex="-1" aria-describedby="welcome-progress welcome-examples">
+                    <svg class="welcome-mark" viewBox="0 0 44 38" aria-hidden="true">
+                        <path d="M18 28a13 13 0 0 1-5-.6L4 29.5l2.2-6.2A13 13 0 1 1 29.1 13"/>
+                        <path d="M39 29.5l2 6-6.7-1.7a11 11 0 1 1 4.7-4.3Z"/>
+                    </svg>
+                    二つの答え
+                </h2>
+                <div id="welcome-examples">
+                    <blockquote>
+                        <strong>「約束する」</strong>
+                        安心して話してほしいから。
+                    </blockquote>
+                    <blockquote>
+                        <strong>「今は約束できない」</strong>
+                        危険なときは、<wbr>助けを呼びたいから。
+                    </blockquote>
+                    <p>二人は何を守りたいのだろう？</p>
+                </div>
+            </section>
+        </div>
+
+        <button type="button" id="welcome-continue"></button>
     </dialog>
 </body>
 </html>

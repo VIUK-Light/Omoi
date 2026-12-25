@@ -27,20 +27,14 @@
   <g fill="#23222b" text-anchor="middle" font-family="Liberation Serif, Times New Roman, serif" font-size="54">
     <text x="600" y="540">Omoi</text>
   </g>
-  <defs>
-    <g id="omoi-voice">
-      <path fill="#ff926f" stroke="none" d="M-20 87C-149 71-132-91 1-92C120-94 136 17 82 62L100 99L48 81Q19 90-20 87Z"/>
-      <path stroke="#23222b" d="M20-31v20M62-31v20M26 11q14 18 29 0"/>
-      <path d="M84-94l9-25M108-75l24-14"/>
-    </g>
-    <g id="omoi-reply">
-      <path fill="#9eafff" stroke="none" d="M-78 53Q-115 12-90-55C-72-111 65-109 92-49C124 28 78 107-37 76L-95 99Z"/>
-      <path stroke="#23222b" d="M-61-17q9-16 18 0M-24-17q9-16 18 0M-48 8q13 20 26 0"/>
-      <path d="M-70-95l-14-26M-96-75l-25-12"/>
-    </g>
-  </defs>
   <g stroke="#23222b" stroke-linecap="round" stroke-width="9">
-    <use href="#omoi-voice" transform="translate(162 288) rotate(-14)"/>
-    <use href="#omoi-reply" transform="translate(1046 316) rotate(12)"/>
+    <g transform="translate(162 288) rotate(-14)">
+      <path fill="#ff926f" stroke="none" d="M-20 87C-149 71-132-91 1-92C120-94 136 17 82 62L100 99L48 81Q19 90-20 87Z"/>
+      <path d="M20-31v20M62-31v20M26 11q14 18 29 0M84-94l9-25M108-75l24-14"/>
+    </g>
+    <g transform="translate(1046 316) rotate(12)">
+      <path fill="#9eafff" stroke="none" d="M-78 53Q-115 12-90-55C-72-111 65-109 92-49C124 28 78 107-37 76L-95 99Z"/>
+      <path d="M-61-17q9-16 18 0M-24-17q9-16 18 0M-48 8q13 20 26 0M-70-95l-14-26M-96-75l-25-12"/>
+    </g>
   </g>
 </svg>

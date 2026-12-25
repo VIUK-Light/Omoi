@@ -1,7 +1,8 @@
 async function finishWelcome(page) {
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: '次へ' }).click();
-  await dialog.getByRole('button', { name: 'つかってみる' }).click();
+  for (const name of ['二人の回答例を読む', 'ホームへ進む']) {
+    await dialog.getByRole('button', { name }).click();
+  }
 }
 
 module.exports = { finishWelcome };

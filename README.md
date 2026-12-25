@@ -40,7 +40,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 ## 使い方
 
-初めてホームを開くと、質問カードの例が表示されます。「次へ」で機能の紹介に進み、「つかってみる」で案内を閉じます。案内を見終えたことはブラウザに記録されます。
+初めてホームを開くと、Omoiに収録された問いを一つ紹介します。「二人の回答例を読む」で、異なる答えとその理由を読み比べられます。「ホームへ進む」を押すと、案内を読み終えたことだけをブラウザに記録します。質問の進捗には影響しません。
 
 1. 「はじめる」から選び方を選びます。
    - **学校・若者向け**：学校や若者に関わる問いからそのまま始まります。
@@ -137,8 +137,11 @@ npm run dev:all
 
 ブラウザで `http://127.0.0.1:4173/` を開きます。クラウド環境のこのアドレスは利用者の端末から直接は開けないため、共有確認には本人限定の確認環境を使います。
 
+初回案内には [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。`スタイル/home-welcome.css` で参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/home-welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
+
 ```sh
 node --test tools/*.test.mjs
+npm run build:welcome -- --check
 node tools/generate-question-labels.mjs --check
 node tools/verify-question-dataset.mjs --enforce-quality-targets --summary
 node tools/verify-pickup-questions.mjs
