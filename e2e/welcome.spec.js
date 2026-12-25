@@ -19,8 +19,8 @@ test('a first visit introduces an Omoi question and three features without start
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveAccessibleName('Omoiでできること');
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*カテゴリー.*ヒント.*Omoi Live/);
-  await expect(dialog.locator('dt')).toHaveText(['問いを選ぶ', '対話を深める', '意見を見比べる']);
+  await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*カテゴリー.*ヒント.*Omoi Live.*スマホ.*全員の意見/);
+  await expect(dialog.locator('dt')).toHaveText(['問いを選ぶ', '対話を深める', 'Omoi Liveで意見を共有']);
   await expect(dialog.locator('blockquote')).toHaveCount(0);
   await expect(dialog.locator('#welcome-sample')).toBeHidden();
 
@@ -146,7 +146,7 @@ test('each first visit shows only the guide for the chosen role', async ({ page 
   await expect(dialog.getByRole('button', { name: '「問いを選ぶ」の画面例' })).toBeFocused();
   await dialog.getByRole('button', { name: '授業の進め方を見る' }).press('Enter');
   await expect(dialog).toHaveAccessibleName('Omoi Live school');
-  await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*QRコード.*40人.*教師のみ.*投影/);
+  await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*生徒が端末.*授業モード.*QRコード.*40人.*投影前.*公開範囲.*教師のみ/);
   await expect(dialog.getByRole('listitem')).toHaveCount(3);
   await page.reload();
   await finishTeacherGuide(page);
@@ -157,6 +157,28 @@ test('each first visit shows only the guide for the chosen role', async ({ page 
   await page.goto('/');
   await expect(dialog).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBeNull();
+});
+
+test('the level guide explains depth, pickup and Live once without choosing a setting', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 320 });
+  await page.goto('/画面/選択/level-select.html');
+  const guide = page.getByRole('dialog', { name: 'レベルの選び方' });
+  const heading = guide.getByRole('heading');
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveAccessibleDescription(/低は.*中は.*高は.*ピックアップ.*30問.*Omoi Live.*スマホ.*全員の意見/);
+  await expect(guide.getByRole('button')).toHaveCount(1);
+  expect(await guide.locator('.welcome-body').evaluate(el =>
+    el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)).toBe(false);
+  await guide.getByRole('button', { name: 'レベルを選ぶ' }).press('Enter');
+  await expect(page.locator('.level-list input:focus')).toHaveCount(1);
+  await expect(page.locator('.level-list input:checked')).toHaveCount(0);
+  await expect(page.locator('#liveMode')).not.toBeChecked();
+  await expect(page.locator('#nextButton')).toBeDisabled();
+  await page.reload();
+  await expect(guide).toBeHidden();
+  await page.locator('label[for="level4"]').click();
+  await page.locator('#nextButton').click();
+  await expect(page).toHaveURL(/\/warning\.html$/);
 });
 
 test('the category guide closes without changing the selection or the existing tabs', async ({ page }) => {
@@ -212,8 +234,8 @@ for (const colorScheme of ['light', 'dark']) {
     await checkExample('問いを確認する', /授業を始める/);
     await example('生徒を招待する').click();
     await checkExample('生徒を招待する', /QRコードを拡大/);
-    await example('回答を共有する').click();
-    await checkExample('回答を共有する', /教師のみ/);
+    await example('投影前に公開範囲を選ぶ').click();
+    await checkExample('投影前に公開範囲を選ぶ', /教師のみ/);
     await dialog.getByRole('button', { name: '前に戻る' }).click();
     await checkExample('問いを選ぶ', /重い内容を避ける/);
     await finishTeacherGuide(page);

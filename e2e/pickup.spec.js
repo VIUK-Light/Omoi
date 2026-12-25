@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { finishLevelGuide } = require('./welcome-guide');
 const fs = require('fs');
 const path = require('path');
 
@@ -12,6 +13,7 @@ const pickupIds = ['2', '3', '4'].flatMap(level => pickup.levels[level]);
 
 test('the pickup card loads 30 questions and starts in low-to-high order', async ({ page }) => {
     await page.goto('/画面/選択/level-select.html');
+    await finishLevelGuide(page);
 
     const pickupRadio = page.locator('#levelPickup');
     await expect(pickupRadio).toBeEnabled(ready);
@@ -85,6 +87,7 @@ test('the pickup card stays disabled when its data cannot be loaded', async ({ p
         body: '{}'
     }));
     await page.goto('/画面/選択/level-select.html');
+    await finishLevelGuide(page);
 
     await expect(page.locator('#levelPickup')).toBeDisabled();
     await expect(page.locator('#pickupSummary')).toContainText('読み込めませんでした');

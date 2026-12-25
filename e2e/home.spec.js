@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./welcome-guide');
+const { finishWelcome, finishLevelGuide } = require('./welcome-guide');
 
 test('home catchcopy cycles through the thought words once per second and ends at Omoi', async ({ page }) => {
   await page.goto('/');
@@ -69,6 +69,7 @@ test('home opens mode selection and moves to level selection', async ({ page }) 
   await modeNext.click();
 
   await expect(page).toHaveURL(/\/level-select\.html$/);
+  await finishLevelGuide(page);
   await expect(page.getByRole('heading', { name: '話の深さを選ぶ' })).toBeVisible();
   const levelNext = page.getByRole('button', { name: '次へ' });
   await expect(levelNext).toBeDisabled();

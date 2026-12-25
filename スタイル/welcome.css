@@ -130,7 +130,7 @@ html:has(#welcome[open]) { overflow: hidden; }
     mask: url("../画像/omoi-icon.svg") center / 145% no-repeat;
 }
 
-#welcome-intro { margin-top: var(--spacing-2); color: var(--color-text-secondary); }
+#welcome-intro, #teacher-live-intro { margin-top: var(--spacing-2); color: var(--color-text-secondary); }
 
 #welcome-sample::before {
     display: block;
@@ -217,10 +217,13 @@ ol.welcome-features { padding-left: var(--spacing-6); }
     #welcome #welcome-continue { width: min(300px, 100% - 32px); margin-inline: auto; }
 }
 
-@media (max-height: 370px) and (max-width: 599px) {
-    .teacher-welcome .welcome-body { --welcome-gap: 4px; font-size: .8125rem; line-height: 1.25; }
-    .teacher-welcome .welcome-body h2 { font-size: 1.125rem; }
-    .teacher-welcome .welcome-features :is(dt, strong) { font-size: .875rem; }
+@media (max-height: 370px) {
+    #welcome.welcome-brief { padding-top: var(--spacing-2); }
+    .welcome-body { --welcome-gap: 4px; font-size: .8125rem; }
+    .teacher-welcome .welcome-body { line-height: 1.25; }
+    .welcome-body h2 { font-size: 1.125rem; }
+    .welcome-features :is(dt, strong) { font-size: .875rem; }
+    #teacher-live-intro { margin-top: var(--spacing-1); }
 }
 
 @media (forced-colors: active) {
