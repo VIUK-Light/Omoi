@@ -117,17 +117,10 @@ h1 {
     font-size: 15px;
     line-height: 1.8;
     color: var(--subtext);
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-    text-wrap: balance;
 }
 
 .description__lead {
-    display: block;
-    margin-bottom: 8px;
-    color: var(--omoi-ink, var(--text));
-    font-size: 1.1em;
-    font-weight: 600;
+    white-space: nowrap;
 }
 
 .site-footer {
