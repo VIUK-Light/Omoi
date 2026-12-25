@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./home-guide');
+const { finishWelcome } = require('./welcome-guide');
 
 test('home catchcopy cycles through the thought words once per second and ends at Omoi', async ({ page }) => {
   await page.goto('/');

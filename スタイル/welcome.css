@@ -110,7 +110,7 @@ html:has(#welcome[open]) { overflow: hidden; }
     text-wrap: balance;
 }
 
-.welcome-body :where(h2, p, dl, dd) { margin: 0; }
+.welcome-body :where(h2, p, dl, dd, ol) { margin: 0; }
 
 .welcome-body h2 {
     outline: none;
@@ -148,22 +148,33 @@ html:has(#welcome[open]) { overflow: hidden; }
     letter-spacing: -.025em;
 }
 
-#welcome-features {
+.welcome-features {
     display: grid;
     gap: var(--welcome-gap);
     width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
     margin: var(--spacing-9) auto 0;
     text-align: left;
+    text-wrap: wrap;
 }
 
-#welcome-features div {
+.welcome-features div {
     position: relative;
     padding-left: var(--spacing-9);
 }
 
-#welcome-features dt { font-size: var(--text-large-size); font-weight: var(--font-weight-semibold); }
-#welcome-features svg { position: absolute; left: 0; top: .26em; }
-#welcome-features dd { color: var(--color-text-secondary); }
+.welcome-features :is(dt, strong) { font-size: var(--text-large-size); font-weight: var(--font-weight-semibold); }
+.welcome-features svg { position: absolute; left: 0; top: .26em; }
+.welcome-features :is(dd, p) { color: var(--color-text-secondary); }
+ol.welcome-features { padding-left: var(--spacing-6); }
+.welcome-features li { padding-left: var(--spacing-1); }
+.welcome-features li::marker { font-weight: var(--font-weight-semibold); }
+
+.teacher-welcome .welcome-features {
+    gap: min(var(--welcome-gap), var(--spacing-5));
+    margin-top: var(--welcome-gap);
+}
 
 #welcome #welcome-continue {
     margin-inline: var(--welcome-inset);
@@ -185,8 +196,8 @@ html:has(#welcome[open]) { overflow: hidden; }
     .welcome-body { margin-block: 4px var(--spacing-3); font-size: var(--text-body-size); line-height: 1.6; }
     .welcome-body h2 { font-size: var(--text-heading-2-size); }
     #welcome .welcome-mark { width: 36px; height: 36px; margin-bottom: var(--spacing-2); }
-    #welcome-features { margin-top: var(--spacing-6); }
-    #welcome-features div { padding-left: var(--spacing-7); }
+    .welcome-features { margin-top: var(--spacing-6); }
+    .welcome-features div { padding-left: var(--spacing-7); }
     .welcome-prompt { font-size: 1.375rem; margin-top: var(--spacing-2); }
     #welcome #welcome-continue { min-height: 44px; }
 }
@@ -197,9 +208,15 @@ html:has(#welcome[open]) { overflow: hidden; }
     .welcome-body { padding-inline: var(--spacing-4); margin-block: 0 var(--spacing-2); line-height: 1.4; }
     #welcome .welcome-mark, #welcome-sample::before, .welcome-prompt br { display: none; }
     #welcome-sample { margin-top: var(--spacing-4); }
-    #welcome-features { margin-top: var(--spacing-2); }
-    #welcome-features dt { font-size: .9375rem; }
+    .welcome-features { margin-top: var(--spacing-2); }
+    .welcome-features :is(dt, strong) { font-size: .9375rem; }
     #welcome #welcome-continue { width: min(300px, 100% - 32px); margin-inline: auto; }
+}
+
+@media (max-height: 370px) and (max-width: 599px) {
+    .teacher-welcome .welcome-body { --welcome-gap: 4px; font-size: .8125rem; line-height: 1.25; }
+    .teacher-welcome .welcome-body h2 { font-size: 1.125rem; }
+    .teacher-welcome .welcome-features :is(dt, strong) { font-size: .875rem; }
 }
 
 @media (forced-colors: active) {

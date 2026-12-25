@@ -1,6 +1,7 @@
 // 対話モード: 選択画面のチェックからOmoi Liveへの遷移を検証する。
 // ルームサーバーはモックで置き換え、本流側の挙動だけを見る。
 const { test, expect } = require('@playwright/test');
+const { openTeacherDashboard } = require('./welcome-guide');
 const level2 = require('./published-deck').filter(q => q.level === 2);
 
 // 本流側は localStorage の omoiLiveOrigin でオリジンを差し替えられるため、
@@ -218,16 +219,18 @@ test('教師向けダッシュボードで選んだ問いを確認してからLi
   await page.route(`${localLive}/host/CLASS2*`, route => route.fulfill({ body: 'Omoi Live' }));
 
   await page.goto('/画面/選択/student-select.html');
-  await page.locator('[data-student-role="teacher"]').click();
+  await openTeacherDashboard(page);
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Omoi Live schoolで授業を準備する' }).click();
   await expect(page.getByRole('heading', { name: 'Omoi Live schoolの問いを選ぶ' })).toBeVisible();
+  await expect(page.locator('#settingsGuide')).toContainText('授業用のルーム');
   await expect(page.getByRole('button', { name: 'おまかせで始める' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'セットを確認する' })).toBeEnabled();
   await page.locator('[data-student-count="5"]').click();
   await page.getByRole('button', { name: 'セットを確認する' }).click();
   await expect(page).toHaveURL(/\/student-preview\.html\?.*purpose=live/);
   await expect(page.locator('.student-preview-question')).toHaveCount(5);
+  await expect(page.locator('#classroomLiveDescription')).toContainText('「授業ツール」のQRコード');
   const questions = await page.locator('.student-preview-question').allTextContents();
   expect(roomRequest).toBeUndefined();
   await page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' }).click();

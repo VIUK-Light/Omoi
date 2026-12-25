@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./home-guide');
+const { finishWelcome } = require('./welcome-guide');
 
 test.describe.configure({ timeout: 60000 });
 

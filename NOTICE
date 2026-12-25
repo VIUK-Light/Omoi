@@ -70,7 +70,7 @@ License: Apache License 2.0, included in スクリプト/vendor/budoux/LICENSE.
 
 4. Astryx Neutral design tokens
 
-スタイル/home-welcome-theme.css uses design tokens from @astryxdesign/core
+スタイル/welcome-theme.css uses design tokens from @astryxdesign/core
 and @astryxdesign/theme-neutral. Source: https://github.com/meta/astryx
 
 MIT License

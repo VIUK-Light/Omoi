@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./home-guide');
+const { finishWelcome } = require('./welcome-guide');
 const level4Questions = require('../データ/質問/level4.json');
 
 test.setTimeout(90_000);
