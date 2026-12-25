@@ -12,20 +12,35 @@
         }
     }
 
-    const title = document.getElementById("welcome-title");
-    const features = document.getElementById("welcome-v3");
+    const body = dialog.querySelector(".welcome-body");
+    const pages = body.querySelectorAll("section");
+    const progress = document.getElementById("welcome-progress");
+    const back = document.getElementById("welcome-back");
     const next = document.getElementById("welcome-continue");
+    let index = 0;
 
+    pages.forEach(() => progress.append(document.createElement("span")));
+
+    function showPage(position) {
+        index = position;
+        pages.forEach((page, i) => {
+            page.hidden = i !== index;
+            progress.children[i].classList.toggle("is-current", i === index);
+        });
+        const page = pages[index];
+        const title = page.querySelector("h2");
+        dialog.setAttribute("aria-labelledby", title.id);
+        progress.setAttribute("aria-label", `全${pages.length}ページの${index + 1}ページ目`);
+        back.hidden = index === 0;
+        next.textContent = page.dataset.next;
+        body.scrollTop = 0;
+        if (dialog.open) title.focus({ preventScroll: true });
+    }
+
+    back.addEventListener("click", () => showPage(index - 1));
     next.addEventListener("click", () => {
-        if (features.hidden) {
-            document.getElementById("welcome-preview").hidden = true;
-            document.getElementById("welcome-usage").hidden = true;
-            features.hidden = false;
-            title.textContent = "Omoi v3でできること";
-            title.setAttribute("aria-describedby", features.id);
-            next.textContent = "つかってみる";
-            dialog.querySelector(".welcome-body").scrollTop = 0;
-            title.focus({ preventScroll: true });
+        if (index < pages.length - 1) {
+            showPage(index + 1);
             return;
         }
 
@@ -43,5 +58,6 @@
 
     // closedby に対応していないブラウザーでも、最後のボタンで案内を閉じる。
     dialog.addEventListener("cancel", (event) => event.preventDefault());
+    showPage(0);
     dialog.showModal();
 })();
