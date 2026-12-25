@@ -121,33 +121,7 @@ html:has(#welcome[open]) { overflow: hidden; }
     letter-spacing: -.025em;
 }
 
-.welcome-mark {
-    display: block;
-    margin: 0 auto var(--spacing-4);
-    width: 52px;
-    height: 52px;
-    background: currentColor;
-    mask: url("../画像/omoi-icon.svg") center / 145% no-repeat;
-}
-
-#welcome-intro, #teacher-live-intro { margin-top: var(--spacing-2); color: var(--color-text-secondary); }
-
-#welcome-sample::before {
-    display: block;
-    content: "";
-    width: var(--spacing-9);
-    height: 1px;
-    margin: var(--welcome-gap) auto;
-    background: var(--color-border-emphasized);
-}
-
-.welcome-prompt {
-    margin-top: var(--spacing-4);
-    font-size: clamp(1.3125rem, 6.5vw, 1.625rem);
-    font-weight: var(--font-weight-bold);
-    line-height: 1.5;
-    letter-spacing: -.025em;
-}
+#teacher-live-intro { margin-top: var(--spacing-2); color: var(--color-text-secondary); }
 
 .welcome-features {
     display: grid;
@@ -172,9 +146,6 @@ ol.welcome-features { padding-left: var(--spacing-6); }
 .welcome-features li { padding-left: var(--spacing-1); }
 .welcome-features li::marker { font-weight: var(--font-weight-semibold); }
 
-#welcome.welcome-brief { height: fit-content; padding-top: var(--welcome-inset); }
-.welcome-brief .welcome-body { margin-top: var(--spacing-1); }
-.welcome-brief .welcome-features,
 .teacher-welcome .welcome-features {
     gap: min(var(--welcome-gap), var(--spacing-5));
     margin-top: var(--welcome-gap);
@@ -199,10 +170,8 @@ ol.welcome-features { padding-left: var(--spacing-6); }
     #welcome { --welcome-gap: 14px; height: 480px; padding-block: 4px var(--spacing-4); }
     .welcome-body { margin-block: 4px var(--spacing-3); font-size: var(--text-body-size); line-height: 1.6; }
     .welcome-body h2 { font-size: var(--text-heading-2-size); }
-    #welcome .welcome-mark { width: 36px; height: 36px; margin-bottom: var(--spacing-2); }
     .welcome-features { margin-top: var(--spacing-6); }
     .welcome-features div { padding-left: var(--spacing-7); }
-    .welcome-prompt { font-size: 1.375rem; margin-top: var(--spacing-2); }
     #welcome #welcome-continue { min-height: 44px; }
 }
 
@@ -210,15 +179,12 @@ ol.welcome-features { padding-left: var(--spacing-6); }
     #welcome { --welcome-gap: 8px; width: min(600px, 100% - 32px); height: 356px; padding-block: 6px 10px; }
     .welcome-nav { height: var(--spacing-8); }
     .welcome-body { padding-inline: var(--spacing-4); margin-block: 0 var(--spacing-2); line-height: 1.4; }
-    #welcome .welcome-mark, #welcome-sample::before, .welcome-prompt br { display: none; }
-    #welcome-sample { margin-top: var(--spacing-4); }
     .welcome-features { margin-top: var(--spacing-2); }
     .welcome-features :is(dt, strong) { font-size: .9375rem; }
     #welcome #welcome-continue { width: min(300px, 100% - 32px); margin-inline: auto; }
 }
 
 @media (max-height: 370px) {
-    #welcome.welcome-brief { padding-top: var(--spacing-2); }
     .welcome-body { --welcome-gap: 4px; font-size: .8125rem; }
     .teacher-welcome .welcome-body { line-height: 1.25; }
     .welcome-body h2 { font-size: 1.125rem; }
@@ -229,7 +195,7 @@ ol.welcome-features { padding-left: var(--spacing-6); }
 @media (forced-colors: active) {
     #welcome { border: 1px solid CanvasText; }
     #welcome #welcome-continue { border: 2px solid ButtonText; }
-    #welcome-title .welcome-mark, #welcome-progress span {
+    #welcome-progress span {
         forced-color-adjust: none;
         background: CanvasText;
     }
