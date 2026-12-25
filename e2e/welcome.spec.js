@@ -38,7 +38,10 @@ test('a first visit introduces an Omoi question and three features without start
   await other.goto('/index.html');
   await expect(other.getByRole('dialog')).toBeHidden();
   await expect(other.getByRole('link', { name: '使い方' })).toBeVisible();
-  await expect(other.locator('.description__lead')).toContainText(/重い話題.*社会問題.*話し合える/);
+  expect(await other.locator('.description').innerText()).toBe(
+    '人間関係から社会問題、倫理、人生の選択まで。\n' +
+    '正解のない問いをきっかけに、相手の考えと自分の考えを深める無償の質問カード。'
+  );
 });
 
 test('only the final button marks the guide as read, with a fallback to tab storage', async ({ page }) => {
