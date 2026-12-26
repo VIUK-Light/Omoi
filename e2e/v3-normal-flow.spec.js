@@ -67,8 +67,7 @@ test('normal warning flow offers optional helpers without preview queries or dia
   await page.route('**/level3-furigana.json', route => route.fulfill({ json: furiganaFor(level3Cards) }));
   await page.goto('/');
   await page.getByRole('link', { name: 'はじめる', exact: true }).click();
-  await page.locator('label[for="modeAll"]').click();
-  await page.locator('#nextButton').click();
+  await page.locator('#modeAll').click();
   await expect(page).toHaveURL(/\/level-select\.html$/);
   await finishLevelGuide(page);
   await page.locator('label[for="level3"]').click();
@@ -164,11 +163,10 @@ for (const prefix of ['/']) {
     }
     await expect(page).toHaveURL(new RegExp(`${prefix === '/' ? '' : prefix}select.html`));
     if (prefix === '/') {
-      // 画面遷移直後は DOM の構築が終わっていないことがあるため、入力の出現を待つ
-      await expect(page.locator('input[name="mode"]')).toHaveCount(3);
-      expect(await page.locator('input[name="mode"]').evaluateAll(inputs => inputs.map(input => input.value))).toEqual(['student', 'all', 'custom']);
-      await page.locator('label[for="modeAll"]').click();
-      await page.locator('#nextButton').click();
+      await expect(page.locator('.mode-link')).toHaveCount(3);
+      expect(await page.locator('.mode-link').evaluateAll(links => links.map(a => a.getAttribute('href'))))
+        .toEqual(['level-select.html', 'custom-select.html', 'student-select.html']);
+      await page.locator('#modeAll').click();
       await expect(page).toHaveURL(new RegExp(`${prefix === '/' ? '' : prefix}level-select.html`));
     }
     await finishLevelGuide(page);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const selectCode = fs.readFileSync(new URL('../スクリプト/select.js', import.meta.url), 'utf8');
+const selectHTML = fs.readFileSync(new URL('../画面/選択/select.html', import.meta.url), 'utf8');
 const levelSelectCode = fs.readFileSync(new URL('../スクリプト/level-select.js', import.meta.url), 'utf8');
 const customSelectCode = fs.readFileSync(new URL('../スクリプト/custom-select.js', import.meta.url), 'utf8');
 const questionShareCode = fs.readFileSync(new URL('../スクリプト/question-share.js', import.meta.url), 'utf8');
@@ -38,31 +38,6 @@ function makeElement() {
         replaceChildren(...children) { this.children = children; },
         setAttribute(name, value) { this[name] = value; },
         focus() {}
-    };
-}
-
-function setupSelect() {
-    const modeInputs = ['student', 'all', 'custom'].map(value => Object.assign(makeElement(), { value }));
-    const nextButton = makeElement();
-    const location = { href: 'https://omoi.viuk-light.org/画面/選択/select.html' };
-    vm.runInNewContext(selectCode, {
-        URL,
-        document: {
-            querySelectorAll(selector) {
-                return selector === 'input[name="mode"]' ? modeInputs : [];
-            },
-            getElementById(id) { return id === 'nextButton' ? nextButton : null; }
-        },
-        window: { location }
-    });
-
-    return {
-        location, nextButton, modeInputs,
-        choose(value) {
-            const input = modeInputs.find(item => item.value === value);
-            input.checked = true;
-            input.change();
-        }
     };
 }
 
@@ -196,32 +171,14 @@ async function waitFor(check) {
     throw new Error('Timed out waiting for selection UI.');
 }
 
-test('mode selection enables next only after a mode is chosen', () => {
-    const app = setupSelect();
-    assert.equal(app.nextButton.disabled, true);
-    app.choose('student');
-    assert.equal(app.nextButton.disabled, false);
-});
-
-test('student mode opens the settings screen without a warning screen', () => {
-    const app = setupSelect();
-    app.choose('student');
-    app.nextButton.click();
-    assert.equal(app.location.href, 'https://omoi.viuk-light.org/%E7%94%BB%E9%9D%A2/%E9%81%B8%E6%8A%9E/student-select.html');
-});
-
-test('all mode moves to the level selection screen', () => {
-    const app = setupSelect();
-    app.choose('all');
-    app.nextButton.click();
-    assert.equal(app.location.href, 'https://omoi.viuk-light.org/%E7%94%BB%E9%9D%A2/%E9%81%B8%E6%8A%9E/level-select.html');
-});
-
-test('custom mode moves to the category selection screen', () => {
-    const app = setupSelect();
-    app.choose('custom');
-    app.nextButton.click();
-    assert.equal(app.location.href, 'https://omoi.viuk-light.org/%E7%94%BB%E9%9D%A2/%E9%81%B8%E6%8A%9E/custom-select.html');
+test('each mode links directly to its own selection screen', () => {
+    const links = Array.from(selectHTML.matchAll(/<a class="mode-link" id="([^"]+)" href="([^"]+)"/g),
+        ([, id, href]) => [id, href]);
+    assert.deepEqual(links, [
+        ['modeAll', 'level-select.html'],
+        ['modeCustom', 'custom-select.html'],
+        ['modeStudent', 'student-select.html']
+    ]);
 });
 
 test('level selection enables next only after choosing an active level', () => {
