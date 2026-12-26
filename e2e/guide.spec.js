@@ -1,0 +1,28 @@
+const { test, expect } = require('@playwright/test');
+
+const guide = '/画面/案内/guide.html';
+
+test('使い方から選択画面へ直接進める', async ({ page }) => {
+  for (const [name, file] of [
+    ['レベルから選ぶ', 'level-select'],
+    ['カテゴリーから選ぶ', 'custom-select'],
+    ['学校で使う', 'student-select'],
+  ]) {
+    await page.goto(guide);
+    await page.getByRole('link', { name }).click();
+    await expect(page).toHaveURL(url => decodeURIComponent(url.pathname) === '/画面/選択/' + file + '.html');
+  }
+});
+
+test('使い方の詳細は必要な項目を開け、旧リンクからも読める', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(guide);
+  await expect(page.locator('main details[open]')).toHaveCount(1);
+  await page.getByText('スマホで意見を共有する').press('Enter');
+  await expect(page.getByText(/対話モード（Omoi Live）では、各自/)).toBeVisible();
+  for (const id of ['privacy', 'safe-conversation']) {
+    await page.goto(guide + '#' + id);
+    await expect(page.locator('#' + id)).toBeInViewport();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
