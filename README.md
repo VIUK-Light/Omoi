@@ -49,7 +49,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 ## 使い方
 
-ホームには友人関係の問いを1枚表示します。「別の問い」で3枚を順に試せます。「この問いを開く」で表示中の問いを読み、会話を深めるヒントを見られます。パスに理由は要りません。お試しでは進捗を保存・上書きしません。
+ホームの「まずは一問」を押すと、友人関係の問いが1枚開きます。「もう少し話してみる」で会話のヒントを読めます。話したくないときは、理由を言わずに次の問いに移れます。お試しは3問で、進捗を保存・上書きしません。
 
 ホーム下部の「Omoiとは」から、問いの選び方、会話のヒント、Omoi Liveについての短い案内をいつでも開けます。
 
@@ -152,7 +152,7 @@ npm run dev:all
 
 ブラウザで `http://127.0.0.1:4173/` を開きます。クラウド環境のこのアドレスは利用者の端末から直接は開けないため、共有確認には本人限定の確認環境を使います。
 
-ホーム、問いの選び方、話の深さ、案内画面には Meta の [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。v3 の星空を残し、`スタイル/entry.css` でカード、ボタン、選択状態、文字サイズや余白に Astryx のデザイントークンを使っています。通常の案内は `スタイル/welcome-screen.css` でOmoiの配色に合わせ、教師向けは `スタイル/welcome.css` と `スタイル/teacher-guide.css` で表示します。各CSSが参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
+ホーム、問いの選び方、話の深さ、案内画面には Meta の [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。v3 の星空を残し、`スタイル/entry.css` でボタン、選択状態、文字サイズや余白に Astryx のデザイントークンを使っています。通常の案内は `スタイル/welcome-screen.css` でOmoiの配色に合わせ、教師向けは `スタイル/welcome.css` と `スタイル/teacher-guide.css` で表示します。各CSSが参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
 
 ```sh
 node --test tools/*.test.mjs

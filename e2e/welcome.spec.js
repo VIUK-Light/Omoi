@@ -17,7 +17,7 @@ test('the optional introduction presents the themes and three features', async (
   await expect(dialog.locator('img, picture, video, input, textarea')).toHaveCount(0);
 
   await page.keyboard.press('Tab');
-  await expect(dialog.getByRole('button', { name: '問いを一つ見る' })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: 'まずは一問' })).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveAccessibleName('Omoiでできること');

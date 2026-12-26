@@ -99,11 +99,9 @@
     <main class="home astryx-entry">
         <nav class="home-nav" aria-label="主要メニュー">
             <a href="画面/データベース/database.html">
-                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h4q3 0 5 2 2-2 5-2h4v14h-4q-3 0-5 2-2-2-5-2H3ZM12 7v14"/></svg>
                 質問データベース
             </a>
             <a href="画面/案内/guide.html">
-                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 3.8 2.25c-1 .6-1.3 1-1.3 2.1m0 3h.01"/></svg>
                 使い方
             </a>
         </nav>
@@ -121,20 +119,9 @@
 
             <p class="description">価値観の違いに出会う、1,020の質問カード。</p>
 
-            <div class="deck" hidden>
-                <div class="preview">
-                    <div class="preview-head">
-                        <span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20M16 5a3.5 3.5 0 0 1 0 6.5m1 2a5 5 0 0 1 4.5 5V20"/></svg>友人関係</span>
-                        <button type="button" class="preview-next"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.6 0 2.8-1.3 4-3m4-6c1.25-1.8 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>別の問い</button>
-                    </div>
-                    <button type="button" class="trial-open" aria-haspopup="dialog" hidden>
-                        <span class="preview-text" aria-live="polite" aria-atomic="true"></span>
-                        <span class="preview-link">この問いを開く <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-                    </button>
-                </div>
-            </div>
             <div class="entry-actions">
                 <a href="画面/選択/select.html" class="start-button">はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+                <button type="button" class="trial-open" aria-haspopup="dialog" hidden>まずは一問</button>
                 <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
             </div>
         </section>
@@ -174,7 +161,7 @@
             <section data-next="次へ">
                 <h2 id="welcome-title" class="welcome-greeting" autofocus tabindex="-1" aria-describedby="welcome-progress welcome-intro"><span>Omoi</span>へようこそ</h2>
                 <p id="welcome-intro">人間関係、社会問題、人生の選択。<br>正解のない問いから、<wbr>対話を始めましょう。</p>
-                <button type="button" class="trial-open" aria-haspopup="dialog" hidden>問いを一つ見る</button>
+                <button type="button" class="trial-open" aria-haspopup="dialog" hidden>まずは一問</button>
             </section>
 
             <section data-next="ホームへ進む" hidden>
@@ -221,7 +208,6 @@
             <button aria-label="お試しを閉じる" class="trial-close" autofocus>×</button>
         </form>
         <h2 id="trial-title">友人関係の問い</h2>
-        <p id="trial-rule">話したくないときは、<wbr>理由を言わずにパスできます。</p>
         <div class="trial-card" aria-live="polite" aria-atomic="true">
             <p data-trial-id="bridge-032"><span>いつもより元気がない友達に、</span><span>理由を聞かずにそばにいることは</span><span>助けになると思う？</span></p>
             <p data-trial-id="bridge-010" hidden><span>友達がSNSに載せた絵を見て、</span><span>色を変えるともっと見やすく</span><span>なると思った。頼まれていなくても、</span><span>感想や改善案を伝える？</span></p>
@@ -231,6 +217,7 @@
             <summary>もう少し話してみる</summary>
             <p>そう考えたのは、何を大切にしたから？</p>
         </details>
+        <p id="trial-rule">話したくないときは、<wbr>理由を言わずにパスできます。</p>
         <button class="trial-pass" type="button">パスして別の問いへ</button>
     </dialog>
 </body>
