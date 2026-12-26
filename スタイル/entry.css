@@ -223,7 +223,7 @@ body, .theme-control {
 .trial-meta .glyph { width: 1.4em; height: 1.4em; }
 .kids-page #count {
     margin-left: auto;
-    font-size: .8125rem;
+    font-size: 1rem;
     font-weight: 400;
     color: var(--omoi-secondary);
     font-variant-numeric: tabular-nums;
@@ -812,7 +812,17 @@ body, .theme-control {
 .home.edition .description { font-size: clamp(.875rem, 3.9vw, 1rem); line-height: 2; }
 
 /* Kids のホーム、選択、質問 */
-.kids-page .question-start { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.kids-page .question-start {
+    --text-body-size: 1rem;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.kids-page .start-content {
+    --text-body-size: 1.125rem;
+    --text-large-size: 1.375rem;
+    width: min(100%, 36rem);
+    font-size: var(--text-heading-2-size);
+}
+.kids-page .start-content h1 { font-size: clamp(1.75rem, 8.5vw, 2.25rem); }
 .kids-page main button { cursor: pointer; }
 .kids-page #back-home {
     padding: 0;
@@ -865,7 +875,7 @@ body, .theme-control {
     justify-content: center;
     flex-wrap: wrap;
     gap: var(--spacing-2);
-    min-height: 3.25rem;
+    padding-block: var(--spacing-1);
     font-weight: var(--font-weight-semibold);
 }
 .kids-choices input { flex: none; }
@@ -877,6 +887,11 @@ body, .theme-control {
     margin-top: var(--spacing-3);
     text-align: center;
     font-size: var(--text-body-size);
+    line-height: 1.5;
+}
+.kids-page [data-phrases] > span {
+    display: inline-block;
+    max-width: 100%;
 }
 :root .kids-page .start-button {
     width: 100%;
@@ -934,6 +949,7 @@ body, .theme-control {
     /* 行高を 1.5 から 3 に広げた分はカードの余白に収める。 */
     margin-block: -.75em;
 }
+.kids-page .trial-actions button { font-size: var(--text-body-size); }
 .kids-page .trial-card {
     align-content: center;
     justify-items: start;
@@ -945,16 +961,15 @@ body, .theme-control {
 .kids-page .trial-sheet p {
     line-break: strict;
     overflow-wrap: anywhere;
-    text-wrap: pretty;
 }
 .kids-page #scene {
     color: var(--omoi-secondary);
     font-weight: 400;
-    font-size: clamp(1rem, 4.25vw, 1.125rem);
+    font-size: clamp(1.125rem, 5vw, 1.375rem);
     line-height: 1.85;
 }
 .kids-page #question {
-    font-size: clamp(1.125rem, 5.3vw, 1.5rem);
+    font-size: clamp(1.375rem, 6vw, 1.75rem);
     font-weight: var(--font-weight-bold);
     text-wrap: balance;
 }
@@ -965,6 +980,7 @@ body, .theme-control {
     border-top: 1px solid var(--omoi-rule);
     padding-top: var(--spacing-2);
 }
+.kids-page .kids-tools button { padding-block: var(--spacing-1); }
 .kids-page #more { margin-left: auto; }
 .kids-page #more[aria-expanded="true"] .glyph { transform: rotate(45deg); }
 .kids-tools #more[aria-expanded="true"], .kids-tools #read[aria-pressed="true"] {
@@ -977,7 +993,7 @@ body, .theme-control {
     background: var(--omoi-surface);
     border: none;
     border-radius: var(--radius-container);
-    font-size: 1rem;
+    font-size: var(--text-body-size);
 }
 .kids-page #read-error { margin: 0; font-size: var(--text-body-size); }
 .kids-page #change { width: 100%; margin-top: var(--spacing-2); }
@@ -987,19 +1003,32 @@ body, .theme-control {
     align-items: center;
     min-height: var(--spacing-11);
     color: var(--omoi-secondary);
-    font-size: .75rem;
+    font-size: .875rem;
+}
+@media (max-width: 419px) {
+    .kids-page .start-content {
+        --text-body-size: 1rem;
+        --text-large-size: 1.25rem;
+        font-size: 1.125rem;
+    }
+}
+@media (max-height: 700px) {
+    .kids-page :is(#setup, #play) { gap: var(--spacing-3); }
+    .kids-choices, .kids-page .kids-note { margin-top: var(--spacing-2); }
+    .kids-choices .depth-option { padding-block: 2px; }
+    .kids-page .trial-card { gap: var(--spacing-2); padding-block: var(--spacing-3); }
 }
 @media (max-height: 620px) {
-    .kids-page .trial-card { gap: var(--spacing-2); padding-block: var(--spacing-3); }
-    .kids-page #setup { gap: var(--spacing-4); }
-    .kids-choices .depth-option { min-height: var(--spacing-12); }
+    .kids-page #setup { gap: var(--spacing-2); }
+    .kids-page .trial-card { padding-block: var(--spacing-2); }
     .kids-page #scene { line-height: 1.75; }
     :root .kids-page .start-button { min-height: var(--spacing-12); }
 }
 @media (max-width: 359px) {
+    .kids-page .start-content { --text-large-size: 1.125rem; }
     .kids-choices .depth-option { gap: var(--spacing-1); font-size: var(--text-body-size); }
+    :root .kids-page .trial-actions .start-button { padding-inline: var(--spacing-2); }
     .kids-page .kids-tools button { gap: var(--spacing-1); padding-inline: var(--spacing-1); }
-    .kids-page .kids-note { font-size: .8125rem; }
 }
 
 .role-links {

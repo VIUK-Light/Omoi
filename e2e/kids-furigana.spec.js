@@ -18,6 +18,7 @@ function measureLabels(controls) {
     });
     return {
       name: control.id || label.textContent,
+      fontSize: parseFloat(getComputedStyle(label).fontSize),
       top: control.getBoundingClientRect().top + scrollY,
       center: icon.top + icon.height / 2 + scrollY,
       words,
@@ -38,12 +39,13 @@ test('Kids aligns kana, kanji and furigana with the icons on each screen', async
   async function checkLabels(screen, selector, count) {
     const controls = page.locator(selector);
     const reading = controls.locator('rt').first();
-    for (const [width, height] of [[1464, 768], [390, 844], [320, 568]]) {
+    for (const [width, height, minChoiceSize] of [[1464, 768, 20], [390, 844, 18], [320, 568, 16]]) {
       await page.setViewportSize({ width, height });
       await expect(reading).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const labels = await controls.evaluateAll(measureLabels);
       expect(labels).toHaveLength(count);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       for (const { name, top, center, words } of labels) {
         expect(words.length, name).toBeGreaterThan(0);
         for (const { base, reading } of words) {
@@ -55,6 +57,10 @@ test('Kids aligns kana, kanji and furigana with the icons on each screen', async
         }
       }
       if (screen === 'setup') {
+        await expect(page.locator('#begin')).toBeInViewport({ ratio: 1 });
+        for (const { name, fontSize } of labels) {
+          expect(fontSize, name).toBeGreaterThanOrEqual(minChoiceSize);
+        }
         for (const [left, right] of [[3, 4], [5, 6]]) {
           expect(Math.abs(labels[left].words[0].base.y - labels[right].words[0].base.y)).toBeLessThanOrEqual(1);
         }
