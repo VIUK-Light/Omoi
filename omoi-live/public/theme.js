@@ -24,7 +24,7 @@
 
     const defaultDisplay = {
         theme: "auto",
-        background: "star",
+        background: "none",
         scrim: 55
     };
 
