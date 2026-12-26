@@ -1029,11 +1029,14 @@ body, .theme-control {
     :root .kids-page .start-button { min-height: var(--spacing-12); }
 }
 @media (max-width: 359px) {
+    .kids-page .question-start { padding-inline: .625rem; }
     .kids-page .start-content { --text-large-size: 1.125rem; }
     .kids-page #setup { font-size: var(--text-body-size); }
     .kids-choices .depth-option { gap: var(--spacing-1); }
     :root .kids-page .trial-actions .start-button { padding-inline: var(--spacing-2); }
     .kids-page .kids-tools button { gap: var(--spacing-1); padding-inline: var(--spacing-1); }
+    .kids-page .trial-sheet { padding-inline: .625rem; }
+    .kids-page #question { letter-spacing: -.035em; }
 }
 /* 端末で文字を拡大したときは、ふりがなの設定と選択肢を行ごとに折り返す。 */
 @container kids (width < 17.75rem) {
@@ -1047,6 +1050,11 @@ body, .theme-control {
 @container choices (width < 17em) {
     .kids-choices { grid-template-columns: 1fr 1fr; }
     .kids-page #topics .kids-choices { grid-template-columns: 1fr; }
+}
+@container kids (width < 14rem) {
+    .kids-page .start-button .glyph { display: none; }
+    .kids-page .start-content .start-button > span { line-height: 2; }
+    .kids-page .trial-meta { flex-wrap: wrap; }
 }
 
 .role-links {
@@ -1066,6 +1074,7 @@ body, .theme-control {
     font-weight: var(--font-weight-semibold);
 }
 .role-links .glyph { color: var(--omoi-school); }
+.role-links .kids-school-link .glyph { color: var(--omoi-kids); }
 .school-devices {
     color: var(--omoi-secondary);
     font-size: clamp(.75rem, 3.35vw, .875rem);
@@ -1087,6 +1096,11 @@ body, .theme-control {
         padding: var(--spacing-7) var(--spacing-5);
     }
     .school-page .role-links a + a { border-left: 1px solid var(--omoi-rule); }
+    .school-page .role-links a.kids-school-link {
+        grid-column: 1 / -1;
+        border-left: none;
+        border-top: 1px solid var(--omoi-rule);
+    }
     .school-page .role-links strong { font-size: var(--text-heading-2-size); }
     .school-page .role-links small { font-size: var(--text-body-size); }
 }
@@ -1094,4 +1108,7 @@ body, .theme-control {
     .home .hero-intro { padding-bottom: var(--spacing-6); }
     .home .Kiyaku { margin-top: var(--spacing-3); }
     .edition-links { margin-top: var(--spacing-5); padding-top: var(--spacing-3); }
+    .school-page .hero { padding-block: var(--spacing-2); }
+    .school-page .hero h2, .school-page .role-links, .school-page .school-devices { margin-top: var(--spacing-3); }
+    .school-page .role-links a { padding-block: var(--spacing-3); }
 }

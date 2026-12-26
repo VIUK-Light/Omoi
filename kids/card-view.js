@@ -99,7 +99,8 @@ function createKidsCardView(onLeave) {
         setKidsText(hint.querySelector("p"), card.more);
         setKidsText(more.querySelector("span"), moreLabel);
         setKidsText(nextLabel, action);
-        speaker.focus();
+        speaker.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
     }
 
     document.querySelector("#stop").addEventListener("click", () => {

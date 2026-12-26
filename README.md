@@ -44,7 +44,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 [ホーム](資料/screenshots/v3.1/home.png)の「Omoi Kids」「Omoi School」から直接開けます。ローカルでは `npm run dev` を実行し、`http://127.0.0.1:4173/` にアクセスしてください。共通の表示設定と Astryx Neutral を使い、どちらの入口からも通常版に戻れます。
 
 - [Omoi Kids](kids/) は、小学校低学年の子が一人で考えたり、家族や友だちと1台の画面を見ながら話したりできる社会問題カードです。`/kids/` のホームから「はじめる」を押すと、人数（1〜4人）とテーマを選べます。
-- [Omoi School](資料/screenshots/v3.1/editions/school.png) は `/school/` で、既存の生徒用設定と教師向けダッシュボードを開きます。[パソコン](資料/screenshots/v3.1/editions/school-pc.png)・[タブレット](資料/screenshots/v3.1/editions/school-tablet.png)での利用をおすすめします。この入口から生徒用設定に入ると「重い内容を避ける」がオンになります。
+- [Omoi School](資料/screenshots/v3.1/editions/school.png) の入口 `/school/` から、生徒用設定、教師向けダッシュボード、低学年向けの「Omoi Kids for school」を開けます。[パソコン](資料/screenshots/v3.1/editions/school-pc.png)・[タブレット](資料/screenshots/v3.1/editions/school-tablet.png)での利用をおすすめします。この入口から生徒用設定に入ると「重い内容を避ける」がオンになります。
 
 ### Omoi Kids の使い方
 
@@ -61,6 +61,19 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
   <img src="資料/screenshots/v3.1/editions/kids-question.png" alt="同じ質問に一人ずつ答える画面" width="240" />
 </p>
 
+### Omoi Kids for school の使い方
+
+「Omoi School」から [Omoi Kids for school](資料/screenshots/v3.1/editions/kids-school.png)（`/school/kids/`）を開きます。先生の画面を教室に映すだけでも、子どもが手元の端末で同じカードを読みながらでも使えます。
+
+1. **先生が選ぶ**　「先生」から[授業のカードを選ぶ画面](資料/screenshots/v3.1/editions/kids-school-prepare.png)を開き、全18枚から使いたい順に1〜3枚選びます。「今日のカード」で題名を押すと場面と問いを確認できます。「投影を始める」で大きく表示します。
+2. **子どもの端末で開く**　準備中か投影中に「子どもに配る」を押します。QRコードかリンクで直接開けます。「子ども」から数字を入れる方法もあります。たとえば `04 17` で「町のお金」「みんなの声」の順になります。QRコードやリンクは、全員が開けるURLで準備してください。`127.0.0.1` や `localhost` は先生の端末での動作確認用です。
+3. **考えを聞き合う**　「一人で考えよう」→「みんなで話そう」→「ふりかえり」の順で進みます。「ほかの人の考えを聞いて、どう思った？」と、カードごとに聞き合います。先生の合図で各自が進めるので、投影画面を切り替えても手元の画面は変わりません。共有するのはカードの番号だけで、名前や回答の入力はありません。
+
+<p>
+  <img src="資料/screenshots/v3.1/editions/kids-school-project.png" alt="教室に映す「一人で考えよう」の画面" width="520" />
+  <img src="資料/screenshots/v3.1/editions/kids-school-child.png" alt="子どもの端末に映るふりかえり" width="150" />
+</p>
+
 ## 画面の例
 
 <p>
@@ -72,7 +85,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 ## 使い方
 
-ホームの「はじめる」から[問いを選ぶ画面](資料/screenshots/v3.1/select.png)を開きます。学校で使う場合は、ホームの「Omoi School」から「生徒として使う」か「先生として使う」に進みます。
+ホームの「はじめる」から[問いを選ぶ画面](資料/screenshots/v3.1/select.png)を開きます。学校で使う場合は、ホームの「Omoi School」から「生徒として使う」「先生として使う」「Omoi Kids for school」のいずれかに進みます。
 
 ホーム下部の「Omoiとは」から、VIUK-Light公式サイトの[製品紹介ページ](https://viuk-light.org/omoi.html)に移動します。
 
