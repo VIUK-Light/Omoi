@@ -124,8 +124,9 @@ body, .theme-control {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: clamp(2rem, 6svh, 4rem);
 }
+.home .hero-intro { padding-bottom: clamp(2rem, 6svh, 4rem); }
+.home.edition .entry-actions { margin-top: clamp(2rem, 6svh, 4rem); }
 .home .trial-open {
     margin-top: var(--spacing-2);
     min-height: var(--spacing-11);
@@ -169,7 +170,7 @@ body, .theme-control {
     .home .hero { padding-block: var(--spacing-2); }
     .home h1 { font-size: var(--text-display-1-size); }
     .home .catchcopy { margin-top: var(--spacing-2); }
-    .home .entry-actions { margin-top: var(--spacing-6); }
+    .home.edition .entry-actions { margin-top: var(--spacing-6); }
     .home .site-footer { padding-block: 0; }
 }
 @media (max-width: 359px) {
@@ -400,12 +401,59 @@ body, .theme-control {
 .school-name { color: var(--omoi-school); }
 
 /* 入口のあるホームだけ、中央の位置を保ったままフッターを少し上げる。 */
-.home:has(.edition-links) {
+.main-home {
     --omoi-footer-lift: clamp(0px, 25svh - 11rem, var(--spacing-8));
+}
+
+.main-home .hero {
+    display: grid;
+    justify-items: center;
+}
+.main-home .entry-actions { width: 100%; }
+
+@media (max-width: 767px) {
+    .main-home .start-button, .main-home .trial-open {
+        width: min(16rem, 100%);
+    }
+    :root .main-home .start-button {
+        min-height: 3.5rem;
+        font-size: var(--text-large-size);
+    }
+    .main-home .trial-open {
+        min-height: var(--spacing-12);
+        margin-top: var(--spacing-3);
+    }
+}
+@media (max-height: 620px) {
+    .main-home .site-footer { padding-block: 0; }
+    .main-home .catchcopy { margin-top: var(--spacing-2); }
+}
+
+/* PCではフッターも含めて上下を均等に取り、「はじめる」を画面中央に置く。 */
+@media (min-width: 960px) {
+    .main-home {
+        display: grid;
+        grid-template-rows: 1fr auto 1fr;
+        grid-template-columns: 100%;
+        justify-items: center;
+        padding-top: 0;
+    }
+    .main-home .hero {
+        grid-row: 2;
+        grid-template-rows: 1fr auto 1fr;
+        padding-block: 0;
+        margin-block: 0;
+    }
+    .home .hero-intro { align-self: end; }
+    .main-home .site-footer {
+        grid-row: 3;
+        align-self: end;
+    }
 }
 
 .edition-links {
     display: grid;
+    width: 100%;
     grid-template-columns: repeat(2, 1fr);
     max-width: 22rem;
     margin: clamp(2rem, 6svh, 4rem) auto 0;
@@ -515,6 +563,6 @@ body, .theme-control {
     .school-page .role-links small { font-size: var(--text-body-size); }
 }
 @media (max-height: 680px) {
-    .home:has(.edition-links) .entry-actions { margin-top: var(--spacing-6); }
+    .home .hero-intro { padding-bottom: var(--spacing-6); }
     .edition-links { margin-top: var(--spacing-5); padding-top: var(--spacing-3); }
 }
