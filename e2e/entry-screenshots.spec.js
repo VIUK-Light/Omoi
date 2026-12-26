@@ -24,11 +24,22 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   };
   await page.goto('/');
   await capture('home');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await capture('home-dark');
-  await page.emulateMedia({ colorScheme: 'light' });
   await page.setViewportSize({ width: 1280, height: 800 });
   await capture('desktop');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await capture('home-dark');
+  await page.setViewportSize({ width: 738, height: 765 });
+  await capture('home-split');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setStars();
+  await capture('home-star');
+  await page.setViewportSize({ width: 1464, height: 765 });
+  await capture('desktop-star');
+  await page.locator('.theme-control > summary').click();
+  await page.getByRole('button', { name: '表示設定を初期化' }).click();
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.start-button').click();
   for (const screen of ['select', 'trial']) {
