@@ -431,14 +431,14 @@ body, .theme-control {
     background: color-mix(in srgb, var(--color-background-blue) 58%, var(--omoi-page));
     color: var(--color-icon-blue);
 }
-.depth-picker input {
+:is(.depth-picker, .depth-live) input {
     cursor: inherit;
     margin: 0;
     box-sizing: border-box;
     width: var(--spacing-5);
     height: var(--spacing-5);
 }
-.depth-picker label:has(:focus-visible) {
+:is(.depth-picker label, .depth-live):has(:focus-visible) {
     outline: var(--focus-outline-width) solid var(--omoi-focus);
     outline-offset: var(--focus-outline-offset);
 }
@@ -449,7 +449,7 @@ body, .theme-control {
 .depth-live .glyph { width: var(--spacing-6); height: var(--spacing-6); }
 .depth-live strong { font-size: 1rem; }
 @media (forced-colors: none) {
-    .depth-picker input {
+    :is(.depth-picker, .depth-live) input {
         appearance: none;
         border-radius: var(--radius-full);
         outline: none;
@@ -524,6 +524,39 @@ body, .theme-control {
     .depth-picker .depth-live { padding-top: var(--spacing-2); }
     .depth-live .glyph { display: none; }
     .depth-live { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Live は実際には入室せず、同じ問いに寄せられた二人分の回答例を見せる。 */
+.depth-live {
+    column-gap: var(--spacing-3);
+    min-height: var(--spacing-11);
+}
+.depth-live strong, .depth-live small { display: block; }
+.depth-live small { font-size: .8125rem; margin-top: var(--spacing-1); color: var(--omoi-secondary); }
+.depth-live input { flex: none; box-sizing: border-box; }
+.live-steps { display: none; }
+#levelPreview[data-preview="live"] { grid-template-rows: auto auto 1fr; }
+#levelPreview[data-preview="live"] .live-steps {
+    display: block;
+    margin: 0 0 var(--spacing-2);
+    font-size: .8125rem;
+    font-weight: var(--font-weight-semibold);
+    text-wrap: balance;
+}
+.live-steps span { padding: 0 .15em; color: var(--omoi-secondary); }
+#levelPreview[data-preview="live"] .preview-wheel p {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-2);
+    line-height: 1.45;
+}
+.preview-wheel b {
+    flex: none;
+    color: var(--omoi-secondary);
+    font-size: .85em;
+    font-weight: var(--font-weight-semibold);
+    border-right: 1px solid var(--omoi-rule);
+    padding-right: var(--spacing-2);
 }
 
 /* 場面と問いを一組ずつ下から送る。 */
@@ -601,6 +634,7 @@ body, .theme-control {
 }
 @media (max-height: 610px) {
     .depth-picker:has(#levelPreview:not([hidden])) { gap: var(--spacing-1); }
+    #levelPreview[data-preview="live"] .live-steps { font-size: .75rem; margin-bottom: var(--spacing-1); }
     .depth-picker:has(#levelPreview:not([hidden])) .depth-option { padding-block: 2px; }
     .depth-picker:has(#levelPreview:not([hidden])) strong { font-size: var(--text-body-size); }
     #levelPreview { padding: var(--spacing-2); }
@@ -620,8 +654,21 @@ body, .theme-control {
     .preview-header { flex-wrap: wrap; }
 }
 
+.custom-confirm-content #levelPreview {
+    display: grid;
+    gap: var(--spacing-2);
+}
+.custom-confirm-content #previewHeading { font-size: inherit; margin: 0; }
+.custom-confirm-content .depth-live { padding-block: var(--spacing-2); }
+.custom-confirm-content #levelPreview .preview-wheel > div { padding: 0; gap: var(--spacing-2); }
+.custom-confirm-content #levelPreview .live-steps { margin: 0; }
+
 /* 広い画面では選択肢とプレビューの上端・下端を揃える。 */
 @media (min-width: 60rem) {
+    #levelPreview[data-preview="live"] .live-steps {
+        margin: var(--spacing-4) 0 0;
+        font-size: var(--text-body-size);
+    }
     .depth-picker:has(#levelPreview:not([hidden])) {
         width: min(100%, 61.5rem);
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -637,9 +684,11 @@ body, .theme-control {
         align-self: stretch;
     }
     .depth-picker:has(#levelPreview:not([hidden])) small { font-size: var(--text-body-size); }
-    #levelPreview {
+    .depth-picker #levelPreview {
         grid-column: 2;
         grid-row: 2;
+    }
+    #levelPreview {
         align-self: stretch;
         display: grid;
         grid-template-rows: auto 1fr;

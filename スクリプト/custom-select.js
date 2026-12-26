@@ -1,3 +1,4 @@
+const liveMode = document.getElementById("liveMode");
 const nextButton = document.getElementById("nextButton");
 const labelList = document.getElementById("labelList");
 const labelSelectionSummary = document.getElementById("labelSelectionSummary");
@@ -197,8 +198,6 @@ function updateCustomSummary() {
         return;
     }
 
-    const categoryIncluded = questions.filter(question =>
-        questionMatchesLabels(question) && !excludedQuestionIds.has(question.id));
     const excludedFromCategory = questions.filter(question =>
         questionMatchesLabels(question) && excludedQuestionIds.has(question.id)).length;
     const individualOnly = questions.filter(question =>
@@ -208,17 +207,17 @@ function updateCustomSummary() {
     customTotal.textContent = `${total}問`;
 
     if (total === 0) {
-        customBreakdown.textContent = "カテゴリーか問いを選んでください";
+        customBreakdown.textContent = "選択してください";
         return;
     }
 
     const parts = [];
     if (selectedLabels.size > 0) {
-        let categoryPart = `カテゴリー${selectedLabels.size}件（${categoryIncluded.length}問`;
+        let categoryPart = `カテゴリー${selectedLabels.size}件`;
         if (excludedFromCategory > 0) {
             categoryPart += `・除外${excludedFromCategory}問`;
         }
-        parts.push(`${categoryPart}）`);
+        parts.push(categoryPart);
     }
     if (individualOnly > 0) {
         parts.push(`個別${individualOnly}問`);
@@ -262,7 +261,7 @@ function renderSelectedQuestions() {
     }
     if (openSelectedQuestionsButton) {
         openSelectedQuestionsButton.hidden = selected.length === 0;
-        openSelectedQuestionsButton.textContent = `選択中の問いを見る（${selected.length}問）`;
+        openSelectedQuestionsButton.textContent = `選択中の${selected.length}問を見る`;
     }
 
     selectedQuestionList.replaceChildren();
@@ -343,11 +342,60 @@ function updateSelectAllButton() {
     selectAllQuestionsButton.hidden = false;
     const allSelected = filtered.every(isQuestionIncluded);
     selectAllQuestionsButton.textContent = allSelected
-        ? "表示中の選択をすべて解除"
-        : "表示中の問いをすべて選択";
+        ? "検索結果を全解除"
+        : "検索結果を全選択";
 }
 
-function updateCustomUi() {
+// 公開中の索引から実際に出題される問いだけを抜き出す。
+function previewEntry(q) {
+    let scene = q.scenario;
+    let question = q.question;
+    // 場面と問いが一文にまとめられたカードもある。
+    const split = question.lastIndexOf("。");
+    if (!scene && split > 0 && split < question.length - 1) {
+        scene = question.slice(0, split + 1);
+        question = question.slice(split + 1).trim();
+    }
+    if (!scene) {
+        scene = q.summary && q.summary !== q.question ? q.summary :
+            q.hints[0] || [labelNamesFor(q), "話の深さ " + levelNames[q.level]].filter(Boolean).join(" ・ ");
+    }
+    return [q.id, { scene, question }];
+}
+
+function updatePreview(preferred) {
+    if (!window.OmoiPreview) return;
+    const included = questions.filter(isQuestionIncluded);
+    const sample = new Set();
+    if (preferred) sample.add(preferred);
+    // 直近のカテゴリーを先頭にして、ほかの選択からも順に例を拾う。
+    const groups = [...selectedLabels].reverse().map(label =>
+        included.filter(q => q.labels.includes(label)));
+    const singles = included.filter(q => !questionMatchesLabels(q));
+    if (singles.length) groups.push(singles);
+    for (const group of groups) {
+        group.sort((a, b) => previewRank(a) - previewRank(b));
+    }
+    for (let i = 0; i < included.length && sample.size < 12; i++) {
+        let more = false;
+        for (const group of groups) {
+            if (!group[i]) continue;
+            more = true;
+            sample.add(group[i]);
+            if (sample.size === 12) break;
+        }
+        if (!more) break;
+    }
+    window.OmoiPreview.setQuestions([...sample].map(previewEntry), "選んだ問いの例");
+}
+
+function previewRank(q) {
+    const length = q.scenario.length + q.question.length;
+    return (q.scenario || q.question.includes("。") ? 0 : 2) + (length > 90 ? 1 : 0);
+}
+
+function updateCustomUi(preferred) {
+    updatePreview(preferred);
     updateLabelSection();
     updatePickerCount();
     updateCustomSummary();
@@ -468,12 +516,9 @@ function renderQuestionPicker() {
 
             item.dataset.selected = checkbox.checked ? "true" : "false";
             syncCategoryBadge();
-            updateCustomUi();
+            updateCustomUi(checkbox.checked ? question : null);
+            label.scrollIntoView?.({ block: "nearest" });
         });
-
-        const check = document.createElement("span");
-        check.className = "question-pick-check";
-        check.setAttribute("aria-hidden", "true");
 
         const text = document.createElement("span");
         text.className = "question-pick-text";
@@ -512,7 +557,7 @@ function renderQuestionPicker() {
         questionText.textContent = question.question;
 
         text.append(meta, questionText);
-        label.append(checkbox, check, text);
+        label.append(checkbox, text);
 
         const hasDetail = Boolean(question.scenario) ||
             (question.summary && question.summary !== question.question) ||
@@ -600,7 +645,7 @@ function populateCategoryFilter() {
 
     const allOption = document.createElement("option");
     allOption.value = "all";
-    allOption.textContent = "すべてのカテゴリー";
+    allOption.textContent = "全カテゴリー";
     questionCategoryFilter.append(allOption);
 
     for (const label of topicLabels) {
@@ -641,11 +686,8 @@ function populateLabels() {
             retainRelevantExclusions();
             updateCustomUi();
             renderQuestionPicker();
+            option.scrollIntoView?.({ block: "nearest" });
         });
-
-        const check = document.createElement("span");
-        check.className = "label-check";
-        check.setAttribute("aria-hidden", "true");
 
         const body = document.createElement("span");
         body.className = "label-card-body";
@@ -659,7 +701,7 @@ function populateLabels() {
         countElement.textContent = `${count}問`;
 
         body.append(name, countElement);
-        option.append(checkbox, check, body);
+        option.append(checkbox, body);
         labelList.append(option);
     }
 }
@@ -763,6 +805,7 @@ async function loadIndex() {
                     selectedLabels = new Set(Array.isArray(pending.labels) ? pending.labels : []);
                     selectedQuestionIds = new Set(Array.isArray(pending.ids) ? pending.ids : []);
                     excludedQuestionIds = new Set(Array.isArray(pending.excludedIds) ? pending.excludedIds : []);
+                    window.OmoiPreview?.restoreLive(pending.live === true);
                     restored = true;
                 }
             }
@@ -832,6 +875,7 @@ function setActiveTab(name) {
     if (!tabLabels || !tabQuestions || !labelsPanel || !questionsPanel) return;
 
     const showLabels = name === "labels";
+    labelsPanel.parentElement.scrollTop = 0;
     tabLabels.setAttribute("aria-selected", String(showLabels));
     tabQuestions.setAttribute("aria-selected", String(!showLabels));
     tabLabels.tabIndex = showLabels ? 0 : -1;
@@ -993,6 +1037,7 @@ nextButton.addEventListener("click", function () {
         version: 1,
         token,
         mode: "custom",
+        live: liveMode?.checked === true,
         labels: selectedTopicLabels(),
         ids: [...selectedQuestionIds].filter(id => !excludedQuestionIds.has(id)),
         excludedIds: [...excludedQuestionIds],

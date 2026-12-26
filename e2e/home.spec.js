@@ -256,6 +256,8 @@ test('depth preview appears on selection and keeps the Live switch independent',
   await expect(page.locator('.level-list input:checked')).toHaveCount(0);
   await expect(next).toBeDisabled();
   await live.click();
+  await expect(preview).toHaveAttribute('data-preview', 'live');
+  await expect(preview).toContainText('QRで参加');
   await expect(next).toBeDisabled();
   for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1024, 640], [1280, 800], [1464, 765]]) {
     await page.setViewportSize({ width, height });
@@ -266,7 +268,13 @@ test('depth preview appears on selection and keeps the Live switch independent',
       await expect(preview).toBeVisible();
       const current = preview.locator('.preview-wheel > div:not([aria-hidden])');
       await expect(current).toHaveCount(1);
-      await expect(current.locator('p')).toBeVisible();
+      if (level === '2') {
+        await expect(live).toBeChecked();
+        await expect(current).toHaveAttribute('data-id', /^live-/);
+        await expect(current.locator('p')).toHaveCount(2);
+        await expect(next).toBeInViewport({ ratio: 1 });
+        await live.click();
+      }
       await expect(current.locator('strong')).toBeVisible();
       await expect(preview.locator('#previewPosition')).toHaveText(/^1 \/ \d+$/);
       const list = await page.locator('.level-list').boundingBox();
@@ -279,13 +287,19 @@ test('depth preview appears on selection and keeps the Live switch independent',
         expect(panel.y).toBeGreaterThan(list.y + list.height);
       }
       await expect(preview.getByRole('button')).toHaveCount(0);
-      await expect(live).toBeChecked();
+      await expect(live).not.toBeChecked();
+      await expect(preview).toHaveAttribute('data-preview', 'questions');
+      await expect(preview.locator('.live-steps')).toBeHidden();
+      await expect(current).not.toHaveAttribute('data-id', /^live-/);
+      await expect(current.locator('p')).toBeVisible();
       await expect(next).toBeEnabled();
       await expect(next).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => [
         document.documentElement.scrollWidth, document.documentElement.scrollHeight,
       ])).toEqual([width, height]);
     }
+    await live.click();
+    await expect(next).toBeInViewport({ ratio: 1 });
   }
   await page.locator('#levelPickup').press('ArrowUp');
   await expect(page.locator('#level4')).toBeChecked();
@@ -311,12 +325,14 @@ test('examples rotate upwards, pause and restart with the selected deck', async 
   const question = current.locator('strong');
   const firstScene = await scene.textContent();
   const firstQuestion = await question.textContent();
-  await page.clock.fastForward(7100);
+  await page.clock.fastForward(9000);
+  await expect(scene).toHaveText(firstScene);
+  await page.clock.fastForward(1100);
   await expect(scene).not.toHaveText(firstScene);
   await expect(question).not.toHaveText(firstQuestion);
   await preview.focus();
   const second = await current.textContent();
-  await page.clock.fastForward(8000);
+  await page.clock.fastForward(11000);
   await expect(current).toHaveText(second);
   await preview.press('ArrowUp');
   await expect(scene).toHaveText(firstScene);
@@ -324,14 +340,14 @@ test('examples rotate upwards, pause and restart with the selected deck', async 
   await preview.press('ArrowDown');
   await expect(current).toHaveText(second);
   await page.keyboard.press('Tab');
-  await page.clock.fastForward(7100);
+  await page.clock.fastForward(10100);
   await expect(current).not.toHaveText(second);
   await page.locator('#level3').check();
   await expect(scene).toContainText('授業中');
   await expect(question).toHaveText(/休み時間/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
-  await page.clock.fastForward(8000);
+  await page.clock.fastForward(11000);
   await expect(question).toHaveText(/休み時間/);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBeNull();
 });

@@ -84,3 +84,44 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1464, height: 765 });
   await capture('levels-star-pc');
 });
+
+test('capture custom selection and Omoi Live examples', async ({ page }, testInfo) => {
+  const capture = async (name, width = 390, height = 844) => {
+    await page.setViewportSize({ width, height });
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    const body = await page.screenshot({ fullPage: true, animations: 'disabled' });
+    await testInfo.attach(name, { body, contentType: 'image/png' });
+  };
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/画面/選択/custom-select.html');
+  await page.locator('[data-label-id="friendship"]').waitFor();
+  await capture('custom-guide');
+  await page.locator('#welcome-continue').click();
+  await capture('custom');
+  await page.locator('[data-label-id="friendship"]').click();
+  await capture('custom-selected');
+  await capture('custom-pc', 1280, 800);
+  await page.locator('#tabQuestions').click();
+  await capture('custom-search-pc', 1280, 800);
+  await page.locator('#tabLabels').click();
+  await page.locator('label[for="liveMode"]').click();
+  await capture('custom-live-pc', 1280, 800);
+  await capture('custom-live');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.locator('.theme-control > summary').click();
+  await page.getByRole('button', { name: '星空' }).click();
+  await page.locator('#themeScrimRange').press('End');
+  await page.keyboard.press('Escape');
+  await page.mouse.click(5, 5);
+  await capture('custom-live-star');
+  await page.locator('label[for="liveMode"]').click();
+  await capture('custom-star');
+  await page.goto('/画面/選択/level-select.html');
+  await finishLevelGuide(page);
+  await page.locator('label[for="level3"]').click();
+  await page.locator('label[for="liveMode"]').click();
+  await capture('levels-live');
+  await capture('levels-live-pc', 1280, 800);
+});

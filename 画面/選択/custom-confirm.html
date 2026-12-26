@@ -11,10 +11,12 @@
     <script src="../../スクリプト/theme.js"></script>
     <script src="../../スクリプト/progress.js"></script>
     <link rel="stylesheet" href="../../スタイル/theme.css">
+    <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
+    <link rel="stylesheet" href="../../スタイル/entry.css">
 </head>
 
 <body>
-    <main class="select-screen custom-confirm-screen">
+    <main class="select-screen custom-confirm-screen astryx-entry">
         <div class="select-content custom-confirm-content">
 
             <header class="custom-confirm-header">
@@ -28,13 +30,27 @@
                 </p>
             </header>
 
-            <div class="live-toggle">
-                <input type="checkbox" id="liveMode" name="liveMode">
-                <label for="liveMode">
-                    <strong>対話モード（Omoi Live）</strong>
-                    <small>各自のスマホで意見を書いて、全員の意見を一斉に見るルームを開きます</small>
-                </label>
-            </div>
+            <section id="levelPreview" aria-labelledby="previewHeading" tabindex="0" hidden
+                     aria-description="フォーカス中は自動送りが止まります。矢印キーで前後の例に移動できます。">
+                <div class="preview-header">
+                    <h2 id="previewHeading">こんな問いが出ます</h2>
+                    <span id="previewPosition"></span>
+                </div>
+                <p class="live-steps">QRで参加 <span>→</span> スマホで回答 <span>→</span> 一斉に公開</p>
+                <div class="preview-wheel" aria-atomic="true"></div>
+            </section>
+
+            <label class="depth-live" for="liveMode">
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="2"/>
+                    <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>
+                </svg>
+                <span>
+                    <strong>スマホで参加（Omoi Live）</strong>
+                    <small>それぞれの答えを一斉に表示</small>
+                </span>
+                <input type="checkbox" id="liveMode" name="liveMode" role="switch">
+            </label>
 
             <div id="customConfirmError" class="custom-error" role="alert" hidden>
                 <p id="customConfirmErrorText"></p>
@@ -90,6 +106,7 @@
     <script src="../../スクリプト/published-questions.js"></script>
     <script src="../../スクリプト/live-room.js"></script>
     <script src="../../スクリプト/question-share.js"></script>
+    <script src="../../スクリプト/selection-preview.js"></script>
     <script src="../../スクリプト/custom-confirm.js"></script>
 </body>
 </html>

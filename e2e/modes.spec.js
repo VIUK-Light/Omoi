@@ -137,7 +137,7 @@ test('custom mode starts from selected categories without a warning', async ({ p
   await page.locator('#modeCustom').click();
   await expect(page).toHaveURL(/\/custom-select\.html$/);
   await finishCategoryGuide(page);
-  await expect(page.getByRole('heading', { name: '問いを選ぶ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '自分で選ぶ' })).toBeVisible();
   await expect(page.locator('#labelList input[value="school"]')).toHaveCount(1, ready);
 
   await page.locator('#labelList label.label-card')
@@ -349,5 +349,96 @@ test('custom links keep original indices and include the last v3.02 question', a
     await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
     const ids = await page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')).ids);
     expect(ids.sort()).toEqual(indices.map(index => questions[index].id).sort());
+  }
+});
+
+test('custom previews rotate every ten seconds, show one mode, and carry Live through edits', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
+  const preview = page.locator('#levelPreview');
+  const current = preview.locator('.preview-wheel > div:not([aria-hidden])');
+  const toggle = page.locator('#liveMode');
+  const roomRequests = [];
+  page.on('request', request => {
+    if (request.url().includes('/api/rooms')) roomRequests.push(request.url());
+  });
+  await expect(preview).toBeHidden();
+  await customCategory(page, 'friendship').click();
+  const first = await current.getAttribute('data-id');
+  await page.clock.fastForward(9000);
+  await expect(current).toHaveAttribute('data-id', first);
+  await page.clock.fastForward(1100);
+  await expect(current).not.toHaveAttribute('data-id', first);
+  await toggle.check();
+  await expect(preview.locator('.preview-wheel > div:not([data-id^="live-"])')).toHaveCount(0);
+  await expect(current.locator('p')).toHaveCount(2);
+  await expect(current).toHaveAttribute('data-id', 'live-1');
+  await page.clock.fastForward(10100);
+  await expect(current).toHaveAttribute('data-id', 'live-2');
+  await customCategory(page, 'family').click();
+  await expect(current).toHaveAttribute('data-id', 'live-2');
+  await toggle.uncheck();
+  await expect(preview.locator('[data-id^="live-"]')).toHaveCount(0);
+  const id = await current.getAttribute('data-id');
+  expect(deck.find(q => q.id === id).labels).toContain('family');
+  await toggle.check();
+  await page.locator('#nextButton').click();
+  await expect(page.locator('#confirmStartButton')).toBeEnabled();
+  await expect(toggle).toBeChecked();
+  await expect(preview).toHaveAttribute('data-preview', 'live');
+  await toggle.uncheck();
+  await expect(preview).toBeHidden();
+  await page.locator('#confirmEditLink').click();
+  await expect(preview).toHaveAttribute('data-preview', 'questions');
+  await expect(toggle).not.toBeChecked();
+  expect(roomRequests).toEqual([]);
+});
+
+test('custom picker keeps the selected row and previews in view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
+  await page.evaluate(() => document.fonts.ready);
+  const panel = page.locator('#levelPreview');
+  const category = customCategory(page, 'values');
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 640], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await category.click();
+    await expect(category).toBeInViewport({ ratio: 0.98 });
+    await expect(panel).toBeVisible();
+    const list = await page.locator('.picker-scroll').boundingBox();
+    const box = await panel.boundingBox();
+    if (width >= 960) expect(box.x).toBeGreaterThan(list.x + list.width);
+    else expect(box.y).toBeGreaterThan(list.y + list.height);
+    for (const live of [true, false]) {
+      await page.locator('#liveMode').setChecked(live);
+      await expect(page.locator('#nextButton')).toBeInViewport({ ratio: 1 });
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([width, height]);
+    }
+    await category.click();
+    await expect(panel).toBeHidden();
+  }
+});
+
+test('custom selection reflows for enlarged text and shows native checks in forced colors', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const school = customCategory(page, 'school');
+  await school.click();
+  await expect(school.locator('input')).toBeChecked();
+  await expect(school.locator('input')).toHaveCSS('appearance', 'auto');
+  const first = await school.boundingBox();
+  const second = await customCategory(page, 'bullying').boundingBox();
+  expect(second.y).toBeGreaterThan(first.y + first.height);
+  for (const live of [false, true]) {
+    await page.locator('#liveMode').setChecked(live);
+    await expect(page.locator('#levelPreview')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   }
 });
