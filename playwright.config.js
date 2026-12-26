@@ -16,7 +16,14 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     ...devices['Desktop Chrome'],
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'webkit-kids',
+      testMatch: '**/kids-furigana.spec.js',
+      use: { ...devices['Desktop Safari'] },
+    },
+  ],
   webServer: {
     command: 'python3 tools/serve.py 4173',
     url: 'http://127.0.0.1:4173',
