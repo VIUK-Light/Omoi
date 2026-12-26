@@ -192,62 +192,65 @@
         `;
     }
 
-    function ensureBackgroundLayer() {
+    // 季節の絵は選択時にだけ作る。座標は各隅の 240 × 180 の枠内。
+    function radial(count, part) {
+        return Array.from({ length: count }, (_, i) =>
+            `<g transform="rotate(${360 * i / count})">${part}</g>`).join("");
+    }
+
+    function seasonalArt(id) {
+        const petal = '<path d="M0 -3 Q-14 -16 -3 -24 L0 -21 L3 -24 Q14 -16 0 -3Z"/>';
+        const leaf = '<path d="M0 15 -15 19 -12 13 -25 8 -17 5 -22 -8 -9 -2 -13 -19 -4 -12 0 -29 5 -12 14 -19 10 -2 23 -9 18 5 25 8 12 13 15 19 2 15 4 28 2 28Z"/><path d="M2 15 0 -18 M1 11 -13 1 M1 11 14 1" stroke="var(--omoi-page)" stroke-width="1.1" fill="none"/>';
+        switch (id) {
+            case "sakura":
+                return `<g transform="translate(170 83) rotate(18)">${radial(5, petal)}<circle r="2"/></g>
+                    <g opacity=".55" transform="translate(212 60) rotate(-24) scale(1.4)">${radial(5, petal)}</g>
+                    <g opacity=".7" transform="translate(221 110) rotate(32) scale(.6)">${radial(5, petal)}</g>
+                    <g transform="translate(110 102) rotate(62) scale(.55)">${petal}</g>
+                    <g transform="translate(198 156) rotate(-46) scale(.45)">${petal}</g>
+                    <g opacity=".65" transform="translate(68 66) rotate(135) scale(.4)">${petal}</g>`;
+            case "momiji":
+                return `<g transform="translate(194 81) rotate(31) scale(1.2)">${leaf}</g>
+                    <g transform="translate(128 62) rotate(-23) scale(.6)" opacity=".72">${leaf}</g>
+                    <g transform="translate(218 142) rotate(70) scale(.48)" opacity=".65">${leaf}</g>
+                    <g transform="translate(60 99) rotate(58) scale(.36)">${leaf}</g>`;
+            case "christmas": {
+                const flake = radial(6, '<path d="M0 0V-21 M-6 -16 0 -10 6 -16 M-4 -20 0 -16 4 -20"/>');
+                return `<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <g transform="translate(193 82) rotate(18) scale(1.3)">${flake}</g>
+                    <g transform="translate(107 65) rotate(-10) scale(.68)">${flake}</g>
+                    <g transform="translate(220 141) scale(.56)">${flake}</g></g>
+                    <circle cx="63" cy="94" r="2"/><circle cx="149" cy="96" r="2.4"/>
+                    <circle cx="145" cy="40" r="1.6"/><circle cx="229" cy="57" r="2"/>
+                    <circle cx="175" cy="128" r="1.6"/>`;
+            }
+            case "hanabi": {
+                const burst = radial(20, '<path d="M0 -15V-40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cy="-48" r="1.7"/><circle cy="-54" r="1"/>');
+                return `<g transform="translate(191 82) rotate(5)">${burst}</g>
+                    <g opacity=".8" transform="translate(97 60) rotate(-4) scale(.55)">${burst}</g>
+                    <g transform="translate(140 138) scale(.3)">${burst}</g>`;
+            }
+            default:
+                return "";
+        }
+    }
+
+    function updateBackgroundLayer() {
         let layer = document.querySelector(".page-background");
+        if (display.background === "none") {
+            layer?.remove();
+            return;
+        }
         if (!layer) {
             layer = document.createElement("div");
             layer.className = "page-background";
             layer.setAttribute("aria-hidden", "true");
             document.body.prepend(layer);
         }
-        if (!layer.querySelector(".page-background__stars")) {
-            layer.insertAdjacentHTML("afterbegin", `
-                <span class="page-background__stars page-background__stars--far"></span>
-                <span class="page-background__stars page-background__stars--near"></span>
-                <span class="page-background__shooting-star page-background__shooting-star--a"></span>
-                <span class="page-background__shooting-star page-background__shooting-star--b"></span>
-                <span class="page-background__shooting-star page-background__shooting-star--c"></span>
-                <span class="page-background__shooting-star page-background__shooting-star--d"></span>
-                <span class="page-background__shooting-star page-background__shooting-star--e"></span>
-            `);
-        }
-
-        // 背景ごとの追加演出(雪・イルミネーション・花びら・紅葉・花火)。
-        // 要素は共通で生成し、選択中の背景だけCSSで表示する。
-        if (!layer.querySelector(".page-background__effects")) {
-            layer.insertAdjacentHTML("beforeend", `
-                <span class="page-background__effects">
-                    <span class="page-background__snow">
-                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    </span>
-                    <span class="page-background__lights">
-                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    </span>
-                    <span class="page-background__garland">
-                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    </span>
-                    <span class="page-background__wash"></span>
-                    <span class="page-background__petals">
-                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    </span>
-                    <span class="page-background__leaves">
-                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    </span>
-                    <span class="page-background__fireworks">
-                        <span class="page-background__firework page-background__firework--a">
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                        </span>
-                        <span class="page-background__firework page-background__firework--b">
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                        </span>
-                        <span class="page-background__firework page-background__firework--c">
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                        </span>
-                    </span>
-                </span>
-            `);
-        }
-        return layer;
+        const art = seasonalArt(display.background);
+        layer.innerHTML = art ? `
+            <svg viewBox="0 0 240 180" focusable="false"><g id="omoi-season">${art}</g></svg>
+            <svg viewBox="0 0 240 180" focusable="false"><use href="#omoi-season"/></svg>` : "";
     }
 
     function addControl() {
@@ -258,7 +261,7 @@
             <div class="theme-menu theme-panel" role="group" aria-label="表示設定">${panelMarkup()}</div>
         `;
 
-        ensureBackgroundLayer();
+        updateBackgroundLayer();
 
         control.addEventListener("click", (event) => {
             const themeButton = event.target.closest("button[data-theme-mode]");
@@ -273,6 +276,7 @@
             const backgroundButton = event.target.closest("button[data-theme-background]");
             if (backgroundButton) {
                 display.background = backgroundButton.dataset.themeBackground;
+                updateBackgroundLayer();
                 applyTheme();
                 saveDisplay();
                 updateControl(control);
@@ -281,6 +285,7 @@
 
             if (event.target.closest("button[data-theme-reset]")) {
                 display = { ...defaultDisplay };
+                updateBackgroundLayer();
                 applyTheme();
                 saveDisplay();
                 updateControl(control);
