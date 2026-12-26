@@ -33,6 +33,7 @@ test('ローカルの注意画面はテストモードを確認してから部�
   await page.locator('#continueLink').click();
   await page.waitForURL(`${localLive}/r/LIVE01*`, { timeout: 5000 });
 
+  expect(new URL(page.url()).searchParams.get('b')).toBe('none');
   expect(turnstileRequested).toBe(false);
   expect(requestBody.turnstileToken).toBeNull();
   expect(requestBody.questions.length).toBeGreaterThan(0);

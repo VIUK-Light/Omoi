@@ -84,7 +84,7 @@
             display = null;
         }
         const theme = display && typeof display.theme === "string" ? display.theme : "auto";
-        const background = display && typeof display.background === "string" ? display.background : "star";
+        const background = display && typeof display.background === "string" ? display.background : "none";
         const scrim = display && Number.isFinite(Number(display.scrim))
             ? Math.round(Number(display.scrim))
             : 55;

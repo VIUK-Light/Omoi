@@ -64,6 +64,7 @@ body, .theme-control {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     margin-top: 0;
+    margin-bottom: var(--omoi-footer-lift, 0px);
     padding-block: var(--spacing-3);
 }
 .home .brand { justify-self: start; }
@@ -89,6 +90,7 @@ body, .theme-control {
 .home .hero {
     width: min(100%, 30rem);
     padding: var(--spacing-6) clamp(16px, 6vw, 24px);
+    padding-top: calc(var(--spacing-6) + var(--omoi-footer-lift, 0px));
 }
 .home h1 {
     margin: 0;
@@ -416,6 +418,11 @@ body, .theme-control {
 }
 .kids-name { color: var(--omoi-kids); }
 .school-name { color: var(--omoi-school); }
+
+/* 入口のあるホームだけ、中央の位置を保ったままフッターを少し上げる。 */
+.home:has(.edition-links:not([hidden])) {
+    --omoi-footer-lift: clamp(0px, 25svh - 11rem, var(--spacing-8));
+}
 
 .edition-links {
     display: grid;
