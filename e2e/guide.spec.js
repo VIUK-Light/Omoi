@@ -26,3 +26,19 @@ test('使い方の詳細は必要な項目を開け、旧リンクからも読�
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('使い方の画面例から同じ問いを開ける', async ({ page }) => {
+  const question = require('../データ/質問/level2.json').find(item => item.id === 'bridge-059');
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(guide);
+    const images = page.locator('.screens img:visible');
+    await expect(images).toHaveCount(2);
+    for (const image of await images.all()) {
+      await expect(image).toHaveAttribute('src', new RegExp(colorScheme + '[.]webp$'));
+      expect(await image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    }
+    await page.getByRole('img', { name: question.question }).click();
+    await expect(page.locator('#questionText')).toHaveText(question.question);
+  }
+});

@@ -263,17 +263,9 @@ for (const colorScheme of ['light', 'dark']) {
 
     await example('教材を印刷する').press('Enter');
     await checkExample('教材を印刷する', /ワークシート/);
-    await dialog.getByRole('button', { name: '実物大で見る' }).click();
-    const sheet = page.getByRole('dialog', { name: 'ワークシートの実物大表示' });
-    const paper = sheet.getByRole('img', { name: /3問/ });
-    await expect(paper).toBeVisible();
-    const size = await paper.boundingBox();
-    expect(size.width).toBeCloseTo(210 * 96 / 25.4, 0);
-    expect(size.height).toBeCloseTo(297 * 96 / 25.4, 0);
-    await sheet.getByRole('button', { name: '案内に戻る' }).click();
-    await expect(sheet).toBeHidden();
+    await expect(frame.getByRole('img', { name: /3問/ })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: '実物大で見る' })).toHaveCount(0);
     await example('クラスで話し合う').click();
-    await expect(dialog.locator('#worksheet-zoom')).toBeHidden();
     await checkExample('クラスで話し合う', /投影/);
     await dialog.locator('#welcome-continue').click();
     await checkExample('問いを確認する', /授業を始める/);
