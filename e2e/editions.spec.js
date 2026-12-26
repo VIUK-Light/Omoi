@@ -26,7 +26,16 @@ test('the home page shows both editions alongside the usual actions', async ({ p
   await expect(page.locator('.edition-links')).toBeVisible();
 });
 
-test('Kids passes one turn at a time without loading or changing the normal deck', async ({ page }) => {
+// ルビを除いた本文を確認する。innerText は rt の読みも含む。
+async function baseText(locator) {
+  return locator.evaluate(element => {
+    const copy = element.cloneNode(true);
+    copy.querySelectorAll('rt').forEach(node => node.remove());
+    return copy.textContent.trim();
+  });
+}
+
+test('Kids goes from home to choices to three shared cards without touching normal progress', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('omoi-progress', 'keep'));
   const dataRequests = [];
@@ -35,59 +44,106 @@ test('Kids passes one turn at a time without loading or changing the normal deck
   });
   await page.getByRole('link', { name: /Omoi Kids/ }).click();
   await expect(page).toHaveURL(/\/kids\/index\.html$/);
-  await expect(page.getByRole('radio', { name: 'ふたり' })).toBeChecked();
+  await expect(page.getByRole('heading', { name: 'Omoi Kids' })).toBeVisible();
+  await expect(page.locator('#setup')).toBeHidden();
   await page.getByRole('button', { name: 'はじめる' }).click();
+  await expect(page.locator('#intro')).toBeHidden();
+  await expect(page.locator('#setup h1')).toBeFocused();
+  await expect(page.locator('#players input[value="2"]')).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'おまかせ' })).toBeChecked();
+  await page.locator('#begin').click();
   const questions = new Set();
   for (let i = 1; i <= 3; i++) {
-    await expect(page.locator('#speaker')).toHaveText('1ばんの ひと');
     await expect(page.locator('#speaker')).toBeFocused();
+    expect(await baseText(page.locator('#speaker'))).toBe('1番の人');
     await expect(page.locator('#count')).toHaveText(`${i} / 3`);
     await expect(page.locator('#scene')).not.toBeEmpty();
-    const question = await page.locator('#question').innerText();
+    const question = await baseText(page.locator('#question'));
     questions.add(question);
-    await page.getByRole('button', { name: 'もっと はなす' }).click();
+    await page.locator('#more').click();
     await expect(page.locator('#trial-hint')).toHaveText(/？$/);
     await page.getByRole('button', { name: 'パスする' }).click();
-    await expect(page.locator('#speaker')).toHaveText('2ばんの ひと');
-    await expect(page.locator('#question')).toHaveText(question);
+    expect(await baseText(page.locator('#speaker'))).toBe('2番の人');
+    expect(await baseText(page.locator('#question'))).toBe(question);
     await expect(page.locator('#trial-hint')).toBeHidden();
     await expect(page.locator('#more')).toHaveAttribute('aria-expanded', 'false');
     await page.getByRole('button', { name: i === 3 ? 'おわる' : 'つぎへ' }).click();
   }
   expect(questions.size).toBe(3);
   await expect(page.locator('#finish h1')).toBeFocused();
-  await page.getByRole('button', { name: 'もういちど' }).click();
+  await page.locator('#again').click();
   await expect(page.locator('#count')).toHaveText('1 / 3');
-  expect(questions.has(await page.locator('#question').innerText())).toBe(false);
+  expect(questions.has(await baseText(page.locator('#question')))).toBe(false);
   expect(dataRequests).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
-  const back = page.getByRole('link', { name: 'Omoiにもどる' });
-  await expect(back).toHaveText('Omoi');
-  await back.click();
-  await expect(page.locator('.edition-links')).toBeVisible();
 });
 
-test('Kids lets everyone speak, stop early or change group size without speech support', async ({ page }) => {
+test('Kids respects the theme, switches furigana and avoids repeats across refills', async ({ page }) => {
+  await page.goto('/kids/');
+  await page.evaluate(() => { Math.random = () => 0; });
+  await page.locator('#start').click();
+  await page.locator('#topics input[value="0"]').check();
+  await page.locator('#begin').click();
+  const reading = page.locator('#topic rt').first();
+  await expect(reading).toHaveText('こうえん');
+  await expect(reading).toBeVisible();
+  await page.getByRole('switch', { name: 'ふりがな' }).uncheck();
+  await expect(reading).toBeHidden();
+  expect(await baseText(page.locator('#topic'))).toBe('公園のルール');
+  // 1枚で終了し、2回目の再開時にテーマ内の残りが2枚の状態にする。
+  await page.locator('#stop').click();
+  await page.locator('#leave').click();
+  for (const topics of [['図書室の本', 'おまつりの音', '町のお金'], ['夜の明かり', '町のお店', '公園のルール']]) {
+    await page.locator('#again').click();
+    for (const topic of topics) {
+      expect(await baseText(page.locator('#topic'))).toBe(topic);
+      await page.locator('#pass').click();
+      await page.locator('#pass').click();
+    }
+    await expect(page.locator('#finish')).toBeVisible();
+  }
+});
+
+test('Kids confirms early exit and keeps the same turn on cancel or Escape', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
   await page.goto('/kids/');
+  await page.locator('#start').click();
   for (const size of [3, 4]) {
-    const choice = page.getByRole('radio', { name: size + 'にん' });
+    const choice = page.locator(`#players input[value="${size}"]`);
     await choice.check();
-    await page.locator('#start').click();
+    await page.locator('#begin').click();
     await expect(page.locator('#read')).toBeHidden();
     for (let n = 1; n < size; n++) {
-      await expect(page.locator('#speaker')).toHaveText(n + 'ばんの ひと');
-      await page.getByRole('button', { name: 'こうたい' }).click();
+      expect(await baseText(page.locator('#speaker'))).toBe(n + '番の人');
+      expect(await baseText(page.locator('#next'))).toBe('つぎの人へ');
+      await page.locator('#next').click();
     }
-    await expect(page.locator('#speaker')).toHaveText(size + 'ばんの ひと');
-    await expect(page.locator('#count')).toHaveText('1 / 3');
+    await page.locator('#more').click();
+    const card = await page.locator('.trial-sheet').textContent();
+    const stop = page.getByRole('button', { name: 'ここまで' });
+    await stop.click();
+    await expect(page.getByRole('dialog', { name: 'ここでやめますか？' })).toBeVisible();
+    await expect(page.locator('#keep')).toBeFocused();
+    await page.getByRole('button', { name: 'つづける' }).click();
+    await expect(stop).toBeFocused();
+    await stop.click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    expect(await baseText(page.locator('#speaker'))).toBe(size + '番の人');
+    await expect(page.locator('#trial-hint')).toBeVisible();
+    expect(await page.locator('.trial-sheet').textContent()).toBe(card);
     await page.locator('#pass').click();
     await expect(page.locator('#count')).toHaveText('2 / 3');
-    await expect(page.locator('#speaker')).toHaveText('1ばんの ひと');
-    await page.getByRole('button', { name: 'ここまで' }).click();
-    await page.getByRole('button', { name: 'はじめに もどる' }).click();
-    await expect(choice).toBeFocused();
+    await stop.click();
+    await page.getByRole('button', { name: 'やめる', exact: true }).click();
+    await expect(page.locator('#finish h1')).toBeFocused();
+    await page.locator('#change').click();
+    await expect(choice).toBeChecked();
   }
+  await page.locator('#back-home').click();
+  await expect(page.locator('#start')).toBeFocused();
+  await page.getByRole('link', { name: 'Omoiにもどる' }).click();
+  await expect(page.locator('.edition-links')).toBeVisible();
 });
 
 test('Kids reads the scene, question and open follow-up, and cancels on handoff', async ({ page }) => {
@@ -102,17 +158,19 @@ test('Kids reads the scene, question and open follow-up, and cancels on handoff'
   });
   await page.goto('/kids/');
   await page.locator('#start').click();
+  await page.locator('#begin').click();
   await page.locator('#more').click();
-  const lines = await page.locator('#scene, #question, #trial-hint p').allTextContents();
-  await page.getByRole('button', { name: 'よんで' }).click();
-  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(lines.join('').replaceAll(' ', ''));
+  const lines = await Promise.all(['#scene', '#question', '#trial-hint p'].map(id => baseText(page.locator(id))));
+  await page.locator('#read').click();
+  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(lines.join(''));
   expect(await page.evaluate(() => window.speechSynthesis.current.lang)).toBe('ja-JP');
-  await page.getByRole('button', { name: 'とめる' }).click();
+  expect(await baseText(page.locator('#read'))).toBe('止める');
+  await page.locator('#read').click();
   expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
   await page.locator('#read').click();
   await page.locator('#next').click();
   expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
-  await expect(page.locator('#read')).toHaveText('よんで');
+  expect(await baseText(page.locator('#read'))).toBe('読み上げ');
 });
 
 test('School leads to the student settings and teacher dashboard with a way back', async ({ page }) => {
@@ -157,6 +215,8 @@ test('capture the entrances at phone and desktop widths', async ({ page }, testI
   await capture('kids');
   await page.evaluate(() => { Math.random = () => 0; });
   await page.locator('#start').click();
+  await capture('kids-setup');
+  await page.locator('#begin').click();
   await capture('kids-question');
   await page.locator('#more').click();
   await expect(page.locator('#trial-hint')).toBeInViewport({ ratio: 1 });
@@ -165,6 +225,8 @@ test('capture the entrances at phone and desktop widths', async ({ page }, testI
   await page.emulateMedia({ colorScheme: 'dark' });
   await capture('kids-pc-dark', 1280, 800);
   await page.locator('#stop').click();
+  await capture('kids-confirm');
+  await page.locator('#leave').click();
   await capture('kids-finish');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/school/');

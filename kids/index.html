@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>Omoi Kids｜子どもと考える社会問題カード</title>
+    <title>Omoi Kids｜町と学校のことを話そう</title>
     <link rel="icon" href="../画像/omoi-icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../スタイル/select.css">
     <script src="../スクリプト/theme.js"></script>
@@ -12,35 +12,59 @@
     <link rel="stylesheet" href="../スタイル/welcome-theme.css">
     <link rel="stylesheet" href="../スタイル/entry.css">
     <script src="cards.js" defer></script>
+    <script src="furigana.js" defer></script>
     <script src="kids.js" defer></script>
 </head>
 <body class="kids-page">
     <main class="question-start astryx-entry">
-        <a class="start-back" href="../index.html" aria-label="Omoiにもどる">
+        <a class="start-back" id="back" href="../index.html" aria-label="Omoiにもどる">
             <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Omoi
         </a>
+        <button type="button" class="start-back" id="back-home" hidden>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Omoi Kids
+        </button>
         <button type="button" id="stop" hidden>ここまで</button>
+        <label class="depth-live" id="reading-setting" hidden>
+            ふりがな <input id="furigana" type="checkbox" role="switch" checked>
+        </label>
 
         <section class="start-content" id="intro">
             <header>
                 <h1>Omoi <span class="kids-name">Kids</span></h1>
-                <p>こうえんの きまりや、ごみの こと。<br>みんななら どうする？</p>
+                <p data-reading>公園のルールや、学校でのこと。</p>
+                <p data-reading>みんなはどう考える？</p>
             </header>
-            <noscript>カードを開くには JavaScript を有効にしてください。</noscript>
-            <fieldset id="players" hidden>
-                <legend>なんにんで はなす？</legend>
+            <noscript>カードを見るには JavaScript をオンにしてください。</noscript>
+            <button type="button" class="start-button" id="start" hidden>
+                はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
+        </section>
+
+        <section class="start-content" id="setup" hidden>
+            <h1 tabindex="-1">カードをえらぶ</h1>
+            <fieldset id="players">
+                <legend data-reading>何人で話す？</legend>
                 <div class="kids-choices">
-                    <label class="depth-option"><input type="radio" name="players" value="2" checked>ふたり</label>
-                    <label class="depth-option"><input type="radio" name="players" value="3">3にん</label>
-                    <label class="depth-option"><input type="radio" name="players" value="4">4にん</label>
+                    <label class="depth-option"><input type="radio" name="players" value="2" checked><span data-reading>2人</span></label>
+                    <label class="depth-option"><input type="radio" name="players" value="3"><span data-reading>3人</span></label>
+                    <label class="depth-option"><input type="radio" name="players" value="4"><span data-reading>4人</span></label>
                 </div>
-                <p>じゅんばんを きめたら、<br>おなじ おだいで かわりばんこに はなそう。</p>
             </fieldset>
-            <div id="begin" hidden>
-                <button type="button" class="start-button" id="start">
-                    はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            <fieldset id="topics">
+                <legend data-reading>話したいテーマは？</legend>
+                <div class="kids-choices">
+                    <label class="depth-option"><input type="radio" name="topic" value="mix" checked>おまかせ</label>
+                    <label class="depth-option"><input type="radio" name="topic" value="0"><span data-reading>町のくらし</span></label>
+                    <label class="depth-option"><input type="radio" name="topic" value="1">しぜんとごみ</label>
+                    <label class="depth-option"><input type="radio" name="topic" value="2"><span data-reading>みんなの声</span></label>
+                </div>
+            </fieldset>
+            <div>
+                <button type="button" class="start-button" id="begin">
+                    <span data-reading>カードを3まい引く</span>
+                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
-                <p class="kids-note">はなしたくない ときは、パスしていいよ。</p>
+                <p class="kids-note" data-reading>同じカードで一人ずつ話そう。パスもできるよ。</p>
             </div>
         </section>
 
@@ -63,11 +87,11 @@
                     <div class="kids-tools">
                         <button type="button" id="read" aria-pressed="false" hidden>
                             <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
-                            <span>よんで</span>
+                            <span data-reading>読み上げ</span>
                         </button>
                         <button type="button" id="more" aria-controls="trial-hint" aria-expanded="false">
                             <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
-                            もっと はなす
+                            <span data-reading>もっと話す</span>
                         </button>
                     </div>
                     <div id="trial-hint" hidden><p></p></div>
@@ -77,26 +101,36 @@
             <div class="trial-actions">
                 <button type="button" id="pass" class="trial-pass">パスする</button>
                 <button type="button" id="next" class="start-button">
-                    <span>こうたい</span>
+                    <span></span>
                     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
             </div>
         </section>
 
+        <dialog id="confirm-stop" aria-labelledby="stop-title" aria-describedby="stop-note">
+            <h2 id="stop-title">ここでやめますか？</h2>
+            <p id="stop-note" data-reading>今のカードにはもどれません。</p>
+            <div class="trial-actions">
+                <button type="button" id="leave" class="trial-pass">やめる</button>
+                <button type="button" id="keep" class="start-button" autofocus>つづける</button>
+            </div>
+        </dialog>
+
         <section class="start-content" id="finish" hidden>
             <header>
-                <h1 tabindex="-1">きょうは ここまで</h1>
-                <p>みんなの はなしを きいて、<br>どんな ことを おもったかな？</p>
+                <h1 tabindex="-1" data-reading>今日はここまで</h1>
+                <p data-reading>みんなの考えを聞いて、どんなことを思った？</p>
             </header>
             <div>
                 <button type="button" class="start-button" id="again">
-                    もういちど <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                    <span data-reading>もう一回</span>
+                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
-                <button type="button" id="home">はじめに もどる</button>
+                <button type="button" id="change" data-reading>人数やテーマをかえる</button>
             </div>
         </section>
 
-        <footer><a href="../画面/案内/terms.html">利用規約</a></footer>
+        <footer><a href="../画面/案内/terms.html">つかうときのやくそく</a></footer>
     </main>
 </body>
 </html>
