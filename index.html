@@ -92,6 +92,7 @@
     <link rel="stylesheet" href="スタイル/welcome-theme.css">
     <link rel="stylesheet" href="スタイル/welcome-screen.css">
     <link rel="stylesheet" href="スタイル/entry.css">
+    <script src="スクリプト/trial.js" defer></script>
 </head>
 
 <body>
@@ -132,7 +133,7 @@
             </p>
 
             <p class="description">
-                <span class="description__lead">人間関係から社会問題、倫理、人生の選択まで。</span><br/>正解のない問いをきっかけに、相手の考えと自分の考えを深める無償の質問カード。
+                <span class="description__lead">普段は聞けないことを、カードをきっかけに。</span><br>同じ答えでも、理由は違うかもしれません。
             </p>
 
             <a href="画面/選択/select.html" class="start-button">
@@ -141,7 +142,8 @@
                     <path d="M4 12h16m-7-7 7 7-7 7"/>
                 </svg>
             </a>
-             <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
+            <button type="button" class="trial-open" aria-haspopup="dialog" hidden>まず1枚試す</button>
+            <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
         </section>
 
         <footer class="site-footer">
@@ -177,7 +179,8 @@
         <div class="welcome-body">
             <section data-next="次へ">
                 <h2 id="welcome-title" class="welcome-greeting" autofocus tabindex="-1" aria-describedby="welcome-progress welcome-intro"><span>Omoi</span>へようこそ</h2>
-                <p id="welcome-intro">人間関係、社会問題、人生の選択。<br>正解のない問いから、<wbr>対話を始めましょう。</p>
+                <p id="welcome-intro">友達のことから社会のことまで。<br>自分の経験を話さずに、<wbr>考えを伝え合える<br>無料の質問カードです。</p>
+                <button type="button" class="trial-open" aria-haspopup="dialog" hidden>まず1枚試す</button>
             </section>
 
             <section data-next="ホームへ進む" hidden>
@@ -217,6 +220,24 @@
         </div>
 
         <button type="button" id="welcome-continue"></button>
+    </dialog>
+
+    <dialog id="trial" class="astryx-entry" aria-labelledby="trial-title" aria-describedby="trial-rule">
+        <form method="dialog">
+            <button aria-label="お試しを閉じる" class="trial-close" autofocus>×</button>
+        </form>
+        <h2 id="trial-title">友人関係の問い</h2>
+        <p id="trial-rule">話したくないときは、理由を言わずにパスできます。</p>
+        <div class="trial-card" aria-live="polite" aria-atomic="true">
+            <p data-trial-id="bridge-032">いつもより元気がない友達に、理由を聞かずにそばにいることは助けになると思う？</p>
+            <p data-trial-id="bridge-010" hidden>友達がSNSに載せた絵を見て、色を変えるともっと見やすくなると思った。頼まれていなくても、感想や改善案を伝える？</p>
+            <p data-trial-id="bridge-029" hidden>誘いを断る理由を詳しく説明したくないとき、『今は行けない』だけで十分だと思う？</p>
+        </div>
+        <details>
+            <summary>もう少し話してみる</summary>
+            <p>そう考えたのは、何を大切にしたから？</p>
+        </details>
+        <button class="trial-pass" type="button">パスして別の問いへ</button>
     </dialog>
 </body>
 </html>
