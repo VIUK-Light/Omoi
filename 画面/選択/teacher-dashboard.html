@@ -108,7 +108,7 @@
                         <dd>「重い内容を避ける」で<wbr>特に配慮のいる問いを除けます。</dd>
                     </div>
                     <div>
-                        <dt data-example="worksheet" data-caption="配布用ワークシート" data-alt="学校でのスマホ利用を題材にした問いの下に、メモ欄があるワークシート">
+                        <dt data-example="worksheet" data-caption="A4・3問" data-alt="自習中のスマホ、靴下の校則、貸したノートについての3問に、各4行のメモ欄が付いたワークシート">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1"/>
                             </svg>
@@ -152,6 +152,7 @@
             <div id="teacher-frame"></div>
             <figcaption>
                 <span id="teacher-caption"></span>
+                <button type="button" id="worksheet-zoom" aria-haspopup="dialog" hidden>実物大で見る</button>
                 <button type="button" id="teacher-replay" aria-label="操作例をもう一度再生" title="もう一度再生">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>
@@ -159,6 +160,10 @@
                 </button>
             </figcaption>
         </figure>
+    </dialog>
+    <dialog id="worksheet-size" aria-label="ワークシートの実物大表示">
+        <form method="dialog"><button autofocus>案内に戻る</button></form>
+        <div tabindex="0" role="region" aria-label="A4用紙の印刷例"></div>
     </dialog>
 </body>
 </html>

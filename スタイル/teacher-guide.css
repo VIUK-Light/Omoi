@@ -157,6 +157,35 @@
     max-height: 78cqh;
 }
 
+#teacher-frame[data-scene="worksheet"] {
+    border-radius: 2px;
+    margin-bottom: 9cqh;
+}
+#teacher-frame[data-scene="worksheet"] img {
+    max-height: calc(92cqh - 48px);
+}
+
+#welcome #worksheet-zoom, #worksheet-size button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 100px;
+    background: var(--omoi-primary);
+    color: var(--omoi-on-primary);
+    font: inherit;
+    cursor: pointer;
+}
+#worksheet-size {
+    padding: 0;
+    border: none;
+    max-width: 98vw;
+    max-height: 96dvh;
+    background: var(--omoi-surface);
+}
+#worksheet-size::backdrop { background: rgb(0 0 0 / 65%); }
+#worksheet-size form { margin: 0; padding: 8px; text-align: center; }
+#worksheet-size div { overflow: auto; max-height: calc(96dvh - 64px); overscroll-behavior: contain; }
+#worksheet-size img { display: block; width: 210mm; height: 297mm; max-width: none; }
+
 #teacher-preview figcaption {
     position: absolute;
     bottom: 2cqh;
