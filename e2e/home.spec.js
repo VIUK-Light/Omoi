@@ -176,3 +176,42 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await expect(page.locator('[data-trial-id]:visible')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
 });
+
+test('the desktop start button is centered in the viewport', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const start = page.getByRole('link', { name: 'はじめる' });
+  for (const [width, height] of [[1024, 600], [1280, 800], [1366, 720], [1464, 765], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const box = await start.boundingBox();
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
+    expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(1);
+    await expect(page.locator('main')).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test.describe('phone home actions', () => {
+  test.use({ hasTouch: true });
+  test('both actions respond to taps near their edges', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const start = page.getByRole('link', { name: 'はじめる' });
+    const trial = page.getByRole('button', { name: 'まずは一問' });
+    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [430, 932]]) {
+      await page.setViewportSize({ width, height });
+      const primary = await start.boundingBox();
+      const secondary = await trial.boundingBox();
+      expect(primary.width).toBeGreaterThanOrEqual(256);
+      expect(primary.height).toBeGreaterThanOrEqual(56);
+      expect(secondary.width).toBeGreaterThanOrEqual(256);
+      expect(secondary.height).toBeGreaterThanOrEqual(48);
+      expect(secondary.y - primary.y - primary.height).toBeGreaterThanOrEqual(12);
+      await expect(page.locator('main')).toBeInViewport({ ratio: 1 });
+    }
+    await trial.tap({ position: { x: 12, y: 24 } });
+    await expect(page.locator('#trial')).toBeVisible();
+    await page.locator('.trial-close').tap();
+    await start.tap({ position: { x: 12, y: 28 } });
+    await expect(page).toHaveURL(/\/select\.html$/);
+  });
+});
