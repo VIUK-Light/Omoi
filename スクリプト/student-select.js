@@ -130,6 +130,81 @@
     if (avoidHeavyInput) avoidHeavyInput.checked = avoidHeavy;
     let classroom = purpose === "live";
 
+    const livePrep = purpose === "live";
+    const prepIcons = {
+        student: "m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7",
+        school: "M3 21V9l9-6 9 6v12H3Zm7 0v-6h4v6M12 8v3M6 12v2m12-2v2",
+        family: "M12 21 3.8 13C-3 5.4 7.3-.2 12 6.9 16.7-.2 27 5.4 20.2 13Z",
+        money: "M3 7h18v13H3ZM8 7V4h8v3M3 12q9 3 18 0M12 13v3",
+        media: "M6 4h12q3 0 3 3v8q0 3-3 3h-7l-6 4v-4q-3 0-3-3V7q0-3 4-3ZM7 9h9m-9 4h6",
+        health: "M2 12h5l3-8 4 16 3-8h5",
+        politics: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18Z",
+        values: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 6 0 0 1 16 0Z"
+    };
+
+    function prepIcon(key) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS(svg.namespaceURI, "path");
+        path.setAttribute("d", prepIcons[key]);
+        svg.append(path);
+        return svg;
+    }
+
+    function setupLivePrep() {
+        const screen = settingsStep.closest("main");
+        screen.classList.add("live-prep", "astryx-entry");
+        document.title = "授業の問いを選ぶ - Omoi Live school";
+        backToDashboard.textContent = "教師向けダッシュボード";
+        backToDashboard.setAttribute("aria-label", "教師向けダッシュボードへ");
+        const layout = document.getElementById("livePrepLayout").content.cloneNode(true);
+        const browser = layout.querySelector(".prep-browser");
+        const settings = layout.querySelector(".prep-settings");
+        const toggleList = classroomToggle.parentElement;
+        browser.querySelector(".prep-toolbar").append(togglePickerButton);
+        togglePickerButton.hidden = false;
+        togglePickerButton.setAttribute("aria-controls", "pickerBody");
+        themeSettingsBlock.replaceChildren(themeGroupsElement);
+        browser.append(themeSettingsBlock, pickerBody, selectedQuestionsSection);
+        selectedQuestionsSection.prepend(clearQuestionsButton);
+        settings.append(levelSettingsBlock, countSettingsBlock, toggleList, individualModeNotice, safetyNote, actionBar);
+        settingsStep.replaceChildren(layout);
+        levelSettingsBlock.querySelector("legend").insertAdjacentHTML("beforeend", '<span class="prep-multiple">複数選択可</span>');
+        countSettingsBlock.querySelector(".student-setting-note").remove();
+        questionSearch.placeholder = "キーワードで問いを検索";
+        exitIndividualModeButton.textContent = "選択を解除してカテゴリーに戻る";
+    }
+
+    function syncLivePrep() {
+        const open = !pickerBody.hidden;
+        const manual = selectedQuestionIds.size > 0;
+        const browser = settingsStep.querySelector(".prep-browser");
+        browser.querySelector("#prepHeading").textContent = open ? "問いを個別に選ぶ" : manual ? "選んだ問い" : "カテゴリー";
+        browser.querySelector(".prep-multiple").hidden = open || manual;
+        const note = browser.querySelector(".prep-note");
+        note.hidden = !open && manual;
+        if (open) {
+            note.textContent = "カテゴリーを問わず、話の深さと安全設定に合う問いを検索します。";
+        } else {
+            note.textContent = selectedThemes.size
+                ? "学校・若者向け以外の問いも含め、重複を除きます。"
+                : "ほかを選ぶと、学校・若者向け以外も含まれます。";
+        }
+        togglePickerButton.setAttribute("aria-expanded", String(open));
+        togglePickerButton.textContent = open
+            ? (manual ? "選んだ問いを見る" : "カテゴリーに戻る")
+            : (manual ? "問いを追加する" : "問いを個別に選ぶ");
+        themeSettingsBlock.hidden = open || manual;
+        countSettingsBlock.hidden = open || manual;
+        selectedQuestionsSection.hidden = open || !manual;
+        if (manual) {
+            individualModeCount.textContent = avoidHeavy
+                ? "特に配慮が必要な問いを除いています。"
+                : "重い内容の問いも選べる設定です。";
+        }
+    }
+
     function normalizeSearch(value) {
         return String(value ?? "").normalize("NFKC").toLowerCase();
     }
@@ -247,6 +322,20 @@
         const grid = document.createElement("div");
         grid.className = "label-grid student-category-grid";
 
+        if (livePrep) {
+            const reset = document.getElementById("prepDefault").content.firstElementChild.cloneNode(true);
+            reset.prepend(prepIcon("student"));
+            reset.setAttribute("aria-pressed", String(!selectedThemes.size));
+            reset.querySelector("small").textContent = "標準・" + themeCount("student") + "問";
+            reset.addEventListener("click", () => {
+                selectedThemes.clear();
+                renderThemes();
+                updateSelectionUi();
+                themeGroupsElement.querySelector(".prep-default").focus({ preventScroll: true });
+            });
+            grid.append(reset);
+        }
+
         for (const group of themeGroupDefinitions) {
             const labels = group.ids.map(id => labelsById.get(id)).filter(Boolean);
             if (labels.length === 0) continue;
@@ -269,7 +358,12 @@
                 } else {
                     for (const id of group.ids) selectedThemes.delete(id);
                 }
-                renderThemes();
+                if (livePrep) {
+                    input.disabled = count === 0 && !input.checked;
+                    grid.querySelector(".prep-default").setAttribute("aria-pressed", String(!selectedThemes.size));
+                } else {
+                    renderThemes();
+                }
                 updateSelectionUi();
                 renderThemeSummary();
             });
@@ -294,6 +388,10 @@
             hint.textContent = labels.map(label => label.name).join("・");
 
             body.append(name, countElement, hint);
+            if (livePrep) {
+                card.append(prepIcon(group.ids[0]));
+                card.title = hint.textContent;
+            }
             card.append(input, check, body);
             grid.append(card);
         }
@@ -302,7 +400,7 @@
     }
 
     function renderThemeSummary() {
-        if (!themeSummary) return;
+        if (livePrep || !themeSummary) return;
         if (!indexReady) {
             themeSummary.textContent = indexError ? "読み込めませんでした" : "読み込み中…";
             return;
@@ -321,6 +419,11 @@
     }
 
     function renderLevelButtons() {
+        if (livePrep) {
+            levelSettingsBlock.querySelector(".student-setting-note").textContent = selectedLevels.size
+                ? [...selectedLevels].sort().map(level => levelDescriptions[level]).join("、")
+                : "身近な話から人生に関わる選択まで";
+        }
         for (const button of levelButtons) {
             const value = button.dataset.studentLevel;
             const pressed = value === "all"
@@ -387,6 +490,7 @@
     }
 
     function updatePickerToggle() {
+        if (livePrep) return;
         if (!pickerBlock) return;
         if (role !== 'teacher') {
             pickerBlock.hidden = true;
@@ -431,6 +535,7 @@
         if (clearThemesButton) clearThemesButton.hidden = selectedThemes.size === 0;
         if (clearQuestionsButton) clearQuestionsButton.hidden = selectedQuestionIds.size === 0;
         updatePickerToggle();
+        if (livePrep) syncLivePrep();
     }
 
     function renderSummary() {
@@ -453,6 +558,14 @@
                 ? `重い内容を除いた${count}問をシャッフルして出題します。`
                 : `学校・若者向けの${count}問をシャッフルして出題します。重い内容も含みます。`;
         }
+        // 個別選択中は、自動選択のセットで確認画面へ進まない。
+        if (livePrep && !pickerBody.hidden && !selectedQuestionIds.size) {
+            studentTotal.textContent = "0問";
+            studentBreakdown.textContent = "問いを選んでください";
+            nextButton.disabled = true;
+            safetyNote.hidden = !questions.some(question => levelHeavyMatch(question) && question.sensitivity === 4);
+            return;
+        }
         const deck = deckQuestions();
         studentTotal.textContent = `${deck.length}問`;
 
@@ -460,6 +573,9 @@
             studentBreakdown.textContent = "問いを個別に選ぶか、「問いの数」を選び直してセットを作ってください。";
         } else if (deck.length === 0 && selectedQuestionIds.size === 0) {
             studentBreakdown.textContent = "テーマを選ぶか、深さ・重い内容の条件を見直してください";
+        } else if (livePrep) {
+            studentBreakdown.textContent = selectedQuestionIds.size
+                ? "個別に選んだ問い" : `候補${basePool().length}問から出題`;
         } else if (selectedQuestionIds.size > 0) {
             studentBreakdown.textContent = `個別に選んだ${selectedQuestionIds.size}問で始めます`;
         } else {
@@ -486,13 +602,17 @@
     function renderSelectedQuestions() {
         if (!selectedQuestionsSection || !selectedQuestionList) return;
 
+        if (livePrep && !pickerBody.hidden) {
+            selectedQuestionsSection.hidden = true;
+            return;
+        }
         const selected = individuallySelectedQuestions();
         selectedQuestionsSection.hidden = selected.length === 0;
 
         if (selectedQuestionsStatus) {
             selectedQuestionsStatus.textContent = selected.length === 0
                 ? ""
-                : `${selected.length}問を選んでいます。この問いだけで始めます。`;
+                : livePrep ? `${selected.length}問を選択中` : `${selected.length}問を選んでいます。この問いだけで始めます。`;
         }
 
         selectedQuestionList.replaceChildren();
@@ -541,7 +661,8 @@
                 if (nextRemove && typeof nextRemove.focus === "function") {
                     nextRemove.focus();
                 } else if (questionSearch && typeof questionSearch.focus === "function") {
-                    questionSearch.focus();
+                    if (livePrep && pickerBody.hidden) togglePickerButton.focus();
+                    else questionSearch.focus();
                 }
             });
 
@@ -662,7 +783,7 @@
                 .join("・");
             meta.append(labels);
 
-            if (selectedQuestionIds.size === 0 && selectedThemes.size > 0 &&
+            if (!livePrep && selectedQuestionIds.size === 0 && selectedThemes.size > 0 &&
                 question.labels.some(value => selectedThemes.has(value))) {
                 const included = document.createElement("span");
                 included.className = "question-pick-included";
@@ -937,6 +1058,7 @@
 
             loadScenarios().then(() => {
                 scenariosPending = false;
+                if (livePrep && indexReady && selectedQuestionIds.size && pickerBody.hidden) renderSelectedQuestions();
                 if (!indexReady || role !== "teacher" || !pickerBody || pickerBody.hidden) return;
                 const active = document.activeElement;
                 const focusedId = questionPicker?.contains(active) && active.dataset.questionId;
@@ -1164,7 +1286,8 @@
             selectedQuestionIds.clear();
             renderPicker();
             updateSelectionUi();
-            if (questionSearch && typeof questionSearch.focus === "function") {
+            if (livePrep && pickerBody.hidden) togglePickerButton.focus();
+            else if (questionSearch && typeof questionSearch.focus === "function") {
                 questionSearch.focus();
             }
         });
@@ -1174,9 +1297,10 @@
         exitIndividualModeButton.addEventListener("click", function () {
             if (selectedQuestionIds.size === 0) return;
             selectedQuestionIds.clear();
+            if (livePrep) pickerBody.hidden = true;
             renderPicker();
             updateSelectionUi();
-            const firstTheme = themeGroupsElement?.querySelector('input[name="theme-group"]');
+            const firstTheme = themeGroupsElement?.querySelector(livePrep ? ".prep-default" : 'input[name="theme-group"]');
             if (firstTheme && typeof firstTheme.focus === "function") {
                 firstTheme.focus();
             }
@@ -1187,7 +1311,13 @@
         togglePickerButton.addEventListener("click", function () {
             if (role !== 'teacher' || !pickerBody) return;
             pickerBody.hidden = !pickerBody.hidden;
-            updatePickerToggle();
+            if (livePrep) {
+                if (!pickerBody.hidden) renderPicker();
+                updateSelectionUi();
+                togglePickerButton.scrollIntoView({block: "nearest"});
+            } else {
+                updatePickerToggle();
+            }
         });
     }
 
@@ -1236,6 +1366,7 @@
         });
     }
 
+    if (livePrep) setupLivePrep();
     if (roleChosen) showSettingsStep();
     else renderRoleNavigation();
     setLoadingState();

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../../スタイル/theme.css">
     <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
     <link rel="stylesheet" href="../../スタイル/welcome-screen.css">
+    <link rel="stylesheet" href="../../スタイル/live-prep.css">
     <script src="../../スクリプト/welcome.js" defer></script>
 </head>
 
@@ -247,6 +248,29 @@
 
         </div>
     </main>
+
+    <!-- Live の授業準備では、既存の入力・検索・確認操作をこの配置で使う。 -->
+    <template id="livePrepLayout">
+        <div class="prep-layout">
+            <section class="prep-browser" aria-labelledby="prepHeading">
+                <header class="prep-toolbar">
+                    <h2 id="prepHeading">カテゴリー</h2>
+                    <span class="prep-multiple">複数選択可</span>
+                </header>
+                <p class="prep-note"></p>
+            </section>
+            <section class="prep-settings" aria-label="出題設定"></section>
+        </div>
+    </template>
+    <template id="prepDefault">
+        <button type="button" class="prep-default" aria-pressed="true">
+            <span class="label-check" aria-hidden="true"></span>
+            <span class="label-card-body">
+                <span class="label-card-name">学校・若者向け</span>
+                <small class="label-card-count"></small>
+            </span>
+        </button>
+    </template>
 
     <dialog id="welcome" aria-labelledby="welcome-title" closedby="none"
             data-seen-key="omoi-student-welcome-seen" data-focus="#quickStartButton" data-trigger="[data-student-role=student]">
