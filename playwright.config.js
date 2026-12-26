@@ -20,7 +20,7 @@ module.exports = defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     {
       name: 'webkit-kids',
-      testMatch: '**/kids-furigana.spec.js',
+      testMatch: ['**/kids-furigana.spec.js', '**/kids-school.spec.js'],
       use: { ...devices['Desktop Safari'] },
     },
   ],

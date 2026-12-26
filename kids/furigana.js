@@ -15,10 +15,14 @@ const kidsReadings = {
     自分: "じぶん", 聞: "き", 花: "はな", 草: "くさ", 虫: "むし", 行: "い", 見: "み",
     言: "い", 話: "はな", 読: "よ", 買: "か", 赤: "あか", 走: "はし", 足: "た",
     車: "くるま", 近: "ちか", 道: "みち", 金: "かね", 雨: "あめ", 音: "おと",
-    食: "た", 休: "やす"
+    食: "た", 休: "やす", 先生: "せんせい", 教室: "きょうしつ", 数字: "すうじ",
+    入: "い", 合: "あ", 合図: "あいず"
 };
 
 function setKidsText(element, text) {
+    // ルビの境目でボタン名や見出しが「話 し 合 う」と分かれないようにする。
+    const control = element.closest("button, h1") || element.closest("label")?.control;
+    control?.setAttribute("aria-label", text);
     element.replaceChildren();
     if (!element.hasAttribute("data-phrases")) {
         appendKidsText(element, text);
