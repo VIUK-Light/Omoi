@@ -180,6 +180,7 @@ node tools/verify-question-dataset.mjs --enforce-quality-targets --summary
 node tools/verify-pickup-questions.mjs
 node tools/verify-v3-review.mjs --summary
 node tools/verify-seo.mjs
+npx playwright install chromium webkit
 npm run test:e2e
 ```
 
