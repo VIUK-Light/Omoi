@@ -74,21 +74,11 @@
                 </label>
             </div>
 
-            <section id="levelPreview" aria-labelledby="previewHeading" hidden>
+            <section id="levelPreview" aria-labelledby="previewHeading" tabindex="0" hidden
+                     aria-description="フォーカス中は自動送りが止まります。矢印キーで前後の例に移動できます。">
                 <div class="preview-header">
                     <h2 id="previewHeading">こんな問いが出ます</h2>
-                    <button type="button" data-step="-1" aria-label="前の質問例">
-                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
-                    </button>
-                    <button type="button" id="previewToggle" aria-label="プレビューを一時停止">
-                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
-                            <path class="pause" d="M8 5v14M16 5v14" stroke-width="3.5"/>
-                            <path class="play" d="M7 5v14l11-7Z" fill="currentColor"/>
-                        </svg>
-                    </button>
-                    <button type="button" data-step="1" aria-label="次の質問例">
-                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </button>
+                    <span id="previewPosition"></span>
                 </div>
                 <div class="preview-wheel" aria-atomic="true"></div>
             </section>

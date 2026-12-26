@@ -186,15 +186,17 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await expect(page.locator('.start-button')).toBeVisible();
 });
 
-test('the desktop start button is centered in the viewport', async ({ page }) => {
+test('the desktop start button sits just below the viewport center', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   const start = page.getByRole('link', { name: 'はじめる' });
-  for (const [width, height] of [[1024, 600], [1280, 800], [1366, 720], [1464, 765], [1920, 1080]]) {
+  for (const [width, height] of [[1024, 600], [1024, 621], [1024, 681], [1280, 800], [1366, 720], [1464, 765], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     const box = await start.boundingBox();
     expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
-    expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(1);
+    const center = (box.y + box.height / 2) / height;
+    expect(center).toBeGreaterThan(0.5);
+    expect(center).toBeLessThan(0.55);
     await expect(page.locator('main')).toBeInViewport({ ratio: 1 });
   }
 });
@@ -209,6 +211,9 @@ test.describe('phone home actions', () => {
     for (const [width, height] of phones) {
       await page.setViewportSize({ width, height });
       const primary = await start.boundingBox();
+      const center = (primary.y + primary.height / 2) / height;
+      expect(center).toBeGreaterThan(0.5);
+      expect(center).toBeLessThan(0.6);
       expect(primary.width).toBeGreaterThanOrEqual(256);
       expect(primary.height).toBeGreaterThanOrEqual(56);
       await expect(page.locator('main')).toBeInViewport({ ratio: 1 });
@@ -259,16 +264,21 @@ test('depth preview appears on selection and keeps the Live switch independent',
       await option.locator('strong').click();
       await expect(option.locator('input')).toBeChecked();
       await expect(preview).toBeVisible();
-      await expect(preview.locator('.preview-wheel span')).toHaveCount(width >= 960 ? 5 : 3);
+      const current = preview.locator('.preview-wheel > div:not([aria-hidden])');
+      await expect(current).toHaveCount(1);
+      await expect(current.locator('p')).toBeVisible();
+      await expect(current.locator('strong')).toBeVisible();
+      await expect(preview.locator('#previewPosition')).toHaveText(/^1 \/ \d+$/);
       const list = await page.locator('.level-list').boundingBox();
       const panel = await preview.boundingBox();
       if (width >= 960) {
         expect(panel.x).toBeGreaterThan(list.x + list.width);
         expect(Math.abs(panel.y - list.y)).toBeLessThan(1);
+        expect(Math.abs(panel.height - list.height)).toBeLessThan(1);
       } else {
         expect(panel.y).toBeGreaterThan(list.y + list.height);
       }
-      await expect(preview.getByRole('button', { name: 'プレビューを再生' })).toBeVisible();
+      await expect(preview.getByRole('button')).toHaveCount(0);
       await expect(live).toBeChecked();
       await expect(next).toBeEnabled();
       await expect(next).toBeInViewport({ ratio: 1 });
@@ -279,10 +289,8 @@ test('depth preview appears on selection and keeps the Live switch independent',
   }
   await page.locator('#levelPickup').press('ArrowUp');
   await expect(page.locator('#level4')).toBeChecked();
-  for (const name of ['前の質問例', 'プレビューを再生', '次の質問例']) {
-    await page.keyboard.press('Tab');
-    await expect(preview.getByRole('button', { name })).toBeFocused();
-  }
+  await page.keyboard.press('Tab');
+  await expect(preview).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(live).toBeFocused();
   await live.press('Space');
@@ -296,28 +304,35 @@ test('examples rotate upwards, pause and restart with the selected deck', async 
   await page.clock.install();
   await page.goto('/画面/選択/level-select.html');
   await finishLevelGuide(page);
-  const current = page.locator('.preview-wheel span:not([aria-hidden])');
-  const prev = page.getByRole('button', { name: '前の質問例' });
-  const next = page.getByRole('button', { name: '次の質問例' });
+  const current = page.locator('.preview-wheel > div:not([aria-hidden])');
+  const preview = page.locator('#levelPreview');
   await page.locator('#level2').check();
-  const first = await current.innerText();
-  await page.clock.fastForward(3600);
-  await expect(current).not.toHaveText(first);
-  await page.getByRole('button', { name: 'プレビューを一時停止' }).click();
-  const second = await current.innerText();
+  const scene = current.locator('p');
+  const question = current.locator('strong');
+  const firstScene = await scene.textContent();
+  const firstQuestion = await question.textContent();
+  await page.clock.fastForward(7100);
+  await expect(scene).not.toHaveText(firstScene);
+  await expect(question).not.toHaveText(firstQuestion);
+  await preview.focus();
+  const second = await current.textContent();
   await page.clock.fastForward(8000);
   await expect(current).toHaveText(second);
-  await prev.click();
-  await expect(current).toHaveText(first);
-  await next.click();
+  await preview.press('ArrowUp');
+  await expect(scene).toHaveText(firstScene);
+  await expect(question).toHaveText(firstQuestion);
+  await preview.press('ArrowDown');
   await expect(current).toHaveText(second);
-  await page.getByRole('button', { name: 'プレビューを再生' }).click();
+  await page.keyboard.press('Tab');
+  await page.clock.fastForward(7100);
+  await expect(current).not.toHaveText(second);
   await page.locator('#level3').check();
-  await expect(current).toHaveText(/休み時間/);
+  await expect(scene).toContainText('授業中');
+  await expect(question).toHaveText(/休み時間/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.getByRole('button', { name: 'プレビューを再生' })).toBeVisible();
-  await page.clock.fastForward(4000);
-  await expect(current).toHaveText(/休み時間/);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  await page.clock.fastForward(8000);
+  await expect(question).toHaveText(/休み時間/);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBeNull();
 });
 
@@ -325,7 +340,7 @@ test('short previews use existing question IDs and loop within the chosen deck',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/画面/選択/level-select.html');
   await finishLevelGuide(page);
-  const current = page.locator('.preview-wheel span:not([aria-hidden])');
+  const current = page.locator('.preview-wheel > div:not([aria-hidden])');
   const pickup = require('../データ/ピックアップ/questions.json');
   for (const level of ['2', '3', '4', 'Pickup']) {
     const ids = level === 'Pickup' ? Object.values(pickup.levels).flat()
@@ -338,7 +353,9 @@ test('short previews use existing question IDs and loop within the chosen deck',
       expect(ids).toContain(id);
       expect(seen.has(id)).toBe(false);
       seen.add(id);
-      await page.locator('[data-step="1"]').evaluate(button => button.click());
+      await expect(current.locator('p')).toHaveText(/。$/);
+      await expect(current.locator('strong')).toHaveText(/？$/);
+      await page.locator('#levelPreview').evaluate(panel => panel.click());
     } while (await current.getAttribute('data-id') !== first);
     expect(seen.size).toBeGreaterThan(2);
   }
