@@ -9,8 +9,9 @@
     <link rel="stylesheet" href="../../スタイル/select.css">
     <script src="../../スクリプト/theme.js"></script>
     <link rel="stylesheet" href="../../スタイル/theme.css">
-    <link rel="stylesheet" href="../../スタイル/teacher-dashboard.css">
     <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
+    <link rel="stylesheet" href="../../スタイル/entry.css">
+    <link rel="stylesheet" href="../../スタイル/teacher-dashboard.css">
     <link rel="stylesheet" href="../../スタイル/welcome.css">
     <link rel="stylesheet" href="../../スタイル/teacher-guide.css" id="teacher-guide-layout"
           media="(min-width: 900px) and (min-height: 560px)">
@@ -18,84 +19,97 @@
     <script src="../../スクリプト/welcome.js" defer></script>
 </head>
 <body>
-    <main class="select-screen teacher-dashboard">
+    <main class="teacher-dashboard astryx-entry">
         <header class="teacher-dashboard-header">
-            <a href="student-select.html" class="back-link">← 使う人を選び直す</a>
+            <a href="student-select.html" class="back-link">
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+                使う人を選び直す
+            </a>
             <script>
                 if (new URLSearchParams(location.search).get("from") === "school") {
                     document.querySelector(".teacher-dashboard-header .back-link").href = "../../school/";
                 }
             </script>
-            <h1>教師向けダッシュボード</h1>
+            <button id="teacher-guide-open" type="button" aria-haspopup="dialog" aria-controls="welcome" hidden>
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.1 2.3Q12 12 12 13.5M12 16.4v.1"/></svg>
+                授業ガイド
+            </button>
         </header>
-
         <nav class="teacher-dashboard-actions" aria-label="教師向けメニュー">
-            <section class="teacher-dashboard-section" aria-labelledby="prepare-heading">
-                <h2 id="prepare-heading">授業の準備</h2>
-                <ul class="teacher-dashboard-list">
-                    <li>
-                        <div>
-                            <h3>Omoi Live school</h3>
-                            <p>回答を集め、グループ討議や投影ができる授業を準備します。</p>
-                        </div>
-                        <a class="teacher-dashboard-action teacher-dashboard-action-primary" href="student-select.html?role=teacher&amp;purpose=live&amp;heavy=1" aria-label="Omoi Live schoolで授業を準備する">準備する</a>
-                    </li>
-                    <li>
-                        <div>
-                            <h3>授業用の問い</h3>
-                            <p>カテゴリーや深さで絞り込んで、問いセットを作ります。</p>
-                        </div>
-                        <a class="teacher-dashboard-action" href="student-select.html?role=teacher" aria-label="授業用の問いを選ぶ">選ぶ</a>
-                    </li>
-                    <li>
-                        <div>
-                            <h3>質問データベース</h3>
-                            <p>問いを探し、場面や背景、会話のヒントを確認します。</p>
-                        </div>
-                        <a class="teacher-dashboard-action" href="../データベース/database.html?from=teacher" aria-label="質問データベースを開く">開く</a>
-                    </li>
-                </ul>
+            <h1>教師向けダッシュボード</h1>
+            <section class="teacher-live" aria-labelledby="live-heading">
+                <div>
+                    <h2 id="live-heading">Omoi Live school</h2>
+                    <p>生徒の回答を集めて、<wbr>教室の画面に投影できます。</p>
+                    <a class="teacher-dashboard-action-primary" href="student-select.html?role=teacher&amp;purpose=live&amp;heavy=1" aria-label="Omoi Live schoolで授業を準備する">
+                        授業を準備する
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                    </a>
+                </div>
+                <svg class="classroom" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+                    <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M68 40v77a6 6 0 0 0 6 6h172a6 6 0 0 0 6-6V40" fill="var(--omoi-page)"/>
+                        <rect x="60" y="31" width="200" height="10" rx="5" fill="var(--board)"/>
+                        <path d="M160 123v11"/><circle cx="160" cy="137" r="3"/>
+                        <path d="M101 63h112m-112 12h86m-86 12h58" opacity=".38"/>
+                        <path d="M42 57H24q-9 0-9-9V22q0-9 9-9h56q9 0 9 9v26q0 9-9 9H63l-1 13Z" fill="var(--board)"/>
+                        <path d="M31 30h41M31 40h24" stroke="var(--omoi-page)"/>
+                        <path d="M245 60h50q10 0 10 10v20q0 10-10 10h-25l-14 11v-11h-11q-10 0-10-10V70q0-10 10-10Z" fill="var(--omoi-page)"/>
+                        <path d="M255 80h.1m15 0h.1m15 0h.1" stroke-width="5"/>
+                        <path d="M280 42l6-8m2 16 10-3M135 12v9m-5-4.5h10"/>
+                        <defs><g id="pupil">
+                            <path d="M-34 0q2-25 34-25T34 0Z"/>
+                            <circle cy="-39" r="17"/>
+                        </g></defs>
+                    </g>
+                    <g stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+                        <use href="#pupil" x="88" y="152" fill="var(--omoi-page)"/>
+                        <use href="#pupil" x="232" y="152" fill="var(--omoi-page)"/>
+                        <use href="#pupil" x="160" y="167" fill="var(--board)"/>
+                    </g>
+                </svg>
             </section>
-            <section class="teacher-dashboard-section" aria-labelledby="print-heading">
-                <h2 id="print-heading">印刷</h2>
-                <ul class="teacher-dashboard-list">
-                    <li>
-                        <div>
-                            <h3>ワークシート</h3>
-                            <p>名前欄と回答欄がある配布用プリントを作ります。</p>
-                        </div>
-                        <a class="teacher-dashboard-action" href="student-select.html?role=teacher&amp;purpose=worksheet" aria-label="ワークシートを印刷する">印刷する</a>
-                    </li>
-                    <li>
-                        <div>
-                            <h3>質問カード</h3>
-                            <p>データベースから問いを選び、カードの大きさと用紙を指定します。</p>
-                        </div>
-                        <a class="teacher-dashboard-action" href="../データベース/database.html?from=teacher" aria-label="質問カードを印刷する">印刷する</a>
-                    </li>
-                </ul>
-            </section>
-            <section class="teacher-dashboard-section" aria-labelledby="help-heading">
-                <h2 id="help-heading">ヘルプ</h2>
-                <ul class="teacher-dashboard-list">
-                    <li>
-                        <div>
-                            <h3>Omoiの公式ドキュメント</h3>
-                            <p>VIUK-Light公式サイトで、Omoiの使い方と資料を確認します。</p>
-                        </div>
-                        <a class="teacher-dashboard-action" href="https://viuk-light.org/omoi-docs.html" target="_blank" rel="noopener" aria-label="VIUK-Light公式Omoiのドキュメントを開く">開く <span aria-hidden="true">↗</span></a>
-                    </li>
-                </ul>
-            </section>
+
+            <div class="teacher-materials">
+                <section aria-labelledby="prepare-heading">
+                    <h2 id="prepare-heading">問いを選ぶ</h2>
+                    <a href="student-select.html?role=teacher" aria-label="授業用の問いを選ぶ">
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5-10-5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
+                        <span><strong>授業用の問い</strong><small>カテゴリーや話の深さで絞り込む</small></span>
+                    </a>
+                    <a href="../データベース/database.html?from=teacher" aria-label="質問データベースを開く">
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                        <span><strong>質問データベース</strong><small>問いの背景や会話のヒントを確認する</small></span>
+                    </a>
+                </section>
+                <section aria-labelledby="print-heading">
+                    <h2 id="print-heading">教材を印刷する</h2>
+                    <a href="student-select.html?role=teacher&amp;purpose=worksheet" aria-label="ワークシートを印刷する">
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6m-6 4h4"/></svg>
+                        <span><strong>ワークシート</strong><small>名前欄と回答欄があるプリントを作る</small></span>
+                    </a>
+                    <a href="../データベース/database.html?from=teacher" aria-label="質問カードを印刷する">
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="15" rx="2"/><path d="M3 7v12q0 2 2 2h12M11 8h6m-6 4h4"/></svg>
+                        <span><strong>質問カード</strong><small>カードと用紙のサイズを選ぶ</small></span>
+                    </a>
+                </section>
+            </div>
+            <a class="teacher-docs" href="https://viuk-light.org/omoi-docs.html" target="_blank" rel="noopener" aria-label="VIUK-Light公式Omoiのドキュメントを開く">
+                Omoiの公式ドキュメント
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+            </a>
         </nav>
     </main>
 
-    <dialog id="welcome" class="teacher-welcome" aria-labelledby="teacher-guide-title" data-seen-key="omoi-teacher-welcome-seen" data-focus=".teacher-dashboard-action-primary" closedby="none">
+    <dialog id="welcome" class="teacher-welcome" aria-labelledby="teacher-guide-title" data-seen-key="omoi-teacher-welcome-seen" data-reopen="#teacher-guide-open" data-focus=".teacher-dashboard-action-primary" closedby="none">
         <div class="welcome-nav">
             <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
             </button>
             <div id="welcome-progress" role="img"></div>
+            <button type="button" id="welcome-dismiss" aria-label="授業ガイドを閉じる" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+            </button>
         </div>
 
         <div class="welcome-body">
@@ -139,7 +153,7 @@
                 <ol id="teacher-steps" class="welcome-features">
                     <li>
                         <strong data-example="confirm" data-caption="セットの確認画面" data-alt="入室条件の設定の下にある「Omoi Live schoolで授業を始める」ボタン">問いを確認する</strong>
-                        <p>「準備する」で問いを選びます。</p>
+                        <p>授業で扱う問いを選びます。</p>
                     </li>
                     <li>
                         <strong data-example="invite" data-caption="「授業ツール」の招待例（参加不可）" data-alt="ルームコードの下にある「QRコードを拡大」ボタン">生徒を招待する</strong>

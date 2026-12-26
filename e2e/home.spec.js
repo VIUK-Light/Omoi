@@ -153,7 +153,10 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await expect(page.locator('#resumeNotice')).toBeVisible();
   await page.getByRole('link', { name: /まずはお試し.*友人関係をテーマにした3問/ }).click();
   await expect(page).toHaveURL(/\/trial\.html$/);
-  await expect(page.getByRole('heading', { name: 'まずはお試し' })).toBeVisible();
+  await expect(trial.locator('#dialogueDepth')).toContainText('お試し');
+  await expect(trial.getByRole('heading', { name: first.question })).toBeVisible();
+  const previous = trial.getByRole('button', { name: '前の問い' });
+  await expect(previous).toBeDisabled();
   await expect(page.locator('#resumeNotice, .mode-link')).toHaveCount(0);
   await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
   await expect(trial).toContainText('理由を言わずにパス');
@@ -172,15 +175,26 @@ test('trial cards match the friendship deck and leave progress untouched', async
     const hint = trial.locator('#trial-hint p:visible');
     await expect(hint).toBeVisible();
     hints.add(await hint.innerText());
-    await trial.getByRole('button', { name: 'パスする' }).click();
+    if (i === 2) break;
+    await trial.getByRole('button', { name: '次の問いを見る' }).click();
     await expect(trial.locator('#trial-hint')).toBeHidden();
     await expect(trial.locator('.trial-deepen')).toHaveAttribute('aria-expanded', 'false');
   }
   expect(shown.size).toBe(3);
   expect(hints.size).toBe(3);
-  await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
+  const more = trial.getByRole('button', { name: 'ほかの問いを選ぶ' });
+  await expect(more).toBeVisible();
+  await previous.click();
+  await expect(trial.locator('#trial-position')).toHaveText('2 / 3');
+  await expect(trial.locator('#trial-hint')).toBeHidden();
+  await expect(trial.locator('#questionText')).toBeFocused();
+  await trial.getByRole('button', { name: '次の問いを見る' }).click();
+  await more.click();
+  await expect(page.locator('#resumeNotice')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe(progress);
-  await page.getByRole('link', { name: '問いを選ぶ画面に戻る' }).click();
+  await page.locator('#modeTrial').click();
+  await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
+  await trial.getByRole('link', { name: 'ここで終える' }).click();
   await expect(page.locator('#resumeNotice')).toBeVisible();
   await page.getByRole('link', { name: 'Omoiに戻る' }).click();
   await expect(page.locator('.start-button')).toBeVisible();
@@ -230,8 +244,9 @@ test.describe('phone home actions', () => {
     await page.evaluate(() => document.fonts.ready);
     for (const [width, height] of phones) {
       await page.setViewportSize({ width, height });
-      await expect(page.locator('.trial-sheet')).toBeInViewport({ ratio: 1 });
-      const pass = page.locator('.trial-pass');
+      await page.reload();
+      await expect(page.locator('#dialogueCard')).toBeInViewport({ ratio: 1 });
+      const pass = page.locator('#nextQuestionButton');
       const deepen = page.locator('.trial-deepen');
       expect((await pass.boundingBox()).height).toBeGreaterThanOrEqual(48);
       expect((await deepen.boundingBox()).height).toBeGreaterThanOrEqual(48);
