@@ -1,0 +1,128 @@
+// 家庭用と学校用で、カードの表示・ふりがな・読み上げを共通にする。
+function kidsReflection(card, solo = false) {
+    return {
+        topic: card.topic,
+        scene: solo ? `たとえば、「${card.example}」` : card.question,
+        question: solo
+            ? "自分の考えと、どこが同じ？ どこがちがう？"
+            : "ほかの人の考えを聞いて、どう思った？",
+        more: solo
+            ? "この人に聞いてみたいことはある？"
+            : "「なるほど」と思ったことや、もっと聞きたいことはある？"
+    };
+}
+
+function createKidsCardView(onLeave) {
+    document.querySelector(".trial-sheet").innerHTML = `
+        <div class="trial-meta">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 17.5a8 8 0 0 1-5.5.3L4 20l1.2-4A7.5 7.5 0 1 1 18 9"/>
+                <path d="M21.7 15.8a5.3 5.3 0 0 1-1 3.1l.8 3-3.2-1.3a5.3 5.3 0 1 1 3.4-4.8Z"/>
+            </svg>
+            <span id="topic"></span>
+            <span id="count"></span>
+        </div>
+        <div class="trial-card">
+            <p id="scene"></p>
+            <p id="question" data-phrases></p>
+        </div>
+        <div class="kids-tools">
+            <button type="button" id="read" aria-pressed="false" hidden>
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+                <span data-reading>読み上げ</span>
+            </button>
+            <button type="button" id="more" aria-controls="trial-hint" aria-expanded="false">
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
+                <span></span>
+            </button>
+        </div>
+        <div id="trial-hint" hidden><p></p></div>
+        <p id="read-error" role="status"></p>`;
+    const speaker = document.querySelector("#speaker");
+    const nextLabel = document.querySelector("#next span");
+    const more = document.querySelector("#more");
+    const hint = document.querySelector("#trial-hint");
+    const read = document.querySelector("#read");
+    const readLabel = read.querySelector("span");
+    const readError = document.querySelector("#read-error");
+    const confirmStop = document.querySelector("#confirm-stop");
+    let content;
+    let utterance;
+
+    function setReading(voice) {
+        utterance = voice;
+        setKidsText(readLabel, voice ? "止める" : "読み上げ");
+        read.setAttribute("aria-pressed", String(Boolean(voice)));
+    }
+
+    function stopReading() {
+        if (!utterance) return;
+        setReading(null);
+        window.speechSynthesis.cancel();
+    }
+
+    function readCard() {
+        if (utterance) {
+            stopReading();
+            return;
+        }
+        readError.textContent = "";
+        const lines = [content.scene, content.question];
+        if (!hint.hidden) lines.push(content.more);
+        const voice = new SpeechSynthesisUtterance(lines.join(""));
+        voice.lang = "ja-JP";
+        voice.rate = 0.9;
+        voice.onend = voice.onerror = (event) => {
+            if (utterance !== voice) return;
+            setReading(null);
+            if (event.type === "error") setKidsText(readError, "読み上げができません。");
+        };
+        setReading(voice);
+        window.speechSynthesis.speak(voice);
+    }
+
+    function showHint(open) {
+        hint.hidden = !open;
+        more.setAttribute("aria-expanded", String(open));
+    }
+
+    function show({ title, card, count, action, moreLabel = "もっと話す" }) {
+        stopReading();
+        showHint(false);
+        readError.textContent = "";
+        content = card;
+        setKidsText(speaker, title);
+        setKidsText(document.querySelector("#topic"), card.topic);
+        document.querySelector("#count").textContent = count;
+        setKidsText(document.querySelector("#scene"), card.scene);
+        setKidsText(document.querySelector("#question"), card.question);
+        setKidsText(hint.querySelector("p"), card.more);
+        setKidsText(more.querySelector("span"), moreLabel);
+        setKidsText(nextLabel, action);
+        speaker.focus();
+    }
+
+    document.querySelector("#stop").addEventListener("click", () => {
+        stopReading();
+        confirmStop.showModal();
+    });
+    document.querySelector("#keep").addEventListener("click", () => confirmStop.close());
+    document.querySelector("#leave").addEventListener("click", () => {
+        confirmStop.close();
+        onLeave();
+    });
+    more.addEventListener("click", () => {
+        stopReading();
+        showHint(hint.hidden);
+    });
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        read.hidden = false;
+        read.addEventListener("click", readCard);
+        window.addEventListener("pagehide", stopReading);
+    }
+    document.querySelectorAll("[data-reading]").forEach(element => {
+        setKidsText(element, element.textContent);
+    });
+    document.querySelector("#reading-setting").hidden = false;
+    return { show, stopReading };
+}

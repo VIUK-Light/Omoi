@@ -67,7 +67,14 @@ test('Kids goes from home to choices to three shared cards without touching norm
     expect(await baseText(page.locator('#question'))).toBe(question);
     await expect(page.locator('#trial-hint')).toBeHidden();
     await expect(page.locator('#more')).toHaveAttribute('aria-expanded', 'false');
-    await page.getByRole('button', { name: i === 3 ? 'おわる' : 'つぎへ' }).click();
+    await page.getByRole('button', { name: 'ふりかえる' }).click();
+    await expect(page.locator('#speaker')).toBeFocused();
+    await expect(page.locator('#speaker')).toHaveText('ふりかえり');
+    await expect(page.locator('#count')).toHaveText(`${i} / 3`);
+    expect(await baseText(page.locator('#scene'))).toBe(question);
+    expect(await baseText(page.locator('#question'))).toBe('ほかの人の考えを聞いて、どう思った？');
+    await expect(page.locator('#pass')).toBeHidden();
+    await page.getByRole('button', { name: i === 3 ? 'おわる' : 'つぎのカードへ' }).click();
   }
   expect(questions.size).toBe(3);
   await expect(page.locator('#finish h1')).toBeFocused();
@@ -76,6 +83,50 @@ test('Kids goes from home to choices to three shared cards without touching norm
   expect(questions.has(await baseText(page.locator('#question')))).toBe(false);
   expect(dataRequests).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
+});
+
+test('Kids lets one child think before seeing a different example on each card', async ({ page }) => {
+  await page.goto('/kids/');
+  await page.locator('#start').click();
+  await page.locator('#players input[value="1"]').check();
+  await expect(page.locator('#players label').first().locator('rt')).toHaveText('ひとり');
+  expect(await baseText(page.locator('.kids-note'))).toContain('考えたあとで、れいを読もう。');
+  await page.locator('#begin').click();
+  const examples = new Set();
+  for (let i = 1; i <= 3; i++) {
+    expect(await baseText(page.locator('#speaker'))).toBe('自分の考え');
+    expect(await baseText(page.locator('#more'))).toBe('もっと考える');
+    expect(await baseText(page.locator('#next'))).toBe('れいを見る');
+    const topic = await baseText(page.locator('#topic'));
+    const example = await page.evaluate(name => kidsDecks.flat().find(c => c.topic === name).example, topic);
+    expect(example).toBeTruthy();
+    expect(await baseText(page.locator('#play'))).not.toContain(example);
+    await page.locator('#more').click();
+    await page.locator('#next').click();
+    await expect(page.locator('#trial-hint')).toBeHidden();
+    await expect(page.locator('#speaker')).toHaveText('ふりかえり');
+    expect(await baseText(page.locator('#topic'))).toBe(topic);
+    expect(await baseText(page.locator('#scene'))).toContain(example);
+    expect(await baseText(page.locator('#question'))).toContain('自分の考えと');
+    await expect(page.locator('#count')).toHaveText(`${i} / 3`);
+    examples.add(example);
+    await page.locator('#next').click();
+  }
+  expect(examples.size).toBe(3);
+  await expect(page.locator('#finish')).toBeVisible();
+  expect(await baseText(page.locator('#finish'))).not.toContain('みんな');
+  await page.locator('#again').click();
+  await page.locator('#pass').click();
+  await expect(page.locator('#count')).toHaveText('2 / 3');
+  expect(await baseText(page.locator('#speaker'))).toBe('自分の考え');
+  await page.locator('#stop').click();
+  await page.locator('#leave').click();
+  await page.locator('#change').click();
+  await expect(page.locator('#players input[value="1"]')).toBeChecked();
+  await page.locator('#players input[value="2"]').check();
+  expect(await baseText(page.locator('.kids-note'))).toContain('一人ずつ');
+  await page.locator('#begin').click();
+  expect(await baseText(page.locator('#speaker'))).toBe('1番の人');
 });
 
 test('Kids respects the theme, switches furigana and avoids repeats across refills', async ({ page }) => {
@@ -133,6 +184,12 @@ test('Kids confirms early exit and keeps the same turn on cancel or Escape', asy
     await expect(page.locator('#trial-hint')).toBeVisible();
     expect(await page.locator('.trial-sheet').textContent()).toBe(card);
     await page.locator('#pass').click();
+    await expect(page.locator('#speaker')).toHaveText('ふりかえり');
+    await expect(page.locator('#trial-hint')).toBeHidden();
+    await stop.click();
+    await page.locator('#keep').click();
+    await expect(page.locator('#speaker')).toHaveText('ふりかえり');
+    await page.locator('#next').click();
     await expect(page.locator('#count')).toHaveText('2 / 3');
     await stop.click();
     await page.getByRole('button', { name: 'やめる', exact: true }).click();
@@ -171,6 +228,13 @@ test('Kids reads the scene, question and open follow-up, and cancels on handoff'
   await page.locator('#next').click();
   expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
   expect(await baseText(page.locator('#read'))).toBe('読み上げ');
+  await page.locator('#next').click();
+  await page.locator('#more').click();
+  const reflection = await Promise.all(['#scene', '#question', '#trial-hint p'].map(id => baseText(page.locator(id))));
+  await page.locator('#read').click();
+  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(reflection.join(''));
+  await page.locator('#next').click();
+  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
 });
 
 test('School leads to the student settings and teacher dashboard with a way back', async ({ page }) => {
