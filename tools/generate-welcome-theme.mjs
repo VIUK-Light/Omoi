@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolveThemeTokens } from "@astryxdesign/core/theme/tokens";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
 
-const source = ["welcome", "teacher-guide"]
+const source = ["welcome", "welcome-screen", "teacher-guide"]
     .map(name => readFileSync(new URL(`../スタイル/${name}.css`, import.meta.url), "utf8"))
     .join("\n");
 const output = new URL("../スタイル/welcome-theme.css", import.meta.url);
