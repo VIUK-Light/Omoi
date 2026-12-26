@@ -25,17 +25,14 @@ html:has(#welcome[open]) { overflow: hidden; }
     -webkit-text-size-adjust: 100%;
 }
 
-/* シートの外側も不透明にして、背景やページの文字を透かさない。 */
+/* 背後の画面をそのまま映し、シートの外側だけをぼかす。 */
 #welcome::backdrop {
-    background: #ededed;
-    background: color-mix(in srgb, var(--omoi-page, white) 93%, black);
+    background: transparent;
+    -webkit-backdrop-filter: blur(4px) brightness(.8);
+    backdrop-filter: blur(4px) brightness(.8);
 }
 :root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) #welcome {
     border: 1px solid var(--omoi-divider);
-}
-:root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) #welcome::backdrop {
-    background: #0b0d10;
-    background: color-mix(in srgb, var(--omoi-page, #16181b) 46%, black);
 }
 #welcome[open] { display: flex; flex-direction: column; }
 #welcome:not([open]), #welcome [hidden] { display: none; }
