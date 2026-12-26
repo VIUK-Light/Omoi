@@ -1,0 +1,189 @@
+/* Omoi forの中央シート。教師向けの操作例は専用のスタイルを使う。 */
+html:has(#welcome[open]) { overflow: hidden; }
+
+#welcome {
+    --welcome-inset: var(--spacing-6);
+    --welcome-gap: 26px;
+    box-sizing: border-box;
+    width: min(360px, 100% - 32px);
+    height: fit-content;
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 2 * max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 30px;
+    background: var(--omoi-page);
+    color: var(--omoi-ink);
+    box-shadow: 0 16px 60px rgb(0 0 0 / 12%);
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-break: strict;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* シートの外側も不透明にして、背景やページの文字を透かさない。 */
+#welcome::backdrop {
+    background: #ededed;
+    background: color-mix(in srgb, var(--omoi-page, white) 93%, black);
+}
+:root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) #welcome {
+    border: 1px solid var(--omoi-divider);
+}
+:root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) #welcome::backdrop {
+    background: #0b0d10;
+    background: color-mix(in srgb, var(--omoi-page, #16181b) 46%, black);
+}
+#welcome[open] { display: flex; flex-direction: column; }
+#welcome:not([open]), #welcome [hidden] { display: none; }
+
+.welcome-nav {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    margin: 6px 10px 0;
+    height: 44px;
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--omoi-muted);
+}
+
+.welcome-body {
+    display: grid;
+    flex: 1 1 auto;
+    align-items: safe center;
+    padding-inline: var(--welcome-inset);
+    margin-top: var(--spacing-8);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    font-size: clamp(.8125rem, 3.7vw, .9375rem);
+    line-height: 1.65;
+}
+.welcome-nav + .welcome-body { margin-top: var(--spacing-2); }
+.welcome-body :where(h2, dl, p, dd) { margin: 0; }
+.welcome-body h2 {
+    font-size: clamp(var(--text-heading-2-size), 6.05vw, 1.5625rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    letter-spacing: -.025em;
+    outline: none;
+}
+.welcome-greeting span { margin-right: .12em; letter-spacing: -.04em; }
+.welcome-body section:has(#welcome-intro) { padding-block: var(--spacing-6); }
+#welcome-intro { margin-top: var(--spacing-4); line-height: 1.85; color: var(--omoi-muted); }
+.welcome-features {
+    display: grid;
+    width: fit-content;
+    max-width: 100%;
+    margin: var(--welcome-gap) auto 0;
+    text-align: left;
+    text-wrap: balance;
+    gap: var(--spacing-5);
+}
+.welcome-features div { position: relative; padding-inline-start: var(--spacing-8); }
+.welcome-features dt { font-size: var(--text-large-size); font-weight: var(--font-weight-semibold); }
+.welcome-features dd { margin-top: 2px; color: var(--omoi-muted); }
+.welcome-features svg { position: absolute; inset: .25em auto auto 0; }
+
+#welcome-levels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--welcome-gap);
+}
+#welcome-levels div + div { border-inline-start: 1px solid var(--omoi-divider); }
+#welcome-levels dt { font-weight: var(--font-weight-semibold); font-size: 1.15em; }
+#welcome-levels dd { color: var(--omoi-muted); }
+
+#welcome svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#welcome button {
+    flex: none;
+    border: 0;
+    border-radius: var(--radius-full);
+    font: inherit;
+    background: transparent;
+    color: var(--omoi-ink);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+#welcome button:focus-visible {
+    outline: var(--focus-outline-width) solid var(--omoi-focus);
+    outline-offset: var(--focus-outline-offset);
+}
+#welcome-back:not([hidden]) {
+    position: absolute;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+#welcome #welcome-continue {
+    margin: var(--welcome-gap) var(--welcome-inset) var(--welcome-inset);
+    min-height: 50px;
+    padding: var(--spacing-2) var(--spacing-4);
+    font-size: .9375rem;
+    font-weight: var(--font-weight-semibold);
+    background: var(--omoi-primary);
+    color: var(--omoi-on-primary);
+}
+
+@media (min-width: 960px) and (min-height: 521px) {
+    #welcome { --welcome-inset: 56px; --welcome-gap: 24px; width: 600px; height: 500px; }
+    .welcome-nav { margin: var(--spacing-4) var(--spacing-6) 0; font-size: 1rem; }
+    .welcome-body { margin-top: 56px; font-size: 1.0625rem; line-height: 1.5; }
+    .welcome-body h2 { font-size: 2.25rem; }
+    #welcome-intro { margin-top: var(--spacing-6); font-size: 1.25rem; }
+    .welcome-features { gap: var(--spacing-4); }
+    .welcome-features div { padding-inline-start: var(--spacing-9); }
+    .welcome-features dt { font-size: 1.1875rem; }
+    .welcome-features svg { top: .32em; }
+    #welcome #welcome-continue { margin-block: 32px 40px; min-height: 60px; font-size: 1.125rem; }
+}
+
+@media (min-width: 560px) and (max-height: 520px) {
+    #welcome { width: 460px; }
+}
+@media (max-height: 520px), (max-width: 359px) {
+    #welcome { --welcome-inset: 16px; --welcome-gap: 16px; }
+    .welcome-body { margin-top: var(--spacing-5); font-size: .8125rem; line-height: 1.5; }
+    .welcome-body h2 { font-size: var(--text-heading-2-size); }
+    .welcome-features { gap: var(--spacing-3); }
+    .welcome-features div { padding-inline-start: var(--spacing-7); }
+    .welcome-features dt { font-size: 1rem; }
+    .welcome-features dd { margin-top: 0; }
+    #welcome #welcome-continue { min-height: 44px; }
+}
+@media (max-height: 400px) {
+    #welcome { --welcome-gap: 8px; }
+    .welcome-nav { margin-top: 0; height: 34px; }
+    .welcome-body { margin-top: 12px; line-height: 1.3; }
+    .welcome-nav + .welcome-body { margin-top: 2px; }
+    .welcome-body section:has(#welcome-intro) { padding-block: var(--spacing-2); }
+    .welcome-features { gap: var(--spacing-2); }
+    .welcome-features dt { font-size: .9375rem; }
+    #welcome #welcome-continue { margin-bottom: 10px; }
+}
+
+@media (hover: hover) {
+    #welcome #welcome-continue:hover { background: var(--omoi-primary-hover); }
+    #welcome #welcome-back:hover { background: var(--omoi-hover); }
+}
+@media (forced-colors: active) {
+    #welcome, #welcome button { border: 1px solid ButtonText; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes welcome-enter { from { opacity: 0; transform: translateY(6px); } }
+    .welcome-body section { animation: welcome-enter var(--duration-medium-min) var(--ease-entrance); }
+}

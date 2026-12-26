@@ -1,28 +1,30 @@
 const { test, expect } = require('@playwright/test');
 const { finishWelcome, finishTeacherGuide } = require('./welcome-guide');
-const sample = require('../データ/質問/level2.json').find(q => q.id === 'bridge-036');
 
-test('a first visit introduces an Omoi question and three features without starting a session', async ({ page }) => {
+test('a first visit introduces the themes and three features without asking a question', async ({ page }) => {
   await page.goto('/');
   const dialog = page.getByRole('dialog');
   const heading = dialog.getByRole('heading');
   const back = dialog.getByRole('button', { name: '前に戻る' });
   await expect(dialog).toHaveAccessibleName('Omoiへようこそ');
+  await expect(dialog.locator('#welcome-progress')).toHaveText('1 / 2');
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*重い話題.*社会問題/);
-  const text = await dialog.locator('#welcome-sample').textContent();
-  expect(text.replace(/\s/g, '')).toBe(sample.question);
+  await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*人間関係.*社会問題.*人生の選択.*正解のない問い/);
+  await expect(dialog).not.toContainText('？');
+  await expect(dialog.locator('svg:visible, .welcome-mark')).toHaveCount(0);
   await expect(dialog.getByRole('button')).toHaveCount(1);
   await expect(dialog.locator('img, picture, video, input, textarea')).toHaveCount(0);
 
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveAccessibleName('Omoiでできること');
+  await expect(dialog.locator('#welcome-progress')).toHaveText('2 / 2');
   await expect(heading).toBeFocused();
   await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*カテゴリー.*ヒント.*Omoi Live.*スマホ.*全員の意見/);
   await expect(dialog.locator('dt')).toHaveText(['問いを選ぶ', '対話を深める', 'Omoi Liveで意見を共有']);
   await expect(dialog.locator('blockquote')).toHaveCount(0);
-  await expect(dialog.locator('#welcome-sample')).toBeHidden();
+  await expect(dialog.locator('dt svg:visible')).toHaveCount(3);
+  await expect(dialog.locator('#welcome-intro')).toBeHidden();
 
   await back.click();
   await expect(heading).toBeFocused();
@@ -107,6 +109,36 @@ for (const path of ['/', '/画面/選択/teacher-dashboard.html']) {
   });
 }
 
+for (const colorScheme of ['light', 'dark']) {
+  test('the four centered sheets and their backdrops are opaque in ' + colorScheme, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const dialog = page.getByRole('dialog');
+    for (const path of ['/', '/画面/選択/level-select.html', '/画面/選択/custom-select.html', '/画面/選択/student-select.html']) {
+      await page.goto(path);
+      if (path.endsWith('student-select.html')) await page.locator('[data-student-role="student"]').click();
+      await expect(dialog).toBeVisible();
+      const pageColor = await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor);
+      expect(pageColor).toMatch(/^rgb\(/);
+      await expect(dialog).toHaveCSS('background-color', pageColor);
+      const backdrop = await dialog.evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor);
+      expect(backdrop).not.toBe('transparent');
+      expect(backdrop).not.toMatch(/^rgba|[\/]/);
+      expect(backdrop).not.toBe(pageColor);
+      await expect(dialog.getByRole('heading')).toHaveCSS('mask-image', 'none', { pseudo: 'before' });
+      for (const [width, height] of [[390, 844], [1280, 800]]) {
+        await page.setViewportSize({ width, height });
+        const box = await dialog.boundingBox();
+        expect(box.width).toBe(width === 390 ? 358 : 600);
+        expect(Math.abs(box.x * 2 + box.width - width)).toBeLessThan(1);
+        expect(Math.abs(box.y * 2 + box.height - height)).toBeLessThan(1);
+        expect(await dialog.locator('.welcome-body').evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
+        await expect(dialog.locator('#welcome-continue')).toBeInViewport({ ratio: 1 });
+      }
+    }
+  });
+}
+
 test('enlarged text scrolls inside the guide and each new step starts at the top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
   await page.goto('/');
@@ -165,7 +197,8 @@ test('the level guide explains depth, pickup and Live once without choosing a se
   const guide = page.getByRole('dialog', { name: 'レベルの選び方' });
   const heading = guide.getByRole('heading');
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/低は.*中は.*高は.*ピックアップ.*30問.*Omoi Live.*スマホ.*全員の意見/);
+  await expect(heading).toHaveAccessibleDescription(/低.*身近な話.*中.*社会や倫理.*高.*人生の選択.*ピックアップ.*30問.*Omoi Live.*スマホ.*全員の意見/);
+  await expect(guide.locator('#welcome-levels dt')).toHaveText(['低', '中', '高']);
   await expect(guide.getByRole('button')).toHaveCount(1);
   expect(await guide.locator('.welcome-body').evaluate(el =>
     el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)).toBe(false);
