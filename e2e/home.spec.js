@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome, finishLevelGuide } = require('./welcome-guide');
+const { finishLevelGuide } = require('./welcome-guide');
 
 test('home catchcopy cycles through the thought words once per second and ends at Omoi', async ({ page }) => {
   // 初期位置の測定中に1秒後のスクロールが始まらないようにする。
@@ -145,7 +145,6 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('omoi-progress', 'keep'));
   const trial = page.locator('#trial');
-  const introButton = page.locator('#welcome .trial-open');
   const homeButton = page.getByRole('button', { name: 'まずは一問', exact: true });
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const first = deck.find(q => q.id === 'bridge-032');
@@ -155,8 +154,7 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
   await trial.locator('.trial-close').click();
   await expect(homeButton).toBeFocused();
-  await page.getByRole('button', { name: 'Omoiとは' }).click();
-  await introButton.click();
+  await homeButton.click();
   await expect(trial).toBeVisible();
   await expect(trial).toContainText('理由を言わずにパス');
   const shown = new Set();
@@ -174,8 +172,7 @@ test('trial cards match the friendship deck and leave progress untouched', async
   }
   expect(shown.size).toBe(3);
   await page.keyboard.press('Escape');
-  await expect(introButton).toBeFocused();
-  await finishWelcome(page);
+  await expect(homeButton).toBeFocused();
   await expect(page.locator('[data-trial-id]:visible')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
 });

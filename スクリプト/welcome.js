@@ -3,7 +3,7 @@
     if (!dialog?.showModal) return;
 
     const key = dialog.dataset.seenKey;
-    const stores = key ? ["localStorage", "sessionStorage"] : [];
+    const stores = ["localStorage", "sessionStorage"];
     for (const name of stores) {
         try {
             if (window[name].getItem(key)) return;
@@ -63,13 +63,6 @@
         document.querySelector(dialog.dataset.focus)?.focus({ preventScroll: true });
     });
 
-    // 任意で開く案内は何度でも読み返せる。Esc でも閉じられる。
-    if (!key) {
-        const trigger = document.querySelector(dialog.dataset.trigger);
-        trigger.hidden = false;
-        trigger.addEventListener("click", openGuide);
-        return;
-    }
     // closedby に対応していないブラウザーでも、最後のボタンで案内を閉じる。
     dialog.addEventListener("cancel", event => event.preventDefault());
     if (dialog.dataset.trigger) {

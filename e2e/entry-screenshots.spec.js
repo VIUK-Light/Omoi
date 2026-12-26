@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome, finishLevelGuide } = require('./welcome-guide');
+const { finishLevelGuide } = require('./welcome-guide');
 
 test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -23,9 +23,6 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   await page.getByRole('button', {name: 'まずは一問'}).click();
   await capture('trial');
   await page.locator('.trial-close').click();
-  await page.locator('.about-button').click();
-  await capture('intro');
-  await finishWelcome(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await capture('desktop');
   await page.setViewportSize({ width: 390, height: 844 });
