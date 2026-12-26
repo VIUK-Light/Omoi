@@ -108,3 +108,30 @@ test('theme can follow the device or be set manually across pages', async ({ pag
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(root).toHaveAttribute('data-theme', 'light');
 });
+
+test('Astryx entry screens fit a narrow viewport and support keyboard selection', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await finishWelcome(page);
+
+  const checkLayout = async () => {
+    const layout = await page.locator('main').evaluate(main => ({
+      radius: getComputedStyle(main).getPropertyValue('--radius-full').trim(),
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    }));
+    expect(layout.radius).toBeTruthy();
+    expect(layout.overflow).toBe(false);
+  };
+
+  await checkLayout();
+  await page.getByRole('link', { name: 'はじめる' }).click();
+  await checkLayout();
+  await page.locator('#modeStudent').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#modeAll')).toBeChecked();
+  await expect(page.locator('label[for="modeAll"]')).toHaveCSS('outline-style', 'solid');
+  await page.getByRole('button', { name: '次へ' }).click();
+  await finishLevelGuide(page);
+  await checkLayout();
+});

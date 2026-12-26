@@ -141,7 +141,7 @@ npm run dev:all
 
 ブラウザで `http://127.0.0.1:4173/` を開きます。クラウド環境のこのアドレスは利用者の端末から直接は開けないため、共有確認には本人限定の確認環境を使います。
 
-初回案内には [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。通常の案内は `スタイル/welcome-screen.css` でOmoiの配色に合わせ、教師向けは `スタイル/welcome.css` と `スタイル/teacher-guide.css` で表示します。各CSSが参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
+ホーム、問いの選び方、話の深さ、初回案内には Meta の [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。ホームと選択画面は `スタイル/entry.css` でボタン、カード、フォーカス表示を共通化しています。通常の案内は `スタイル/welcome-screen.css` でOmoiの配色に合わせ、教師向けは `スタイル/welcome.css` と `スタイル/teacher-guide.css` で表示します。各CSSが参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
 
 ```sh
 node --test tools/*.test.mjs
