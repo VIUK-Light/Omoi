@@ -14,7 +14,7 @@ async function finishCategoryGuide(page) {
 }
 
 async function finishLevelGuide(page) {
-  await page.getByRole('dialog', { name: 'レベルの選び方' }).getByRole('button', { name: 'レベルを選ぶ' }).click();
+  await page.getByRole('dialog', { name: '話の深さについて' }).getByRole('button', { name: '深さを選ぶ' }).click();
 }
 
 async function openStudentSettings(page) {

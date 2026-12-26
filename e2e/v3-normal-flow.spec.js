@@ -170,7 +170,7 @@ for (const prefix of ['/']) {
       await expect(page).toHaveURL(new RegExp(`${prefix === '/' ? '' : prefix}level-select.html`));
     }
     await finishLevelGuide(page);
-    const expectedLevels = ['pickup', '2', '3', '4'];
+    const expectedLevels = ['2', '3', '4', 'pickup'];
     await expect(page.locator('input[name="level"]')).toHaveCount(expectedLevels.length);
     expect(await page.locator('input[name="level"]').evaluateAll(inputs => inputs.map(input => input.value))).toEqual(expectedLevels);
   });

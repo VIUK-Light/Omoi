@@ -16,89 +16,101 @@
 </head>
 
 <body>
-    <main class="select-screen astryx-entry">
-        <a href="../../index.html" class="entry-brand">Omoi</a>
-        <div class="select-content">
+    <main class="question-start select-screen astryx-entry">
+        <a class="start-back" href="select.html" aria-label="問いを選ぶ画面に戻る">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>問いを選ぶ
+        </a>
 
-            <h1 id="levelHeading">話の深さを選ぶ</h1>
+        <div class="start-content depth-picker">
+            <header>
+                <h1 id="levelHeading">話の深さを選ぶ</h1>
+                <p>話しにくい問いは、理由を言わずにパスできます。</p>
+            </header>
 
             <div class="level-list" role="radiogroup" aria-labelledby="levelHeading">
-
-                <input type="radio" name="level" id="levelPickup" value="pickup" disabled>
-                <label for="levelPickup" class="level-card level-card-pickup">
-                    <div>
-                        <strong>今月のピックアップ質問 30</strong>
-                        <small>新着・おすすめの30問を、低→中→高の順に話します</small>
-                        <span id="pickupSummary" class="pickup-summary" role="status">読み込み中…</span>
-                    </div>
-                    <span class="radio-mark"></span>
+                <label for="level2" class="depth-option depth-low">
+                    <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 6 2 12l10 6 10-6Z"/>
+                    </svg>
+                    <span>
+                        <strong><span>低</span>身近な話</strong>
+                        <small>友達との関係や日々の判断</small>
+                    </span>
+                    <input type="radio" name="level" id="level2" value="2">
+                    <span class="depth-example">例「友達と意見が違ったら、どうする？」</span>
                 </label>
 
-                <input type="radio" name="level" id="level2" value="2">
-                <label for="level2" class="level-card">
-                    <div>
-                        <span class="level-name">低</span>
-                        <strong>意見が分かれる身近な話</strong>
-                        <small>学校・人間関係・日常の判断について</small>
-                        <span class="level-example">例「友達と意見が違ったら、どうする？」</span>
-                    </div>
-                    <span class="radio-mark"></span>
+                <label for="level3" class="depth-option depth-medium">
+                    <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 4 2 9.5 12 15l10-5.5ZM2 14.5 12 20l10-5.5"/>
+                    </svg>
+                    <span>
+                        <strong><span>中</span>社会と価値観</strong>
+                        <small>公平さや人権、社会のルール</small>
+                    </span>
+                    <input type="radio" name="level" id="level3" value="3">
+                    <span class="depth-example">例「公平と平等は同じだと思う？」</span>
                 </label>
 
-                <input type="radio" name="level" id="level3" value="3">
-                <label for="level3" class="level-card">
-                    <div>
-                        <span class="level-name">中</span>
-                        <strong>社会や価値観について</strong>
-                        <small>社会制度・人権・倫理などについて</small>
-                        <span class="level-example">例「公平であることと、平等であることは同じ？」</span>
-                    </div>
-                    <span class="radio-mark"></span>
+                <label for="level4" class="depth-option depth-high">
+                    <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>
+                    </svg>
+                    <span>
+                        <strong><span>高</span>人生の選択</strong>
+                        <small>家族や生と死をめぐる重い話題</small>
+                    </span>
+                    <input type="radio" name="level" id="level4" value="4">
+                    <span class="depth-example">例「最期を迎える場所は誰が決める？」</span>
                 </label>
 
-                <input type="radio" name="level" id="level4" value="4">
-                <label for="level4" class="level-card">
-                    <div>
-                        <span class="level-name">高</span>
-                        <strong>人生に関わる難しい選択</strong>
-                        <small>自分が当事者だったらどう判断するか</small>
-                        <span class="level-example">例「大切な人との信頼が揺らいだら、何を優先する？」</span>
-                    </div>
-                    <span class="radio-mark"></span>
+                <label for="levelPickup" class="depth-option depth-pickup">
+                    <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/>
+                    </svg>
+                    <span>
+                        <strong>今月のピックアップ</strong>
+                        <small id="pickupSummary" role="status">読み込み中…</small>
+                    </span>
+                    <input type="radio" name="level" id="levelPickup" value="pickup" disabled>
+                    <span class="depth-example">低・中・高の順に話します。</span>
                 </label>
-
             </div>
 
-            <div class="live-toggle">
-                <input type="checkbox" id="liveMode" name="liveMode">
-                <label for="liveMode">
+            <label class="depth-live" for="liveMode">
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="2"/>
+                    <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>
+                </svg>
+                <span>
                     <strong>対話モード（Omoi Live）</strong>
-                    <small>各自のスマホで意見を書いて、全員の意見を一斉に見るルームを開きます</small>
-                </label>
-            </div>
+                    <small>スマホで答え、全員の意見を一斉表示</small>
+                </span>
+                <input type="checkbox" id="liveMode" name="liveMode" role="switch">
+            </label>
 
-            <div class="select-actions">
-                <a href="select.html" class="back-link">
-                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> 戻る
-                </a>
-
-                <button type="button" id="nextButton" disabled>
-                    次へ <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-                </button>
-            </div>
-
+            <button type="button" id="nextButton" disabled>
+                次へ <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
         </div>
     </main>
 
-    <dialog id="welcome" aria-labelledby="welcome-title" closedby="none"
+    <dialog id="welcome" class="depth-guide" aria-labelledby="welcome-title" closedby="none"
             data-seen-key="omoi-level-welcome-seen" data-focus=".level-list input:enabled">
         <div class="welcome-body">
-            <section data-next="レベルを選ぶ">
-                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-levels welcome-features">レベルの選び方</h2>
+            <section data-next="深さを選ぶ">
+                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-levels welcome-features">話の深さについて</h2>
                 <dl id="welcome-levels">
-                    <div><dt>低</dt><dd>身近な話</dd></div>
-                    <div><dt>中</dt><dd>社会や倫理</dd></div>
-                    <div><dt>高</dt><dd>人生の選択</dd></div>
+                    <div class="depth-low">
+                        <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 2 12l10 6 10-6Z"/></svg>低</dt><dd>身近な話</dd>
+                    </div>
+                    <div class="depth-medium">
+                        <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2 9.5 12 15l10-5.5ZM2 14.5 12 20l10-5.5"/></svg>中</dt><dd>社会と価値観</dd>
+                    </div>
+                    <div class="depth-high">
+                        <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>高</dt><dd>人生の選択</dd>
+                    </div>
                 </dl>
                 <dl class="welcome-features" id="welcome-features">
                     <div>
@@ -109,7 +121,7 @@
                             </svg>
                             今月のピックアップ
                         </dt>
-                        <dd>低・中・高を各10問、計30問。</dd>
+                        <dd>低・中・高の順に各10問、計30問。</dd>
                     </div>
                     <div>
                         <dt>
