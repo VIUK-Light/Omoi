@@ -12,6 +12,7 @@ const pickupQuestionsTotal = pickupLevels.length * pickupQuestionsPerLevel;
 
 let selectedLevel = null;
 let pickupReady = false;
+let pickupIds = [];
 
 function redirect(url) {
     window.location.href = url.toString();
@@ -50,7 +51,7 @@ function readPickupDocument(data) {
     if (seen.size !== pickupQuestionsTotal) {
         throw new Error("Invalid pickup question total.");
     }
-    return { month: data.month, counts };
+    return { month: data.month, counts, ids: [...seen] };
 }
 
 function updatePickupSummary(result) {
@@ -70,6 +71,7 @@ async function loadPickup() {
             throw new Error("Pickup request failed.");
         }
         const result = readPickupDocument(await response.json());
+        pickupIds = result.ids;
         updatePickupSummary(result);
         pickupInput.disabled = false;
         pickupReady = true;
@@ -101,6 +103,7 @@ levelInputs.forEach(function (input) {
             selectedLevel = allowedLevels.has(input.value) ? input.value : null;
         }
         updateNextButton();
+        window.OmoiLevelPreview?.(selectedLevel, pickupIds);
     });
 });
 

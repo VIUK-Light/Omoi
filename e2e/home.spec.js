@@ -239,27 +239,36 @@ test.describe('phone home actions', () => {
   });
 });
 
-test('depth choices show all examples before selection and keep the Live switch independent', async ({ page }) => {
+test('depth preview appears on selection and keeps the Live switch independent', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/画面/選択/level-select.html');
   await finishLevelGuide(page);
   await expect(page.locator('#levelPickup')).toBeEnabled();
   const next = page.getByRole('button', { name: '次へ' });
   const live = page.getByRole('switch', { name: /Omoi Live/ });
-  const previews = page.locator('.depth-example:visible');
-  await expect(previews).toHaveCount(3);
+  const preview = page.locator('#levelPreview');
+  await expect(preview).toBeHidden();
   await expect(page.locator('.level-list input:checked')).toHaveCount(0);
   await expect(next).toBeDisabled();
   await live.click();
   await expect(next).toBeDisabled();
-  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1280, 800], [1464, 765]]) {
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1024, 640], [1280, 800], [1464, 765]]) {
     await page.setViewportSize({ width, height });
     for (const level of ['2', '3', '4', 'Pickup']) {
       const option = page.locator('label[for="level' + level + '"]');
-      const target = level === 'Pickup' ? 'strong' : '.depth-example';
-      await option.locator(target).click();
+      await option.locator('strong').click();
       await expect(option.locator('input')).toBeChecked();
-      await expect(previews).toHaveCount(3);
+      await expect(preview).toBeVisible();
+      await expect(preview.locator('.preview-wheel span')).toHaveCount(width >= 960 ? 5 : 3);
+      const list = await page.locator('.level-list').boundingBox();
+      const panel = await preview.boundingBox();
+      if (width >= 960) {
+        expect(panel.x).toBeGreaterThan(list.x + list.width);
+        expect(Math.abs(panel.y - list.y)).toBeLessThan(1);
+      } else {
+        expect(panel.y).toBeGreaterThan(list.y + list.height);
+      }
+      await expect(preview.getByRole('button', { name: 'プレビューを再生' })).toBeVisible();
       await expect(live).toBeChecked();
       await expect(next).toBeEnabled();
       await expect(next).toBeInViewport({ ratio: 1 });
@@ -270,10 +279,82 @@ test('depth choices show all examples before selection and keep the Live switch 
   }
   await page.locator('#levelPickup').press('ArrowUp');
   await expect(page.locator('#level4')).toBeChecked();
+  for (const name of ['前の質問例', 'プレビューを再生', '次の質問例']) {
+    await page.keyboard.press('Tab');
+    await expect(preview.getByRole('button', { name })).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   await expect(live).toBeFocused();
   await live.press('Space');
   await expect(live).not.toBeChecked();
   await page.getByRole('link', { name: '問いを選ぶ画面に戻る' }).click();
   await expect(page.locator('#modeAll')).toBeVisible();
+});
+
+test('examples rotate upwards, pause and restart with the selected deck', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.goto('/画面/選択/level-select.html');
+  await finishLevelGuide(page);
+  const current = page.locator('.preview-wheel span:not([aria-hidden])');
+  const prev = page.getByRole('button', { name: '前の質問例' });
+  const next = page.getByRole('button', { name: '次の質問例' });
+  await page.locator('#level2').check();
+  const first = await current.innerText();
+  await page.clock.fastForward(3600);
+  await expect(current).not.toHaveText(first);
+  await page.getByRole('button', { name: 'プレビューを一時停止' }).click();
+  const second = await current.innerText();
+  await page.clock.fastForward(8000);
+  await expect(current).toHaveText(second);
+  await prev.click();
+  await expect(current).toHaveText(first);
+  await next.click();
+  await expect(current).toHaveText(second);
+  await page.getByRole('button', { name: 'プレビューを再生' }).click();
+  await page.locator('#level3').check();
+  await expect(current).toHaveText(/休み時間/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.getByRole('button', { name: 'プレビューを再生' })).toBeVisible();
+  await page.clock.fastForward(4000);
+  await expect(current).toHaveText(/休み時間/);
+  expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBeNull();
+});
+
+test('short previews use existing question IDs and loop within the chosen deck', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/画面/選択/level-select.html');
+  await finishLevelGuide(page);
+  const current = page.locator('.preview-wheel span:not([aria-hidden])');
+  const pickup = require('../データ/ピックアップ/questions.json');
+  for (const level of ['2', '3', '4', 'Pickup']) {
+    const ids = level === 'Pickup' ? Object.values(pickup.levels).flat()
+      : require('../データ/質問/level' + level + '.json').map(q => q.id);
+    await page.locator('#level' + level).check();
+    const seen = new Set();
+    const first = await current.getAttribute('data-id');
+    do {
+      const id = await current.getAttribute('data-id');
+      expect(ids).toContain(id);
+      expect(seen.has(id)).toBe(false);
+      seen.add(id);
+      await page.locator('[data-step="1"]').evaluate(button => button.click());
+    } while (await current.getAttribute('data-id') !== first);
+    expect(seen.size).toBeGreaterThan(2);
+  }
+});
+
+test('depth preview reflows at twice the text size and keeps native controls in forced colors', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await page.goto('/画面/選択/level-select.html');
+  await finishLevelGuide(page);
+  await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  await page.locator('#level3').check();
+  await expect(page.locator('#level3')).toBeChecked();
+  await expect(page.locator('#levelPreview')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const clipped = await page.locator('.depth-option, .preview-header, .preview-wheel, .depth-live')
+    .evaluateAll(items => items.some(item => item.scrollWidth > item.clientWidth || item.scrollHeight > item.clientHeight));
+  expect(clipped).toBe(false);
 });

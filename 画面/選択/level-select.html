@@ -28,43 +28,40 @@
             </header>
 
             <div class="level-list" role="radiogroup" aria-labelledby="levelHeading">
-                <label for="level2" class="depth-option depth-low">
+                <label for="level2" class="depth-option">
                     <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 6 2 12l10 6 10-6Z"/>
                     </svg>
                     <span>
                         <strong><span>低</span>身近な話</strong>
                         <small>友達との関係や日々の判断</small>
-                        <span class="depth-example"><b>例</b>友達と意見が違ったらどうする？</span>
                     </span>
                     <input type="radio" name="level" id="level2" value="2">
                 </label>
 
-                <label for="level3" class="depth-option depth-medium">
+                <label for="level3" class="depth-option">
                     <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 4 2 9.5 12 15l10-5.5ZM2 14.5 12 20l10-5.5"/>
                     </svg>
                     <span>
                         <strong><span>中</span>社会と価値観</strong>
                         <small>公平さや人権、社会のルール</small>
-                        <span class="depth-example"><b>例</b>公平と平等は同じだと思う？</span>
                     </span>
                     <input type="radio" name="level" id="level3" value="3">
                 </label>
 
-                <label for="level4" class="depth-option depth-high">
+                <label for="level4" class="depth-option">
                     <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>
                     </svg>
                     <span>
                         <strong><span>高</span>人生の選択</strong>
                         <small>家族や生と死をめぐる重い話題</small>
-                        <span class="depth-example"><b>例</b>最期を迎える場所は誰が決める？</span>
                     </span>
                     <input type="radio" name="level" id="level4" value="4">
                 </label>
 
-                <label for="levelPickup" class="depth-option depth-pickup">
+                <label for="levelPickup" class="depth-option">
                     <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <rect x="3" y="5" width="18" height="16" rx="2"/>
                         <path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/>
@@ -72,11 +69,29 @@
                     <span>
                         <strong>今月のピックアップ</strong>
                         <small id="pickupSummary" role="status">読み込み中…</small>
-                        <span class="depth-order">低・中・高の順に話します。</span>
                     </span>
                     <input type="radio" name="level" id="levelPickup" value="pickup" disabled>
                 </label>
             </div>
+
+            <section id="levelPreview" aria-labelledby="previewHeading" hidden>
+                <div class="preview-header">
+                    <h2 id="previewHeading">こんな問いが出ます</h2>
+                    <button type="button" data-step="-1" aria-label="前の質問例">
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+                    </button>
+                    <button type="button" id="previewToggle" aria-label="プレビューを一時停止">
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="pause" d="M8 5v14M16 5v14" stroke-width="3.5"/>
+                            <path class="play" d="M7 5v14l11-7Z" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <button type="button" data-step="1" aria-label="次の質問例">
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                </div>
+                <div class="preview-wheel" aria-atomic="true"></div>
+            </section>
 
             <label class="depth-live" for="liveMode">
                 <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
@@ -102,13 +117,13 @@
             <section data-next="深さを選ぶ">
                 <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-levels welcome-features">話の深さについて</h2>
                 <dl id="welcome-levels">
-                    <div class="depth-low">
+                    <div>
                         <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 2 12l10 6 10-6Z"/></svg>低</dt><dd>身近な話</dd>
                     </div>
-                    <div class="depth-medium">
+                    <div>
                         <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2 9.5 12 15l10-5.5ZM2 14.5 12 20l10-5.5"/></svg>中</dt><dd>社会と価値観</dd>
                     </div>
-                    <div class="depth-high">
+                    <div>
                         <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>高</dt><dd>人生の選択</dd>
                     </div>
                 </dl>
@@ -141,6 +156,7 @@
 
     <script src="../../スクリプト/published-questions.js"></script>
     <script src="../../スクリプト/live-room.js"></script>
+    <script src="../../スクリプト/level-preview.js"></script>
     <script src="../../スクリプト/level-select.js"></script>
 </body>
 </html>
