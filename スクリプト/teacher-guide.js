@@ -4,9 +4,6 @@
     const frame = document.getElementById("teacher-frame");
     const caption = document.getElementById("teacher-caption");
     const replay = document.getElementById("teacher-replay");
-    const zoom = document.getElementById("worksheet-zoom");
-    const sheet = document.getElementById("worksheet-size");
-    const paper = sheet.querySelector("div");
     const wide = matchMedia(document.getElementById("teacher-guide-layout").media);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let active;
@@ -65,7 +62,6 @@
         frame.replaceChildren(...shots);
         caption.textContent = label;
         replay.hidden = true;
-        zoom.hidden = true;
         await Promise.allSettled(shots.map(img => img.decode()));
         // 読み込み中に別の項目が選ばれたら、その表示を上書きしない。
         if (!frame.contains(shots[0])) return;
@@ -76,7 +72,6 @@
         if (shots[1] && !shots[1].naturalWidth) shots[1].remove();
         frame.classList.add("is-ready");
         replay.hidden = reduced.matches;
-        zoom.hidden = example !== "worksheet";
         playAgain();
     }
 
@@ -87,16 +82,10 @@
     setUpExamples();
     dialog.addEventListener("welcome-page", event => showExample(event.target.querySelector("[data-example]")));
     wide.addEventListener("change", () => {
-        if (!wide.matches && sheet.open) sheet.close();
         setUpExamples();
         refreshExample();
     });
     reduced.addEventListener("change", refreshExample);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refreshExample);
-    zoom.addEventListener("click", () => {
-        paper.replaceChildren(frame.querySelector("img").cloneNode());
-        sheet.showModal();
-        paper.scrollTop = 0;
-    });
     replay.addEventListener("click", playAgain);
 })();
