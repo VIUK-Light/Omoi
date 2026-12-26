@@ -104,6 +104,50 @@ test('Kids respects the theme, switches furigana and avoids repeats across refil
   }
 });
 
+test('Kids aligns labels, radio buttons and the start arrow with or without furigana', async ({ page }, testInfo) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/kids/');
+  await page.locator('#start').click();
+  await page.locator('#topics input[value="2"]').check();
+  const toggle = page.getByRole('switch', { name: 'ふりがな' });
+  const measure = () => page.locator('#setup .depth-option, #begin').evaluateAll(controls => {
+    const center = element => {
+      const rect = element.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    };
+    return controls.map(control => {
+      const label = control.querySelector('span');
+      return {
+        top: control.getBoundingClientRect().top,
+        label: center(label),
+        icon: center(control.querySelector('input, svg')),
+        ruby: label.querySelector('rt')?.getBoundingClientRect().top ?? null,
+      };
+    });
+  });
+  for (const [width, height] of [[1464, 768], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    const withRuby = await measure();
+    expect(withRuby).toHaveLength(8);
+    for (const { top, label, icon, ruby } of withRuby) {
+      expect(Math.abs(label - icon)).toBeLessThanOrEqual(1);
+      if (ruby !== null) expect(ruby).toBeGreaterThanOrEqual(top);
+    }
+    for (const [left, right] of [[3, 4], [5, 6]]) {
+      expect(Math.abs(withRuby[left].label - withRuby[right].label)).toBeLessThanOrEqual(1);
+    }
+    if (width === 1464) {
+      await testInfo.attach('kids-setup-dark', { body: await page.screenshot(), contentType: 'image/png' });
+    }
+    await toggle.uncheck();
+    await expect(page.locator('#players rt').first()).toBeHidden();
+    const withoutRuby = await measure();
+    expect(withoutRuby.map(item => item.label)).toEqual(withRuby.map(item => item.label));
+    await toggle.check();
+  }
+});
+
 test('Kids confirms early exit and keeps the same turn on cancel or Escape', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
   await page.goto('/kids/');
