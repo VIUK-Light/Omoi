@@ -126,7 +126,7 @@ test('the resume notice can be dismissed with the close button', async ({ page }
     await expect(notice).toBeVisible();
     await page.locator('#resumeNoticeClose').click();
     await expect(notice).toBeHidden();
-    await expect(page.locator('#modeAll')).toBeFocused();
+    await expect(page.locator('#modeTrial')).toBeFocused();
 
     await page.reload();
     await expect(page.locator('#resumeNotice')).toBeHidden();

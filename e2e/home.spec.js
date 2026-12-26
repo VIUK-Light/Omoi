@@ -65,7 +65,9 @@ test('home opens mode selection and moves to level selection', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Omoi v3.1', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'はじめる' }).click();
 
-  await expect(page.getByRole('heading', { name: 'まずは一問' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '問いを選ぶ' })).toBeVisible();
+  await expect(page.locator('#trial, [data-trial-id], a[href*="student-select"], a[href*="school/"]')).toHaveCount(0);
+  await expect(page.locator('.mode-link strong')).toHaveText(['まずは一問', 'すべてから選ぶ', '自分で選ぶ']);
   await expect(page.locator('.mode-link')).toHaveCount(3);
   await expect(page.locator('input[name="level"]')).toHaveCount(0);
   await page.getByRole('link', { name: /すべてから選ぶ/ }).click();
@@ -127,7 +129,7 @@ test('Astryx entry screens fit a narrow viewport and support keyboard selection'
   await checkLayout();
   await page.getByRole('link', { name: 'はじめる' }).click();
   await checkLayout();
-  await page.locator('.trial-deepen').focus();
+  await page.locator('#modeTrial').focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('#modeAll')).toBeFocused();
   await expect(page.locator('#modeAll')).toHaveCSS('outline-style', 'solid');
@@ -149,6 +151,10 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await expect(trial).toHaveCount(0);
   await page.getByRole('link', { name: 'はじめる' }).click();
   await expect(page.locator('#resumeNotice')).toBeVisible();
+  await page.getByRole('link', { name: /まずは一問/ }).click();
+  await expect(page).toHaveURL(/\/trial\.html$/);
+  await expect(page.getByRole('heading', { name: 'まずは一問' })).toBeVisible();
+  await expect(page.locator('#resumeNotice, .mode-link')).toHaveCount(0);
   await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
   await expect(trial).toContainText('理由を言わずにパス');
   const hints = new Set();
@@ -174,6 +180,8 @@ test('trial cards match the friendship deck and leave progress untouched', async
   expect(hints.size).toBe(3);
   await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe(progress);
+  await page.getByRole('link', { name: '問いを選ぶ画面に戻る' }).click();
+  await expect(page.locator('#resumeNotice')).toBeVisible();
   await page.getByRole('link', { name: 'Omoiに戻る' }).click();
   await expect(page.locator('.start-button')).toBeVisible();
 });
@@ -193,7 +201,7 @@ test('the desktop start button is centered in the viewport', async ({ page }) =>
 
 test.describe('phone home actions', () => {
   test.use({ hasTouch: true });
-  test('start leads straight to a tappable card on phones', async ({ page }) => {
+  test('the three choices and the separate card fit on phones', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     const start = page.getByRole('link', { name: 'はじめる' });
@@ -210,8 +218,14 @@ test.describe('phone home actions', () => {
     await page.evaluate(() => document.fonts.ready);
     for (const [width, height] of phones) {
       await page.setViewportSize({ width, height });
+      await expect(page.locator('.start-modes')).toBeInViewport({ ratio: 1 });
+    }
+    await page.locator('#modeTrial').tap();
+    await expect(page).toHaveURL(/\/trial\.html$/);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of phones) {
+      await page.setViewportSize({ width, height });
       await expect(page.locator('.trial-sheet')).toBeInViewport({ ratio: 1 });
-      await expect(page.locator('#modeStudent')).toBeInViewport({ ratio: 1 });
       const pass = page.locator('.trial-pass');
       const deepen = page.locator('.trial-deepen');
       expect((await pass.boundingBox()).height).toBeGreaterThanOrEqual(48);

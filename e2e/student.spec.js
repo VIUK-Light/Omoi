@@ -165,8 +165,7 @@ test('student quick start and the safety note reflect the same avoid-heavy setti
 });
 
 test('quick start opens all student questions without a settings detour', async ({ page }) => {
-  await page.goto('/画面/選択/select.html');
-  await page.locator('#modeStudent').click();
+  await page.goto('/画面/選択/student-select.html');
   await expect(page).toHaveURL(/\/student-select\.html$/);
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
   await waitForStudentSelect(page);

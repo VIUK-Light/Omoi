@@ -165,7 +165,7 @@ for (const prefix of ['/']) {
     if (prefix === '/') {
       await expect(page.locator('.mode-link')).toHaveCount(3);
       expect(await page.locator('.mode-link').evaluateAll(links => links.map(a => a.getAttribute('href'))))
-        .toEqual(['level-select.html', 'custom-select.html', 'student-select.html']);
+        .toEqual(['../対話/trial.html', 'level-select.html', 'custom-select.html']);
       await page.locator('#modeAll').click();
       await expect(page).toHaveURL(new RegExp(`${prefix === '/' ? '' : prefix}level-select.html`));
     }

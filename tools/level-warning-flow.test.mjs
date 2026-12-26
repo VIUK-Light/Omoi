@@ -175,9 +175,9 @@ test('each mode links directly to its own selection screen', () => {
     const links = Array.from(selectHTML.matchAll(/<a class="mode-link" id="([^"]+)" href="([^"]+)"/g),
         ([, id, href]) => [id, href]);
     assert.deepEqual(links, [
+        ['modeTrial', '../対話/trial.html'],
         ['modeAll', 'level-select.html'],
-        ['modeCustom', 'custom-select.html'],
-        ['modeStudent', 'student-select.html']
+        ['modeCustom', 'custom-select.html']
     ]);
 });
 
