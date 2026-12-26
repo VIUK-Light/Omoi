@@ -1,9 +1,3 @@
-async function finishWelcome(page) {
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: '次へ' }).click();
-  await dialog.getByRole('button', { name: 'ホームへ進む' }).click();
-}
-
 async function finishTeacherGuide(page) {
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: '授業の進め方を見る' }).click();
@@ -28,4 +22,4 @@ async function openStudentSettings(page) {
   await page.getByRole('dialog', { name: '学校での使い方' }).getByRole('button', { name: '設定へ進む' }).click();
 }
 
-module.exports = { finishWelcome, finishTeacherGuide, openTeacherDashboard, finishCategoryGuide, finishLevelGuide, openStudentSettings };
+module.exports = { finishTeacherGuide, openTeacherDashboard, finishCategoryGuide, finishLevelGuide, openStudentSettings };

@@ -31,16 +31,16 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 ## v3.1 の画面プレビュー
 
-[PCのホーム](資料/screenshots/v3.1/desktop.png) ・ [ダークモード](資料/screenshots/v3.1/home-dark.png) ・ [Omoiとは](資料/screenshots/v3.1/intro.png) ・ [お試し](資料/screenshots/v3.1/trial.png) ・ [話の深さ](資料/screenshots/v3.1/levels.png)
+[PCのホーム](資料/screenshots/v3.1/desktop.png) ・ [ダークモード](資料/screenshots/v3.1/home-dark.png) ・ [Omoiの製品紹介](https://viuk-light.org/omoi.html) ・ [お試し](資料/screenshots/v3.1/trial.png) ・ [話の深さ](資料/screenshots/v3.1/levels.png)
 
 <p>
   <img src="資料/screenshots/v3.1/home.png" alt="ホーム" width="240" />
   <img src="資料/screenshots/v3.1/select.png" alt="問いの選び方" width="240" />
 </p>
 
-### Kids・School の入口案
+### Kids・School の入口
 
-同じリポジトリの `/?preview=editions` で、[通常版に2つの入口を加えた画面](資料/screenshots/v3.1/editions/hub.png) を確認できます。`/` の表示は従来どおりです。共通の表示設定と Astryx Neutral を使い、どちらの入口からも通常版に戻れます。
+[ホーム](資料/screenshots/v3.1/home.png)の「Omoi Kids」「Omoi School」から直接開けます。ローカルでは `npm run dev` を実行し、`http://127.0.0.1:4173/` にアクセスしてください。共通の表示設定と Astryx Neutral を使い、どちらの入口からも通常版に戻れます。
 
 - [Omoi Kids](資料/screenshots/v3.1/editions/kids.png) は `/kids/` で、ひらがなの試作3問だけを順に表示します。通常版の問題集や進捗は使いません。
 - [Omoi School](資料/screenshots/v3.1/editions/school.png) は `/school/` で、既存の生徒用設定と教師向けダッシュボードを開きます。[パソコン](資料/screenshots/v3.1/editions/school-pc.png)・[タブレット](資料/screenshots/v3.1/editions/school-tablet.png)での利用をおすすめします。この入口から生徒用設定に入ると「重い内容を避ける」がオンになります。
@@ -58,7 +58,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 ホームの「まずは一問」を押すと、友人関係の問いが1枚開きます。「もう少し話してみる」で会話のヒントを読めます。話したくないときは、理由を言わずに次の問いに移れます。お試しは3問で、進捗を保存・上書きしません。
 
-ホーム下部の「Omoiとは」から、問いの選び方、会話のヒント、Omoi Liveについての短い案内をいつでも開けます。
+ホーム下部の「Omoiとは」から、VIUK-Light公式サイトの[製品紹介ページ](https://viuk-light.org/omoi.html)に移動します。
 
 「すべてから選ぶ」「自分で選ぶ」と「学校・若者向け」の「学生」では、それぞれ初回に使い方を1画面で案内します。
 

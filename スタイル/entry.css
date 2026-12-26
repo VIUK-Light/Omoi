@@ -46,14 +46,14 @@ body, .theme-control {
     flex: none;
 }
 
-.home .home-nav a, .home .site-footer a, .home .about-button,
+.home .home-nav a, .home .site-footer a,
 .select-actions > * {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--spacing-2);
 }
-.home .home-nav a, .home .site-footer a, .home .about-button {
+.home .home-nav a, .home .site-footer a {
     min-height: var(--spacing-11);
     font-weight: 400;
     color: var(--omoi-secondary);
@@ -83,9 +83,9 @@ body, .theme-control {
     color: inherit;
     cursor: pointer;
 }
-.home .about-button { font-size: .8125rem; }
+.home .about-link { font-size: .8125rem; text-decoration: none; }
 .home [hidden] { display: none; }
-.home .home-nav a:hover, .home .site-footer :is(a, button):hover { color: var(--omoi-ink); }
+.home .home-nav a:hover, .home .site-footer a:hover { color: var(--omoi-ink); }
 /* ホームのロゴと見出し */
 .home .hero {
     width: min(100%, 30rem);
@@ -180,26 +180,6 @@ body, .theme-control {
     word-break: keep-all;
     overflow-wrap: anywhere;
 }
-
-/* 「まずは一問」はホームと案内画面から開ける。 */
-#welcome .trial-open:not([hidden]) {
-    display: block;
-    margin: var(--spacing-2) auto 0;
-    min-height: var(--spacing-11);
-    padding: var(--spacing-2) var(--spacing-4);
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    background: transparent;
-    color: var(--omoi-ink);
-    font: inherit;
-    font-size: var(--text-body-size);
-    text-decoration: underline;
-    text-underline-offset: .35em;
-    text-decoration-color: var(--omoi-border);
-}
-#welcome .trial-open:hover { text-decoration-color: currentColor; }
-#welcome .welcome-body section:has(.trial-open) { padding-block: 0; }
 
 #trial {
     box-sizing: border-box;
@@ -420,7 +400,7 @@ body, .theme-control {
 .school-name { color: var(--omoi-school); }
 
 /* 入口のあるホームだけ、中央の位置を保ったままフッターを少し上げる。 */
-.home:has(.edition-links:not([hidden])) {
+.home:has(.edition-links) {
     --omoi-footer-lift: clamp(0px, 25svh - 11rem, var(--spacing-8));
 }
 
@@ -535,6 +515,6 @@ body, .theme-control {
     .school-page .role-links small { font-size: var(--text-body-size); }
 }
 @media (max-height: 680px) {
-    .home:has(.edition-links:not([hidden])) .entry-actions { margin-top: var(--spacing-6); }
+    .home:has(.edition-links) .entry-actions { margin-top: var(--spacing-6); }
     .edition-links { margin-top: var(--spacing-5); padding-top: var(--spacing-3); }
 }
