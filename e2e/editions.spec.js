@@ -35,7 +35,9 @@ test('Kids has its own three questions and leaves the normal deck alone', async 
   await expect(page.locator('#start')).toBeFocused();
   expect(dataRequests).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
-  await page.getByRole('link', { name: /Omoiにもどる/ }).click();
+  const back = page.getByRole('link', { name: 'Omoiにもどる' });
+  await expect(back).toHaveText('Omoi');
+  await back.click();
   await expect(page.locator('.edition-links')).toBeVisible();
 });
 
@@ -43,6 +45,7 @@ test('School leads to the student settings and teacher dashboard with a way back
   await page.goto(preview);
   await page.getByRole('link', { name: /Omoi School/ }).click();
   await expect(page).toHaveURL(/\/school\/$/);
+  await expect(page.getByText('パソコン・タブレットでの利用をおすすめします。')).toBeVisible();
   await page.getByRole('link', { name: /生徒として使う/ }).click();
   await page.getByRole('button', { name: '設定へ進む' }).click();
   await expect(page.locator('#avoidHeavy')).toBeChecked();
@@ -53,7 +56,9 @@ test('School leads to the student settings and teacher dashboard with a way back
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード' })).toBeVisible();
   await page.getByRole('link', { name: /使う人を選び直す/ }).click();
   await expect(page).toHaveURL(/\/school\/$/);
-  await page.getByRole('link', { name: /Omoiに戻る/ }).click();
+  const back = page.getByRole('link', { name: 'Omoiに戻る' });
+  await expect(back).toHaveText('Omoi');
+  await back.click();
   await expect(page.locator('.edition-links')).toBeVisible();
 });
 
@@ -80,4 +85,6 @@ test('capture the entrances at phone and desktop widths', async ({ page }, testI
   await capture('kids-question');
   await page.goto('/school/');
   await capture('school');
+  await capture('school-tablet', 820, 1180);
+  await capture('school-pc', 1280, 800);
 });

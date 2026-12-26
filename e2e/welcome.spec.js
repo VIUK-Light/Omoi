@@ -46,7 +46,7 @@ test('the optional introduction presents the themes and three features', async (
   const description = other.locator('.description');
   await expect(description).toBeVisible();
   await expect(description).toContainText('身近な悩みも、生と死をめぐる重い話題も。');
-  await expect(description).toContainText('価値観を語り合う、1,020の質問カード。');
+  await expect(description).toContainText('1,000を超える質問で、価値観を語り合う。');
 });
 
 test('the optional introduction can be reopened after closing with Escape or finishing', async ({ page }) => {

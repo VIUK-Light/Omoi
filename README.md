@@ -43,7 +43,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 同じリポジトリの `/?preview=editions` で、[通常版に2つの入口を加えた画面](資料/screenshots/v3.1/editions/hub.png) を確認できます。`/` の表示は従来どおりです。共通の表示設定と Astryx Neutral を使い、どちらの入口からも通常版に戻れます。
 
 - [Omoi Kids](資料/screenshots/v3.1/editions/kids.png) は `/kids/` で、ひらがなの試作3問だけを順に表示します。通常版の問題集や進捗は使いません。
-- [Omoi School](資料/screenshots/v3.1/editions/school.png) は `/school/` で、既存の生徒用設定と教師向けダッシュボードを開きます。この入口から生徒用設定に入ると「重い内容を避ける」がオンになります。
+- [Omoi School](資料/screenshots/v3.1/editions/school.png) は `/school/` で、既存の生徒用設定と教師向けダッシュボードを開きます。[パソコン](資料/screenshots/v3.1/editions/school-pc.png)・[タブレット](資料/screenshots/v3.1/editions/school-tablet.png)での利用をおすすめします。この入口から生徒用設定に入ると「重い内容を避ける」がオンになります。
 
 ## 画面の例
 
@@ -123,7 +123,7 @@ level は対象年齢ではなく、会話の深さと扱う判断の重さで�
 
 文章量・項目数は固定しません。原文にない事実、需要、意図、感情を補わず、同じ内容を複数の補助へ重複させません。補助を全部そろえることは品質基準にしません。
 
-質問の原本は `データ/質問/level2.json`〜`データ/質問/level4.json` の全1020問（低351問・中301問・高368問）で管理し、要点も任意の `summary` として同じデータへ保存します。[データ項目・編集ルール](資料/QUESTION_DATA_SCHEMA.md)を参照してください。
+1,000を超える質問の原本は `データ/質問/level2.json`〜`データ/質問/level4.json` で管理し、要点も任意の `summary` として同じデータへ保存します。[データ項目・編集ルール](資料/QUESTION_DATA_SCHEMA.md)を参照してください。
 
 中・高 全669問の採用・省略理由、独立した読み合わせ、確認した文面の指紋は [レビュー記録](資料/v3-content-review.json)に保存します。文面が変わった場合や、未確認の問いがある場合は検証が失敗するため、再確認してから反映します。この記録は文章の中立性を自動で証明するものではありません。
 

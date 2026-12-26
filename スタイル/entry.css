@@ -503,6 +503,30 @@ body, .theme-control {
     font-weight: var(--font-weight-semibold);
 }
 .role-links .glyph { color: var(--omoi-school); }
+.school-devices {
+    color: var(--omoi-secondary);
+    font-size: clamp(.75rem, 3.35vw, .875rem);
+    margin: var(--spacing-6) 0 0;
+    line-height: 1.7;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+    .school-page .hero { width: min(84%, 48rem); }
+    .school-page .role-links {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        max-width: none;
+        border-bottom: 1px solid var(--omoi-rule);
+    }
+    .school-page .role-links a {
+        border-bottom: none;
+        padding: var(--spacing-7) var(--spacing-5);
+    }
+    .school-page .role-links a + a { border-left: 1px solid var(--omoi-rule); }
+    .school-page .role-links strong { font-size: var(--text-heading-2-size); }
+    .school-page .role-links small { font-size: var(--text-body-size); }
+}
 @media (max-height: 680px) {
     .home:has(.edition-links:not([hidden])) .entry-actions { margin-top: var(--spacing-6); }
     .edition-links { margin-top: var(--spacing-5); padding-top: var(--spacing-3); }
