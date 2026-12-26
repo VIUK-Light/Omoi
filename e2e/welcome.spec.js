@@ -145,15 +145,15 @@ test('each first visit shows only the guide for the chosen role', async ({ page 
 test('the level guide explains depth, pickup and Live once without choosing a setting', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 320 });
   await page.goto('/画面/選択/level-select.html');
-  const guide = page.getByRole('dialog', { name: 'レベルの選び方' });
+  const guide = page.getByRole('dialog', { name: '話の深さについて' });
   const heading = guide.getByRole('heading');
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/低.*身近な話.*中.*社会や倫理.*高.*人生の選択.*ピックアップ.*30問.*Omoi Live.*スマホ.*全員の意見/);
+  await expect(heading).toHaveAccessibleDescription(/低.*身近な話.*中.*社会と価値観.*高.*人生の選択.*ピックアップ.*30問.*Omoi Live.*スマホ.*全員の意見/);
   await expect(guide.locator('#welcome-levels dt')).toHaveText(['低', '中', '高']);
   await expect(guide.getByRole('button')).toHaveCount(1);
   expect(await guide.locator('.welcome-body').evaluate(el =>
     el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)).toBe(false);
-  await guide.getByRole('button', { name: 'レベルを選ぶ' }).press('Enter');
+  await guide.getByRole('button', { name: '深さを選ぶ' }).press('Enter');
   await expect(page.locator('.level-list input:focus')).toHaveCount(1);
   await expect(page.locator('.level-list input:checked')).toHaveCount(0);
   await expect(page.locator('#liveMode')).not.toBeChecked();

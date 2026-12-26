@@ -238,3 +238,39 @@ test.describe('phone home actions', () => {
     }
   });
 });
+
+test('depth choices reveal one example and keep the Live switch independent', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/画面/選択/level-select.html');
+  await finishLevelGuide(page);
+  await expect(page.locator('#levelPickup')).toBeEnabled();
+  const next = page.getByRole('button', { name: '次へ' });
+  const live = page.getByRole('switch', { name: /Omoi Live/ });
+  await expect(page.locator('.depth-example:visible')).toHaveCount(0);
+  await live.click();
+  await expect(next).toBeDisabled();
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1280, 800], [1464, 765]]) {
+    await page.setViewportSize({ width, height });
+    for (const level of ['2', '3', '4', 'Pickup']) {
+      const option = page.locator('label[for="level' + level + '"]');
+      await option.locator('strong').click();
+      await expect(option.locator('input')).toBeChecked();
+      await expect(option.locator('.depth-example')).toBeVisible();
+      await expect(page.locator('.depth-example:visible')).toHaveCount(1);
+      await expect(live).toBeChecked();
+      await expect(next).toBeEnabled();
+      await expect(next).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => [
+        document.documentElement.scrollWidth, document.documentElement.scrollHeight,
+      ])).toEqual([width, height]);
+    }
+  }
+  await page.locator('#levelPickup').press('ArrowUp');
+  await expect(page.locator('#level4')).toBeChecked();
+  await page.keyboard.press('Tab');
+  await expect(live).toBeFocused();
+  await live.press('Space');
+  await expect(live).not.toBeChecked();
+  await page.getByRole('link', { name: '問いを選ぶ画面に戻る' }).click();
+  await expect(page.locator('#modeAll')).toBeVisible();
+});
