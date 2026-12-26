@@ -2,6 +2,10 @@ const { test, expect } = require('@playwright/test');
 const { finishWelcome, finishLevelGuide } = require('./welcome-guide');
 
 test('home catchcopy cycles through the thought words once per second and ends at Omoi', async ({ page }) => {
+  // 初期位置の測定中に1秒後のスクロールが始まらないようにする。
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 60000));
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
 
@@ -43,12 +47,14 @@ test('home catchcopy cycles through the thought words once per second and ends a
   await expect(word).toHaveText('Omoi');
   const initialLayout = await expectStableSpacing();
   expect(Math.abs(initialLayout.wordBaselineOffset)).toBeLessThan(1);
+  await page.clock.runFor(450);
   for (const nextWord of ['重い', '思い', '想い', 'Omoi']) {
-    await expect(word).toHaveText(nextWord, { timeout: 2000 });
+    await page.clock.runFor(1000);
+    await expect(word).toHaveText(nextWord);
     await expectStableSpacing();
   }
 
-  await page.waitForTimeout(1100);
+  await page.clock.runFor(1100);
   await expect(word).toHaveText('Omoi');
 });
 

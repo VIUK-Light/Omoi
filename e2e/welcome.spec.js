@@ -10,7 +10,7 @@ test('the optional introduction presents the themes and three features', async (
   await expect(dialog).toHaveAccessibleName('Omoiへようこそ');
   await expect(dialog.locator('.welcome-nav')).toBeHidden();
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*人間関係.*社会問題.*人生の選択.*正解のない問い/);
+  await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*人間関係.*社会問題.*人生の選択.*重い話題.*話せます/);
   await expect(dialog).not.toContainText('？');
   await expect(dialog.locator('svg:visible, .welcome-mark')).toHaveCount(0);
   await expect(dialog.getByRole('button')).toHaveCount(2);
@@ -43,7 +43,10 @@ test('the optional introduction presents the themes and three features', async (
   await other.goto('/index.html');
   await expect(other.getByRole('dialog')).toBeHidden();
   await expect(other.getByRole('link', { name: '使い方' })).toBeVisible();
-  await expect(other.locator('.description')).toHaveText('価値観の違いに出会う、1,020の質問カード。');
+  const description = other.locator('.description');
+  await expect(description).toBeVisible();
+  await expect(description).toContainText('身近な悩みも、生と死をめぐる重い話題も。');
+  await expect(description).toContainText('価値観を語り合う、1,020の質問カード。');
 });
 
 test('the optional introduction can be reopened after closing with Escape or finishing', async ({ page }) => {
