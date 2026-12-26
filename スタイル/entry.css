@@ -20,17 +20,15 @@ body, .theme-control {
     font-weight: 400;
 }
 
-/* v3 の星空に重ねるカード。テーマごとの文字色を Astryx Neutral と組み合わせる。 */
-.astryx-entry:not(dialog) {
-    min-height: 100svh;
-}
+/* v3 の星空を残し、文字と操作部には Astryx Neutral の色と寸法を使う。 */
+.astryx-entry:not(dialog) { min-height: 100svh; }
 .astryx-entry {
-    --omoi-accent: color-mix(in srgb, var(--color-accent) 82%, var(--color-info));
-    --omoi-label: color-mix(in srgb, var(--omoi-ink) 70%, var(--color-info));
-    --omoi-secondary: color-mix(in srgb, var(--omoi-ink) 50%, var(--color-text-secondary));
-    --omoi-card-radius: calc(var(--radius-container) + var(--spacing-2));
-    --omoi-glass: color-mix(in srgb, var(--omoi-page) 85%, transparent);
-    color: var(--omoi-accent);
+    --omoi-secondary: color-mix(in srgb, var(--omoi-ink) 18%, var(--color-text-secondary));
+    --omoi-rule: color-mix(in srgb, var(--omoi-ink) 19%, transparent);
+    color: var(--omoi-ink);
+}
+:root[data-background="star"] .page-background {
+    opacity: calc(1 - var(--omoi-scrim-opacity) * .45);
 }
 .astryx-entry :is(a, button):focus-visible,
 .astryx-entry input[type="radio"]:focus-visible + label {
@@ -49,7 +47,7 @@ body, .theme-control {
 }
 
 .home .home-nav a, .home .site-footer a, .home .about-button,
-.preview-head > *, .preview-link, .select-actions > * {
+.select-actions > * {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -57,7 +55,7 @@ body, .theme-control {
 }
 .home .home-nav a, .home .site-footer a, .home .about-button {
     min-height: var(--spacing-11);
-    font-weight: var(--text-label-weight);
+    font-weight: 400;
     color: var(--omoi-secondary);
 }
 .home .home-nav a { font-size: var(--text-label-size); }
@@ -87,175 +85,101 @@ body, .theme-control {
 .home .about-button { font-size: .8125rem; }
 .home [hidden] { display: none; }
 .home .home-nav a:hover, .home .site-footer :is(a, button):hover { color: var(--omoi-ink); }
+/* ホームのロゴと見出し */
 .home .hero {
-    width: min(100%, 27rem);
-    padding: var(--spacing-5) clamp(16px, 6vw, 24px);
+    width: min(100%, 30rem);
+    padding: var(--spacing-6) clamp(16px, 6vw, 24px);
 }
 .home h1 {
     margin: 0;
-    font-size: calc(var(--text-display-1-size) + var(--spacing-4));
-    font-weight: var(--font-weight-bold);
-    letter-spacing: -.05em;
     line-height: 1.15;
+    font-size: clamp(3.5rem, 8svh, 4.5rem);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -.055em;
 }
 .home .version-badge {
     position: absolute;
-    margin: 1em 0 0 .65em;
-    font-size: .75rem;
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: .02em;
+    margin: .9em 0 0 .75em;
+    font-size: .7rem;
+    font-weight: var(--text-label-weight);
+    letter-spacing: .04em;
     color: var(--omoi-secondary);
     opacity: 1;
 }
 .home .catchcopy {
-    margin-top: var(--spacing-3);
+    margin-top: var(--spacing-7);
     font-size: var(--text-heading-2-size);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--text-label-weight);
+    letter-spacing: .04em;
 }
 .home .description {
-    margin: var(--spacing-1) 0 0;
+    margin: var(--spacing-2) 0 0;
     color: var(--omoi-secondary);
-    font-size: clamp(.75rem, 3.5vw, var(--text-body-size));
+    font-size: clamp(.8rem, 3.65vw, .94rem);
+    letter-spacing: .03em;
 }
-
-.deck {
-    position: relative;
-    isolation: isolate;
-    margin: var(--spacing-8) auto calc(var(--spacing-8) + 10px);
-}
-.deck::before, .deck::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 50% 3.5% -7px;
-    background: var(--omoi-glass);
-    border-radius: var(--omoi-card-radius);
-    box-shadow: var(--shadow-low);
-}
-.deck::before { inset: 60% 7% -14px; opacity: .64; }
-.preview {
-    background: var(--omoi-page);
-    border-radius: var(--omoi-card-radius);
-    box-shadow: var(--shadow-med);
-    overflow: hidden;
-}
-.preview-head {
+.home .entry-actions {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-3) var(--spacing-6) 0;
-    font-size: .8125rem;
-    font-weight: var(--font-weight-semibold);
-    color: var(--omoi-label);
+    margin-top: clamp(2rem, 6svh, 4rem);
 }
-.preview-head .preview-next {
-    padding-inline: var(--spacing-3);
-    margin-right: calc(-1 * var(--spacing-3));
+.home .trial-open {
+    margin-top: var(--spacing-2);
     min-height: var(--spacing-11);
+    padding-inline: var(--spacing-6);
     font-weight: var(--text-label-weight);
-    color: var(--omoi-muted);
-    border-radius: var(--radius-element);
+    font-size: var(--text-body-size);
+    letter-spacing: .07em;
+    text-decoration: underline;
+    text-decoration-color: var(--omoi-rule);
+    text-underline-offset: .45em;
 }
-.preview-next:hover { background: var(--color-overlay-hover); }
-.preview .trial-open {
-    display: block;
-    width: 100%;
-    color: var(--omoi-accent);
-}
-.preview .trial-open:focus-visible { outline-offset: -4px; }
-.preview-text {
-    display: block;
-    padding: 0 var(--spacing-4);
-    margin: var(--spacing-2) 0 var(--spacing-3);
-    min-height: 5.1em;
-    line-height: 1.7;
-    font-size: clamp(1rem, 4.75vw, var(--text-heading-2-size));
-    font-weight: var(--font-weight-semibold);
-    text-wrap: balance;
-}
-.preview-text span { display: block; }
-.preview-text:has(:nth-child(4)) { font-size: clamp(.875rem, 4.1vw, var(--text-large-size)); }
-.preview-link {
-    font-size: .8125rem;
-    font-weight: var(--text-label-weight);
-    color: var(--omoi-label);
-}
-.trial-open:hover .preview-link { text-decoration: underline; text-underline-offset: .25em; }
-.preview .trial-open::after {
-    content: "";
-    display: block;
-    aspect-ratio: 720 / 230;
-    background: url("../画像/omoi-lake.svg") center bottom / 100% 100% no-repeat;
-}
-:root:is([data-theme="dark"],[data-theme="night"],[data-theme="viuk-dark"]) .preview .trial-open::after {
-    filter: brightness(.74) saturate(1.3);
-}
+.home .trial-open:hover { text-decoration-color: currentColor; }
 :root .home .start-button, :root .select-screen #nextButton {
-    box-sizing: border-box;
     display: inline-flex;
-    justify-content: center;
     align-items: center;
-    gap: var(--spacing-3);
-    border: 0;
+    justify-content: center;
+    box-sizing: border-box;
+    gap: var(--spacing-4);
     margin: 0;
-    padding: var(--spacing-3) var(--spacing-6);
-    min-height: calc(var(--spacing-12) + var(--spacing-1));
+    padding: var(--spacing-3) var(--spacing-7);
+    min-height: var(--spacing-12);
+    border: 0;
     border-radius: var(--radius-container);
-    background: var(--omoi-accent);
+    background: var(--color-accent);
     color: var(--color-on-accent);
     font: inherit;
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--text-label-weight);
+    letter-spacing: .06em;
     transition: background var(--duration-fast) ease;
 }
-.home .start-button { width: 100%; }
+.home .start-button { width: min(12rem, 100%); }
 :root .home .start-button:hover, :root .select-screen #nextButton:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--omoi-accent) 76%, var(--color-info));
+    background: var(--color-text-secondary);
 }
-.home .deck[hidden] + .entry-actions { margin-top: var(--spacing-8); }
 .home .Kiyaku {
     color: var(--omoi-secondary);
     margin: var(--spacing-3) 0 0;
     font-size: .75rem;
 }
-
-@media (min-width: 880px) {
-    .home .hero:has(.deck:not([hidden])) {
-        display: grid;
-        width: min(93%, 65rem);
-        grid-template-columns: 1fr 1.16fr;
-        grid-template-rows: 1fr auto auto 1fr;
-        column-gap: 7%;
-    }
-    .home h1 { font-size: 5rem; align-self: end; }
-    .home .catchcopy { font-size: var(--text-heading-1-size); margin-top: var(--spacing-6); }
-    .home .description { font-size: 1rem; margin-top: var(--spacing-2); }
-    .deck { grid-area: 1 / 2 / 5 / 3; width: 100%; }
-    .home .entry-actions { margin: var(--spacing-8) auto 0; width: 78%; }
-    .preview-text { font-size: clamp(1.25rem, 2.2vw, var(--text-heading-1-size)); margin-block: var(--spacing-6); }
-    .preview-text:has(:nth-child(4)) { font-size: var(--text-heading-2-size); }
-    .preview-head { padding: var(--spacing-5) var(--spacing-8) 0; }
-    .preview-head, .preview-link { font-size: var(--text-body-size); }
-}
-@media (max-height: 750px) and (max-width: 879px) {
+@media (max-height: 590px) {
     .home .hero { padding-block: var(--spacing-2); }
     .home h1 { font-size: var(--text-display-1-size); }
-    .home .catchcopy { margin-top: var(--spacing-1); }
-    .deck { margin-block: var(--spacing-4) var(--spacing-8); }
-    .preview .trial-open::after { max-height: 12svh; width: 100%; }
+    .home .catchcopy { margin-top: var(--spacing-2); }
+    .home .entry-actions { margin-top: var(--spacing-6); }
     .home .site-footer { padding-block: 0; }
 }
 @media (max-width: 359px) {
     .home .home-nav { left: var(--spacing-4); right: 60px; }
-    .home .home-nav a { font-size: .8125rem; gap: var(--spacing-1); }
-    .preview-head { padding-inline: var(--spacing-4); }
+    .home .home-nav a { font-size: .8125rem; }
 }
-
 #trial-rule {
     word-break: keep-all;
     overflow-wrap: anywhere;
 }
 
-/* 初回案内からもホームからも、進捗を変えずに試せる一枚。 */
+/* 「まずは一問」はホームと案内画面から開ける。 */
 #welcome .trial-open:not([hidden]) {
     display: block;
     margin: var(--spacing-2) auto 0;
@@ -277,50 +201,96 @@ body, .theme-control {
 
 #trial {
     box-sizing: border-box;
-    width: min(26rem, 100% - 32px);
+    width: min(30rem, 100% - 32px);
     max-height: calc(100dvh - 32px);
     overflow-y: auto;
     border: 1px solid var(--omoi-divider);
-    border-radius: var(--radius-page);
+    border-radius: var(--radius-container);
     background: var(--omoi-page);
-    padding: var(--spacing-6);
-    box-shadow: var(--shadow-high);
-    text-align: left;
+    padding: var(--spacing-7) clamp(16px, 5vw, 32px);
+    text-align: center;
 }
-#trial::backdrop { background: var(--color-overlay); }
-#trial h2 { margin: 0; padding-right: var(--spacing-9); font-size: var(--text-large-size); }
-#trial p { margin: 0; }
-#trial #trial-rule, #trial details {
-    margin-top: var(--spacing-3);
-    color: var(--omoi-muted);
+#trial::backdrop {
+    background: color-mix(in srgb, var(--color-overlay) 52%, transparent);
+    backdrop-filter: blur(10px);
+}
+#trial h2 {
+    margin: 0 var(--spacing-8);
     font-size: var(--text-body-size);
-    line-height: 1.7;
+    font-weight: var(--text-label-weight);
+    letter-spacing: .1em;
+}
+#trial p { margin: 0; }
+#trial #trial-rule {
+    margin-top: var(--spacing-7);
+    color: var(--omoi-secondary);
+    font-size: .8125rem;
+    line-height: 1.75;
 }
 #trial .trial-card {
-    margin-top: var(--spacing-5);
-    padding: var(--spacing-5);
-    border-radius: var(--radius-container);
-    background: var(--omoi-surface);
-    font-size: var(--text-heading-2-size);
-    font-weight: var(--font-weight-semibold);
+    position: relative;
+    margin: var(--spacing-7) auto var(--spacing-4);
+    padding-block: var(--spacing-7);
+    line-height: 2;
+    font-size: clamp(.975rem, 4.85vw, 1.375rem);
+    font-weight: var(--text-label-weight);
+    letter-spacing: .025em;
+    text-wrap: balance;
+}
+.trial-card span { display: block; }
+.trial-card p:has(:nth-child(4)) {
+    font-size: clamp(.85rem, 4.05vw, 1.2rem);
+    line-height: 1.8;
+}
+.trial-card::before, .trial-card::after {
+    position: absolute;
+    content: "";
+    width: var(--spacing-5);
+    height: var(--spacing-5);
+    border: solid color-mix(in srgb, var(--omoi-ink) 54%, transparent);
+}
+.trial-card::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.trial-card::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .trial-card p:not([hidden]) {
+        animation: show-question var(--duration-medium-min) var(--ease-entrance);
+    }
+    @keyframes show-question {
+        from { opacity: 0; transform: translateY(3px); }
+    }
+}
+#trial details {
+    font-size: var(--text-body-size);
     line-height: 1.75;
-    line-break: strict;
 }
 #trial summary {
+    list-style: none;
     cursor: pointer;
     padding-block: var(--spacing-3);
-    color: var(--omoi-link);
 }
+#trial summary::-webkit-details-marker { display: none; }
+#trial summary::after {
+    content: "";
+    display: inline-block;
+    width: .45em;
+    height: .45em;
+    margin: 0 0 .25em .85em;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+}
+#trial details[open] summary::after { transform: rotate(225deg); margin-bottom: 0; }
+#trial details p { color: var(--omoi-secondary); }
 #trial button {
     border: none;
-    border-radius: 12px;
+    border-radius: var(--radius-container);
     cursor: pointer;
     font: inherit;
     min-height: var(--spacing-11);
 }
 #trial .trial-close {
     position: absolute;
-    top: var(--spacing-3);
+    top: var(--spacing-4);
     right: var(--spacing-3);
     width: var(--spacing-11);
     color: var(--omoi-ink);
@@ -329,18 +299,19 @@ body, .theme-control {
 }
 #trial .trial-close:hover { background: var(--omoi-hover); }
 #trial .trial-pass {
-    width: 100%;
+    width: min(100%, 15rem);
     padding: var(--spacing-3);
-    margin-top: var(--spacing-4);
+    margin-top: var(--spacing-3);
+    font-size: var(--text-body-size);
     color: var(--color-on-accent);
-    background: var(--omoi-accent);
+    background: var(--color-accent);
     font-weight: var(--font-weight-semibold);
 }
 #trial .trial-pass:hover { background: var(--omoi-primary-hover); }
 
-/* モードと話の深さの選択には同じラジオカードを使う。 */
+/* モードと深さを同じ罫線とラジオボタンで選べるようにする。 */
 .select-screen {
-    padding: calc(64px + env(safe-area-inset-top, 0px)) clamp(16px, 5vw, 24px) var(--spacing-6);
+    padding: calc(64px + env(safe-area-inset-top, 0px)) clamp(18px, 7vw, 28px) var(--spacing-6);
 }
 .entry-brand {
     position: absolute;
@@ -365,102 +336,71 @@ body, .theme-control {
     color: var(--omoi-secondary);
     margin: 0 0 var(--spacing-8);
 }
-.select-screen :is(.mode-list, .level-list) { gap: var(--spacing-3); }
-.select-screen .mode-list { gap: var(--spacing-4); }
-:root .select-screen :is(.mode-card, .level-card, .live-toggle) {
+.select-screen :is(.mode-list, .level-list) {
+    gap: 0;
+    border-top: 1px solid var(--omoi-rule);
+}
+:root .select-screen :is(.mode-list,.level-list) input + label,
+:root .select-screen .live-toggle {
     gap: var(--spacing-3);
-    padding: var(--spacing-3) var(--spacing-4);
-    border: 1px solid transparent;
-    border-radius: var(--radius-container);
-    background: var(--omoi-glass);
-    box-shadow: 0 2px 6px var(--color-shadow);
-    transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
-}
-:root .select-screen .mode-card {
-    padding-block: var(--spacing-6);
-    border-radius: var(--omoi-card-radius);
-}
-.select-screen .mode-card div { flex: 1; }
-.mode-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: var(--spacing-11);
-    height: var(--spacing-11);
-    border-radius: var(--radius-full);
-    background: var(--color-overlay-hover);
-    color: var(--omoi-label);
-    font-size: var(--text-large-size);
-}
-.select-screen .radio-mark {
-    width: var(--spacing-5);
-    flex-basis: var(--spacing-5);
-    height: var(--spacing-5);
-    border: 1.5px solid var(--omoi-border);
-}
-:root .select-screen :is(.mode-list,.level-list) input:checked + :is(.mode-card, .level-card) {
-    color: var(--omoi-accent);
-    background: color-mix(in srgb, var(--omoi-page) 92%, var(--color-info));
-    border-color: var(--omoi-label);
-    box-shadow: inset 0 0 0 1px var(--omoi-label), var(--shadow-low);
-}
-.select-screen input:checked + label .mode-icon {
-    color: var(--color-on-accent);
-    background: var(--omoi-label);
-}
-:root .select-screen :is(.mode-list,.level-list) input:checked + :is(.level-card,.mode-card) :is(small,.level-example,.level-name,.pickup-summary) {
-    color: var(--omoi-label);
-    opacity: 1;
-}
-:root .select-screen :is(.mode-list,.level-list) input:checked + :is(.level-card,.mode-card) .radio-mark {
+    padding: var(--spacing-4) var(--spacing-3);
     border: none;
-    outline: none;
-    display: grid;
-    place-items: center;
-    background: var(--omoi-label);
-    color: var(--color-on-accent);
+    border-bottom: 1px solid var(--omoi-rule);
+    border-radius: 0;
+    background: transparent;
+    color: var(--omoi-ink);
+    transition: background var(--duration-fast) ease;
 }
-.select-screen input:checked + label .radio-mark::after {
-    content: "";
-    width: 8px;
-    height: 4px;
-    margin-bottom: 2px;
-    border: solid currentColor;
-    border-width: 0 0 2px 2px;
-    transform: rotate(-45deg);
+:root .select-screen .mode-list input + label { padding-block: var(--spacing-6); }
+.select-screen :is(.mode-list, .level-list) strong {
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .02em;
+}
+.select-screen .mode-list strong { font-size: var(--text-large-size); }
+:root .select-screen :is(.mode-list, .level-list) input + label :is(small,.level-example,.level-name,.pickup-summary),
+:root .select-screen .live-toggle small {
+    color: var(--omoi-secondary);
+    opacity: 1;
+    line-height: 1.65;
+}
+:root .select-screen :is(.mode-list,.level-list) input:checked + :is(.mode-card,.level-card) {
+    color: var(--omoi-ink);
+    background: color-mix(in srgb, var(--omoi-page) 42%, transparent);
+    border-color: var(--omoi-rule);
+    border-left: 2px solid var(--color-accent);
+    padding-left: calc(var(--spacing-3) - 2px);
+}
+:root .select-screen :is(.mode-list,.level-list) input:checked + :is(.mode-card,.level-card) :is(small,.level-example,.level-name,.pickup-summary) {
+    color: var(--omoi-secondary);
+}
+:root .select-screen :is(.mode-list,.level-list) input + label .radio-mark {
+    flex-basis: var(--spacing-5);
+    width: var(--spacing-5);
+    height: var(--spacing-5);
+    border: 1.5px solid var(--omoi-secondary);
+}
+:root .select-screen :is(.mode-list,.level-list) input:checked + :is(.mode-card,.level-card) .radio-mark {
+    outline: 0;
+    border: 2px solid var(--color-accent);
+    padding: 3px;
+    background: var(--color-accent) content-box;
 }
 .select-screen .level-name {
     float: left;
     line-height: var(--spacing-6);
-    padding-inline: var(--spacing-2);
-    margin: 0 var(--spacing-2) 0 0;
-    background: var(--color-overlay-hover);
-    border-radius: var(--radius-inner);
-    font-weight: var(--font-weight-semibold);
+    padding-right: var(--spacing-3);
+    margin: 0 var(--spacing-3) 0 0;
+    border-right: 1px solid var(--omoi-rule);
 }
 .select-screen .level-card small { clear: left; }
-:root .select-screen .live-toggle {
-    margin-top: var(--spacing-4);
-    background: transparent;
-    border-color: var(--color-border-emphasized);
-    box-shadow: none;
-}
-.select-screen .live-toggle input { accent-color: var(--omoi-label); }
+.select-screen .live-toggle input { accent-color: var(--color-accent); }
 .select-screen .back-link {
     color: var(--omoi-secondary);
     min-height: var(--spacing-11);
 }
-.select-screen #nextButton { width: 52%; }
-.select-screen .select-actions { margin-top: var(--spacing-6); }
+.select-screen #nextButton { width: min(48%, 10rem); }
+.select-screen .select-actions { margin-top: var(--spacing-8); }
 @media (max-width: 374px) {
-    :root .select-screen .mode-card { padding: var(--spacing-4) var(--spacing-3); gap: var(--spacing-2); }
-    .mode-icon { height: var(--spacing-9); width: var(--spacing-9); }
     .select-screen #modeHeading { font-size: var(--text-heading-1-size); margin-top: var(--spacing-6); }
     .mode-intro { font-size: .8125rem; margin-bottom: var(--spacing-6); }
-}
-@media (prefers-reduced-motion: no-preference) {
-    .preview-text span { animation: show-card var(--duration-medium-min) var(--ease-entrance); }
-    @keyframes show-card {
-        from { opacity: .2; transform: translateY(4px); }
-    }
 }

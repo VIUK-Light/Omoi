@@ -20,11 +20,11 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await capture('home-dark');
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.locator('.about-button').click();
-  await capture('intro');
-  await page.locator('#welcome .trial-open').click();
+  await page.getByRole('button', {name: 'まずは一問'}).click();
   await capture('trial');
   await page.locator('.trial-close').click();
+  await page.locator('.about-button').click();
+  await capture('intro');
   await finishWelcome(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await capture('desktop');

@@ -140,14 +140,13 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await page.evaluate(() => localStorage.setItem('omoi-progress', 'keep'));
   const trial = page.locator('#trial');
   const introButton = page.locator('#welcome .trial-open');
-  const homeButton = page.locator('.home .trial-open');
+  const homeButton = page.getByRole('button', { name: 'まずは一問', exact: true });
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  const preview = page.locator('.preview-text');
-  await expect(preview).toHaveText(deck.find(q => q.id === 'bridge-032').question);
-  await page.getByRole('button', { name: '別の問い' }).click();
-  await expect(preview).toHaveText(deck.find(q => q.id === 'bridge-010').question);
+  const first = deck.find(q => q.id === 'bridge-032');
+  await expect(page.locator('main')).not.toContainText(first.question);
+  await expect(page.locator('[data-trial-id]:visible')).toHaveCount(0);
   await homeButton.click();
-  await expect(trial.locator('[data-trial-id]:visible')).toHaveAttribute('data-trial-id', 'bridge-010');
+  await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
   await trial.locator('.trial-close').click();
   await expect(homeButton).toBeFocused();
   await page.getByRole('button', { name: 'Omoiとは' }).click();
@@ -171,6 +170,6 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await page.keyboard.press('Escape');
   await expect(introButton).toBeFocused();
   await finishWelcome(page);
-  await expect(preview).toHaveText(deck.find(q => q.id === 'bridge-010').question);
+  await expect(page.locator('[data-trial-id]:visible')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
 });
