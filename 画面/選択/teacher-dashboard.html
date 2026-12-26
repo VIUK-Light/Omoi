@@ -21,6 +21,11 @@
     <main class="select-screen teacher-dashboard">
         <header class="teacher-dashboard-header">
             <a href="student-select.html" class="back-link">← 使う人を選び直す</a>
+            <script>
+                if (new URLSearchParams(location.search).get("from") === "school") {
+                    document.querySelector(".teacher-dashboard-header .back-link").href = "../../school/";
+                }
+            </script>
             <h1>教師向けダッシュボード</h1>
         </header>
 

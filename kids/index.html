@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Omoi Kids</title>
+    <link rel="icon" href="../画像/omoi-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../スタイル/style.css">
+    <script src="../スクリプト/theme.js"></script>
+    <link rel="stylesheet" href="../スタイル/theme.css">
+    <link rel="stylesheet" href="../スタイル/welcome-theme.css">
+    <link rel="stylesheet" href="../スタイル/entry.css">
+    <script src="kids.js" defer></script>
+</head>
+<body class="kids-page">
+    <main class="home astryx-entry edition">
+        <nav class="home-nav" aria-label="メニュー">
+            <a href="../?preview=editions">← Omoiにもどる</a>
+        </nav>
+        <section class="hero" id="intro">
+            <h1>Omoi <span class="kids-name">Kids</span></h1>
+            <h2>いっしょに はなそう</h2>
+            <p class="description">おうちのひとや ともだちと、<br>かわりばんこに はなしてみよう。</p>
+            <div class="entry-actions">
+                <button type="button" class="start-button" id="start">はじめる
+                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </button>
+                <p class="kids-note">こたえたくないときは、パスしていいよ。</p>
+            </div>
+        </section>
+        <section class="hero kids-play" id="play" hidden>
+            <div aria-live="polite" aria-atomic="true">
+                <p id="count"></p>
+                <h2 tabindex="-1" id="question"></h2>
+            </div>
+            <div class="entry-actions">
+                <button type="button" class="start-button" id="next">つぎへ</button>
+                <button type="button" id="pass">パスする</button>
+            </div>
+        </section>
+        <footer class="site-footer"><a href="../画面/案内/terms.html">利用規約</a></footer>
+    </main>
+</body>
+</html>

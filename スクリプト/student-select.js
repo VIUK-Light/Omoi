@@ -117,6 +117,11 @@
     const selectedQuestionIds = new Set();
     let countMode = "10";
     const roleParam = params.get("role");
+    const fromSchool = params.get("from") === "school" && roleParam === "student";
+    if (fromSchool) {
+        // School で生徒を選んだ場合も、初回だけ「学校での使い方」を表示する。
+        document.getElementById("welcome").removeAttribute("data-trigger");
+    }
     const purposeParam = params.get("purpose");
     const purpose = roleParam === "teacher" && ["live", "worksheet"].includes(purposeParam) ? purposeParam : "";
     let role = roleParam === "teacher" ? "teacher" : (roleParam === "student" ? "student" : "");
@@ -1196,6 +1201,10 @@
 
     if (backToRole) {
         backToRole.addEventListener("click", function () {
+            if (fromSchool) {
+                redirect(new URL("../../school/", window.location.href));
+                return;
+            }
             showRoleStep();
             const first = roleStep?.querySelector('[data-student-role]');
             if (first && typeof first.focus === "function") first.focus();
