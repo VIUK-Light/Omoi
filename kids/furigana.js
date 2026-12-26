@@ -20,6 +20,19 @@ const kidsReadings = {
 
 function setKidsText(element, text) {
     element.replaceChildren();
+    if (!element.hasAttribute("data-phrases")) {
+        appendKidsText(element, text);
+        return;
+    }
+    // 大きな文字でも文の切れ目で折り返せるよう、画面上だけ句ごとにまとめる。
+    for (const [part] of text.matchAll(/.+?(?:[、。？」]|$)/gsu)) {
+        const phrase = document.createElement("span");
+        appendKidsText(phrase, part);
+        element.append(phrase);
+    }
+}
+
+function appendKidsText(element, text) {
     let offset = 0;
     for (const match of text.matchAll(/[234]人|\p{Script=Han}+/gu)) {
         const word = match[0];

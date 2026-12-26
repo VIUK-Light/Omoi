@@ -64,7 +64,7 @@
                     <span data-reading>カードを3まい引く</span>
                     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
-                <p class="kids-note" data-reading>同じカードで一人ずつ話そう。パスもできるよ。</p>
+                <p class="kids-note" data-reading data-phrases>同じカードで一人ずつ話そう。パスもできるよ。</p>
             </div>
         </section>
 
@@ -82,7 +82,7 @@
                     </div>
                     <div class="trial-card">
                         <p id="scene"></p>
-                        <p id="question"></p>
+                        <p id="question" data-phrases></p>
                     </div>
                     <div class="kids-tools">
                         <button type="button" id="read" aria-pressed="false" hidden>
@@ -119,7 +119,7 @@
         <section class="start-content" id="finish" hidden>
             <header>
                 <h1 tabindex="-1" data-reading>今日はここまで</h1>
-                <p data-reading>みんなの考えを聞いて、どんなことを思った？</p>
+                <p data-reading data-phrases>みんなの考えを聞いて、どんなことを思った？</p>
             </header>
             <div>
                 <button type="button" class="start-button" id="again">

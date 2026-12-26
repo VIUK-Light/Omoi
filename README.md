@@ -54,6 +54,12 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 - 「つぎの人へ」で同じカードを次の人に渡します。「パスする」で自分の番だけ飛ばせます。全員の番が終わると、次のカードに進みます。
 - 「ここまで」で終了の確認が開きます。「つづける」で同じ人の番に戻り、「やめる」で終了します。終了後は同じ設定で「もう一回」遊ぶか、人数やテーマを選び直せます。名前や答えの入力はなく、通常版の問題集や進捗は使いません。
 
+<p>
+  <img src="資料/screenshots/v3.1/editions/kids.png" alt="Omoi Kidsのホーム画面" width="240" />
+  <img src="資料/screenshots/v3.1/editions/kids-setup.png" alt="人数と話したいテーマを選ぶ画面" width="240" />
+  <img src="資料/screenshots/v3.1/editions/kids-question.png" alt="同じ質問に一人ずつ答える画面" width="240" />
+</p>
+
 ## 画面の例
 
 <p>
