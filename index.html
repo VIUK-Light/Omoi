@@ -91,10 +91,11 @@
     <link rel="stylesheet" href="スタイル/theme.css">
     <link rel="stylesheet" href="スタイル/welcome-theme.css">
     <link rel="stylesheet" href="スタイル/welcome-screen.css">
+    <link rel="stylesheet" href="スタイル/entry.css">
 </head>
 
 <body>
-    <main class="home">
+    <main class="home astryx-entry">
         <nav class="home-nav" aria-label="主要メニュー">
             <a href="画面/データベース/database.html">
                 質問データベース
@@ -105,6 +106,21 @@
         </nav>
 
         <section class="hero">
+            <svg class="home-conversation" viewBox="0 0 240 136" fill="none" aria-hidden="true">
+                <g transform="rotate(-9 87 65)">
+                    <path fill="#4359F4" d="M87 13c-33 0-58 21-58 50 0 16 8 30 21 39l-7 18c-1 3 1 5 4 4l30-12c39 5 68-18 68-49 0-29-25-50-58-50Z"/>
+                    <g stroke="white" stroke-width="5" stroke-linecap="round">
+                        <path d="M76 49v8m22-8v8"/>
+                        <path d="M72 70q15 19 30 0"/>
+                    </g>
+                </g>
+                <g transform="rotate(9 162 84)">
+                    <path fill="#FFC65C" d="M162 43c28 0 49 18 49 41 0 13-6 24-17 32l5 13c1 3-1 4-4 3l-24-8c-32 4-58-15-58-40 0-23 21-41 49-41Z"/>
+                    <path stroke="#282132" stroke-width="4.5" stroke-linecap="round" d="M136 80q5-11 11 0m11 0q5-11 11 0m-25 13q9 9 18 0"/>
+                </g>
+                <path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="m151 20 4-11m7 18 10-7M18 63l-9-4m9 15-9 3"/>
+                <path fill="#4359F4" d="M221 30q1 14 14 15-13 2-14 15-2-13-15-15 13-1 15-15Z"/>
+            </svg>
             <h1>Omoi <span class="version-badge">v3</span></h1>
 
             <p class="catchcopy">
@@ -121,6 +137,9 @@
 
             <a href="画面/選択/select.html" class="start-button">
                 はじめる
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12h16m-7-7 7 7-7 7"/>
+                </svg>
             </a>
              <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
         </section>
