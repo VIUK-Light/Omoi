@@ -97,6 +97,7 @@ test('a shared link still opens as a single shared question', async ({ page }) =
 
     await page.goto(`/画面/対話/question.html?level=2&id=${encodeURIComponent(id)}`);
     await expect(page.locator('#sharedQuestionNotice')).toBeVisible(ready);
+    await expect(page.locator('#dialogueCard')).toBeHidden();
     await expect(page.locator('#nextQuestionButton')).toBeHidden();
     await expect(page.locator('#finishButton')).toBeHidden();
 });

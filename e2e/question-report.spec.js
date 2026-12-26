@@ -82,6 +82,7 @@ test('report dialog explains when the bot check cannot load', async ({ page }) =
     await page.route('https://challenges.cloudflare.com/**', route => route.abort());
     await page.goto('/画面/対話/question.html?level=2');
     await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+    await page.getByLabel('その他の操作').click();
     await expect(page.locator('#reportButton')).toBeVisible(ready);
     await page.locator('#reportButton').click();
 

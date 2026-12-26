@@ -1,4 +1,4 @@
-/* 自分で選ぶから開いたカード。授業・単問共有には適用しない。 */
+/* 「すべてから選ぶ」「自分で選ぶ」共通のカード。授業・単問共有には適用しない。 */
 @font-face {
     font-family: "Omoi Noto Sans JP";
     src: url("fonts/noto-sans-jp-entry.woff2") format("woff2");

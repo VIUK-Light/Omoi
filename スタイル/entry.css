@@ -27,9 +27,6 @@ body, .theme-control {
     --omoi-rule: color-mix(in srgb, var(--omoi-ink) 19%, transparent);
     color: var(--omoi-ink);
 }
-:root[data-background="star"] .page-background {
-    opacity: calc(1 - var(--omoi-scrim-opacity) * .45);
-}
 .astryx-entry :is(a, button):focus-visible,
 .astryx-entry input[type="radio"]:focus-visible + label {
     outline: var(--focus-outline-width) solid var(--omoi-focus);
@@ -164,7 +161,7 @@ body, .theme-control {
     .home .home-nav { left: var(--spacing-4); right: 60px; }
     .home .home-nav a { font-size: .8125rem; }
 }
-/* 問いの選択と「まずは一問」の共通レイアウト */
+/* 問いの選択と「まずはお試し」の共通レイアウト */
 .question-start {
     box-sizing: border-box;
     display: flex;
