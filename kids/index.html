@@ -4,45 +4,99 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>Omoi Kids</title>
+    <title>Omoi Kids｜子どもと考える社会問題カード</title>
     <link rel="icon" href="../画像/omoi-icon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="../スタイル/style.css">
+    <link rel="stylesheet" href="../スタイル/select.css">
     <script src="../スクリプト/theme.js"></script>
     <link rel="stylesheet" href="../スタイル/theme.css">
     <link rel="stylesheet" href="../スタイル/welcome-theme.css">
     <link rel="stylesheet" href="../スタイル/entry.css">
+    <script src="cards.js" defer></script>
     <script src="kids.js" defer></script>
 </head>
 <body class="kids-page">
-    <main class="home astryx-entry edition">
-        <nav class="home-nav" aria-label="メニュー">
-            <a href="../index.html" aria-label="Omoiにもどる">
-                <svg class="glyph" viewBox="0 0 14 24" aria-hidden="true" style="width: .75em"><path d="m11 4-8 8 8 8"/></svg>
-                Omoi
-            </a>
-        </nav>
-        <section class="hero" id="intro">
-            <h1>Omoi <span class="kids-name">Kids</span></h1>
-            <h2>いっしょに はなそう</h2>
-            <p class="description">おうちのひとや ともだちと、<br>かわりばんこに はなしてみよう。</p>
-            <div class="entry-actions">
-                <button type="button" class="start-button" id="start">はじめる
+    <main class="question-start astryx-entry">
+        <a class="start-back" href="../index.html" aria-label="Omoiにもどる">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Omoi
+        </a>
+        <button type="button" id="stop" hidden>ここまで</button>
+
+        <section class="start-content" id="intro">
+            <header>
+                <h1>Omoi <span class="kids-name">Kids</span></h1>
+                <p>こうえんの きまりや、ごみの こと。<br>みんななら どうする？</p>
+            </header>
+            <noscript>カードを開くには JavaScript を有効にしてください。</noscript>
+            <fieldset id="players" hidden>
+                <legend>なんにんで はなす？</legend>
+                <div class="kids-choices">
+                    <label class="depth-option"><input type="radio" name="players" value="2" checked>ふたり</label>
+                    <label class="depth-option"><input type="radio" name="players" value="3">3にん</label>
+                    <label class="depth-option"><input type="radio" name="players" value="4">4にん</label>
+                </div>
+                <p>じゅんばんを きめたら、<br>おなじ おだいで かわりばんこに はなそう。</p>
+            </fieldset>
+            <div id="begin" hidden>
+                <button type="button" class="start-button" id="start">
+                    はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </button>
+                <p class="kids-note">はなしたくない ときは、パスしていいよ。</p>
+            </div>
+        </section>
+
+        <section class="start-content" id="play" hidden>
+            <div>
+                <h1 id="speaker" tabindex="-1" aria-describedby="count scene question"></h1>
+                <div class="trial-sheet">
+                    <div class="trial-meta">
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M14 17.5a8 8 0 0 1-5.5.3L4 20l1.2-4A7.5 7.5 0 1 1 18 9"/>
+                            <path d="M21.7 15.8a5.3 5.3 0 0 1-1 3.1l.8 3-3.2-1.3a5.3 5.3 0 1 1 3.4-4.8Z"/>
+                        </svg>
+                        <span id="topic"></span>
+                        <span id="count"></span>
+                    </div>
+                    <div class="trial-card">
+                        <p id="scene"></p>
+                        <p id="question"></p>
+                    </div>
+                    <div class="kids-tools">
+                        <button type="button" id="read" aria-pressed="false" hidden>
+                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+                            <span>よんで</span>
+                        </button>
+                        <button type="button" id="more" aria-controls="trial-hint" aria-expanded="false">
+                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
+                            もっと はなす
+                        </button>
+                    </div>
+                    <div id="trial-hint" hidden><p></p></div>
+                    <p id="read-error" role="status"></p>
+                </div>
+            </div>
+            <div class="trial-actions">
+                <button type="button" id="pass" class="trial-pass">パスする</button>
+                <button type="button" id="next" class="start-button">
+                    <span>こうたい</span>
                     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
-                <p class="kids-note">こたえたくないときは、パスしていいよ。</p>
             </div>
         </section>
-        <section class="hero kids-play" id="play" hidden>
-            <div aria-live="polite" aria-atomic="true">
-                <p id="count"></p>
-                <h2 tabindex="-1" id="question"></h2>
-            </div>
-            <div class="entry-actions">
-                <button type="button" class="start-button" id="next">つぎへ</button>
-                <button type="button" id="pass">パスする</button>
+
+        <section class="start-content" id="finish" hidden>
+            <header>
+                <h1 tabindex="-1">きょうは ここまで</h1>
+                <p>みんなの はなしを きいて、<br>どんな ことを おもったかな？</p>
+            </header>
+            <div>
+                <button type="button" class="start-button" id="again">
+                    もういちど <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </button>
+                <button type="button" id="home">はじめに もどる</button>
             </div>
         </section>
-        <footer class="site-footer"><a href="../画面/案内/terms.html">利用規約</a></footer>
+
+        <footer><a href="../画面/案内/terms.html">利用規約</a></footer>
     </main>
 </body>
 </html>
