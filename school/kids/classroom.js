@@ -17,7 +17,7 @@
         $("reading-setting").hidden = id === "prepare";
         if (id !== "class-home") {
             $("back").href = "./";
-            $("back").querySelector("span").textContent = "もどる";
+            $("back").querySelector("span").textContent = id === "prepare" ? "使う人を選び直す" : "もどる";
         }
         if (id === "join") $("code").focus();
         else if (id !== "play") $(id).querySelector("h1").focus();
@@ -63,10 +63,12 @@
         $("library-cards").replaceChildren();
         for (const card of kidsDecks[theme]) {
             const label = document.createElement("label");
+            label.className = "label-card";
             const box = document.createElement("input");
             box.type = "checkbox";
             box.value = card.number;
             const words = document.createElement("span");
+            words.className = "label-card-body";
             words.append(textElement("strong", card.topic), textElement("small", card.question));
             label.append(box, textElement("span", card.number), words);
             $("library-cards").append(label);

@@ -1,8 +1,7 @@
 .classroom {
-    --tint: color-mix(in srgb, var(--omoi-kids) 8%, var(--omoi-page));
     overflow-wrap: anywhere;
 }
-.classroom :is(h1, h2, p, ol) { margin: 0; }
+.classroom :is(h2, p, ol) { margin: 0; }
 .classroom button, .classroom input { font: inherit; color: inherit; }
 .classroom :where(a, button, summary, label:has(input[type=radio]), label:has(input[type=checkbox])) { cursor: pointer; }
 .classroom button:disabled { cursor: default; opacity: .45; }
@@ -21,44 +20,16 @@
 
 /* 教室の入口 */
 #class-home { text-align: center; }
-#class-home h1 { font-size: clamp(2rem, 7vw, 3.5rem); letter-spacing: -.05em; }
+#class-home h1 { font-size: clamp(2rem, 9.5vw, 3.75rem); letter-spacing: -.05em; }
 #class-home .school-name {
     display: inline-block;
     font-size: .65em;
     letter-spacing: -.035em;
 }
-#class-home nav { text-align: left; border-top: 1px solid var(--omoi-rule); }
-#class-home nav a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    padding: var(--spacing-5) var(--spacing-2);
-    gap: clamp(.75rem, 3vw, 1.5rem);
-    color: var(--omoi-ink);
-    text-decoration: none;
-    border-bottom: 1px solid var(--omoi-rule);
-}
-#class-home nav .glyph {
-    width: 1.65em;
-    height: 1.65em;
-    padding: .55em;
-    background: var(--tint);
-    color: var(--omoi-kids);
-    border-radius: var(--radius-container);
-}
-#class-home nav a:first-child .glyph {
-    color: var(--omoi-school);
-    background: color-mix(in srgb, var(--omoi-school) 9%, var(--omoi-page));
-}
-#class-home nav a::after {
-    content: "";
-    width: .5em;
-    height: .5em;
-    transform: rotate(45deg);
-    border: solid var(--omoi-secondary);
-    border-width: 2px 2px 0 0;
-}
-#class-home strong { font-size: var(--text-large-size); }
+#class-home nav { text-align: left; border-block: 1px solid var(--omoi-rule); }
+#class-home .mode-link .glyph:first-child { padding: .6em; }
+#class-home .mode-link:first-child .glyph:first-child { color: var(--omoi-school); }
+#class-home .mode-link:last-child .glyph:first-child { color: var(--omoi-kids); }
 #class-home small, #code-note, #code-error {
     display: block;
     line-height: 2;
@@ -88,28 +59,38 @@
 #join .start-button { margin-top: var(--spacing-6); }
 
 /* 先生がカードを選ぶ画面 */
+.classroom:has(#prepare:not([hidden])) #back {
+    max-width: calc(100% - 60px - var(--spacing-4) - env(safe-area-inset-right, 0px));
+    font-size: 1rem;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+.presenter:has(#prepare:not([hidden])) .theme-control { position: absolute; }
 #prepare {
-    width: min(100%, 62rem);
+    --color-icon-blue: var(--omoi-kids);
+    --color-background-blue: color-mix(in srgb, var(--omoi-kids) 30%, var(--omoi-page));
+    width: min(100%, 64rem);
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr);
-    gap: var(--spacing-6) clamp(1.5rem, 5vw, 4rem);
+    grid-template-columns: minmax(0, 1fr) minmax(min(21.5rem, 43%), 36%);
+    gap: var(--spacing-6) clamp(28px, 4vw, 56px);
     align-items: start;
     margin: var(--spacing-3) auto var(--spacing-7);
 }
 #prepare header { grid-column: 1 / -1; }
-#prepare h1 { font-size: clamp(1.6rem, 3vw, 2.125rem); line-height: 1.4; letter-spacing: -.035em; }
+#prepare header p { word-break: keep-all; }
+#prepare h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.4;
+    letter-spacing: -.035em;
+}
 #prepare p, #library-cards small {
     color: var(--omoi-secondary);
     line-height: 1.65;
     margin-top: var(--spacing-1);
+    font-size: .9375rem;
 }
-#themes {
-    display: flex;
-    gap: var(--spacing-1);
-    background: var(--omoi-surface);
-    padding: var(--spacing-1);
-    border-radius: var(--radius-container);
-}
+#themes { width: auto; padding: var(--spacing-1); }
 #themes label {
     position: relative;
     display: grid;
@@ -124,39 +105,53 @@
 #themes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 #themes label:has(:checked) { background: var(--omoi-page); box-shadow: var(--shadow-low); color: var(--omoi-kids); }
 #themes label:has(:focus-visible) { outline: 2px solid var(--omoi-focus); outline-offset: 2px; }
-#library-cards { margin-top: var(--spacing-3); }
-#library-cards label {
+#library-cards {
+    margin-top: var(--spacing-4);
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     gap: var(--spacing-3);
-    align-items: center;
-    padding: var(--spacing-3);
-    border-bottom: 1px solid var(--omoi-rule);
 }
-#library-cards label:has(:checked) { background: var(--tint); }
-#library-cards input {
-    margin: 0;
-    width: 1.25rem;
-    height: 1.25rem;
-    accent-color: var(--omoi-kids);
+#library-cards label {
+    gap: var(--spacing-3);
+    padding: var(--spacing-4) var(--spacing-3);
+    background-color: var(--omoi-page);
 }
-#library-cards label:has(:disabled) { cursor: default; color: var(--omoi-secondary); }
-#library-cards label > span:first-of-type, #total {
-    color: var(--omoi-kids);
+#library-cards .label-card-body { align-self: start; min-width: 0; }
+#library-cards label:has(:checked) { background-color: color-mix(in srgb, var(--omoi-kids) 8%, var(--omoi-page)); }
+#library-cards label:has(:disabled), #library-cards input:disabled { cursor: default; color: var(--omoi-secondary); }
+#library-cards input:focus-visible { outline: none; }
+#library-cards label > span:first-of-type {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    flex: none;
+    font-size: .9375rem;
     font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
+    background: var(--color-overlay-hover);
+    border-radius: var(--radius-full);
 }
-#library-cards strong { font-size: 1.0625rem; }
-#library-cards small { display: block; font-size: .9375rem; }
+#library-cards label:has(:checked) > span:first-of-type {
+    color: var(--omoi-kids);
+    background: var(--omoi-page);
+}
+#library-cards strong { font-weight: var(--font-weight-semibold); }
+#library-cards small, #selection details strong {
+    display: block;
+    line-break: strict;
+    word-break: auto-phrase;
+    text-wrap: balance;
+}
 .lesson {
     position: sticky;
     top: var(--spacing-6);
     padding: clamp(1rem, 2.3vw, 1.75rem);
     border-radius: var(--radius-page);
-    background: var(--omoi-surface);
-    border: 1px solid var(--omoi-rule);
+    background: color-mix(in srgb, var(--color-background-blue) 15%, var(--omoi-page));
+    border: 1px solid var(--color-border);
 }
-.lesson h2, #share form, .stage-header {
+.lesson-count, #share form, .stage-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -164,13 +159,29 @@
     flex-wrap: wrap;
 }
 .lesson h2, #share h2 { font-size: var(--text-heading-2-size); }
-#total { font-size: 1rem; }
-#prepare .lesson p { margin-top: var(--spacing-3); font-size: .9375rem; }
+#prepare .lesson p { margin-top: var(--spacing-3); }
 #selection { padding: 0; margin-top: var(--spacing-3); }
 #selection li { display: flex; gap: var(--spacing-2); align-items: start; border-bottom: 1px solid var(--omoi-rule); }
 #selection details { flex: 1; padding-block: var(--spacing-3); }
-#selection summary { font-weight: var(--font-weight-semibold); }
-#selection details strong { display: block; margin-top: var(--spacing-2); }
+#selection summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    list-style: none;
+    font-weight: var(--font-weight-semibold);
+}
+#selection summary::-webkit-details-marker { display: none; }
+#selection summary::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    flex: none;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+}
+#selection details[open] summary::before { transform: rotate(45deg); }
+#selection details strong { margin-top: var(--spacing-2); }
 #selection button, #share form button {
     display: grid;
     place-items: center;
@@ -181,8 +192,22 @@
     font-size: 1.25rem;
     border-radius: var(--radius-full);
 }
-#prepare .start-button { margin-top: var(--spacing-6); min-height: 3.25rem; }
-.lesson .secondary { margin-top: var(--spacing-2); width: 100%; min-height: 3.25rem; }
+.lesson-actions {
+    display: grid;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-5);
+    padding-top: var(--spacing-4);
+    border-top: 1px solid var(--omoi-rule);
+}
+.lesson-count { font-size: .875rem; color: var(--omoi-secondary); }
+#total { font-size: var(--text-heading-2-size); color: var(--omoi-ink); font-variant-numeric: tabular-nums; }
+#prepare .lesson-actions button { min-height: 3.25rem; }
+#prepare .lesson-actions button:disabled {
+    background: color-mix(in srgb, var(--omoi-ink) 10%, var(--omoi-page));
+    color: var(--omoi-secondary);
+    border-color: transparent;
+    opacity: 1;
+}
 
 /* カード番号、QRコード、リンク */
 #share {
@@ -257,19 +282,52 @@
 @container kids (width < 17.75rem) {
     #play .trial-actions { grid-template-columns: 1fr; }
 }
-@container kids (width < 42rem) {
-    #prepare { grid-template-columns: 100%; max-width: 34rem; }
-    .lesson { position: static; }
+/* スマホでは「自分で選ぶ」と同じように、枚数と操作を画面下にまとめる。 */
+@container kids (width < 46rem) {
+    #prepare { display: block; max-width: 37rem; margin-top: 0; }
+    #prepare header { margin-bottom: var(--spacing-4); }
+    #library-cards { gap: var(--spacing-2); }
+    #library-cards label { padding-block: var(--spacing-3); }
+    .lesson { display: contents; }
+    .lesson-preview {
+        margin-top: var(--spacing-5);
+        padding: var(--spacing-4);
+        background: color-mix(in srgb, var(--color-background-blue) 15%, var(--omoi-page));
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-page);
+    }
+    .lesson-actions {
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: var(--spacing-2);
+        background: var(--omoi-page);
+        padding-block: var(--spacing-3) calc(var(--spacing-3) + env(safe-area-inset-bottom, 0px));
+    }
+    .lesson-count { display: grid; gap: 0; font-size: .8125rem; }
+    #total { font-size: 1.125rem; }
+    #prepare .lesson-actions button { padding-inline: var(--spacing-3); }
+    #library-cards input, #library-cards label,
+    #selection :is(summary, button) { scroll-margin-bottom: 6rem; }
+    @media (min-height: 32rem) {
+        .lesson-actions { position: sticky; bottom: 0; z-index: 1; }
+    }
 }
-@container kids (width < 19rem) {
-    .classroom #back { left: var(--spacing-3); font-size: 1rem; }
+@container kids (width < 21rem) {
+    .classroom #back { left: var(--spacing-3); font-size: .9375rem; }
+    #prepare .lesson-actions button { padding-inline: var(--spacing-2); letter-spacing: normal; }
+    #project .glyph { display: none; }
+    #library-cards label { gap: var(--spacing-2); }
+}
+@container kids (width < 18rem) {
     #themes { flex-direction: column; }
-    #class-home nav .glyph { display: none; }
+    #class-home nav .glyph:first-child { display: none; }
     #class-home nav a { grid-template-columns: minmax(0, 1fr) auto; }
+    .lesson-actions { position: static; grid-template-columns: 1fr; }
+    .lesson-count { display: flex; }
 }
 @media (hover: hover) {
-    .classroom .secondary:enabled:hover, #class-home nav a:hover, #selection button:hover, #share form button:hover,
-    #library-cards label:has(:enabled):hover, #teacher-tools button:hover { background: var(--color-overlay-hover); }
+    .classroom .secondary:enabled:hover, #selection button:hover, #share form button:hover,
+    #library-cards label:has(:enabled:not(:checked)):hover, #teacher-tools button:hover { background: var(--color-overlay-hover); }
 }
 @media (forced-colors: active) {
     #themes label:has(:checked) { outline: 2px solid Highlight; }
