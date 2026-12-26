@@ -7,7 +7,7 @@ test('a first visit introduces the themes and three features without asking a qu
   const heading = dialog.getByRole('heading');
   const back = dialog.getByRole('button', { name: '前に戻る' });
   await expect(dialog).toHaveAccessibleName('Omoiへようこそ');
-  await expect(dialog.locator('#welcome-progress')).toHaveText('1 / 2');
+  await expect(dialog.locator('.welcome-nav')).toBeHidden();
   await expect(heading).toBeFocused();
   await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*人間関係.*社会問題.*人生の選択.*正解のない問い/);
   await expect(dialog).not.toContainText('？');
@@ -18,7 +18,7 @@ test('a first visit introduces the themes and three features without asking a qu
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveAccessibleName('Omoiでできること');
-  await expect(dialog.locator('#welcome-progress')).toHaveText('2 / 2');
+  await expect(dialog.locator('#welcome-progress')).toBeHidden();
   await expect(heading).toBeFocused();
   await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*カテゴリー.*ヒント.*Omoi Live.*スマホ.*全員の意見/);
   await expect(dialog.locator('dt')).toHaveText(['問いを選ぶ', '対話を深める', 'Omoi Liveで意見を共有']);

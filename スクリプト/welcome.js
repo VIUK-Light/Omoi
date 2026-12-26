@@ -15,23 +15,22 @@
     const body = dialog.querySelector(".welcome-body");
     const pages = body.querySelectorAll("section");
     const progress = document.getElementById("welcome-progress");
-    const showCount = progress?.dataset.format === "count";
+    const showSteps = progress && !progress.hidden;
     const back = document.getElementById("welcome-back");
     const next = document.getElementById("welcome-continue");
     let index = 0;
 
-    if (progress && !showCount) pages.forEach(() => progress.append(document.createElement("span")));
+    if (showSteps) pages.forEach(() => progress.append(document.createElement("span")));
 
     function showPage(position) {
         index = position;
         pages.forEach((page, i) => {
             page.hidden = i !== index;
-            if (progress && !showCount) progress.children[i].classList.toggle("is-current", i === index);
+            if (showSteps) progress.children[i].classList.toggle("is-current", i === index);
         });
         const page = pages[index];
         const title = page.querySelector("h2");
         dialog.setAttribute("aria-labelledby", title.id);
-        if (showCount) progress.textContent = `${index + 1} / ${pages.length}`;
         progress?.setAttribute("aria-label", `全${pages.length}ページの${index + 1}ページ目`);
         if (back) back.hidden = index === 0;
         next.textContent = page.dataset.next;
