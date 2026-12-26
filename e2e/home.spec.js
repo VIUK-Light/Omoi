@@ -135,3 +135,35 @@ test('Astryx entry screens fit a narrow viewport and support keyboard selection'
   await finishLevelGuide(page);
   await checkLayout();
 });
+
+test('trial cards match the friendship deck and leave progress untouched', async ({ page }) => {
+  const deck = require('../データ/質問/level2.json');
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('omoi-progress', 'keep'));
+  const trial = page.locator('#trial');
+  const open = page.getByRole('button', { name: 'まず1枚試す' });
+  await open.click();
+  await expect(trial).toBeVisible();
+  await expect(trial).toContainText('理由を言わずにパス');
+  const shown = new Set();
+  for (let i = 0; i < 3; i++) {
+    const card = trial.locator('[data-trial-id]:visible');
+    const id = await card.getAttribute('data-trial-id');
+    shown.add(id);
+    const source = deck.find(entry => entry.id === id);
+    expect(source.sensitivity).toBe(1);
+    expect(source.labels).toContain('friendship');
+    await expect(card).toHaveText(source.question);
+    await trial.locator('summary').click();
+    await trial.locator('.trial-pass').click();
+    await expect(trial.locator('details')).not.toHaveAttribute('open');
+  }
+  expect(shown.size).toBe(3);
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  await finishWelcome(page);
+  await open.click();
+  await trial.locator('.trial-close').click();
+  await expect(open).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
+});

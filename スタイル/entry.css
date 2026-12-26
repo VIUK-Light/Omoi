@@ -203,3 +203,84 @@
     .home-nav a { padding-inline: var(--spacing-1); font-size: .8125rem; }
     .mode-icon { display: none; }
 }
+
+/* 初回案内からもホームからも、進捗を変えずに試せる一枚。 */
+.home .trial-open:not([hidden]), #welcome .trial-open:not([hidden]) {
+    display: block;
+    margin: var(--spacing-3) auto 0;
+    min-height: var(--spacing-11);
+    width: min(100%, 16rem);
+    padding: var(--spacing-2) var(--spacing-4);
+    border: none;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    background: var(--omoi-surface);
+    color: var(--omoi-ink);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+}
+.home .trial-open:hover, #welcome .trial-open:hover { background: var(--omoi-hover); }
+#welcome .welcome-body section:has(.trial-open) { padding-block: 0; }
+
+#trial {
+    box-sizing: border-box;
+    width: min(26rem, 100% - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    border: 1px solid var(--omoi-divider);
+    border-radius: var(--radius-page);
+    background: var(--omoi-page);
+    padding: var(--spacing-6);
+    box-shadow: var(--shadow-high);
+    text-align: left;
+}
+#trial::backdrop { background: var(--color-overlay); }
+#trial h2 { margin: 0; padding-right: var(--spacing-9); font-size: var(--text-large-size); }
+#trial p { margin: 0; }
+#trial #trial-rule, #trial details {
+    margin-top: var(--spacing-3);
+    color: var(--omoi-muted);
+    font-size: var(--text-body-size);
+    line-height: 1.7;
+}
+#trial .trial-card {
+    margin-top: var(--spacing-5);
+    padding: var(--spacing-5);
+    border-radius: calc(var(--radius-page) - var(--spacing-3));
+    background: var(--omoi-surface);
+    font-size: var(--text-heading-2-size);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.75;
+    line-break: strict;
+}
+#trial summary {
+    cursor: pointer;
+    padding-block: var(--spacing-3);
+    color: var(--omoi-link);
+}
+#trial button {
+    border: none;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font: inherit;
+    min-height: var(--spacing-11);
+}
+#trial .trial-close {
+    position: absolute;
+    top: var(--spacing-3);
+    right: var(--spacing-3);
+    width: var(--spacing-11);
+    color: var(--omoi-ink);
+    background: transparent;
+    font-size: var(--text-heading-1-size);
+}
+#trial .trial-close:hover { background: var(--omoi-hover); }
+#trial .trial-pass {
+    width: 100%;
+    padding: var(--spacing-3);
+    margin-top: var(--spacing-4);
+    color: var(--omoi-action-text);
+    background: var(--omoi-action);
+    font-weight: var(--font-weight-semibold);
+}
+#trial .trial-pass:hover { background: var(--omoi-primary-hover); }
