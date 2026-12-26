@@ -1,8 +1,9 @@
 const { test, expect } = require('@playwright/test');
 const { finishWelcome, finishTeacherGuide } = require('./welcome-guide');
 
-test('a first visit introduces the themes and three features without asking a question', async ({ page }) => {
+test('the optional introduction presents the themes and three features', async ({ page }) => {
   await page.goto('/');
+  await page.locator('.about-button').click();
   const dialog = page.getByRole('dialog');
   const heading = dialog.getByRole('heading');
   const back = dialog.getByRole('button', { name: '前に戻る' });
@@ -42,25 +43,21 @@ test('a first visit introduces the themes and three features without asking a qu
   await other.goto('/index.html');
   await expect(other.getByRole('dialog')).toBeHidden();
   await expect(other.getByRole('link', { name: '使い方' })).toBeVisible();
-  expect(await other.locator('.description').innerText()).toBe(
-    '人間関係から社会問題、倫理、人生の選択まで。\n' +
-    '正解のない問いをきっかけに、相手の考えと自分の考えを深める無償の質問カード。'
-  );
+  await expect(other.locator('.description')).toHaveText('価値観の違いに出会う、1,020の質問カード。');
 });
 
-test('only the final button marks the guide as read, with a fallback to tab storage', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
-  });
+test('the optional introduction can be reopened after closing with Escape or finishing', async ({ page }) => {
   await page.goto('/');
+  const about = page.getByRole('button', { name: 'Omoiとは' });
+  await about.click();
   await page.getByRole('button', { name: '次へ' }).click();
   await page.keyboard.press('Escape');
-  await page.mouse.click(5, 5);
-  await expect(page.getByRole('dialog')).toHaveAccessibleName('Omoiでできること');
-  await page.reload();
+  await expect(about).toBeFocused();
+  await about.click();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Omoiへようこそ');
   await finishWelcome(page);
-  await page.reload();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await about.click();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Omoiへようこそ');
 });
 
 test('the guide still closes when both storage areas are blocked', async ({ page }) => {
@@ -70,6 +67,7 @@ test('the guide still closes when both storage areas are blocked', async ({ page
     }
   });
   await page.goto('/');
+  await page.locator('.about-button').click();
   await finishWelcome(page);
   await page.getByRole('link', { name: 'はじめる' }).click();
   await expect(page.getByRole('heading', { name: 'どんな話をしたい？' })).toBeVisible();
@@ -87,6 +85,7 @@ for (const path of ['/', '/画面/選択/teacher-dashboard.html']) {
   test('both steps stay centered and respect reduced motion on ' + path, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
     await page.goto(path);
+    if (path === '/') await page.locator('.about-button').click();
     const dialog = page.getByRole('dialog');
     const button = dialog.locator('#welcome-continue');
     for (let step = 0; step < 2; step++) {
@@ -118,6 +117,7 @@ for (const colorScheme of ['light', 'dark']) {
     const dialog = page.getByRole('dialog');
     for (const path of ['/', '/画面/選択/level-select.html', '/画面/選択/custom-select.html', '/画面/選択/student-select.html']) {
       await page.goto(path);
+      if (path === '/') await page.locator('.about-button').click();
       if (path.endsWith('student-select.html')) await page.locator('[data-student-role="student"]').click();
       await expect(dialog).toBeVisible();
       const pageColor = await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor);
@@ -146,6 +146,7 @@ for (const colorScheme of ['light', 'dark']) {
 test('enlarged text scrolls inside the guide and each new step starts at the top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
   await page.goto('/');
+  await page.locator('.about-button').click();
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   const body = page.locator('.welcome-body');
   await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
@@ -159,6 +160,7 @@ test('enlarged text scrolls inside the guide and each new step starts at the top
 
 test('each first visit shows only the guide for the chosen role', async ({ page }) => {
   await page.goto('/');
+  await page.locator('.about-button').click();
   await finishWelcome(page);
   await page.goto('/画面/選択/student-select.html');
   await expect(page.getByRole('dialog')).toBeHidden();

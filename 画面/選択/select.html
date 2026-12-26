@@ -16,9 +16,11 @@
 
 <body>
     <main class="select-screen astryx-entry">
+        <a href="../../index.html" class="entry-brand">Omoi</a>
         <div class="select-content">
 
             <h1 id="modeHeading">どんな話をしたい？</h1>
+            <p class="mode-intro">話す相手やテーマに合わせて選べます。</p>
 
             <aside id="resumeNotice" class="resume-notice" aria-label="前回の続き" hidden>
                 <p class="resume-notice-text">
@@ -40,27 +42,30 @@
 
                 <input type="radio" name="mode" id="modeStudent" value="student">
                 <label for="modeStudent" class="mode-card">
+                    <span class="mode-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 4l10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg></span>
                     <div>
                         <strong>学校・若者向け</strong>
-                        <small>いじめ、友人関係、<wbr>家族、SNSなどから選べます</small>
+                        <small>友人関係、家族、SNSなど</small>
                     </div>
                     <span class="radio-mark"></span>
                 </label>
 
                 <input type="radio" name="mode" id="modeAll" value="all">
                 <label for="modeAll" class="mode-card">
+                    <span class="mode-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg></span>
                     <div>
                         <strong>すべてから選ぶ</strong>
-                        <small>次の画面で話の深さを選びます</small>
+                        <small>話の深さで1,020問から選ぶ</small>
                     </div>
                     <span class="radio-mark"></span>
                 </label>
 
                 <input type="radio" name="mode" id="modeCustom" value="custom">
                 <label for="modeCustom" class="mode-card">
+                    <span class="mode-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg></span>
                     <div>
                         <strong>自分で選ぶ</strong>
-                        <small>次の画面でカテゴリーと<wbr>問いを組み合わせます</small>
+                        <small>カテゴリーや問いを組み合わせる</small>
                     </div>
                     <span class="radio-mark"></span>
                 </label>
@@ -69,11 +74,11 @@
 
             <div class="select-actions">
                 <a href="../../index.html" class="back-link">
-                    ← 戻る
+                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> 戻る
                 </a>
 
                 <button type="button" id="nextButton" disabled>
-                    次へ
+                    次へ <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
             </div>
 

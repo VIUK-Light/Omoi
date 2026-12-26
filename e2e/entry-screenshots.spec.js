@@ -16,12 +16,16 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
     await testInfo.attach(name, { body, contentType: 'image/png' });
   };
   await page.goto('/');
+  await capture('home');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await capture('home-dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.locator('.about-button').click();
   await capture('intro');
   await page.locator('#welcome .trial-open').click();
   await capture('trial');
   await page.locator('.trial-close').click();
   await finishWelcome(page);
-  await capture('home');
   await page.setViewportSize({ width: 1280, height: 800 });
   await capture('desktop');
   await page.setViewportSize({ width: 390, height: 844 });

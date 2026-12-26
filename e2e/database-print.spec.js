@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./welcome-guide');
 const level4Questions = require('../データ/質問/level4.json');
 
 test.setTimeout(90_000);
@@ -12,7 +11,6 @@ function pdfPageCount(pdf) {
 test('homepage navigation places the database link at the left edge', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  await finishWelcome(page);
   const nav = page.locator('.home-nav');
   const database = nav.getByRole('link', { name: '質問データベース' });
   const guide = nav.getByRole('link', { name: '使い方' });

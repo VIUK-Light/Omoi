@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./welcome-guide');
 
 const social = '/topics/social-issues/';
 const philosophy = '/topics/philosophy/';
@@ -108,7 +107,6 @@ for (const colorScheme of ['light', 'dark']) {
 
 test('トップには特集へのリンクを並べない', async ({ page }) => {
   await page.goto('/');
-  await finishWelcome(page);
   for (const path of [social, philosophy, education]) await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
   await expect(page.getByRole('link', { name: '使い方' })).toBeVisible();
   await expect(page.locator('.theme-control')).toBeVisible();

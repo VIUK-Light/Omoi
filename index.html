@@ -99,15 +99,17 @@
     <main class="home astryx-entry">
         <nav class="home-nav" aria-label="主要メニュー">
             <a href="画面/データベース/database.html">
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h4q3 0 5 2 2-2 5-2h4v14h-4q-3 0-5 2-2-2-5-2H3ZM12 7v14"/></svg>
                 質問データベース
             </a>
             <a href="画面/案内/guide.html">
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 3.8 2.25c-1 .6-1.3 1-1.3 2.1m0 3h.01"/></svg>
                 使い方
             </a>
         </nav>
 
         <section class="hero">
-            <h1>Omoi <span class="version-badge">v3</span></h1>
+            <h1>Omoi <span class="version-badge">v3.1</span></h1>
 
             <p class="catchcopy">
                 <span class="catchcopy__quote">『</span><span class="catchcopy__word">
@@ -117,15 +119,24 @@
                 </span><span class="catchcopy__quote">』</span><span class="catchcopy__suffix">を伝え合おう</span>
             </p>
 
-            <p class="description">
-                <span class="description__lead">人間関係から社会問題、倫理、人生の選択まで。</span><br/>正解のない問いをきっかけに、相手の考えと自分の考えを深める無償の質問カード。
-            </p>
+            <p class="description">価値観の違いに出会う、1,020の質問カード。</p>
 
-            <a href="画面/選択/select.html" class="start-button">
-                はじめる
-            </a>
-            <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
-            <button type="button" class="trial-open" aria-haspopup="dialog" hidden>問いを一つ見る</button>
+            <div class="deck" hidden>
+                <div class="preview">
+                    <div class="preview-head">
+                        <span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20M16 5a3.5 3.5 0 0 1 0 6.5m1 2a5 5 0 0 1 4.5 5V20"/></svg>友人関係</span>
+                        <button type="button" class="preview-next"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.6 0 2.8-1.3 4-3m4-6c1.25-1.8 2.5-3 4-3h3m-3-3 3 3-3 3"/></svg>別の問い</button>
+                    </div>
+                    <button type="button" class="trial-open" aria-haspopup="dialog" hidden>
+                        <span class="preview-text" aria-live="polite" aria-atomic="true"></span>
+                        <span class="preview-link">この問いを開く <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+                    </button>
+                </div>
+            </div>
+            <div class="entry-actions">
+                <a href="画面/選択/select.html" class="start-button">はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+                <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
+            </div>
         </section>
 
         <footer class="site-footer">
@@ -143,6 +154,7 @@
                 >
                 <span>VIUK-Light</span>
             </a>
+            <button type="button" class="about-button" aria-haspopup="dialog" hidden>Omoiとは</button>
             <a href="https://github.com/VIUK-Light/Omoi" class="github-link footer-github" target="_blank" rel="noopener noreferrer" aria-label="GitHubリポジトリ">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
                     <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
@@ -151,7 +163,7 @@
         </footer>
     </main>
 
-    <dialog id="welcome" aria-labelledby="welcome-title" data-seen-key="omoi-welcome-seen" data-focus=".start-button" closedby="none">
+    <dialog id="welcome" aria-labelledby="welcome-title" data-trigger=".about-button" data-focus=".start-button">
         <div class="welcome-nav">
             <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
@@ -211,9 +223,9 @@
         <h2 id="trial-title">友人関係の問い</h2>
         <p id="trial-rule">話したくないときは、<wbr>理由を言わずにパスできます。</p>
         <div class="trial-card" aria-live="polite" aria-atomic="true">
-            <p data-trial-id="bridge-032">いつもより元気がない友達に、理由を聞かずにそばにいることは助けになると思う？</p>
-            <p data-trial-id="bridge-010" hidden>友達がSNSに載せた絵を見て、色を変えるともっと見やすくなると思った。頼まれていなくても、感想や改善案を伝える？</p>
-            <p data-trial-id="bridge-029" hidden>誘いを断る理由を詳しく説明したくないとき、『今は行けない』だけで十分だと思う？</p>
+            <p data-trial-id="bridge-032"><span>いつもより元気がない友達に、</span><span>理由を聞かずにそばにいることは</span><span>助けになると思う？</span></p>
+            <p data-trial-id="bridge-010" hidden><span>友達がSNSに載せた絵を見て、</span><span>色を変えるともっと見やすく</span><span>なると思った。頼まれていなくても、</span><span>感想や改善案を伝える？</span></p>
+            <p data-trial-id="bridge-029" hidden><span>誘いを断る理由を詳しく</span><span>説明したくないとき、</span><span>『今は行けない』だけで</span><span>十分だと思う？</span></p>
         </div>
         <details>
             <summary>もう少し話してみる</summary>

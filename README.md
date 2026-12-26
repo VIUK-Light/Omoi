@@ -1,7 +1,7 @@
 # Omoi
 
 <img
-  src="資料/screenshots/home.png"
+  src="資料/screenshots/v3.1/home.png"
   alt="Omoi のホーム画面。はじめるボタンと利用規約のリンクを表示"
   width="320"
 />
@@ -10,7 +10,7 @@
 
 重い話題も質問カードをきっかけに話せるようにする Omoi です。目の前の相手と理由や思いを伝え合うことを中心にしています。通常の質問カードでは会話や回答の入力・保存はなく、広告や課金もありません。Omoi Live では、設定された公開範囲で意見を表示するためにサーバー上で一時的に保持します。
 
-この版は v3.02 です。`main` は公開版 Omoi を配信するブランチです。新しい v3 コードは独自のソース公開ライセンス（PolyForm Perimeter 1.0.1 ベース）で提供しており、v3 全体を OSS とは表記しません。
+このブランチでは v3.1 を開発しています。`main` は公開版 Omoi を配信するブランチです。新しい v3 コードは独自のソース公開ライセンス（PolyForm Perimeter 1.0.1 ベース）で提供しており、v3 全体を OSS とは表記しません。
 
 機能の開発と検証は `Beta` ブランチで行います。
 
@@ -31,7 +31,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 ## v3.1 の画面プレビュー
 
-[PCのホーム](資料/screenshots/v3.1/desktop.png) ・ [初回案内](資料/screenshots/v3.1/intro.png) ・ [お試し](資料/screenshots/v3.1/trial.png) ・ [話の深さ](資料/screenshots/v3.1/levels.png)
+[PCのホーム](資料/screenshots/v3.1/desktop.png) ・ [ダークモード](資料/screenshots/v3.1/home-dark.png) ・ [Omoiとは](資料/screenshots/v3.1/intro.png) ・ [お試し](資料/screenshots/v3.1/trial.png) ・ [話の深さ](資料/screenshots/v3.1/levels.png)
 
 <p>
   <img src="資料/screenshots/v3.1/home.png" alt="ホーム" width="240" />
@@ -49,9 +49,9 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 ## 使い方
 
-初回案内とホームの「問いを一つ見る」から、友人関係の問いをすぐに開けます。3枚を順に試せて、パスに理由は要りません。お試しでは進捗を保存・上書きしません。
+ホームには友人関係の問いを1枚表示します。「別の問い」で3枚を順に試せます。「この問いを開く」で表示中の問いを読み、会話を深めるヒントを見られます。パスに理由は要りません。お試しでは進捗を保存・上書きしません。
 
-初めてホームを開くと、画面中央のシートでOmoiのテーマを紹介します。「次へ」を押すと、問いの選び方、会話のヒント、Omoi Liveについての短い案内が表示されます。「ホームへ進む」を押すと、案内を読み終えたことだけをブラウザに記録します。質問の進捗には影響しません。
+ホーム下部の「Omoiとは」から、問いの選び方、会話のヒント、Omoi Liveについての短い案内をいつでも開けます。
 
 「すべてから選ぶ」「自分で選ぶ」と「学校・若者向け」の「学生」では、それぞれ初回に使い方を1画面で案内します。
 
@@ -152,7 +152,7 @@ npm run dev:all
 
 ブラウザで `http://127.0.0.1:4173/` を開きます。クラウド環境のこのアドレスは利用者の端末から直接は開けないため、共有確認には本人限定の確認環境を使います。
 
-ホーム、問いの選び方、話の深さ、初回案内には Meta の [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。ホームと選択画面のレイアウトは v3 の `スタイル/style.css` と `スタイル/select.css` を使い、`スタイル/entry.css` でゴシック体、フォーカス表示、一問だけ試す画面を追加しています。通常の案内は `スタイル/welcome-screen.css` でOmoiの配色に合わせ、教師向けは `スタイル/welcome.css` と `スタイル/teacher-guide.css` で表示します。各CSSが参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
+ホーム、問いの選び方、話の深さ、案内画面には Meta の [Astryx](https://github.com/meta/astryx) の Neutral テーマを使っています。v3 の星空を残し、`スタイル/entry.css` でカード、ボタン、選択状態、文字サイズや余白に Astryx のデザイントークンを使っています。通常の案内は `スタイル/welcome-screen.css` でOmoiの配色に合わせ、教師向けは `スタイル/welcome.css` と `スタイル/teacher-guide.css` で表示します。各CSSが参照するデザイントークンやAstryxのバージョンを変えたときは、`npm ci` の後に `npm run build:welcome` で `スタイル/welcome-theme.css` を再生成します。GitHub Pagesには生成済みのCSSを配信します。
 
 ```sh
 node --test tools/*.test.mjs
