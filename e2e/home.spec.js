@@ -239,24 +239,27 @@ test.describe('phone home actions', () => {
   });
 });
 
-test('depth choices reveal one example and keep the Live switch independent', async ({ page }) => {
+test('depth choices show all examples before selection and keep the Live switch independent', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/画面/選択/level-select.html');
   await finishLevelGuide(page);
   await expect(page.locator('#levelPickup')).toBeEnabled();
   const next = page.getByRole('button', { name: '次へ' });
   const live = page.getByRole('switch', { name: /Omoi Live/ });
-  await expect(page.locator('.depth-example:visible')).toHaveCount(0);
+  const previews = page.locator('.depth-example:visible');
+  await expect(previews).toHaveCount(3);
+  await expect(page.locator('.level-list input:checked')).toHaveCount(0);
+  await expect(next).toBeDisabled();
   await live.click();
   await expect(next).toBeDisabled();
   for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1280, 800], [1464, 765]]) {
     await page.setViewportSize({ width, height });
     for (const level of ['2', '3', '4', 'Pickup']) {
       const option = page.locator('label[for="level' + level + '"]');
-      await option.locator('strong').click();
+      const target = level === 'Pickup' ? 'strong' : '.depth-example';
+      await option.locator(target).click();
       await expect(option.locator('input')).toBeChecked();
-      await expect(option.locator('.depth-example')).toBeVisible();
-      await expect(page.locator('.depth-example:visible')).toHaveCount(1);
+      await expect(previews).toHaveCount(3);
       await expect(live).toBeChecked();
       await expect(next).toBeEnabled();
       await expect(next).toBeInViewport({ ratio: 1 });
