@@ -22,9 +22,7 @@ test('the home page shows both editions alongside the usual actions', async ({ p
   await expect(page.getByRole('link', { name: /Omoi Kids/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Omoi School/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'はじめる' })).toHaveAttribute('href', '画面/選択/select.html');
-  await page.getByRole('button', { name: 'まずは一問' }).click();
-  await expect(page.locator('#trial')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await expect(page.getByText('まずは一問')).toHaveCount(0);
   await expect(page.locator('.edition-links')).toBeVisible();
 });
 

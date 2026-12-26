@@ -90,7 +90,6 @@
     <link rel="stylesheet" href="スタイル/theme.css">
     <link rel="stylesheet" href="スタイル/welcome-theme.css">
     <link rel="stylesheet" href="スタイル/entry.css">
-    <script src="スクリプト/trial.js" defer></script>
 </head>
 
 <body>
@@ -122,7 +121,6 @@
             <a href="画面/選択/select.html" class="start-button">はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
 
             <div class="entry-actions">
-                <button type="button" class="trial-open" aria-haspopup="dialog" hidden>まずは一問</button>
                 <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
 
                 <nav class="edition-links" aria-label="Omoiの入り口">
@@ -161,23 +159,5 @@
             </a>
         </footer>
     </main>
-
-    <dialog id="trial" class="astryx-entry" aria-labelledby="trial-title" aria-describedby="trial-rule">
-        <form method="dialog">
-            <button aria-label="お試しを閉じる" class="trial-close" autofocus>×</button>
-        </form>
-        <h2 id="trial-title">友人関係の問い</h2>
-        <div class="trial-card" aria-live="polite" aria-atomic="true">
-            <p data-trial-id="bridge-032"><span>いつもより元気がない友達に、</span><span>理由を聞かずにそばにいることは</span><span>助けになると思う？</span></p>
-            <p data-trial-id="bridge-010" hidden><span>友達がSNSに載せた絵を見て、</span><span>色を変えるともっと見やすく</span><span>なると思った。頼まれていなくても、</span><span>感想や改善案を伝える？</span></p>
-            <p data-trial-id="bridge-029" hidden><span>誘いを断る理由を詳しく</span><span>説明したくないとき、</span><span>『今は行けない』だけで</span><span>十分だと思う？</span></p>
-        </div>
-        <details>
-            <summary>もう少し話してみる</summary>
-            <p>そう考えたのは、何を大切にしたから？</p>
-        </details>
-        <p id="trial-rule">話したくないときは、<wbr>理由を言わずにパスできます。</p>
-        <button class="trial-pass" type="button">パスして別の問いへ</button>
-    </dialog>
 </body>
 </html>

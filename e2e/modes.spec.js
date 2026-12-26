@@ -116,9 +116,7 @@ test('custom confirmation disables start and sharing until an excluded question 
 
 test('student mode opens its settings screen and starts without a warning', async ({ page }) => {
   await page.goto('/画面/選択/select.html');
-  await page.locator('label[for="modeStudent"]').click();
-  await expect(page.locator('#nextButton')).toBeEnabled();
-  await page.locator('#nextButton').click();
+  await page.locator('#modeStudent').click();
   await expect(page).toHaveURL(/\/student-select\.html$/);
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
   await expect(page.locator('html[data-student-select-ready="true"]')).toBeAttached(ready);
@@ -137,8 +135,7 @@ test('student mode opens its settings screen and starts without a warning', asyn
 
 test('custom mode starts from selected categories without a warning', async ({ page }) => {
   await page.goto('/画面/選択/select.html');
-  await page.locator('label[for="modeCustom"]').click();
-  await page.locator('#nextButton').click();
+  await page.locator('#modeCustom').click();
   await expect(page).toHaveURL(/\/custom-select\.html$/);
   await finishCategoryGuide(page);
   await expect(page.getByRole('heading', { name: '問いを選ぶ' })).toBeVisible();

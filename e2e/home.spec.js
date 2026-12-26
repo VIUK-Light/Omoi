@@ -65,14 +65,10 @@ test('home opens mode selection and moves to level selection', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Omoi v3.1', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'はじめる' }).click();
 
-  await expect(page.getByRole('heading', { name: 'どんな話をしたい？' })).toBeVisible();
-  const modeNext = page.getByRole('button', { name: '次へ' });
-  await expect(modeNext).toBeDisabled();
-  await expect(page.locator('input[name="mode"]')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'まずは一問' })).toBeVisible();
+  await expect(page.locator('.mode-link')).toHaveCount(3);
   await expect(page.locator('input[name="level"]')).toHaveCount(0);
-  await page.locator('label[for="modeAll"]').click();
-  await expect(modeNext).toBeEnabled();
-  await modeNext.click();
+  await page.getByRole('link', { name: /すべてから選ぶ/ }).click();
 
   await expect(page).toHaveURL(/\/level-select\.html$/);
   await finishLevelGuide(page);
@@ -131,11 +127,11 @@ test('Astryx entry screens fit a narrow viewport and support keyboard selection'
   await checkLayout();
   await page.getByRole('link', { name: 'はじめる' }).click();
   await checkLayout();
-  await page.locator('#modeStudent').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.locator('#modeAll')).toBeChecked();
-  await expect(page.locator('label[for="modeAll"]')).toHaveCSS('outline-style', 'solid');
-  await page.getByRole('button', { name: '次へ' }).click();
+  await page.locator('.trial-deepen').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#modeAll')).toBeFocused();
+  await expect(page.locator('#modeAll')).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
   await finishLevelGuide(page);
   await checkLayout();
 });
@@ -143,20 +139,19 @@ test('Astryx entry screens fit a narrow viewport and support keyboard selection'
 test('trial cards match the friendship deck and leave progress untouched', async ({ page }) => {
   const deck = require('../データ/質問/level2.json');
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('omoi-progress', 'keep'));
+  const progress = JSON.stringify({
+    version: 1, level: 2, token: 'test-progress', ids: ['bridge-010', 'bridge-029'], index: 1, updatedAt: Date.now()
+  });
+  await page.evaluate(value => localStorage.setItem('omoi-progress', value), progress);
   const trial = page.locator('#trial');
-  const homeButton = page.getByRole('button', { name: 'まずは一問', exact: true });
-  await expect(page.getByRole('dialog')).toHaveCount(0);
   const first = deck.find(q => q.id === 'bridge-032');
   await expect(page.locator('main')).not.toContainText(first.question);
-  await expect(page.locator('[data-trial-id]:visible')).toHaveCount(0);
-  await homeButton.click();
+  await expect(trial).toHaveCount(0);
+  await page.getByRole('link', { name: 'はじめる' }).click();
+  await expect(page.locator('#resumeNotice')).toBeVisible();
   await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
-  await trial.locator('.trial-close').click();
-  await expect(homeButton).toBeFocused();
-  await homeButton.click();
-  await expect(trial).toBeVisible();
   await expect(trial).toContainText('理由を言わずにパス');
+  const hints = new Set();
   const shown = new Set();
   for (let i = 0; i < 3; i++) {
     const card = trial.locator('[data-trial-id]:visible');
@@ -166,15 +161,21 @@ test('trial cards match the friendship deck and leave progress untouched', async
     expect(source.sensitivity).toBe(1);
     expect(source.labels).toContain('friendship');
     await expect(card).toHaveText(source.question);
-    await trial.locator('summary').click();
-    await trial.locator('.trial-pass').click();
-    await expect(trial.locator('details')).not.toHaveAttribute('open');
+    await expect(trial.locator('#trial-position')).toHaveText(`${i + 1} / 3`);
+    await trial.getByRole('button', { name: '話を深める' }).click();
+    const hint = trial.locator('#trial-hint p:visible');
+    await expect(hint).toBeVisible();
+    hints.add(await hint.innerText());
+    await trial.getByRole('button', { name: 'パスする' }).click();
+    await expect(trial.locator('#trial-hint')).toBeHidden();
+    await expect(trial.locator('.trial-deepen')).toHaveAttribute('aria-expanded', 'false');
   }
   expect(shown.size).toBe(3);
-  await page.keyboard.press('Escape');
-  await expect(homeButton).toBeFocused();
-  await expect(page.locator('[data-trial-id]:visible')).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
+  expect(hints.size).toBe(3);
+  await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
+  expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe(progress);
+  await page.getByRole('link', { name: 'Omoiに戻る' }).click();
+  await expect(page.locator('.start-button')).toBeVisible();
 });
 
 test('the desktop start button is centered in the viewport', async ({ page }) => {
@@ -192,26 +193,34 @@ test('the desktop start button is centered in the viewport', async ({ page }) =>
 
 test.describe('phone home actions', () => {
   test.use({ hasTouch: true });
-  test('both actions respond to taps near their edges', async ({ page }) => {
+  test('start leads straight to a tappable card on phones', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     const start = page.getByRole('link', { name: 'はじめる' });
-    const trial = page.getByRole('button', { name: 'まずは一問' });
-    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [430, 932]]) {
+    const phones = [[320, 568], [360, 640], [390, 844], [430, 932]];
+    for (const [width, height] of phones) {
       await page.setViewportSize({ width, height });
       const primary = await start.boundingBox();
-      const secondary = await trial.boundingBox();
       expect(primary.width).toBeGreaterThanOrEqual(256);
       expect(primary.height).toBeGreaterThanOrEqual(56);
-      expect(secondary.width).toBeGreaterThanOrEqual(256);
-      expect(secondary.height).toBeGreaterThanOrEqual(48);
-      expect(secondary.y - primary.y - primary.height).toBeGreaterThanOrEqual(12);
       await expect(page.locator('main')).toBeInViewport({ ratio: 1 });
     }
-    await trial.tap({ position: { x: 12, y: 24 } });
-    await expect(page.locator('#trial')).toBeVisible();
-    await page.locator('.trial-close').tap();
     await start.tap({ position: { x: 12, y: 28 } });
     await expect(page).toHaveURL(/\/select\.html$/);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of phones) {
+      await page.setViewportSize({ width, height });
+      await expect(page.locator('.trial-sheet')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('#modeStudent')).toBeInViewport({ ratio: 1 });
+      const pass = page.locator('.trial-pass');
+      const deepen = page.locator('.trial-deepen');
+      expect((await pass.boundingBox()).height).toBeGreaterThanOrEqual(48);
+      expect((await deepen.boundingBox()).height).toBeGreaterThanOrEqual(48);
+      await deepen.tap();
+      await expect(page.locator('#trial-hint')).toBeVisible();
+      await pass.tap();
+      await expect(page.locator('#trial-hint')).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
   });
 });

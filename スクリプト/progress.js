@@ -1,4 +1,4 @@
-// 途中までの質問の進み具合を端末に保存し、ホームで「前回の続き」を案内する。
+// 途中までの質問の進み具合を端末に保存し、選択画面で「前回の続き」を案内する。
 (() => {
     const storageKey = "omoi-progress";
     const selectionKey = "omoi-selection";
@@ -315,7 +315,7 @@
             close.addEventListener("click", function () {
                 writeStorage(dismissedKey, data.token);
                 notice.hidden = true;
-                const firstMode = document.querySelector('input[name="mode"]');
+                const firstMode = document.querySelector(".mode-link");
                 const firstLevel = document.querySelector('input[name="level"]');
                 const target = firstMode ?? firstLevel;
                 if (target && typeof target.focus === "function") {
