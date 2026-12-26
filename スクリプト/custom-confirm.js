@@ -565,6 +565,7 @@ function load() {
         return;
     }
     selection.excludedIds ??= [];
+    window.OmoiPreview.restoreLive(selection.live === true);
 
     Promise.all([
         fetch("../../データ/索引/labels.json"),
@@ -605,6 +606,12 @@ function load() {
 }
 
 const liveCheckbox = document.getElementById("liveMode");
+
+liveCheckbox.addEventListener("change", () => {
+    if (!selection) return;
+    selection.live = liveCheckbox.checked;
+    window.OmoiProgress.writeSelection(selection);
+});
 
 async function collectLiveCards() {
     return window.OmoiLive.cardsForIds(selectedQuestions().map(question => question.id));
