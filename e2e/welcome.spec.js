@@ -7,7 +7,7 @@ test('a first visit introduces the themes and three features without asking a qu
   const heading = dialog.getByRole('heading');
   const back = dialog.getByRole('button', { name: '前に戻る' });
   await expect(dialog).toHaveAccessibleName('Omoiへようこそ');
-  await expect(dialog.locator('#welcome-progress')).toHaveText('1 / 2');
+  await expect(dialog.locator('.welcome-nav')).toBeHidden();
   await expect(heading).toBeFocused();
   await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*人間関係.*社会問題.*人生の選択.*正解のない問い/);
   await expect(dialog).not.toContainText('？');
@@ -18,7 +18,7 @@ test('a first visit introduces the themes and three features without asking a qu
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveAccessibleName('Omoiでできること');
-  await expect(dialog.locator('#welcome-progress')).toHaveText('2 / 2');
+  await expect(dialog.locator('#welcome-progress')).toBeHidden();
   await expect(heading).toBeFocused();
   await expect(heading).toHaveAccessibleDescription(/全2ページの2ページ目.*カテゴリー.*ヒント.*Omoi Live.*スマホ.*全員の意見/);
   await expect(dialog.locator('dt')).toHaveText(['問いを選ぶ', '対話を深める', 'Omoi Liveで意見を共有']);
@@ -110,7 +110,7 @@ for (const path of ['/', '/画面/選択/teacher-dashboard.html']) {
 }
 
 for (const colorScheme of ['light', 'dark']) {
-  test('the four centered sheets and their backdrops are opaque in ' + colorScheme, async ({ page }) => {
+  test('the four centered sheets stay opaque over a transparent backdrop in ' + colorScheme, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     const dialog = page.getByRole('dialog');
@@ -121,10 +121,12 @@ for (const colorScheme of ['light', 'dark']) {
       const pageColor = await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor);
       expect(pageColor).toMatch(/^rgb\(/);
       await expect(dialog).toHaveCSS('background-color', pageColor);
-      const backdrop = await dialog.evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor);
-      expect(backdrop).not.toBe('transparent');
-      expect(backdrop).not.toMatch(/^rgba|[\/]/);
-      expect(backdrop).not.toBe(pageColor);
+      const backdrop = await dialog.evaluate(el => {
+        const style = getComputedStyle(el, '::backdrop');
+        return { color: style.backgroundColor, filter: style.backdropFilter };
+      });
+      expect(backdrop.color).toBe('rgba(0, 0, 0, 0)');
+      expect(backdrop.filter).toContain('blur(');
       await expect(dialog.getByRole('heading')).toHaveCSS('mask-image', 'none', { pseudo: 'before' });
       for (const [width, height] of [[390, 844], [1280, 800]]) {
         await page.setViewportSize({ width, height });
@@ -261,6 +263,8 @@ for (const colorScheme of ['light', 'dark']) {
 
     await example('教材を印刷する').press('Enter');
     await checkExample('教材を印刷する', /ワークシート/);
+    await expect(frame.getByRole('img', { name: /3問/ })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: '実物大で見る' })).toHaveCount(0);
     await example('クラスで話し合う').click();
     await checkExample('クラスで話し合う', /投影/);
     await dialog.locator('#welcome-continue').click();

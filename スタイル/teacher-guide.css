@@ -157,6 +157,14 @@
     max-height: 78cqh;
 }
 
+#teacher-frame[data-scene="worksheet"] {
+    border-radius: 2px;
+    margin-bottom: 9cqh;
+}
+#teacher-frame[data-scene="worksheet"] img {
+    max-height: calc(92cqh - 48px);
+}
+
 #teacher-preview figcaption {
     position: absolute;
     bottom: 2cqh;
