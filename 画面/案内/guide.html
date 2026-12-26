@@ -89,29 +89,14 @@
 
     <header class="guide-header">
         <a href="../../index.html"><span aria-hidden="true">←</span> ホーム</a>
-        <a class="guide-nav" href="../データベース/database.html">質問データベース</a>
     </header>
 
     <main id="main-content">
-        <div class="start">
-            <h1 id="what-is-omoi">Omoiの使い方</h1>
-            <p>話の深さを選び、<br>同じ問いを読んで話してみましょう。</p>
-            <div class="screens">
-                <a href="../選択/level-select.html">
-                    <img class="light" src="../../画像/案内/level-light.webp" width="750" height="1640" alt="話の深さで「低」を選んだ画面">
-                    <img class="dark" src="../../画像/案内/level-dark.webp" width="750" height="1640" alt="話の深さで「低」を選んだ画面">
-                    話の深さを選ぶ
-                </a>
-                <a href="../対話/question.html?level=2&amp;id=bridge-059">
-                    <img class="light" src="../../画像/案内/question-light.webp" width="750" height="1640" alt="昔助けてくれた友達と今は話が合わない。受けた恩は、付き合いを続ける理由になる？">
-                    <img class="dark" src="../../画像/案内/question-dark.webp" width="750" height="1640" alt="昔助けてくれた友達と今は話が合わない。受けた恩は、付き合いを続ける理由になる？">
-                    この問いを開く
-                </a>
+        <div id="start-omoi" class="start">
+            <div class="intro">
+                <h1 id="what-is-omoi">Omoiの使い方</h1>
+                <p>ひとつの問いを一緒に読んで、<br>そう考えた理由を聞き合いましょう。</p>
             </div>
-        </div>
-
-        <div class="instructions">
-            <h2 id="start-omoi">問いを選ぶ</h2>
             <nav id="choose-category" aria-label="問いを選ぶ">
                 <a href="../選択/level-select.html">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5m8 5V9m8 11V3"/></svg>
@@ -119,19 +104,33 @@
                 </a>
                 <a href="../選択/custom-select.html">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>
-                    <span>カテゴリーから選ぶ<small>家族や仕事など、テーマを指定</small></span>
+                    <span>カテゴリーから選ぶ<small>友人関係、家族、仕事など</small></span>
                 </a>
                 <a href="../選択/student-select.html">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 11 5-11 5L1 8Zm-7 7v6q7 6 14 0v-6m3-1v7"/></svg>
-                    <span>学校で使う<small>学生向けの問いを選ぶ・授業を準備</small></span>
+                    <span>学校で使う<small>学生向けの問いや授業用の教材</small></span>
                 </a>
             </nav>
+            <div class="screens">
+                <a href="../選択/level-select.html">
+                    <img class="light" src="../../画像/案内/level-light.webp" width="750" height="1640" alt="話の深さで「低」を選んだ画面">
+                    <img class="dark" src="../../画像/案内/level-dark.webp" width="750" height="1640" alt="話の深さで「低」を選んだ画面">
+                    話の深さを選ぶ <span aria-hidden="true">→</span>
+                </a>
+                <a href="../対話/question.html?level=2&amp;id=bridge-059">
+                    <img class="light" src="../../画像/案内/question-light.webp" width="750" height="1640" alt="昔助けてくれた友達と今は話が合わない。受けた恩は、付き合いを続ける理由になる？">
+                    <img class="dark" src="../../画像/案内/question-dark.webp" width="750" height="1640" alt="昔助けてくれた友達と今は話が合わない。受けた恩は、付き合いを続ける理由になる？">
+                    この問いを開く <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
 
+        <div class="instructions">
             <section aria-labelledby="how-to-use">
                 <h2 id="how-to-use">対話の進め方</h2>
-                <details open>
-                    <summary>最初の問いを選ぶ</summary>
-                    <p>迷ったら「低」で身近な話から始めましょう。</p>
+                <details>
+                    <summary>「低」「中」「高」の違いは？</summary>
+                    <p>レベルは話の深さの目安です。迷ったら「低」から始めてみてください。</p>
                     <dl>
                         <div><dt>低</dt><dd>身近な話</dd></div>
                         <div><dt>中</dt><dd>社会や倫理</dd></div>
@@ -140,7 +139,7 @@
                     <p>「中」「高」では、始める前に扱う内容を確認できます。</p>
                 </details>
                 <details>
-                    <summary>会話に詰まったら</summary>
+                    <summary>会話のヒントを使う</summary>
                     <p>場面を読み、自分なら何を大切にするかを話してみましょう。相手の考えが違ったら、そう思ったきっかけを聞いてみてください。</p>
                     <p>「中」「高」では、問いに応じて「会話のヒント」で別の視点を探せます。「問いの要点」で考えるポイントを、「問いの背景」で用語や出典を確認できます。</p>
                 </details>
@@ -166,7 +165,7 @@
                 </details>
                 <details>
                     <summary>授業を準備する・参加する</summary>
-                    <p><strong>先生</strong>　「学校で使う」から「教師」を選び、ダッシュボードの「Omoi Live school」で授業を準備します。</p>
+                    <p><strong>先生</strong>　このページの「学校で使う」から「教師」を選び、ダッシュボードの「Omoi Live school」で授業を準備します。</p>
                     <p><strong>参加する人</strong>　招待リンク、QRコード、ルームコードのいずれかを使い、授業で使う名前で入室します。指定があればパスワードや名簿番号も入力します。</p>
                     <p>入力欄の上で回答の公開先を確認してください。入力中に「教師のみ」から「クラス全員」に変わったら、送信前の確認でキャンセルして書き直せます。</p>
                     <p>学生が自分で問いを選ぶときは「重い内容を避ける」で配慮が必要な問いを除けます。「おまかせで始める」にも反映されます。</p>
@@ -177,10 +176,10 @@
                 <h2 id="faq">よくある質問</h2>
                 <details>
                     <summary>質問を一つずつ選べますか？</summary>
-                    <p>「カテゴリーから選ぶ」で「個別に選ぶ」を開きます。カテゴリーを選んだあとでも、問いを一つずつ追加・除外できます。</p>
+                    <p>「カテゴリーから選ぶ」で「問いを個別に選ぶ」（スマホでは「個別に選ぶ」）を開きます。カテゴリーを選んだあとでも、問いを一つずつ追加・除外できます。</p>
                 </details>
                 <details>
-                    <summary>回答は誰に見えますか？ 保存されますか？</summary>
+                    <summary>回答の公開範囲と保存期間は？</summary>
                     <p id="privacy">
                         Omoiは、アカウントを作らずに使えます。通常の質問カードでは、会話の内容や回答を入力・保存・収集しません。
                         広告や課金はなく、目の前の相手と話すことを大切にしています。
