@@ -1,3 +1,25 @@
+/* ホーム・選択画面用の Noto Sans JP。収録外の文字は端末のゴシック体で表示する。 */
+@font-face {
+    font-family: "Omoi Noto Sans JP";
+    src: url("fonts/noto-sans-jp-entry.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Omoi Noto Sans JP";
+    src: url("fonts/noto-sans-jp-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+2026;
+}
+
+body, .theme-control {
+    font-family: "Omoi Noto Sans JP", "Hiragino Sans", "Yu Gothic Medium",
+        "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+    font-weight: 500;
+}
+
 /* Astryx Neutral の寸法と操作状態を、Omoi の各配色で共有する。 */
 .astryx-entry {
     --omoi-action: var(--color-accent);
@@ -60,7 +82,8 @@
 .home h1 {
     margin: 0 0 var(--spacing-5);
     font-size: clamp(3.5rem, 11vw, 5rem);
-    letter-spacing: -.065em;
+    font-weight: 800;
+    letter-spacing: -.04em;
     line-height: 1.05;
 }
 
@@ -167,6 +190,11 @@
 }
 
 .mode-card > div { flex: 1; }
+.select-screen small, #trial-rule { text-wrap: balance; }
+.mode-card small, #trial-rule {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
 .select-screen .radio-mark { border-color: var(--omoi-border); }
 .select-screen input:checked + :is(.mode-card, .level-card) {
     background: var(--omoi-action);

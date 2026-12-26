@@ -1,4 +1,4 @@
-const { test } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');
 const { finishWelcome, finishLevelGuide } = require('./welcome-guide');
 
 test('capture public Omoi entry screens', async ({ page }, testInfo) => {
@@ -6,7 +6,12 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   const capture = async name => {
     await page.mouse.move(0, 0);
-    await page.evaluate(() => document.fonts.ready);
+    const fontsLoaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const faces = [...document.fonts].filter(face => face.family.includes('Omoi Noto Sans JP'));
+      return faces.length === 2 && faces.every(face => face.status === 'loaded');
+    });
+    expect(fontsLoaded).toBe(true);
     const body = await page.screenshot({ animations: 'disabled', fullPage: true });
     await testInfo.attach(name, { body, contentType: 'image/png' });
   };
