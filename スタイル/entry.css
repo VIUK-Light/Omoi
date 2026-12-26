@@ -833,23 +833,8 @@ body, .theme-control {
 }
 .kids-page rt { font-size: .52em; font-weight: 400; }
 .kids-page main:has(#furigana:not(:checked)) rt { visibility: hidden; }
-/* 選択肢とボタンの中央には本文を置く。ルビを行の高さに含めず、上の余白に収める。 */
-.kids-page :is(.depth-option, button, .trial-meta) > span { line-height: 1.5; }
-.kids-page :is(.depth-option, button, .trial-meta) ruby {
-    position: relative;
-    display: inline-block;
-    vertical-align: baseline;
-}
-.kids-page :is(.depth-option, button, .trial-meta) rt {
-    position: absolute;
-    display: block;
-    bottom: calc(50% + 1.1em);
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: .5em;
-    line-height: 1;
-    white-space: nowrap;
-}
+/* WebKit でもルビの配置はブラウザーに任せ、本文の上下に同じ空きを取ってアイコンとそろえる。 */
+.kids-page .start-content :is(.depth-option, button, .trial-meta) > span { line-height: 3; }
 .kids-page #intro { text-align: center; }
 .kids-page #intro h1 { font-size: clamp(2.375rem, 12vw, 3.75rem); }
 .kids-page #intro .start-button { width: min(16rem, 100%); justify-self: center; }
@@ -896,7 +881,7 @@ body, .theme-control {
 :root .kids-page .start-button {
     width: 100%;
     min-height: 3.5rem;
-    padding-inline: var(--spacing-3);
+    padding: var(--spacing-1) var(--spacing-3);
     font-size: var(--text-large-size);
     gap: var(--spacing-2);
 }
@@ -944,7 +929,11 @@ body, .theme-control {
     border-color: var(--omoi-rule);
     padding-bottom: var(--spacing-3);
 }
-.kids-page .trial-meta { color: var(--omoi-secondary); }
+.kids-page .trial-meta {
+    color: var(--omoi-secondary);
+    /* 行高を 1.5 から 3 に広げた分はカードの余白に収める。 */
+    margin-block: -.75em;
+}
 .kids-page .trial-card {
     align-content: center;
     justify-items: start;
