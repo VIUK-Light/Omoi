@@ -233,3 +233,32 @@ test('the display settings offer every theme and background', async ({ page }) =
     await expect(page.getByRole('button', { name: '花火' })).toBeVisible();
     await expect(page.getByRole('button', { name: '星空' })).toBeVisible();
 });
+
+test('backgrounds are optional, follow the strength slider and respect reduced motion', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.goto('/');
+    const root = page.locator('html');
+    const layer = page.locator('.page-background');
+    await expect(root).toHaveAttribute('data-background', 'none');
+    await expect(layer).toHaveCount(0);
+    await page.locator('.theme-control > summary').click();
+    const slider = page.locator('#themeScrimRange');
+    for (const id of ['star', 'christmas', 'sakura', 'momiji', 'hanabi']) {
+        await page.locator(`[data-theme-background="${id}"]`).click();
+        await expect(layer).toHaveCount(1);
+        await expect(layer).not.toHaveCSS('background-image', 'none');
+        await expect(layer.locator('svg')).toHaveCount(id === 'star' ? 0 : 2);
+        expect(await layer.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+        await slider.press('Home');
+        await expect(layer).toHaveCSS('opacity', '0');
+        await slider.press('End');
+        await expect(layer).toHaveCSS('opacity', '1');
+    }
+    await page.locator('[data-theme-background="star"]').click();
+    await page.locator('[data-theme-reset]').click();
+    await expect(layer).toHaveCount(0);
+    await page.reload();
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(root).toHaveAttribute('data-background', 'none');
+    await expect(layer).toHaveCount(0);
+});

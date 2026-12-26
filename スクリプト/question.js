@@ -150,8 +150,11 @@ let sessionCustomLabels = [];
 let sessionCustomIds = [];
 let sessionCustomExcluded = [];
 // 保存データが無いときは、別端末で開いた共有リンクとして扱う。
-let isSharedQuestion = hasSharedId && mode === "all" &&
+const isSharedQuestion = hasSharedId && mode === "all" &&
     !savedProgress && !pendingSelection;
+
+// 深さ別・今月のピックアップ・自分で選ぶで同じカードを使う。
+const usesDialogueCard = !isSharedQuestion && (mode === "all" || mode === "custom");
 
 const questionText = document.getElementById("questionText");
 const scenarioBlock = document.getElementById("scenarioBlock");
@@ -323,7 +326,7 @@ function setState(nextState) {
         state !== "ready" || currentQuestionIndex === 0;
     questionContent.setAttribute("aria-busy", String(state === "loading"));
     retryLoadButton.hidden = state !== "error";
-    if (mode === "custom") dialogueBar.hidden = state !== "ready";
+    if (usesDialogueCard) dialogueBar.hidden = state !== "ready";
     if (classroomModeButton) {
         classroomModeButton.disabled = state !== "ready";
     }
@@ -331,7 +334,6 @@ function setState(nextState) {
     updateNextQuestionLabel();
 }
 
-// 自分で選ぶでは、場面・問いとその補助を同じカードに配置する。
 // 同じボタンを移すことで、ふりがな・共有・キーボード操作の状態も共用する。
 const dialogueDepth = document.getElementById("dialogueDepth");
 const dialogueBar = document.getElementById("dialogueBar");
@@ -340,11 +342,11 @@ const toolMenuButton = document.querySelector(".question-tool-parent");
 
 function closeQuestionSummary() {
     setQuestionSummaryOpen(false);
-    const trigger = mode === "custom" ? toolMenuButton : questionSummaryToggle;
+    const trigger = usesDialogueCard ? toolMenuButton : questionSummaryToggle;
     trigger.focus();
 }
 
-function setupCustomCard() {
+function setupDialogueCard() {
     questionScreen.classList.add("astryx-entry");
     const card = document.getElementById("dialogueCard");
     card.hidden = false;
@@ -370,10 +372,14 @@ function applySharedMode() {
     nextNote.hidden = isSharedQuestion;
     changeCategoryLink.hidden = isSharedQuestion;
     otherQuestionsLink.hidden = !isSharedQuestion;
-    if (!isSharedQuestion && mode === "custom") {
-        changeCategoryLink.href = "../選択/custom-select.html?edit=1";
-        changeCategoryLink.textContent = "選択を編集";
-        setupCustomCard();
+    if (usesDialogueCard) {
+        setupDialogueCard();
+        if (mode === "custom") {
+            changeCategoryLink.href = "../選択/custom-select.html?edit=1";
+            changeCategoryLink.textContent = "選択を編集";
+        } else {
+            changeCategoryLink.textContent = "問いを選ぶ";
+        }
     }
     if (!isSharedQuestion && mode === "student") {
         changeCategoryLink.href = "../選択/student-select.html?edit=1";
@@ -1465,7 +1471,7 @@ function showQuestion() {
     renderFuriganaText(scenarioText, scenario, "scenario");
     scenarioBlock.setAttribute("aria-hidden", String(scenario === ""));
 
-    if (mode === "custom") {
+    if (usesDialogueCard) {
         dialogueDepth.hidden = false;
         dialogueDepth.dataset.level = String(currentQuestion.level);
         document.getElementById("dialogueDepthName").textContent = levelNames[currentQuestion.level];
@@ -1559,12 +1565,12 @@ function showQuestion() {
     updateNextQuestionLabel();
     saveProgress();
     syncUrlWithCurrentQuestion(currentQuestion);
-    if (mode === "custom") {
+    if (usesDialogueCard) {
         toolGroup.open = false;
         window.scrollTo?.(0, 0);
     }
     if (!isSharedQuestion && typeof questionText?.focus === "function") {
-        questionText.focus({ preventScroll: mode === "custom" });
+        questionText.focus({ preventScroll: usesDialogueCard });
     }
 }
 
@@ -2291,7 +2297,7 @@ hintButton.addEventListener("click", function () {
 
 questionSummaryToggle.addEventListener("click", function () {
     setQuestionSummaryOpen(questionSummary.hidden);
-    if (mode === "custom") {
+    if (usesDialogueCard) {
         toolGroup.open = false;
         if (!questionSummary.hidden) {
             questionSummary.setAttribute("tabindex", "-1");
@@ -2570,9 +2576,9 @@ window.addEventListener("pagehide", function () {
 });
 
 // details を閉じたままにすると中身（ヒントなど）が描画されないため、
-// 自分で選ぶとスマホ版は「その他」で開閉し、他の画面のPC版は展開しておく。
+// 共通の質問カードとスマホ版は「その他」で開閉し、他の画面のPC版は展開しておく。
 const toolGroupDesktopQuery = window.matchMedia("(min-width: 600px)");
-const useToolMenu = () => mode === "custom" || !toolGroupDesktopQuery.matches;
+const useToolMenu = () => usesDialogueCard || !toolGroupDesktopQuery.matches;
 const syncToolGroups = () => {
     document.querySelectorAll(".question-tool-group").forEach((group) => {
         group.open = !useToolMenu();
@@ -2588,7 +2594,7 @@ document.querySelectorAll(".question-tool-group").forEach((group) => {
         if (!useToolMenu() || group.open) {
             return;
         }
-        if (mode === "custom") return;
+        if (usesDialogueCard) return;
         setQuestionSummaryOpen(false);
         setHintsPanelOpen(false);
         setDetailPanelOpen(false);

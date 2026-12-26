@@ -67,7 +67,7 @@ test('home opens mode selection and moves to level selection', async ({ page }) 
 
   await expect(page.getByRole('heading', { name: '問いを選ぶ' })).toBeVisible();
   await expect(page.locator('#trial, [data-trial-id], a[href*="student-select"], a[href*="school/"]')).toHaveCount(0);
-  await expect(page.locator('.mode-link strong')).toHaveText(['まずは一問', 'すべてから選ぶ', '自分で選ぶ']);
+  await expect(page.locator('.mode-link strong')).toHaveText(['まずはお試し', 'すべてから選ぶ', '自分で選ぶ']);
   await expect(page.locator('.mode-link')).toHaveCount(3);
   await expect(page.locator('input[name="level"]')).toHaveCount(0);
   await page.getByRole('link', { name: /すべてから選ぶ/ }).click();
@@ -151,9 +151,9 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await expect(trial).toHaveCount(0);
   await page.getByRole('link', { name: 'はじめる' }).click();
   await expect(page.locator('#resumeNotice')).toBeVisible();
-  await page.getByRole('link', { name: /まずは一問/ }).click();
+  await page.getByRole('link', { name: /まずはお試し.*友人関係をテーマにした3問/ }).click();
   await expect(page).toHaveURL(/\/trial\.html$/);
-  await expect(page.getByRole('heading', { name: 'まずは一問' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'まずはお試し' })).toBeVisible();
   await expect(page.locator('#resumeNotice, .mode-link')).toHaveCount(0);
   await expect(trial.locator('[data-trial-id]:visible')).toHaveText(first.question);
   await expect(trial).toContainText('理由を言わずにパス');

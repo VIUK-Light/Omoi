@@ -144,3 +144,53 @@ test('capture custom selection, confirmation and Omoi Live settings', async ({ p
   await capture('levels-live');
   await capture('levels-live-pc', 1280, 800);
 });
+
+test('capture the common question card from the level picker', async ({ page }, testInfo) => {
+  await page.addInitScript(() => { Math.random = () => 0.999999; });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  const capture = async (name, width = 390, height = 844) => {
+    await page.setViewportSize({ width, height });
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    const body = await page.screenshot({ fullPage: true, animations: 'disabled' });
+    await testInfo.attach(name, { body, contentType: 'image/png' });
+  };
+  await page.goto('/画面/選択/level-select.html');
+  await finishLevelGuide(page);
+  await page.locator('label[for="level2"]').click();
+  await page.locator('#nextButton').click();
+  await expect(page.locator('#dialogueDepthName')).toHaveText('低');
+  await capture('all-low');
+
+  await page.locator('#changeCategoryLink').click();
+  await page.locator('#confirmOkButton').click();
+  await page.locator('#modeAll').click();
+  await page.locator('label[for="level3"]').click();
+  await page.locator('#nextButton').click();
+  await page.locator('#continueLink').click();
+  await expect(page.locator('#dialogueDepthName')).toHaveText('中');
+  await expect(page.locator('#dialogueCard #scenarioText')).toBeVisible();
+  await capture('all-question-pc', 1280, 800);
+  await expect(page.locator('html')).toHaveAttribute('data-background', 'none');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-background', 'none');
+  await capture('all-question-dark');
+});
+
+test('capture optional backgrounds at the initial strength', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const id of ['star', 'christmas', 'sakura', 'momiji', 'hanabi']) {
+    await page.emulateMedia({ colorScheme: ['star', 'hanabi', 'christmas'].includes(id) ? 'dark' : 'light' });
+    await page.locator('.theme-control > summary').click();
+    await page.locator(`[data-theme-background="${id}"]`).click();
+    await expect(page.locator('#themeScrimRange')).toHaveValue('55');
+    await page.keyboard.press('Escape');
+    await page.mouse.click(5, 5);
+    const body = await page.screenshot({ animations: 'disabled', fullPage: true });
+    await testInfo.attach('background-' + id, { body, contentType: 'image/png' });
+  }
+});

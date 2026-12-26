@@ -32,6 +32,7 @@ test('the pickup card loads 30 questions and starts in low-to-high order', async
     await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
     await expect(page).toHaveURL(/\/question\.html\?mode=all&pickup=1&/);
     await expect(page.locator('#questionLive')).toHaveText('1問目 / 30問');
+    await expect(page.locator('#dialogueCard #dialogueDepthName')).toHaveText('低');
 
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')));
     expect(saved.pickup).toBe(true);
@@ -50,6 +51,15 @@ test('the pickup card loads 30 questions and starts in low-to-high order', async
     expect(await page.evaluate(() =>
         JSON.parse(localStorage.getItem('omoi-progress')).pickup
     )).toBe(true);
+
+    const depth = page.locator('#dialogueDepthName');
+    await expect(depth).toHaveText('低');
+    for (let i = 3; i <= 21; i++) {
+        await page.locator('#nextQuestionButton').click();
+        await expect(depth).toHaveText(i <= 10 ? '低' : i <= 20 ? '中' : '高');
+    }
+    await page.locator('#previousQuestionButton').click();
+    await expect(depth).toHaveText('中');
 });
 
 test('a pickup session resumes from the selection screen without a level', async ({ page }) => {

@@ -79,7 +79,9 @@ test('normal warning flow offers optional helpers without preview queries or dia
   await expect(page).toHaveURL(/\/question\.html\?.*level=3/);
   await expect(page.locator('#questionText')).toHaveText(completeCard.question);
   await expect(page.locator('#scenarioText')).toHaveText(completeCard.scenario);
+  await expect(page.locator('#dialogueCard #dialogueDepthName')).toHaveText('中');
   for (const id of ['questionSummary', 'hintsPanel', 'detailPanel']) await expect(page.locator(`#${id}`)).toBeHidden();
+  await page.locator('.question-tool-parent').click();
   await page.locator('#questionSummaryToggle').click();
   await expect(page.locator('#questionSummary')).toBeVisible();
   await expect(page.locator('#questionSummaryText')).toContainText(completeCard.summary[0].items[0].text);
@@ -91,16 +93,19 @@ test('normal warning flow offers optional helpers without preview queries or dia
   await expect(page.locator('#hintsPanel')).toBeHidden();
   await expect(page.locator('#detailPanel')).toBeVisible();
   await expect(page.locator('#sourceList a')).toHaveAttribute('href', completeCard.detail.sources[0].url);
+  await page.locator('.question-tool-parent').click();
   await page.locator('#questionSummaryToggle').click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#questionSummary')).toBeHidden();
-  await expect(page.locator('#questionSummaryToggle')).toBeFocused();
+  await expect(page.locator('.question-tool-parent')).toBeFocused();
   await page.locator('#nextQuestionButton').click();
-  for (const id of ['questionSummaryToggle', 'hintButton', 'detailButton']) await expect(page.locator(`#${id}`)).toBeHidden();
+  for (const id of ['questionSummaryToggle', 'hintButton', 'detailButton']) await expect(page.locator(`#${id}`)).toHaveJSProperty('hidden', true);
   await page.locator('#previousQuestionButton').click();
+  await page.locator('.question-tool-parent').click();
   await expect(page.locator('#questionSummaryToggle')).toBeVisible();
   await expect(page.locator('#questionSummary')).toBeHidden();
   await page.reload();
+  await page.locator('.question-tool-parent').click();
   await expect(page.locator('#questionSummaryToggle')).toBeVisible();
   await expect(page.locator('#questionSummary')).toBeHidden();
   expect(requests.filter(url => /cytoscape|\/packages\/relation-diagram\/|\/preview\//.test(url))).toEqual([]);
@@ -115,7 +120,8 @@ for (const level of [2]) {
     await page.route(`**/level${level}-furigana.json`, route => route.fulfill({ json: furiganaFor(levelCards) }));
     await page.goto(`/画面/対話/question.html?level=${level}`);
     await expect(page.locator('#questionText')).toHaveText(completeCard.question);
-    for (const id of ['questionSummaryToggle', 'hintButton', 'detailButton']) await expect(page.locator(`#${id}`)).toBeHidden();
+    await expect(page.locator('#dialogueCard #dialogueDepthName')).toHaveText('低');
+    for (const id of ['questionSummaryToggle', 'hintButton', 'detailButton']) await expect(page.locator(`#${id}`)).toHaveJSProperty('hidden', true);
     await expect(page.locator('#nextQuestionButton')).toBeEnabled();
   });
 }
@@ -132,6 +138,7 @@ test('terms-only background and hints-only questions do not require a detail exp
   await expect(page).toHaveTitle('話をはじめる前に - Omoi');
   await page.getByRole('link', { name: '続ける', exact: true }).click();
   await expect(page.locator('#detailButton')).toBeVisible();
+  await expect(page.locator('#dialogueCard #dialogueDepthName')).toHaveText('高');
   await expect(page.locator('#hintButton')).toBeHidden();
   await page.locator('#detailButton').click();
   await expect(page.locator('#termsList')).toContainText('必要な言葉の意味。');
