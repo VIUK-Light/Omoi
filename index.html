@@ -124,6 +124,22 @@
                 <button type="button" class="trial-open" aria-haspopup="dialog" hidden>まずは一問</button>
                 <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
             </div>
+
+            <nav class="edition-links" aria-label="Omoiの入り口" hidden>
+                <a href="kids/">
+                    <strong>Omoi <span class="kids-name">Kids</span></strong>
+                    <small>こどもと一緒に</small>
+                </a>
+                <a href="school/">
+                    <strong>Omoi <span class="school-name">School</span></strong>
+                    <small>学校の授業で</small>
+                </a>
+            </nav>
+            <script>
+                if (new URLSearchParams(location.search).get("preview") === "editions") {
+                    document.querySelector(".edition-links").hidden = false;
+                }
+            </script>
         </section>
 
         <footer class="site-footer">

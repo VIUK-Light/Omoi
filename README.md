@@ -38,6 +38,13 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
   <img src="資料/screenshots/v3.1/select.png" alt="問いの選び方" width="240" />
 </p>
 
+### Kids・School の入口案
+
+同じリポジトリの `/?preview=editions` で、[通常版に2つの入口を加えた画面](資料/screenshots/v3.1/editions/hub.png) を確認できます。`/` の表示は従来どおりです。共通の表示設定と Astryx Neutral を使い、どちらの入口からも通常版に戻れます。
+
+- [Omoi Kids](資料/screenshots/v3.1/editions/kids.png) は `/kids/` で、ひらがなの試作3問だけを順に表示します。通常版の問題集や進捗は使いません。
+- [Omoi School](資料/screenshots/v3.1/editions/school.png) は `/school/` で、既存の生徒用設定と教師向けダッシュボードを開きます。この入口から生徒用設定に入ると「重い内容を避ける」がオンになります。
+
 ## 画面の例
 
 <p>

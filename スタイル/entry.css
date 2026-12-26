@@ -404,3 +404,106 @@ body, .theme-control {
     .select-screen #modeHeading { font-size: var(--text-heading-1-size); margin-top: var(--spacing-6); }
     .mode-intro { font-size: .8125rem; margin-bottom: var(--spacing-6); }
 }
+
+/* 同じホームから入れる Kids / School の試作。 */
+.astryx-entry {
+    --omoi-kids: #216d57;
+    --omoi-school: #405892;
+}
+:root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .astryx-entry {
+    --omoi-kids: #92dfc3;
+    --omoi-school: #b1c7ff;
+}
+.kids-name { color: var(--omoi-kids); }
+.school-name { color: var(--omoi-school); }
+
+.edition-links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 22rem;
+    margin: clamp(2rem, 6svh, 4rem) auto 0;
+    padding-top: var(--spacing-5);
+    border-top: 1px solid var(--omoi-rule);
+}
+.home .edition-links a,
+.home .role-links a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--omoi-ink);
+    text-decoration: none;
+    transition: background var(--duration-fast) ease;
+}
+.edition-links a {
+    flex-direction: column;
+    min-height: var(--spacing-12);
+}
+.edition-links a + a { border-left: 1px solid var(--omoi-rule); }
+.edition-links strong {
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -.035em;
+}
+.edition-links small, .role-links small {
+    display: block;
+    margin-top: var(--spacing-1);
+    font-size: .8125rem;
+    color: var(--omoi-secondary);
+}
+.home :is(.edition-links, .role-links) a:hover { background: var(--color-overlay-hover); }
+
+:root[data-background="star"] .kids-page .page-background { filter: hue-rotate(-60deg); }
+.home.edition h1 {
+    font-size: clamp(2.3rem, 11.75vw, 3.75rem);
+    letter-spacing: -.045em;
+}
+.home.edition h2 {
+    margin: var(--spacing-8) 0 0;
+    font-size: var(--text-heading-2-size);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .035em;
+}
+.home.edition .site-footer a { grid-column: 2; font-size: .75rem; }
+.home.edition .description { font-size: clamp(.875rem, 3.9vw, 1rem); line-height: 2; }
+.kids-note {
+    color: var(--omoi-secondary);
+    margin: var(--spacing-5) 0 0;
+    font-size: clamp(.8125rem, 3.65vw, .9375rem);
+}
+:root .kids-page .start-button { background: var(--omoi-kids); }
+.kids-play #count { color: var(--omoi-kids); letter-spacing: .1em; }
+.kids-play #question {
+    white-space: pre-line;
+    font-size: clamp(1.125rem, 5.3vw, 1.5rem);
+    text-wrap: balance;
+    line-height: 2;
+    outline: none;
+}
+.kids-play #pass {
+    margin-top: var(--spacing-3);
+    min-height: var(--spacing-11);
+    padding-inline: var(--spacing-5);
+    text-decoration: underline;
+    text-underline-offset: .4em;
+}
+.role-links {
+    max-width: 23rem;
+    margin: clamp(2rem, 6svh, 4rem) auto 0;
+    border-top: 1px solid var(--omoi-rule);
+    text-align: left;
+}
+.home .role-links a {
+    padding: var(--spacing-5) var(--spacing-3);
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    border-bottom: 1px solid var(--omoi-rule);
+}
+.role-links strong {
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-semibold);
+}
+.role-links .glyph { color: var(--omoi-school); }
+@media (max-height: 680px) {
+    .home:has(.edition-links:not([hidden])) .entry-actions { margin-top: var(--spacing-6); }
+    .edition-links { margin-top: var(--spacing-5); padding-top: var(--spacing-3); }
+}
