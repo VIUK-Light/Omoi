@@ -184,7 +184,8 @@ html:has(#welcome[open]) { overflow: hidden; }
 @media (forced-colors: active) {
     #welcome, #welcome button { border: 1px solid ButtonText; }
 }
-@media (prefers-reduced-motion: no-preference) {
+/* 高さが限られる画面では、表示中の縦移動でスクロール領域を広げない。 */
+@media (prefers-reduced-motion: no-preference) and (min-height: 361px) {
     @keyframes welcome-enter { from { opacity: 0; transform: translateY(6px); } }
     .welcome-body section { animation: welcome-enter var(--duration-medium-min) var(--ease-entrance); }
 }
