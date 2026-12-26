@@ -6,54 +6,60 @@
     <meta name="robots" content="noindex, follow">
 
     <title>まずはお試し - Omoi</title>
-    <link rel="stylesheet" href="../../スタイル/select.css">
+    <link rel="stylesheet" href="../../スタイル/question.css">
     <script src="../../スクリプト/theme.js"></script>
     <link rel="stylesheet" href="../../スタイル/theme.css">
     <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
-    <link rel="stylesheet" href="../../スタイル/entry.css">
+    <link rel="stylesheet" href="../../スタイル/dialogue-card.css">
 </head>
 
 <body>
-    <main class="question-start astryx-entry">
-        <a class="start-back" href="../選択/select.html" aria-label="問いを選ぶ画面に戻る">
-            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>問いを選ぶ
-        </a>
+    <main id="trial" class="question-screen astryx-entry">
+        <div class="question-topbar">
+            <a id="changeCategoryLink" class="back-link" href="../選択/select.html" aria-label="問いを選ぶ画面に戻る">問いを選ぶ</a>
+        </div>
 
-        <div class="start-content">
-            <section id="trial" aria-labelledby="trial-title">
-                <h1 id="trial-title">まずはお試し</h1>
-                <div class="trial-sheet">
-                    <div class="trial-meta">
-                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M14 17.5a8 8 0 0 1-5.5.3L4 20l1.2-4A7.5 7.5 0 1 1 18 9"/>
-                            <path d="M21.7 15.8a5.3 5.3 0 0 1-1 3.1l.8 3-3.2-1.3a5.3 5.3 0 1 1 3.4-4.8Z"/>
-                        </svg>
-                        友人関係
-                        <span id="trial-position">1 / 3</span>
-                    </div>
-                    <div class="trial-card" aria-live="polite" aria-atomic="true">
-                        <p data-trial-id="bridge-032"><span>いつもより元気がない友達に、</span><span>理由を聞かずにそばにいることは</span><span>助けになると思う？</span></p>
-                        <p data-trial-id="bridge-010" hidden><span>友達がSNSに載せた絵を見て、</span><span>色を変えるともっと見やすく</span><span>なると思った。頼まれていなくても、</span><span>感想や改善案を伝える？</span></p>
-                        <p data-trial-id="bridge-029" hidden><span>誘いを断る理由を詳しく</span><span>説明したくないとき、</span><span>『今は行けない』だけで</span><span>十分だと思う？</span></p>
-                    </div>
-                    <div class="trial-actions" hidden>
-                        <button type="button" class="trial-pass">
-                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3.6-1.8 5-4m4-5c1.3-1.8 2.6-3 4-3h3m-4-4 4 4-4 4"/></svg>
-                            パスする
-                        </button>
-                        <button type="button" class="trial-deepen" aria-controls="trial-hint" aria-expanded="false">
-                            話を深める
-                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
-                        </button>
-                    </div>
-                    <div id="trial-hint" hidden>
-                        <p>自分が元気のないときは、友達にどうしてほしい？</p>
-                        <p hidden>友達のほうから感想を聞かれたら、伝え方は変わる？</p>
-                        <p hidden>自分が誘った側なら、どんな返事をもらえると安心する？</p>
-                    </div>
-                </div>
-                <p id="trial-rule">話しにくいときは、理由を言わずにパスできます。</p>
-            </section>
+        <article id="dialogueCard" aria-labelledby="questionText">
+            <header class="dialogue-heading">
+                <strong lang="en">Omoi</strong>
+                <span id="dialogueDepth">お試し <span id="trial-position">1 / 3</span></span>
+            </header>
+            <div class="question-content" aria-live="polite" aria-atomic="true">
+                <h1 id="questionText" tabindex="-1">
+                    <span data-trial-id="bridge-032">いつもより<wbr>元気がない友達に、<wbr>理由を聞かずに<wbr>そばにいることは<wbr>助けになると思う？</span>
+                    <span data-trial-id="bridge-010" hidden>友達がSNSに載せた絵を見て、<wbr>色を変えると<wbr>もっと見やすく<wbr>なると思った。<wbr>頼まれていなくても、<wbr>感想や改善案を伝える？</span>
+                    <span data-trial-id="bridge-029" hidden>誘いを断る理由を<wbr>詳しく説明したくないとき、<wbr>『今は行けない』だけで<wbr>十分だと思う？</span>
+                </h1>
+            </div>
+            <div id="dialogueBar" hidden>
+                <button type="button" class="question-tool trial-deepen" aria-controls="trial-hint" aria-expanded="false">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M8 10h8M8 14h5M5 19l-1 3 4-2h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v9a3 3 0 0 0 2 3Z"/>
+                    </svg>
+                    話を深める
+                </button>
+                <span class="trial-topic">友人関係</span>
+            </div>
+            <div id="trial-hint" class="hints-panel" hidden>
+                <p>自分が元気のないときは、友達にどうしてほしい？</p>
+                <p hidden>友達のほうから感想を聞かれたら、伝え方は変わる？</p>
+                <p hidden>自分が誘った側なら、どんな返事をもらえると安心する？</p>
+            </div>
+        </article>
+
+        <div class="question-footer">
+            <div class="question-actions" hidden>
+                <button type="button" id="nextQuestionButton" class="next-button">
+                    <span id="nextQuestionLabel">次の問いを見る</span> <span aria-hidden="true">→</span>
+                </button>
+                <p class="next-note">理由を言わずにパスしても大丈夫です</p>
+            </div>
+            <div class="question-navigation">
+                <button type="button" id="previousQuestionButton" class="previous-button" disabled>
+                    <span aria-hidden="true">←</span> 前の問い
+                </button>
+                <a href="../選択/select.html" class="finish-button">ここで終える</a>
+            </div>
         </div>
     </main>
 

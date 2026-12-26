@@ -4,13 +4,20 @@
 
     const key = dialog.dataset.seenKey;
     const stores = ["localStorage", "sessionStorage"];
+    const reopen = dialog.dataset.reopen && document.querySelector(dialog.dataset.reopen);
+    let seen = false;
     for (const name of stores) {
         try {
-            if (window[name].getItem(key)) return;
+            if (window[name].getItem(key)) {
+                seen = true;
+                break;
+            }
         } catch {
             // ストレージが制限されていても案内は表示できる。
         }
     }
+
+    if (seen && !reopen) return;
 
     const body = dialog.querySelector(".welcome-body");
     const pages = body.querySelectorAll("section");
@@ -63,8 +70,21 @@
         document.querySelector(dialog.dataset.focus)?.focus({ preventScroll: true });
     });
 
-    // closedby に対応していないブラウザーでも、最後のボタンで案内を閉じる。
-    dialog.addEventListener("cancel", event => event.preventDefault());
+    // 初回案内は最後まで進める。見直すときは途中でも閉じられる。
+    dialog.addEventListener("cancel", event => {
+        if (dialog.getAttribute("closedby") === "none") event.preventDefault();
+    });
+    if (reopen) {
+        const dismiss = dialog.querySelector("#welcome-dismiss");
+        dismiss.addEventListener("click", () => dialog.close());
+        reopen.hidden = false;
+        reopen.addEventListener("click", () => {
+            dismiss.hidden = false;
+            dialog.setAttribute("closedby", "closerequest");
+            openGuide();
+        });
+    }
+    if (seen) return;
     if (dialog.dataset.trigger) {
         document.querySelector(dialog.dataset.trigger)?.addEventListener("click", openGuide, { once: true });
     } else {

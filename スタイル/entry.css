@@ -161,7 +161,7 @@ body, .theme-control {
     .home .home-nav { left: var(--spacing-4); right: 60px; }
     .home .home-nav a { font-size: .8125rem; }
 }
-/* 問いの選択と「まずはお試し」の共通レイアウト */
+/* 問いの選択 */
 .question-start {
     box-sizing: border-box;
     display: flex;
@@ -221,7 +221,7 @@ body, .theme-control {
     font-weight: var(--font-weight-semibold);
 }
 .trial-meta .glyph { width: 1.4em; height: 1.4em; }
-#trial-position, .kids-page #count {
+.kids-page #count {
     margin-left: auto;
     font-size: .8125rem;
     font-weight: 400;
@@ -286,14 +286,6 @@ body, .theme-control {
     line-height: 1.8;
 }
 #trial-hint p { margin: 0; text-wrap: balance; }
-#trial-rule {
-    margin: var(--spacing-4) 0 0;
-    text-align: center;
-    text-wrap: balance;
-    font-size: clamp(.75rem, 3.33vw, .875rem);
-    line-height: 1.7;
-    color: var(--omoi-secondary);
-}
 #modeHeading { margin-bottom: var(--spacing-7); }
 #modeTrial {
     border: 1px solid var(--color-border);
@@ -350,7 +342,6 @@ body, .theme-control {
     .start-content h1 { font-size: var(--text-heading-1-size); margin-bottom: var(--spacing-3); }
     .trial-sheet { padding: var(--spacing-4); }
     .trial-card { min-height: 6.5em; padding-block: var(--spacing-1); }
-    #trial-rule { margin-top: var(--spacing-2); }
 }
 @media (min-width: 920px) {
     .start-content h1 { margin-bottom: var(--spacing-6); }
@@ -820,7 +811,7 @@ body, .theme-control {
 .home.edition .site-footer a { grid-column: 2; font-size: .75rem; }
 .home.edition .description { font-size: clamp(.875rem, 3.9vw, 1rem); line-height: 2; }
 
-/* Kids のホーム、選択、質問。選択・お試し画面と同じ部品を使う。 */
+/* Kids のホーム、選択、質問 */
 .kids-page .question-start { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .kids-page main button { cursor: pointer; }
 .kids-page #back-home {

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishLevelGuide } = require('./welcome-guide');
+const { finishLevelGuide, finishTeacherGuide } = require('./welcome-guide');
 
 test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -62,7 +62,11 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   }
   await page.locator('.trial-deepen').click();
   await capture('trial-hint');
-  await page.locator('.start-back').click();
+  await page.locator('#nextQuestionButton').click();
+  await capture('trial-second');
+  await page.locator('#nextQuestionButton').click();
+  await capture('trial-last');
+  await page.locator('#changeCategoryLink').click();
   await page.locator('#modeAll').click();
   await expect(page.locator('#levelPickup')).toBeEnabled();
   await capture('levels-guide');
@@ -193,4 +197,42 @@ test('capture optional backgrounds at the initial strength', async ({ page }, te
     const body = await page.screenshot({ animations: 'disabled', fullPage: true });
     await testInfo.attach('background-' + id, { body, contentType: 'image/png' });
   }
+});
+
+test('teacher dashboard keeps the classroom and print choices together and reopens its guide', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await page.goto('/画面/選択/teacher-dashboard.html?from=school');
+  await finishTeacherGuide(page);
+  await page.reload();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  const choices = page.locator('.teacher-materials a');
+  await expect(choices).toHaveCount(4);
+  for (const [name, width, height, colorScheme] of [
+    ['teacher-pc', 1280, 800, 'light'], ['teacher-tablet', 768, 1024, 'dark'],
+    ['teacher-phone', 390, 844, 'light'], [null, 320, 568, 'light']
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ colorScheme });
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const live = page.locator('.teacher-dashboard-action-primary');
+    await expect(live).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(17, 17, 17)' : 'rgb(255, 255, 255)');
+    if (width >= 768) await expect(choices.last()).toBeInViewport({ ratio: 1 });
+    if (name) await testInfo.attach(name, {
+      body: await page.screenshot({ fullPage: true, animations: 'disabled' }), contentType: 'image/png'
+    });
+  }
+  const guide = page.getByRole('button', { name: '授業ガイド' });
+  await guide.click();
+  await page.getByRole('button', { name: '授業の進め方を見る' }).click();
+  await page.getByRole('button', { name: '授業ガイドを閉じる' }).click();
+  await expect(guide).toBeFocused();
+  await guide.click();
+  await expect(page.getByRole('dialog', { name: '授業でできること' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await guide.click();
+  await finishTeacherGuide(page);
+  await expect(page.locator('.teacher-dashboard-action-primary')).toBeFocused();
 });
