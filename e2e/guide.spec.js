@@ -17,7 +17,12 @@ test('使い方から選択画面へ直接進める', async ({ page }) => {
 test('使い方の詳細は必要な項目を開け、旧リンクからも読める', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(guide);
-  await expect(page.locator('main details[open]')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: '質問データベース' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'ホーム' })).toBeVisible();
+  const choices = page.getByRole('navigation', { name: '問いを選ぶ' }).getByRole('link');
+  await expect(choices).toHaveCount(3);
+  for (const choice of await choices.all()) await expect(choice).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('main details[open]')).toHaveCount(0);
   await page.getByText('スマホで意見を共有する').press('Enter');
   await expect(page.getByText(/対話モード（Omoi Live）では、各自/)).toBeVisible();
   for (const id of ['privacy', 'safe-conversation']) {
