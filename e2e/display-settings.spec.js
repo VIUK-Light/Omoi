@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./welcome-guide');
 
 test.describe.configure({ timeout: 60000 });
 
@@ -85,7 +84,6 @@ test('display settings extend the theme and stay on the device', async ({ page }
 test('the chosen theme and background follow across every page', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await finishWelcome(page);
     await expect(page.locator('html')).toHaveAttribute('data-background', 'star', ready);
     await expect(page.locator('.theme-control')).toBeAttached(ready);
 
@@ -107,7 +105,6 @@ test('the chosen theme and background follow across every page', async ({ page }
 
 test('every page offers the same display settings', async ({ page }) => {
     await page.goto('/');
-    await finishWelcome(page);
     await expect(page.locator('.theme-control')).toBeAttached(ready);
     await page.locator('.theme-control > summary').click();
 
@@ -159,7 +156,6 @@ test('reset restores the default display settings', async ({ page }) => {
 test('the setting kept under the old key is carried over', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await finishWelcome(page);
     await page.evaluate(() => window.localStorage.setItem('omoi-theme', 'dark'));
     await page.reload();
 
@@ -218,7 +214,6 @@ test('backgrounds stay readable in every theme even at full strength', async ({ 
 
 test('the display settings offer every theme and background', async ({ page }) => {
     await page.goto('/');
-    await finishWelcome(page);
     await expect(page.locator('.theme-control')).toBeAttached(ready);
     await page.locator('.theme-control > summary').click();
 

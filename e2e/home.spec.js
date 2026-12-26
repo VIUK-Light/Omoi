@@ -54,10 +54,9 @@ test('home catchcopy cycles through the thought words once per second and ends a
 
 test('home opens mode selection and moves to level selection', async ({ page }) => {
   await page.goto('/');
-  await finishWelcome(page);
 
   await expect(page).toHaveTitle(/Omoi/);
-  await expect(page.getByRole('heading', { name: 'Omoi v3', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Omoi v3.1', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'はじめる' }).click();
 
   await expect(page.getByRole('heading', { name: 'どんな話をしたい？' })).toBeVisible();
@@ -87,7 +86,6 @@ test('home opens mode selection and moves to level selection', async ({ page }) 
 test('theme can follow the device or be set manually across pages', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await finishWelcome(page);
 
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-theme', 'dark');
@@ -114,7 +112,6 @@ test('Astryx entry screens fit a narrow viewport and support keyboard selection'
   await page.setViewportSize({ width: 320, height: 640 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await finishWelcome(page);
 
   const checkLayout = async () => {
     const layout = await page.locator('main').evaluate(main => ({
@@ -144,6 +141,16 @@ test('trial cards match the friendship deck and leave progress untouched', async
   const trial = page.locator('#trial');
   const introButton = page.locator('#welcome .trial-open');
   const homeButton = page.locator('.home .trial-open');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const preview = page.locator('.preview-text');
+  await expect(preview).toHaveText(deck.find(q => q.id === 'bridge-032').question);
+  await page.getByRole('button', { name: '別の問い' }).click();
+  await expect(preview).toHaveText(deck.find(q => q.id === 'bridge-010').question);
+  await homeButton.click();
+  await expect(trial.locator('[data-trial-id]:visible')).toHaveAttribute('data-trial-id', 'bridge-010');
+  await trial.locator('.trial-close').click();
+  await expect(homeButton).toBeFocused();
+  await page.getByRole('button', { name: 'Omoiとは' }).click();
   await introButton.click();
   await expect(trial).toBeVisible();
   await expect(trial).toContainText('理由を言わずにパス');
@@ -164,8 +171,6 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await page.keyboard.press('Escape');
   await expect(introButton).toBeFocused();
   await finishWelcome(page);
-  await homeButton.click();
-  await trial.locator('.trial-close').click();
-  await expect(homeButton).toBeFocused();
+  await expect(preview).toHaveText(deck.find(q => q.id === 'bridge-010').question);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
 });

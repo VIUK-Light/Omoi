@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome, finishCategoryGuide } = require('./welcome-guide');
+const { finishCategoryGuide } = require('./welcome-guide');
 
 test.describe.configure({ timeout: 60000 });
 
@@ -67,7 +67,6 @@ test('ending mid-way leaves a resume notice on the level screen, not the home sc
     await page.locator('#finishButton').click();
     await page.locator('#confirmFinishButton').click();
     await page.waitForURL('**/index.html');
-    await finishWelcome(page);
 
     await expect(page.locator('#resumeNotice')).toHaveCount(0);
 
