@@ -412,6 +412,9 @@ body, .theme-control {
 .main-home .entry-actions { width: 100%; }
 
 @media (max-width: 767px) {
+    .main-home .hero {
+        translate: 0 calc(var(--omoi-footer-lift) / 2);
+    }
     .main-home .start-button, .main-home .trial-open {
         width: min(16rem, 100%);
     }
