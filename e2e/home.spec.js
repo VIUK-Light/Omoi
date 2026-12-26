@@ -3,6 +3,7 @@ const { finishWelcome, finishLevelGuide } = require('./welcome-guide');
 
 test('home catchcopy cycles through the thought words once per second and ends at Omoi', async ({ page }) => {
   await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
 
   const word = page.locator('[data-catchcopy-word]');
   const fixedQuotes = await page.evaluate(() => Array.from(
