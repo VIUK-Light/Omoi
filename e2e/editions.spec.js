@@ -26,7 +26,7 @@ test('the home page shows both editions alongside the usual actions', async ({ p
   await expect(page.locator('.edition-links')).toBeVisible();
 });
 
-test('Kids has its own three questions and leaves the normal deck alone', async ({ page }) => {
+test('Kids passes one turn at a time without loading or changing the normal deck', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('omoi-progress', 'keep'));
   const dataRequests = [];
@@ -35,22 +35,84 @@ test('Kids has its own three questions and leaves the normal deck alone', async 
   });
   await page.getByRole('link', { name: /Omoi Kids/ }).click();
   await expect(page).toHaveURL(/\/kids\/index\.html$/);
+  await expect(page.getByRole('radio', { name: 'ふたり' })).toBeChecked();
   await page.getByRole('button', { name: 'はじめる' }).click();
   const questions = new Set();
-  for (const [i, name] of ['パスする', 'つぎへ', 'おわる'].entries()) {
-    await expect(page.locator('#count')).toHaveText(`${i + 1} / 3`);
-    await expect(page.locator('#question')).toBeFocused();
-    questions.add(await page.locator('#question').innerText());
-    await page.getByRole('button', { name }).click();
+  for (let i = 1; i <= 3; i++) {
+    await expect(page.locator('#speaker')).toHaveText('1ばんの ひと');
+    await expect(page.locator('#speaker')).toBeFocused();
+    await expect(page.locator('#count')).toHaveText(`${i} / 3`);
+    await expect(page.locator('#scene')).not.toBeEmpty();
+    const question = await page.locator('#question').innerText();
+    questions.add(question);
+    await page.getByRole('button', { name: 'もっと はなす' }).click();
+    await expect(page.locator('#trial-hint')).toHaveText(/？$/);
+    await page.getByRole('button', { name: 'パスする' }).click();
+    await expect(page.locator('#speaker')).toHaveText('2ばんの ひと');
+    await expect(page.locator('#question')).toHaveText(question);
+    await expect(page.locator('#trial-hint')).toBeHidden();
+    await expect(page.locator('#more')).toHaveAttribute('aria-expanded', 'false');
+    await page.getByRole('button', { name: i === 3 ? 'おわる' : 'つぎへ' }).click();
   }
   expect(questions.size).toBe(3);
-  await expect(page.locator('#start')).toBeFocused();
+  await expect(page.locator('#finish h1')).toBeFocused();
+  await page.getByRole('button', { name: 'もういちど' }).click();
+  await expect(page.locator('#count')).toHaveText('1 / 3');
+  expect(questions.has(await page.locator('#question').innerText())).toBe(false);
   expect(dataRequests).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
   const back = page.getByRole('link', { name: 'Omoiにもどる' });
   await expect(back).toHaveText('Omoi');
   await back.click();
   await expect(page.locator('.edition-links')).toBeVisible();
+});
+
+test('Kids lets everyone speak, stop early or change group size without speech support', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
+  await page.goto('/kids/');
+  for (const size of [3, 4]) {
+    const choice = page.getByRole('radio', { name: size + 'にん' });
+    await choice.check();
+    await page.locator('#start').click();
+    await expect(page.locator('#read')).toBeHidden();
+    for (let n = 1; n < size; n++) {
+      await expect(page.locator('#speaker')).toHaveText(n + 'ばんの ひと');
+      await page.getByRole('button', { name: 'こうたい' }).click();
+    }
+    await expect(page.locator('#speaker')).toHaveText(size + 'ばんの ひと');
+    await expect(page.locator('#count')).toHaveText('1 / 3');
+    await page.locator('#pass').click();
+    await expect(page.locator('#count')).toHaveText('2 / 3');
+    await expect(page.locator('#speaker')).toHaveText('1ばんの ひと');
+    await page.getByRole('button', { name: 'ここまで' }).click();
+    await page.getByRole('button', { name: 'はじめに もどる' }).click();
+    await expect(choice).toBeFocused();
+  }
+});
+
+test('Kids reads the scene, question and open follow-up, and cancels on handoff', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) { this.text = text; }
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: {
+      speak(voice) { this.current = voice; },
+      cancel() { this.current = null; }
+    } });
+  });
+  await page.goto('/kids/');
+  await page.locator('#start').click();
+  await page.locator('#more').click();
+  const lines = await page.locator('#scene, #question, #trial-hint p').allTextContents();
+  await page.getByRole('button', { name: 'よんで' }).click();
+  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(lines.join('').replaceAll(' ', ''));
+  expect(await page.evaluate(() => window.speechSynthesis.current.lang)).toBe('ja-JP');
+  await page.getByRole('button', { name: 'とめる' }).click();
+  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
+  await page.locator('#read').click();
+  await page.locator('#next').click();
+  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
+  await expect(page.locator('#read')).toHaveText('よんで');
 });
 
 test('School leads to the student settings and teacher dashboard with a way back', async ({ page }) => {
@@ -93,8 +155,18 @@ test('capture the entrances at phone and desktop widths', async ({ page }, testI
   await page.emulateMedia({ colorScheme: 'light' });
   await page.getByRole('link', { name: /Omoi Kids/ }).click();
   await capture('kids');
+  await page.evaluate(() => { Math.random = () => 0; });
   await page.locator('#start').click();
   await capture('kids-question');
+  await page.locator('#more').click();
+  await expect(page.locator('#trial-hint')).toBeInViewport({ ratio: 1 });
+  await testInfo.attach('kids-more', { body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
+  await page.locator('#more').click();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await capture('kids-pc-dark', 1280, 800);
+  await page.locator('#stop').click();
+  await capture('kids-finish');
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/school/');
   await capture('school');
   await capture('school-tablet', 820, 1180);

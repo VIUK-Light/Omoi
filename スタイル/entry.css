@@ -125,7 +125,7 @@ body, .theme-control {
 }
 .home .hero-intro { padding-bottom: clamp(2rem, 6svh, 4rem); }
 .home.edition .entry-actions { margin-top: clamp(2rem, 6svh, 4rem); }
-:root .home .start-button, :root .select-screen #nextButton {
+:root .home .start-button, :root .kids-page .start-button, :root .select-screen #nextButton {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -144,7 +144,8 @@ body, .theme-control {
     transition: background var(--duration-fast) ease;
 }
 .home .start-button { width: min(12rem, 100%); }
-:root .home .start-button:hover, :root .select-screen #nextButton:hover:not(:disabled) {
+:root .home .start-button:hover, :root .kids-page .start-button:hover,
+:root .select-screen #nextButton:hover:not(:disabled) {
     background: var(--color-text-secondary);
 }
 .home .Kiyaku {
@@ -223,7 +224,7 @@ body, .theme-control {
     font-weight: var(--font-weight-semibold);
 }
 .trial-meta .glyph { width: 1.4em; height: 1.4em; }
-#trial-position {
+#trial-position, .kids-page #count {
     margin-left: auto;
     font-size: .8125rem;
     font-weight: 400;
@@ -711,7 +712,7 @@ body, .theme-control {
     .depth-option, .depth-picker #nextButton { transition: none; }
 }
 
-/* 同じホームから入れる Kids / School の試作。 */
+/* 同じホームから入れる Kids / School。 */
 .astryx-entry {
     --omoi-kids: #216d57;
     --omoi-school: #405892;
@@ -821,27 +822,148 @@ body, .theme-control {
 }
 .home.edition .site-footer a { grid-column: 2; font-size: .75rem; }
 .home.edition .description { font-size: clamp(.875rem, 3.9vw, 1rem); line-height: 2; }
-.kids-note {
+
+/* Kids の人数選択と問い。選択・お試し画面と同じ部品を使う。 */
+.kids-page .question-start { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.kids-page main button { cursor: pointer; }
+.kids-page #intro h1 { font-size: var(--text-display-1-size); }
+.kids-page :where(header p, #players p, .kids-note) {
     color: var(--omoi-secondary);
-    margin: var(--spacing-5) 0 0;
-    font-size: clamp(.8125rem, 3.65vw, .9375rem);
+    margin: 0;
+    line-height: 1.8;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
 }
-:root .kids-page .start-button { background: var(--omoi-kids); }
-.kids-play #count { color: var(--omoi-kids); letter-spacing: .1em; }
-.kids-play #question {
-    white-space: pre-line;
-    font-size: clamp(1.125rem, 5.3vw, 1.5rem);
-    text-wrap: balance;
-    line-height: 2;
-    outline: none;
+.kids-page #players { min-width: 0; padding: 0; margin: 0; border: none; }
+.kids-page legend {
+    padding: 0;
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-semibold);
 }
-.kids-play #pass {
-    margin-top: var(--spacing-3);
+.kids-choices {
+    --color-icon-blue: var(--omoi-kids);
+    --color-background-blue: color-mix(in srgb, var(--omoi-kids) 30%, var(--omoi-page));
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-2);
+    margin-block: var(--spacing-3);
+}
+.kids-choices .depth-option {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    min-height: 3.25rem;
+    font-weight: var(--font-weight-semibold);
+}
+.kids-choices input { flex: none; }
+.kids-choices label:has(:focus-visible) {
+    outline: var(--focus-outline-width) solid var(--omoi-focus);
+    outline-offset: var(--focus-outline-offset);
+}
+.kids-page #players p, .kids-page .kids-note { font-size: var(--text-body-size); }
+.kids-page .kids-note { margin-top: var(--spacing-3); text-align: center; }
+:root .kids-page .start-button {
+    width: 100%;
+    min-height: 3.5rem;
+    padding-inline: var(--spacing-3);
+    font-size: var(--text-large-size);
+    gap: var(--spacing-2);
+}
+.kids-page main :where(#stop, #home, .kids-tools button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
     min-height: var(--spacing-11);
-    padding-inline: var(--spacing-5);
-    text-decoration: underline;
-    text-underline-offset: .4em;
+    padding: 0 var(--spacing-2);
+    border: none;
+    border-radius: var(--radius-container);
+    color: var(--omoi-ink);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-body-size);
+    font-weight: var(--font-weight-semibold);
 }
+.kids-page :is(#stop, #home, .kids-tools button):hover { background: var(--color-overlay-hover); }
+.kids-page #stop {
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(56px + env(safe-area-inset-right, 0px));
+}
+.kids-page :is(#speaker, #finish h1):focus { outline: none; }
+.kids-page .trial-sheet {
+    background: var(--omoi-page);
+    border-color: var(--omoi-rule);
+    padding-bottom: var(--spacing-3);
+}
+.kids-page .trial-meta { color: var(--omoi-secondary); }
+.kids-page .trial-card {
+    align-content: center;
+    justify-items: start;
+    gap: var(--spacing-4);
+    padding-block: clamp(1.5rem, 4.5svh, 3rem);
+    text-align: left;
+    line-height: 1.65;
+}
+.kids-page .trial-sheet p {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+}
+.kids-page #scene {
+    color: var(--omoi-secondary);
+    font-weight: 400;
+    font-size: clamp(1rem, 4.25vw, 1.125rem);
+    line-height: 1.85;
+}
+.kids-page #question {
+    font-size: clamp(1.125rem, 5.3vw, 1.5rem);
+    font-weight: var(--font-weight-bold);
+    text-wrap: balance;
+}
+.kids-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-top: 1px solid var(--omoi-rule);
+    padding-top: var(--spacing-2);
+}
+.kids-page #more { margin-left: auto; }
+.kids-page #more[aria-expanded="true"] .glyph { transform: rotate(45deg); }
+.kids-tools #more[aria-expanded="true"], .kids-tools #read[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+.kids-page #trial-hint {
+    margin-top: var(--spacing-3);
+    padding: var(--spacing-4);
+    background: var(--omoi-surface);
+    border: none;
+    border-radius: var(--radius-container);
+    font-size: 1rem;
+}
+.kids-page #read-error { margin: 0; font-size: var(--text-body-size); }
+.kids-page #home { width: 100%; margin-top: var(--spacing-2); }
+.kids-page footer { text-align: center; }
+.kids-page footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--spacing-11);
+    color: var(--omoi-secondary);
+    font-size: .75rem;
+}
+@media (max-height: 620px) {
+    .kids-page .trial-card { gap: var(--spacing-2); padding-block: var(--spacing-3); }
+    .kids-page #scene { line-height: 1.65; }
+    :root .kids-page .start-button { min-height: var(--spacing-12); }
+}
+@media (max-width: 359px) {
+    .kids-choices .depth-option { gap: var(--spacing-1); font-size: var(--text-body-size); }
+    .kids-page .kids-tools button { gap: var(--spacing-1); padding-inline: var(--spacing-1); }
+    .kids-page :is(#players p, .kids-note) { font-size: .8125rem; }
+}
+
 .role-links {
     max-width: 23rem;
     margin: clamp(2rem, 8svh, 5rem) auto 0;
