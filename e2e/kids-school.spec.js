@@ -144,6 +144,41 @@ test('The teacher can still distribute a card without QR or clipboard support', 
   expect(await text(page, '#topic')).toBe('図書室の本');
 });
 
+test('School keeps the back link clear of the settings and lesson actions visible on phones', async ({ page }) => {
+  await page.goto('/school/kids/');
+  await page.evaluate(() => document.fonts.ready);
+  const checkHeader = async () => {
+    const back = await page.locator('#back').boundingBox();
+    const control = await page.locator('#reading-setting:not([hidden]), .theme-control').evaluateAll(nodes =>
+      Math.min(...nodes.map(el => el.getBoundingClientRect().left)));
+    expect(back.x + back.width).toBeLessThanOrEqual(control - 6);
+  };
+  await page.setViewportSize({ width: 320, height: 568 });
+  await checkHeader();
+  await page.getByRole('link', { name: '先生', exact: true }).click();
+  await page.getByRole('checkbox', { name: /公園のルール/ }).check();
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await checkHeader();
+    await expect(page.locator('#total')).toHaveText('1 / 3');
+    for (const id of ['total', 'distribute', 'project']) {
+      await expect(page.locator('#' + id)).toBeInViewport({ ratio: 1 });
+    }
+    await page.locator('#library-cards label').last().click();
+    await expect(page.locator('#total')).toHaveText('2 / 3');
+    await expect(page.locator('#project')).toBeInViewport({ ratio: 1 });
+    await page.locator('#library-cards label').last().click();
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+    window.scrollTo(0, 0);
+  });
+  await checkHeader();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test('Every Kids card has a unique classroom number and an example with furigana', async ({ page }) => {
   await page.goto('/school/kids/');
   const result = await page.evaluate(() => {

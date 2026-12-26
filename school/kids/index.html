@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../../スタイル/theme.css">
     <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
     <link rel="stylesheet" href="../../スタイル/entry.css">
+    <link rel="stylesheet" href="../../スタイル/custom-entry.css">
     <link rel="stylesheet" href="classroom.css">
     <script src="../../kids/cards.js" defer></script>
     <script src="../../kids/furigana.js" defer></script>
@@ -35,17 +36,19 @@
                 <p data-reading data-phrases>一人で考えて、みんなで話そう。</p>
             </header>
             <nav aria-label="つかう人">
-                <a href="?teacher" aria-label="先生" aria-describedby="teacher-note">
+                <a class="mode-link" href="?teacher" aria-label="先生" aria-describedby="teacher-note">
                     <svg class="glyph" viewBox="0 0 32 32" aria-hidden="true">
                         <rect x="3" y="4" width="26" height="18" rx="2"/><path d="M11 28h10M16 22v6M9 11h14M9 15h8"/>
                     </svg>
-                    <span><strong data-reading>先生</strong><small id="teacher-note" data-reading>カードをえらんで、教室にうつす</small></span>
+                    <span><strong data-reading>先生</strong><small id="teacher-note" data-reading>カードを教室にうつす</small></span>
+                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
                 </a>
-                <a href="?join" aria-label="子ども" aria-describedby="child-note">
+                <a class="mode-link" href="?join" aria-label="子ども" aria-describedby="child-note">
                     <svg class="glyph" viewBox="0 0 32 32" aria-hidden="true">
                         <rect x="6" y="3" width="20" height="26" rx="3"/><path d="M15 25h2M11 10h10M11 15h6"/>
                     </svg>
                     <span><strong data-reading>子ども</strong><small id="child-note" data-reading>先生のカードをひらく</small></span>
+                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
                 </a>
             </nav>
         </section>
@@ -53,10 +56,10 @@
         <section id="prepare" hidden>
             <header>
                 <h1 tabindex="-1">授業のカードを選ぶ</h1>
-                <p>1〜3枚を選んだ順に使います。テーマをまたいで選べます。</p>
+                <p>テーマをまたいで、<wbr>使いたい順に1〜3枚選べます。</p>
             </header>
             <div class="library">
-                <fieldset id="themes" aria-label="テーマ">
+                <fieldset id="themes" class="custom-select-tabs" aria-label="テーマ">
                     <label><input type="radio" name="theme" value="0" checked>町のくらし</label>
                     <label><input type="radio" name="theme" value="1">しぜんとごみ</label>
                     <label><input type="radio" name="theme" value="2">みんなの声</label>
@@ -64,16 +67,21 @@
                 <fieldset id="library-cards" aria-label="質問カード"></fieldset>
             </div>
             <aside class="lesson" aria-labelledby="lesson-title">
-                <h2 id="lesson-title">今日のカード <span id="total" role="status"></span></h2>
-                <p id="empty">カードを選ぶと、ここで場面と問いを確認できます。</p>
-                <ol id="selection"></ol>
-                <p id="limit" hidden>入れ替えるときは、選んだカードを1枚外してください。</p>
-                <button id="project" type="button" class="start-button" disabled>
-                    投影を始める
-                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-                </button>
-                <button id="distribute" type="button" class="secondary" aria-haspopup="dialog" disabled>子どもに配る</button>
-                <p>教室の画面と子どもの端末で同じカードを開けます。先生の合図で各自が進めます。</p>
+                <div class="lesson-preview">
+                    <h2 id="lesson-title">今日のカード</h2>
+                    <p id="empty">カードを選ぶと、ここで場面と問いを確認できます。</p>
+                    <ol id="selection"></ol>
+                    <p id="limit" hidden>入れ替えるときは、選んだカードを1枚外してください。</p>
+                    <p>同じカードを子どもの端末でも開けます。先生の合図で各自が進めます。</p>
+                </div>
+                <div class="lesson-actions">
+                    <div class="lesson-count" role="status"><span>選択中</span><strong id="total"></strong></div>
+                    <button id="project" type="button" class="start-button" disabled>
+                        投影を始める
+                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                    </button>
+                    <button id="distribute" type="button" class="secondary" aria-haspopup="dialog" disabled>子どもに配る</button>
+                </div>
             </aside>
         </section>
 
