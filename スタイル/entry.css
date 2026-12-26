@@ -17,216 +17,27 @@
 body, .theme-control {
     font-family: "Omoi Noto Sans JP", "Hiragino Sans", "Yu Gothic Medium",
         "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
-    font-weight: 500;
+    font-weight: 400;
 }
 
-/* Astryx Neutral の寸法と操作状態を、Omoi の各配色で共有する。 */
-.astryx-entry {
-    --omoi-action: var(--color-accent);
-    --omoi-action-text: var(--color-on-accent);
-    --omoi-card-edge: var(--color-border-emphasized);
-    color: var(--omoi-ink);
-}
-
-:root:is([data-theme="sepia"], [data-theme="night"], [data-theme="viuk"], [data-theme="viuk-dark"]) .astryx-entry {
-    --omoi-action: var(--omoi-primary);
-    --omoi-action-text: var(--omoi-on-primary);
-    --omoi-card-edge: var(--omoi-border);
-}
-
-.astryx-entry .start-button,
-.astryx-entry #nextButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-height: calc(var(--spacing-11) + var(--spacing-2));
-    gap: var(--spacing-3);
-    padding: var(--spacing-3) var(--spacing-8);
-    border-radius: 6px;
-    color: var(--omoi-action-text);
-    background: var(--omoi-action);
-    font: inherit;
-    font-weight: var(--font-weight-semibold);
-    text-decoration: none;
-}
-
-.astryx-entry :is(.start-button, #nextButton:enabled):hover {
-    background: var(--omoi-primary-hover);
-}
-
+/* 通常の画面は v3 の style.css・select.css・theme.css をそのまま使う。 */
 .astryx-entry :is(a, button):focus-visible,
 .astryx-entry input[type="radio"]:focus-visible + label {
     outline: var(--focus-outline-width) solid var(--omoi-focus);
     outline-offset: var(--focus-outline-offset);
 }
 
-/* ホーム */
-.home.astryx-entry {
-    min-height: 100svh;
-    padding-bottom: 0;
-}
-
-.home .hero {
-    width: min(100%, 32rem);
-    padding: var(--spacing-5) var(--spacing-4);
-}
-
-.home h1 {
-    margin: 0;
-    font-size: clamp(3.25rem, 12vw, 4.5rem);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: -.045em;
-    line-height: 1.2;
-}
-
-.home .version-badge {
-    margin-left: -.35em;
-    vertical-align: baseline;
-    color: var(--omoi-muted);
-    opacity: 1;
-    font-size: .8125rem;
-    letter-spacing: .04em;
-}
-
-.home .catchcopy::before {
-    content: "";
-    display: block;
-    width: var(--spacing-8);
-    margin: var(--spacing-8) auto;
-    border-top: 1px solid var(--omoi-border);
-}
-
-.home .catchcopy {
-    font-size: clamp(1.25rem, 5.6vw, 1.625rem);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: .04em;
-}
-
-.home .description {
-    margin: var(--spacing-4) auto 0;
-    text-wrap: balance;
-    font-size: clamp(.8rem, 3.65vw, .9375rem);
-    line-height: 2;
-    font-weight: 400;
+.select-screen #nextButton { font-family: inherit; }
+.home .site-footer .github-link {
+    right: calc(var(--spacing-6) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--spacing-6) + env(safe-area-inset-bottom, 0px));
     color: var(--omoi-muted);
 }
 
 .home .description__lead { white-space: normal; }
-.home .start-button {
-    width: min(100%, 16rem);
-    margin-top: var(--spacing-11);
-    font-size: 1rem;
-    letter-spacing: .06em;
-}
-.home .Kiyaku { margin: var(--spacing-4) 0 0; font-size: .75rem; }
-.home .Kiyaku a { color: inherit; }
-
-.home .home-nav {
-    top: calc(var(--spacing-2) + env(safe-area-inset-top, 0px));
-    left: calc(var(--spacing-3) + env(safe-area-inset-left, 0px));
-    height: auto;
-    gap: var(--spacing-1);
-}
-
-.home-nav a, .home .brand, .home .github-link, .select-actions .back-link {
-    display: inline-flex;
-    min-height: var(--spacing-11);
-    align-items: center;
-    justify-content: center;
-    padding-inline: var(--spacing-3);
-    border-radius: 6px;
-    color: var(--omoi-muted);
-}
-
-.home-nav a:hover, .home .site-footer a:hover, .select-actions .back-link:hover {
-    color: var(--omoi-ink);
-    background: var(--color-overlay-hover);
-}
-
-.home .site-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-3) var(--spacing-3) calc(var(--spacing-3) + env(safe-area-inset-bottom, 0px));
-}
-
-.home .site-footer .github-link { position: static; min-width: 20px; }
-
-/* 問いの選び方と深さ */
-.select-screen.astryx-entry {
-    padding: calc(3.75rem + env(safe-area-inset-top, 0px)) var(--spacing-4)
-        calc(var(--spacing-6) + env(safe-area-inset-bottom, 0px));
-}
-
-.select-screen .select-content h1:first-child {
-    margin: var(--spacing-3) 0 var(--spacing-6);
-    font-size: var(--text-heading-1-size);
-    line-height: var(--text-heading-1-leading);
-    font-weight: var(--font-weight-bold);
-}
-
-.select-screen :is(.mode-list, .level-list) { gap: var(--spacing-3); }
-
-.select-screen :is(.mode-card, .level-card, .live-toggle) {
-    gap: var(--spacing-3);
-    border: 1px solid var(--omoi-card-edge);
-    border-radius: 8px;
-    padding: var(--spacing-4);
-}
-
-.mode-icon {
-    flex: none;
-    padding: var(--spacing-1);
-    color: inherit;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.7;
-}
-
-.mode-card > div { flex: 1; }
-.select-screen small, #trial-rule { text-wrap: balance; }
-.mode-card small, #trial-rule {
+#trial-rule {
     word-break: keep-all;
     overflow-wrap: anywhere;
-}
-.select-screen .radio-mark { border-color: var(--omoi-border); }
-.select-screen input:checked + :is(.mode-card, .level-card) {
-    background: var(--omoi-action);
-    border-color: var(--omoi-action);
-    color: var(--omoi-action-text);
-}
-
-.select-screen input:checked + label .radio-mark {
-    border-color: var(--omoi-action);
-    outline-color: var(--omoi-action-text);
-    background: var(--omoi-action-text);
-}
-
-.select-screen .live-toggle {
-    margin-top: var(--spacing-5);
-    background: var(--omoi-surface);
-    border-color: transparent;
-}
-
-.select-screen .select-actions { margin-top: var(--spacing-6); }
-.select-screen #nextButton { min-width: 8rem; }
-
-@media (prefers-reduced-motion: no-preference) {
-    .astryx-entry :is(.mode-card, .level-card, .start-button, #nextButton, .start-button svg) {
-        transition: transform var(--duration-medium-min) var(--ease-entrance);
-    }
-    .home .start-button:hover svg { transform: translateX(var(--spacing-1)); }
-    .astryx-entry :is(.mode-card, .level-card, .start-button, #nextButton:enabled):active {
-        transform: scale(.985);
-    }
-}
-
-@media (max-width: 359px) {
-    .home-nav a { padding-inline: var(--spacing-1); font-size: .8125rem; }
-    .mode-icon { display: none; }
 }
 
 /* 初回案内からもホームからも、進捗を変えずに試せる一枚。 */
@@ -246,6 +57,7 @@ body, .theme-control {
     text-underline-offset: .35em;
     text-decoration-color: var(--omoi-border);
 }
+.home .trial-open:not([hidden]) { color: var(--omoi-muted); }
 .home .trial-open:hover, #welcome .trial-open:hover { text-decoration-color: currentColor; }
 #welcome .welcome-body section:has(.trial-open) { padding-block: 0; }
 
@@ -255,7 +67,7 @@ body, .theme-control {
     max-height: calc(100dvh - 32px);
     overflow-y: auto;
     border: 1px solid var(--omoi-divider);
-    border-radius: 10px;
+    border-radius: var(--radius-page);
     background: var(--omoi-page);
     padding: var(--spacing-6);
     box-shadow: var(--shadow-high);
@@ -287,7 +99,7 @@ body, .theme-control {
 }
 #trial button {
     border: none;
-    border-radius: 6px;
+    border-radius: 12px;
     cursor: pointer;
     font: inherit;
     min-height: var(--spacing-11);
@@ -306,8 +118,8 @@ body, .theme-control {
     width: 100%;
     padding: var(--spacing-3);
     margin-top: var(--spacing-4);
-    color: var(--omoi-action-text);
-    background: var(--omoi-action);
+    color: var(--omoi-on-primary);
+    background: var(--omoi-primary);
     font-weight: var(--font-weight-semibold);
 }
 #trial .trial-pass:hover { background: var(--omoi-primary-hover); }
