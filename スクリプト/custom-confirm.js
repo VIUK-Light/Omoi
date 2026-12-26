@@ -3,14 +3,11 @@ const sessionToken = new URLSearchParams(window.location.search).get("session");
 const errorBox = document.getElementById("customConfirmError");
 const errorText = document.getElementById("customConfirmErrorText");
 const labelList = document.getElementById("confirmLabelList");
-const labelEmpty = document.getElementById("confirmLabelEmpty");
 const labelCountEl = document.getElementById("confirmLabelCount");
 const questionList = document.getElementById("confirmQuestionList");
 const excludedList = document.getElementById("confirmExcludedList");
-const excludedEmpty = document.getElementById("confirmExcludedEmpty");
 const excludedCountEl = document.getElementById("confirmExcludedCount");
 const excludedSection = document.getElementById("confirmExcludedSection");
-const questionEmpty = document.getElementById("confirmQuestionEmpty");
 const questionCountEl = document.getElementById("confirmQuestionCount");
 const totalElement = document.getElementById("confirmTotal");
 const breakdownElement = document.getElementById("confirmBreakdown");
@@ -26,7 +23,8 @@ let selection = null;
 const expandedLabels = new Set();
 
 function showError(message) {
-    if (errorBox) errorBox.hidden = false;
+    document.querySelector(".confirm-controls").hidden = true;
+    errorBox.hidden = false;
     if (errorText) errorText.textContent = message;
     if (startButton) startButton.disabled = true;
     if (shareButton) shareButton.disabled = true;
@@ -81,6 +79,8 @@ function termParts(term) {
 // 削除のたびに画面全体を作り直すため、フォーカスが外れた要素があると
 // ブラウザによってはスクロール位置が先頭に戻ってしまう。位置とフォーカスを保つ。
 function rerenderPreservingView(mutate, afterRender) {
+    const scroller = document.querySelector(".confirm-selection");
+    const listPosition = scroller.scrollTop;
     const scrollPosition = window.scrollY;
     if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
@@ -89,13 +89,18 @@ function rerenderPreservingView(mutate, afterRender) {
     persist();
     render();
     if (typeof afterRender === "function") afterRender();
+    scroller.scrollTop = listPosition;
     window.scrollTo(0, scrollPosition);
 }
 
 function focusNth(container, selector, index) {
     if (!container) return;
     const targets = [...container.querySelectorAll(selector)];
-    if (targets.length === 0) return;
+    if (targets.length === 0) {
+        const fallback = container.closest(".confirm-category-card")?.querySelector(".confirm-toggle") || editLink;
+        fallback.focus({ preventScroll: true });
+        return;
+    }
     const target = targets[Math.max(0, Math.min(index, targets.length - 1))];
     target.focus({ preventScroll: true });
 }
@@ -261,275 +266,146 @@ function removeQuestion(id) {
     }
 }
 
+function actionButton(className, label, text = "") {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.setAttribute("aria-label", label);
+    button.textContent = text;
+    return button;
+}
+
+function questionItem(question, kind, list) {
+    const nested = kind === "category";
+    const excluded = kind === "excluded";
+    const item = document.createElement("li");
+    const row = document.createElement("div");
+    row.className = "confirm-item-row";
+    const text = document.createElement("span");
+    text.textContent = question.question;
+    row.append(text);
+    item.append(row);
+
+    if (!excluded && hasQuestionDetail(question)) {
+        const detail = document.createElement("div");
+        detail.className = "confirm-nested-detail";
+        detail.hidden = true;
+        const info = actionButton("confirm-info", "「" + question.question + "」の詳細を見る", "詳細");
+        info.setAttribute("aria-expanded", "false");
+        info.addEventListener("click", () => {
+            if (!detail.hasChildNodes()) renderDetail(detail, question);
+            detail.hidden = !detail.hidden;
+            info.setAttribute("aria-expanded", String(!detail.hidden));
+            info.textContent = detail.hidden ? "詳細" : "閉じる";
+            info.setAttribute("aria-label", "「" + question.question + "」の詳細を" + (detail.hidden ? "見る" : "閉じる"));
+        });
+        row.append(info);
+        item.append(detail);
+    }
+
+    const className = nested ? "confirm-nested-remove" : "confirm-remove";
+    const action = excluded
+        ? actionButton(className, "除外を解除する", "戻す")
+        : actionButton(className, "「" + question.question + "」を選択から外す");
+    action.addEventListener("click", () => {
+        const index = [...list.children].indexOf(item);
+        const toggle = list.closest(".confirm-category-card")?.querySelector(".confirm-toggle");
+        rerenderPreservingView(() => {
+            if (excluded) selection.excludedIds = selection.excludedIds.filter(id => id !== question.id);
+            else removeQuestion(question.id);
+        }, () => {
+            const newList = toggle ? document.getElementById(toggle.getAttribute("aria-controls")) : list;
+            focusNth(newList, "." + className, index);
+        });
+    });
+    row.append(action);
+    return item;
+}
+
+function categoryCard(labelId, index, questions) {
+    const card = document.createElement("div");
+    card.className = "confirm-category-card";
+    card.dataset.labelId = labelId;
+    const head = document.createElement("div");
+    head.className = "confirm-category-head";
+    const title = labelName(labelId);
+    const toggle = actionButton("confirm-toggle", title + "の問い " + questions.length + "問");
+    const name = document.createElement("span");
+    name.textContent = title;
+    const meta = document.createElement("span");
+    meta.className = "confirm-category-meta";
+    meta.textContent = questions.length + "問";
+    toggle.append(name, meta);
+
+    const remove = actionButton("confirm-remove", title + "を選択から外す");
+    remove.addEventListener("click", () => {
+        rerenderPreservingView(() => {
+            expandedLabels.delete(labelId);
+            selection.labels = selection.labels.filter(id => id !== labelId);
+            selection.excludedIds = selection.excludedIds.filter(id =>
+                questionsById.get(id)?.labels.some(label => selection.labels.includes(label)));
+        }, () => focusNth(labelList, ".confirm-category-head .confirm-remove", index));
+    });
+    head.append(toggle, remove);
+    const list = document.createElement("ul");
+    list.id = "confirm-category-" + index;
+    list.className = "confirm-nested-list";
+    toggle.setAttribute("aria-controls", list.id);
+    function setOpen(open) {
+        list.hidden = !open;
+        toggle.setAttribute("aria-expanded", String(open));
+        if (!open || list.hasChildNodes()) return;
+        if (!questions.length) {
+            const empty = document.createElement("li");
+            empty.textContent = "このカテゴリーの問いはすべて除外されています。";
+            list.append(empty);
+        }
+        for (const q of questions) list.append(questionItem(q, "category", list));
+    }
+    setOpen(expandedLabels.has(labelId));
+    toggle.addEventListener("click", () => {
+        if (list.hidden) expandedLabels.add(labelId);
+        else expandedLabels.delete(labelId);
+        setOpen(list.hidden);
+    });
+    card.append(head, list);
+    return card;
+}
+
 function render() {
-    if (!selection) return;
+    const pool = selectedQuestions();
+    const excluded = new Set(selection.excludedIds);
+    const individual = selection.ids.filter(id => !excluded.has(id) && questionsById.has(id));
+    const omitted = selection.excludedIds.filter(id => questionsById.has(id));
 
-    const labels = Array.isArray(selection.labels) ? selection.labels : [];
-    const ids = Array.isArray(selection.ids) ? selection.ids : [];
+    labelCountEl.textContent = selection.labels.length + "件";
+    document.getElementById("confirmLabels").hidden = !selection.labels.length;
+    labelList.replaceChildren();
+    let listed = individual.length;
+    selection.labels.forEach((labelId, index) => {
+        const questions = (questionsByLabel.get(labelId) ?? []).filter(q => !excluded.has(q.id));
+        listed += questions.length;
+        labelList.append(categoryCard(labelId, index, questions));
+    });
 
-    if (labelCountEl) labelCountEl.textContent = `${labels.length}件`;
-    if (questionCountEl) questionCountEl.textContent = `${ids.length}問`;
+    questionCountEl.textContent = individual.length + "問";
+    document.getElementById("confirmQuestions").hidden = !individual.length;
+    questionList.replaceChildren(...individual.map(id => questionItem(questionsById.get(id), "individual", questionList)));
+    excludedCountEl.textContent = omitted.length + "問";
+    excludedSection.hidden = !omitted.length;
+    excludedList.replaceChildren(...omitted.map(id => questionItem(questionsById.get(id), "excluded", excludedList)));
 
-    if (labelList) {
-        labelList.replaceChildren();
-        if (labels.length === 0) {
-            if (labelEmpty) labelEmpty.hidden = false;
-        } else {
-            if (labelEmpty) labelEmpty.hidden = true;
-            for (const labelId of labels) {
-                const card = document.createElement("div");
-                card.className = "confirm-category-card";
-                card.dataset.labelId = labelId;
-
-                const head = document.createElement("div");
-                head.className = "confirm-category-head";
-
-                const name = document.createElement("span");
-                name.className = "confirm-category-name";
-                name.textContent = labelName(labelId);
-
-                const meta = document.createElement("span");
-                meta.className = "confirm-category-meta";
-                const qs = questionsByLabel.get(labelId) ?? [];
-                const excludedSet = new Set(Array.isArray(selection.excludedIds) ? selection.excludedIds : []);
-                const visibleCount = qs.filter(q => !excludedSet.has(q.id)).length;
-                meta.textContent = `${visibleCount}問`;
-
-                const actions = document.createElement("div");
-                actions.className = "confirm-category-actions";
-
-                const toggle = document.createElement("button");
-                toggle.type = "button";
-                toggle.className = "confirm-toggle";
-                const initiallyOpen = expandedLabels.has(labelId);
-                toggle.textContent = initiallyOpen ? "閉じる" : "中の問いを見る";
-                toggle.setAttribute("aria-expanded", String(initiallyOpen));
-
-                const remove = document.createElement("button");
-                remove.type = "button";
-                remove.className = "confirm-remove";
-                remove.textContent = "×";
-                remove.setAttribute("aria-label", `${labelName(labelId)} を選択から外す`);
-                remove.addEventListener("click", function () {
-                    const index = [...labelList.querySelectorAll(".confirm-category-card")].indexOf(card);
-                    rerenderPreservingView(function () {
-                        selection.labels = selection.labels.filter(id => id !== labelId);
-                        selection.excludedIds = selection.excludedIds.filter(id =>
-                            questionsById.get(id)?.labels.some(label => selection.labels.includes(label)));
-                    }, function () {
-                        focusNth(labelList, ".confirm-remove", index);
-                    });
-                });
-
-                actions.append(toggle, remove);
-                head.append(name, meta, actions);
-
-                const body = document.createElement("div");
-                body.className = "confirm-category-body";
-                body.hidden = !expandedLabels.has(labelId);
-
-                const questionUl = document.createElement("ul");
-                questionUl.className = "confirm-nested-list";
-                for (const q of qs) {
-                    if (excludedSet.has(q.id)) continue;
-                    const li = document.createElement("li");
-                    li.className = "confirm-nested-item";
-
-                    const text = document.createElement("span");
-                    text.className = "confirm-nested-text";
-                    text.textContent = q.question;
-
-                    const hasDetail = hasQuestionDetail(q);
-
-                    const detailToggle = hasDetail ? document.createElement("button") : null;
-                    if (detailToggle) {
-                        detailToggle.type = "button";
-                        detailToggle.className = "confirm-nested-detail-toggle";
-                        detailToggle.textContent = "i";
-                        detailToggle.setAttribute("aria-label", `「${q.question}」の詳細を見る`);
-                        detailToggle.setAttribute("aria-expanded", "false");
-                    }
-
-                    const remove = document.createElement("button");
-                    remove.type = "button";
-                    remove.className = "confirm-nested-remove";
-                    remove.textContent = "×";
-                    remove.setAttribute("aria-label", `「${q.question}」を選択から外す`);
-                    remove.addEventListener("click", function () {
-                        const index = [...questionUl.children].indexOf(li);
-                        rerenderPreservingView(function () {
-                            removeQuestion(q.id);
-                        }, function () {
-                            const targetCard = labelList?.querySelector(
-                                '.confirm-category-card[data-label-id="' + labelId + '"]'
-                            );
-                            focusNth(
-                                targetCard?.querySelector(".confirm-nested-list"),
-                                ".confirm-nested-remove",
-                                index
-                            );
-                        });
-                    });
-
-                    const detail = document.createElement("div");
-                    detail.className = "confirm-nested-detail";
-                    detail.hidden = true;
-                    if (hasDetail) renderDetail(detail, q);
-                    else detail.hidden = true;
-
-                    if (detailToggle) {
-                        detailToggle.addEventListener("click", function () {
-                            const willOpen = detail.hidden;
-                            detail.hidden = !willOpen;
-                            detailToggle.setAttribute("aria-expanded", String(willOpen));
-                            detailToggle.classList.toggle("is-open", willOpen);
-                        });
-                    }
-
-                    const row = document.createElement("div");
-                    row.className = "confirm-nested-row";
-                    if (detailToggle) row.append(text, detailToggle, remove);
-                    else row.append(text, remove);
-
-                    li.append(row, detail);
-                    questionUl.append(li);
-                }
-                body.append(questionUl);
-
-                toggle.addEventListener("click", function () {
-                    const willOpen = body.hidden;
-                    body.hidden = !willOpen;
-                    toggle.setAttribute("aria-expanded", String(willOpen));
-                    toggle.textContent = willOpen ? "閉じる" : "中の問いを見る";
-                    if (willOpen) expandedLabels.add(labelId);
-                    else expandedLabels.delete(labelId);
-                });
-
-                card.append(head, body);
-                labelList.append(card);
-            }
-        }
-    }
-
-    if (questionList) {
-        questionList.replaceChildren();
-        if (ids.length === 0) {
-            if (questionEmpty) questionEmpty.hidden = false;
-        } else {
-            if (questionEmpty) questionEmpty.hidden = true;
-            for (const id of ids) {
-                const question = questionsById.get(id);
-                const item = document.createElement("li");
-                item.className = "confirm-item";
-
-                const row = document.createElement("div");
-                row.className = "confirm-item-row";
-
-                const text = document.createElement("span");
-                text.className = "confirm-item-text";
-                text.textContent = question ? question.question : id;
-
-                row.append(text);
-
-                const hasDetail = hasQuestionDetail(question);
-                const detail = document.createElement("div");
-                detail.className = "confirm-nested-detail";
-                detail.hidden = true;
-
-                if (hasDetail) {
-                    const detailToggle = document.createElement("button");
-                    detailToggle.type = "button";
-                    detailToggle.className = "confirm-item-detail-toggle";
-                    detailToggle.textContent = "i";
-                    detailToggle.setAttribute("aria-label", `「${text.textContent}」の詳細を見る`);
-                    detailToggle.setAttribute("aria-expanded", "false");
-                    detailToggle.addEventListener("click", function () {
-                        const willOpen = detail.hidden;
-                        detail.hidden = !willOpen;
-                        detailToggle.setAttribute("aria-expanded", String(willOpen));
-                        detailToggle.classList.toggle("is-open", willOpen);
-                    });
-                    renderDetail(detail, question);
-                    row.append(detailToggle);
-                }
-
-                const remove = document.createElement("button");
-                remove.type = "button";
-                remove.className = "confirm-remove";
-                remove.textContent = "×";
-                remove.setAttribute("aria-label", "この問いを選択から外す");
-                remove.addEventListener("click", function () {
-                    const index = [...questionList.children].indexOf(item);
-                    rerenderPreservingView(function () {
-                        removeQuestion(id);
-                    }, function () {
-                        focusNth(questionList, ".confirm-remove", index);
-                    });
-                });
-                row.append(remove);
-
-                item.append(row);
-                if (hasDetail) item.append(detail);
-                questionList.append(item);
-            }
-        }
-    }
-
-    const excludedIds = Array.isArray(selection.excludedIds) ? selection.excludedIds : [];
-    if (excludedCountEl) excludedCountEl.textContent = `${excludedIds.length}問`;
-    if (excludedList) {
-        excludedList.replaceChildren();
-        if (excludedIds.length === 0) {
-            if (excludedEmpty) excludedEmpty.hidden = false;
-            if (excludedSection) excludedSection.hidden = true;
-        } else {
-            if (excludedEmpty) excludedEmpty.hidden = true;
-            if (excludedSection) excludedSection.hidden = false;
-            for (const id of excludedIds) {
-                const question = questionsById.get(id);
-                const item = document.createElement("li");
-                item.className = "confirm-item";
-
-                const row = document.createElement("div");
-                row.className = "confirm-item-row";
-
-                const text = document.createElement("span");
-                text.className = "confirm-item-text";
-                text.textContent = question ? question.question : id;
-
-                const restore = document.createElement("button");
-                restore.type = "button";
-                restore.className = "confirm-remove";
-                restore.textContent = "↩︎";
-                restore.setAttribute("aria-label", "除外を解除する");
-                restore.addEventListener("click", function () {
-                    const index = [...excludedList.children].indexOf(item);
-                    rerenderPreservingView(function () {
-                        selection.excludedIds = selection.excludedIds.filter(v => v !== id);
-                    }, function () {
-                        focusNth(excludedList, ".confirm-remove", index);
-                    });
-                });
-
-                row.append(text, restore);
-                item.append(row);
-                excludedList.append(item);
-            }
-        }
-    }
-
-    const labelCount = labels.length;
-    const idCount = ids.length;
-    const total = selectedQuestions().length;
-    if (totalElement) totalElement.textContent = `${total}問`;
-    if (breakdownElement) {
-        const parts = [];
-        if (labelCount > 0) parts.push(`カテゴリー${labelCount}件`);
-        if (idCount > 0) parts.push(`個別${idCount}問`);
-        breakdownElement.textContent = total > 0 ? parts.join("・") : "問いを1問以上選んでください";
-    }
-    if (startButton) startButton.disabled = total === 0;
-    if (shareButton) shareButton.disabled = total === 0;
+    // 共有・開始と同じ重複除外済みの集合から、話の深さ別の内訳も数える。
+    totalElement.textContent = pool.length + "問";
+    document.getElementById("confirmOverlap").hidden = listed <= pool.length;
+    document.getElementById("confirmEmpty").hidden = pool.length > 0 || omitted.length > 0;
+    breakdownElement.hidden = !pool.length;
+    const counts = [0, 0, 0];
+    for (const q of pool) counts[q.level - 2]++;
+    ["lowCount", "midCount", "highCount"].forEach((id, i) => {
+        document.getElementById(id).textContent = counts[i] + "問";
+    });
+    startButton.disabled = shareButton.disabled = !pool.length;
 }
 
 function buildShareUrl() {
@@ -565,7 +441,7 @@ function load() {
         return;
     }
     selection.excludedIds ??= [];
-    window.OmoiPreview.restoreLive(selection.live === true);
+    liveCheckbox.checked = selection.live === true;
 
     Promise.all([
         fetch("../../データ/索引/labels.json"),
@@ -610,7 +486,7 @@ const liveCheckbox = document.getElementById("liveMode");
 liveCheckbox.addEventListener("change", () => {
     if (!selection) return;
     selection.live = liveCheckbox.checked;
-    window.OmoiProgress.writeSelection(selection);
+    persist();
 });
 
 async function collectLiveCards() {
@@ -632,14 +508,21 @@ if (startButton) {
     });
 }
 
+let shareTimer;
+function showShareStatus(message) {
+    clearTimeout(shareTimer);
+    shareStatus.textContent = message;
+    shareTimer = setTimeout(() => { shareStatus.textContent = ""; }, 3500);
+}
+
 if (shareButton) {
     shareButton.addEventListener("click", async function () {
         const url = buildShareUrl();
         if (!url) {
-            if (shareStatus) shareStatus.textContent = "この選択を共有できません。内容を確認してください。";
+            showShareStatus("この選択を共有できません。内容を確認してください。");
             return;
         }
-        if (shareStatus) shareStatus.textContent = "";
+        shareStatus.textContent = "";
         try {
             if (typeof navigator.share === "function") {
                 await navigator.share({
@@ -647,7 +530,7 @@ if (shareButton) {
                     text: "カスタムモードの選択",
                     url
                 });
-                if (shareStatus) shareStatus.textContent = "共有しました";
+                showShareStatus("共有しました");
                 return;
             }
         } catch (error) {
@@ -655,7 +538,7 @@ if (shareButton) {
         }
         try {
             await navigator.clipboard.writeText(url);
-            if (shareStatus) shareStatus.textContent = "リンクをコピーしました";
+            showShareStatus("リンクをコピーしました");
         } catch (error) {
             window.prompt("このURLをコピーしてください。", url);
         }

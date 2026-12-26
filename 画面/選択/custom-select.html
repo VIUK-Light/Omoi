@@ -165,24 +165,6 @@
 
             </div>
             <aside class="custom-action-bar" aria-label="選択内容">
-                <div class="empty-preview">
-                    <svg class="glyph" viewBox="0 0 60 56" aria-hidden="true">
-                        <path d="m14 41-4 1a4 4 0 0 1-5-3L1 13a4 4 0 0 1 3-5l22-4a4 4 0 0 1 5 3l1 4"/>
-                        <rect x="16" y="14" width="37" height="39" rx="5" transform="rotate(9 35 33)"/>
-                        <path d="m26 26 19 3m-20 4 13 2"/>
-                    </svg>
-                    <p>選んだ問いの例がここに表示されます</p>
-                </div>
-                <section id="levelPreview" aria-labelledby="previewHeading" tabindex="0" hidden
-                         aria-description="フォーカス中は自動送りが止まります。矢印キーで前後の例に移動できます。">
-                    <div class="preview-header">
-                        <h2 id="previewHeading">こんな問いが出ます</h2>
-                        <span id="previewPosition"></span>
-                    </div>
-                    <p class="live-steps">QRで参加 <span>→</span> スマホで回答 <span>→</span> 一斉に公開</p>
-                    <div class="preview-wheel" aria-atomic="true"></div>
-                </section>
-
                 <label class="depth-live" for="liveMode">
                     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="2"/>
@@ -232,7 +214,7 @@
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
                             カテゴリーから選ぶ
                         </dt>
-                        <dd>気になるテーマを選ぶと、<wbr>問いの例が表示されます。</dd>
+                        <dd>気になるテーマを選ぶと、<wbr>その中の問いをまとめて選べます。</dd>
                     </div>
                     <div>
                         <dt>
@@ -249,7 +231,6 @@
 
     <script src="../../スクリプト/question-share.js"></script>
     <script src="../../スクリプト/published-questions.js"></script>
-    <script src="../../スクリプト/selection-preview.js"></script>
     <script src="../../スクリプト/custom-select.js"></script>
 </body>
 </html>
