@@ -420,7 +420,7 @@ body, .theme-control {
     background: color-mix(in srgb, var(--color-background-blue) 58%, var(--omoi-page));
     color: var(--color-icon-blue);
 }
-:is(.depth-picker, .depth-live) input {
+:is(.depth-picker, .depth-live, .kids-choices) input {
     cursor: inherit;
     margin: 0;
     box-sizing: border-box;
@@ -438,7 +438,7 @@ body, .theme-control {
 .depth-live .glyph { width: var(--spacing-6); height: var(--spacing-6); }
 .depth-live strong { font-size: 1rem; }
 @media (forced-colors: none) {
-    :is(.depth-picker, .depth-live) input {
+    :is(.depth-picker, .depth-live, .kids-choices) input {
         appearance: none;
         border-radius: var(--radius-full);
         outline: none;
@@ -832,7 +832,24 @@ body, .theme-control {
     font-size: var(--text-body-size);
 }
 .kids-page rt { font-size: .52em; font-weight: 400; }
-.kids-page main:has(#furigana:not(:checked)) rt { display: none; }
+.kids-page main:has(#furigana:not(:checked)) rt { visibility: hidden; }
+/* 選択肢とボタンの中央には本文を置く。ルビを行の高さに含めず、上の余白に収める。 */
+.kids-page :is(.depth-option, button, .trial-meta) > span { line-height: 1.5; }
+.kids-page :is(.depth-option, button, .trial-meta) ruby {
+    position: relative;
+    display: inline-block;
+    vertical-align: baseline;
+}
+.kids-page :is(.depth-option, button, .trial-meta) rt {
+    position: absolute;
+    display: block;
+    bottom: calc(50% + 1.1em);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: .5em;
+    line-height: 1;
+    white-space: nowrap;
+}
 .kids-page #intro { text-align: center; }
 .kids-page #intro h1 { font-size: clamp(2.375rem, 12vw, 3.75rem); }
 .kids-page #intro .start-button { width: min(16rem, 100%); justify-self: center; }
