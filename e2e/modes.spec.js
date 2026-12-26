@@ -352,75 +352,84 @@ test('custom links keep original indices and include the last v3.02 question', a
   }
 });
 
-test('custom previews rotate every ten seconds, show one mode, and carry Live through edits', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.clock.install();
-  await page.goto('/画面/選択/custom-select.html');
-  await finishCategoryGuide(page);
-  const preview = page.locator('#levelPreview');
-  const current = preview.locator('.preview-wheel > div:not([aria-hidden])');
-  const toggle = page.locator('#liveMode');
+const noCustomPreview = page => expect(page.locator(
+  '#levelPreview, .preview-wheel, .empty-preview, script[src*="selection-preview"]'
+)).toHaveCount(0);
+
+test('custom selection skips previews, counts distinct questions and preserves Live when editing', async ({ page }) => {
   const roomRequests = [];
   page.on('request', request => {
     if (request.url().includes('/api/rooms')) roomRequests.push(request.url());
   });
-  await expect(preview).toBeHidden();
-  await customCategory(page, 'friendship').click();
-  const first = await current.getAttribute('data-id');
-  await page.clock.fastForward(9000);
-  await expect(current).toHaveAttribute('data-id', first);
-  await page.clock.fastForward(1100);
-  await expect(current).not.toHaveAttribute('data-id', first);
+  await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
+  const labels = ['friendship', 'family'];
+  for (const label of labels) await customCategory(page, label).click();
+  await noCustomPreview(page);
+  const toggle = page.locator('#liveMode');
   await toggle.check();
-  await expect(preview.locator('.preview-wheel > div:not([data-id^="live-"])')).toHaveCount(0);
-  await expect(current.locator('p')).toHaveCount(2);
-  await expect(current).toHaveAttribute('data-id', 'live-1');
-  await page.clock.fastForward(10100);
-  await expect(current).toHaveAttribute('data-id', 'live-2');
-  await customCategory(page, 'family').click();
-  await expect(current).toHaveAttribute('data-id', 'live-2');
-  await toggle.uncheck();
-  await expect(preview.locator('[data-id^="live-"]')).toHaveCount(0);
-  const id = await current.getAttribute('data-id');
-  expect(deck.find(q => q.id === id).labels).toContain('family');
-  await toggle.check();
+  await noCustomPreview(page);
   await page.locator('#nextButton').click();
   await expect(page.locator('#confirmStartButton')).toBeEnabled();
+  await noCustomPreview(page);
   await expect(toggle).toBeChecked();
-  await expect(preview).toHaveAttribute('data-preview', 'live');
+  const pool = deck.filter(q => q.labels.some(label => labels.includes(label)));
+  const total = page.locator('#confirmTotal');
+  await expect(total).toHaveText(pool.length + '問');
+  await expect(page.locator('#confirmOverlap')).toBeVisible();
+  for (const [i, id] of ['lowCount', 'midCount', 'highCount'].entries()) {
+    await expect(page.locator('#' + id)).toHaveText(pool.filter(q => q.level === i + 2).length + '問');
+  }
+  await page.locator('.confirm-toggle').first().click();
+  await page.locator('.confirm-nested-remove').first().click();
+  await expect(total).toHaveText((pool.length - 1) + '問');
+  await page.getByRole('button', { name: '除外を解除する' }).first().click();
+  await expect(total).toHaveText(pool.length + '問');
   await toggle.uncheck();
-  await expect(preview).toBeHidden();
+  await noCustomPreview(page);
   await page.locator('#confirmEditLink').click();
-  await expect(preview).toHaveAttribute('data-preview', 'questions');
+  for (const label of labels) await expect(customCategory(page, label).locator('input')).toBeChecked();
   await expect(toggle).not.toBeChecked();
   expect(roomRequests).toEqual([]);
 });
 
-test('custom picker keeps the selected row and previews in view', async ({ page }) => {
+test('custom picker and confirmation keep the primary action in view while browsing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/画面/選択/custom-select.html');
   await finishCategoryGuide(page);
-  await page.evaluate(() => document.fonts.ready);
-  const panel = page.locator('#levelPreview');
+  const sizes = [[320, 568], [390, 844], [768, 1024], [1024, 640], [1280, 800]];
   const category = customCategory(page, 'values');
-  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 640], [1280, 800]]) {
+  for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await category.click();
     await expect(category).toBeInViewport({ ratio: 0.98 });
-    await expect(panel).toBeVisible();
-    const list = await page.locator('.picker-scroll').boundingBox();
-    const box = await panel.boundingBox();
-    if (width >= 960) expect(box.x).toBeGreaterThan(list.x + list.width);
-    else expect(box.y).toBeGreaterThan(list.y + list.height);
-    for (const live of [true, false]) {
-      await page.locator('#liveMode').setChecked(live);
-      await expect(page.locator('#nextButton')).toBeInViewport({ ratio: 1 });
-      await expect(panel).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#nextButton')).toBeInViewport({ ratio: 1 });
+    await category.click();
+  }
+  await category.click();
+  await page.locator('#nextButton').click();
+  const start = page.locator('#confirmStartButton');
+  await expect(start).toBeEnabled();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    const list = await page.locator('.confirm-selection').boundingBox();
+    const controls = await page.locator('.confirm-controls').boundingBox();
+    if (width >= 960) expect(controls.x).toBeGreaterThan(list.x + list.width);
+    else expect(controls.y).toBeGreaterThan(list.y + list.height);
+    const position = await start.boundingBox();
+    for (const open of [true, false]) {
+      await page.locator('.confirm-toggle').click();
+      await expect(page.locator('.confirm-toggle')).toHaveAttribute('aria-expanded', String(open));
+      await expect(start).toBeInViewport({ ratio: 1 });
+      expect(await start.boundingBox()).toEqual(position);
       expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([width, height]);
     }
-    await category.click();
-    await expect(panel).toBeHidden();
   }
+  await page.locator('.confirm-category-head .confirm-remove').click();
+  await expect(start).toBeDisabled();
+  await expect(page.locator('#confirmShareButton')).toBeDisabled();
+  await expect(page.locator('#confirmEmpty')).toBeVisible();
 });
 
 test('custom selection reflows for enlarged text and shows native checks in forced colors', async ({ page }) => {
@@ -438,7 +447,12 @@ test('custom selection reflows for enlarged text and shows native checks in forc
   expect(second.y).toBeGreaterThan(first.y + first.height);
   for (const live of [false, true]) {
     await page.locator('#liveMode').setChecked(live);
-    await expect(page.locator('#levelPreview')).toBeVisible();
+    await noCustomPreview(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   }
+  await page.locator('#nextButton').click();
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await page.locator('.confirm-toggle').click();
+  await expect(page.locator('#liveMode')).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

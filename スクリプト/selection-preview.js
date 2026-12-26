@@ -1,4 +1,4 @@
-// 選択画面と確認画面で、同じ欄に質問例か Live の回答例のどちらかを表示する。
+// 「すべてから選ぶ」で、同じ欄に質問例か Live の回答例のどちらかを表示する。
 (() => {
     const live = document.getElementById("liveMode");
     const answers = [
@@ -134,10 +134,6 @@
             questions = entries;
             questionHeading = title;
             if (!live.checked || panel.dataset.preview !== "live") render();
-        },
-        restoreLive(enabled) {
-            live.checked = enabled;
-            render();
         }
     };
     if (live.checked) render();

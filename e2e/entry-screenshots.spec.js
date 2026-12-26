@@ -85,7 +85,7 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
   await capture('levels-star-pc');
 });
 
-test('capture custom selection and Omoi Live examples', async ({ page }, testInfo) => {
+test('capture custom selection, confirmation and Omoi Live settings', async ({ page }, testInfo) => {
   const capture = async (name, width = 390, height = 844) => {
     await page.setViewportSize({ width, height });
     await page.mouse.move(0, 0);
@@ -101,6 +101,7 @@ test('capture custom selection and Omoi Live examples', async ({ page }, testInf
   await page.locator('#welcome-continue').click();
   await capture('custom');
   await page.locator('[data-label-id="friendship"]').click();
+  await page.locator('[data-label-id="family"]').click();
   await capture('custom-selected');
   await capture('custom-pc', 1280, 800);
   await page.locator('#tabQuestions').click();
@@ -109,15 +110,33 @@ test('capture custom selection and Omoi Live examples', async ({ page }, testInf
   await page.locator('label[for="liveMode"]').click();
   await capture('custom-live-pc', 1280, 800);
   await capture('custom-live');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.locator('.theme-control > summary').click();
-  await page.getByRole('button', { name: '星空' }).click();
-  await page.locator('#themeScrimRange').press('End');
-  await page.keyboard.press('Escape');
-  await page.mouse.click(5, 5);
+  const stars = async () => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.locator('.theme-control > summary').click();
+    await page.getByRole('button', { name: '星空' }).click();
+    await page.locator('#themeScrimRange').press('End');
+    await page.keyboard.press('Escape');
+    await page.mouse.click(5, 5);
+  };
+  await stars();
   await capture('custom-live-star');
   await page.locator('label[for="liveMode"]').click();
   await capture('custom-star');
+  await page.locator('#tabQuestions').click();
+  await page.locator('#questionCategoryFilter').selectOption('school');
+  await page.locator('.question-pick[data-selected=false] label').first().click();
+  await page.locator('#nextButton').click();
+  await page.locator('#confirmStartButton:enabled').waitFor();
+  await capture('confirm-star');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.evaluate(() => localStorage.removeItem('omoi-display'));
+  await page.reload();
+  await page.locator('#confirmStartButton:enabled').waitFor();
+  await capture('confirm');
+  await capture('confirm-pc', 1280, 800);
+  await page.locator('.confirm-toggle').last().click();
+  await capture('confirm-expanded');
+  await stars();
   await page.goto('/画面/選択/level-select.html');
   await finishLevelGuide(page);
   await page.locator('label[for="level3"]').click();

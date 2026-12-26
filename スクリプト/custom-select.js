@@ -346,56 +346,7 @@ function updateSelectAllButton() {
         : "検索結果を全選択";
 }
 
-// 公開中の索引から実際に出題される問いだけを抜き出す。
-function previewEntry(q) {
-    let scene = q.scenario;
-    let question = q.question;
-    // 場面と問いが一文にまとめられたカードもある。
-    const split = question.lastIndexOf("。");
-    if (!scene && split > 0 && split < question.length - 1) {
-        scene = question.slice(0, split + 1);
-        question = question.slice(split + 1).trim();
-    }
-    if (!scene) {
-        scene = q.summary && q.summary !== q.question ? q.summary :
-            q.hints[0] || [labelNamesFor(q), "話の深さ " + levelNames[q.level]].filter(Boolean).join(" ・ ");
-    }
-    return [q.id, { scene, question }];
-}
-
-function updatePreview(preferred) {
-    if (!window.OmoiPreview) return;
-    const included = questions.filter(isQuestionIncluded);
-    const sample = new Set();
-    if (preferred) sample.add(preferred);
-    // 直近のカテゴリーを先頭にして、ほかの選択からも順に例を拾う。
-    const groups = [...selectedLabels].reverse().map(label =>
-        included.filter(q => q.labels.includes(label)));
-    const singles = included.filter(q => !questionMatchesLabels(q));
-    if (singles.length) groups.push(singles);
-    for (const group of groups) {
-        group.sort((a, b) => previewRank(a) - previewRank(b));
-    }
-    for (let i = 0; i < included.length && sample.size < 12; i++) {
-        let more = false;
-        for (const group of groups) {
-            if (!group[i]) continue;
-            more = true;
-            sample.add(group[i]);
-            if (sample.size === 12) break;
-        }
-        if (!more) break;
-    }
-    window.OmoiPreview.setQuestions([...sample].map(previewEntry), "選んだ問いの例");
-}
-
-function previewRank(q) {
-    const length = q.scenario.length + q.question.length;
-    return (q.scenario || q.question.includes("。") ? 0 : 2) + (length > 90 ? 1 : 0);
-}
-
-function updateCustomUi(preferred) {
-    updatePreview(preferred);
+function updateCustomUi() {
     updateLabelSection();
     updatePickerCount();
     updateCustomSummary();
@@ -516,7 +467,7 @@ function renderQuestionPicker() {
 
             item.dataset.selected = checkbox.checked ? "true" : "false";
             syncCategoryBadge();
-            updateCustomUi(checkbox.checked ? question : null);
+            updateCustomUi();
             label.scrollIntoView?.({ block: "nearest" });
         });
 
@@ -805,7 +756,7 @@ async function loadIndex() {
                     selectedLabels = new Set(Array.isArray(pending.labels) ? pending.labels : []);
                     selectedQuestionIds = new Set(Array.isArray(pending.ids) ? pending.ids : []);
                     excludedQuestionIds = new Set(Array.isArray(pending.excludedIds) ? pending.excludedIds : []);
-                    window.OmoiPreview?.restoreLive(pending.live === true);
+                    liveMode.checked = pending.live === true;
                     restored = true;
                 }
             }

@@ -654,15 +654,6 @@ body, .theme-control {
     .preview-header { flex-wrap: wrap; }
 }
 
-.custom-confirm-content #levelPreview {
-    display: grid;
-    gap: var(--spacing-2);
-}
-.custom-confirm-content #previewHeading { font-size: inherit; margin: 0; }
-.custom-confirm-content .depth-live { padding-block: var(--spacing-2); }
-.custom-confirm-content #levelPreview .preview-wheel > div { padding: 0; gap: var(--spacing-2); }
-.custom-confirm-content #levelPreview .live-steps { margin: 0; }
-
 /* 広い画面では選択肢とプレビューの上端・下端を揃える。 */
 @media (min-width: 60rem) {
     #levelPreview[data-preview="live"] .live-steps {
