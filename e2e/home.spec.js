@@ -141,8 +141,9 @@ test('trial cards match the friendship deck and leave progress untouched', async
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('omoi-progress', 'keep'));
   const trial = page.locator('#trial');
-  const open = page.getByRole('button', { name: 'まず1枚試す' });
-  await open.click();
+  const introButton = page.locator('#welcome .trial-open');
+  const homeButton = page.locator('.home .trial-open');
+  await introButton.click();
   await expect(trial).toBeVisible();
   await expect(trial).toContainText('理由を言わずにパス');
   const shown = new Set();
@@ -160,10 +161,10 @@ test('trial cards match the friendship deck and leave progress untouched', async
   }
   expect(shown.size).toBe(3);
   await page.keyboard.press('Escape');
-  await expect(open).toBeFocused();
+  await expect(introButton).toBeFocused();
   await finishWelcome(page);
-  await open.click();
+  await homeButton.click();
   await trial.locator('.trial-close').click();
-  await expect(open).toBeFocused();
+  await expect(homeButton).toBeFocused();
   expect(await page.evaluate(() => localStorage.getItem('omoi-progress'))).toBe('keep');
 });

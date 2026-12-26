@@ -29,6 +29,15 @@
 
 GitHub Pagesの入口である `index.html` と、配信設定ファイルはルートに置いています。
 
+## v3.1 の画面プレビュー
+
+[PCのホーム](資料/screenshots/v3.1/desktop.png) ・ [初回案内](資料/screenshots/v3.1/intro.png) ・ [お試し](資料/screenshots/v3.1/trial.png) ・ [話の深さ](資料/screenshots/v3.1/levels.png)
+
+<p>
+  <img src="資料/screenshots/v3.1/home.png" alt="ホーム" width="240" />
+  <img src="資料/screenshots/v3.1/select.png" alt="問いの選び方" width="240" />
+</p>
+
 ## 画面の例
 
 <p>

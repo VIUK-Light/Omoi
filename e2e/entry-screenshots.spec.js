@@ -9,12 +9,6 @@ test('capture public Omoi entry screens', async ({ page }, testInfo) => {
     await page.evaluate(() => document.fonts.ready);
     const body = await page.screenshot({ animations: 'disabled', fullPage: true });
     await testInfo.attach(name, { body, contentType: 'image/png' });
-    // One-off transfer of these public UI snapshots for the v3.1 review.
-    if (process.env.GITHUB_REF === 'refs/heads/v3.1') {
-      for (const chunk of body.toString('base64').match(/.{1,3000}/g)) {
-        console.log('OMOI_SCREEN_' + name + ' ' + chunk);
-      }
-    }
   };
   await page.goto('/');
   await capture('intro');

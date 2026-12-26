@@ -171,6 +171,12 @@ html:has(#welcome[open]) { overflow: hidden; }
     #welcome #welcome-continue { margin-bottom: 10px; }
 }
 
+@media (max-height: 360px) {
+    #welcome:has(#welcome-levels) { --welcome-gap: var(--spacing-1); }
+    #welcome:has(#welcome-levels) .welcome-body { margin-top: var(--spacing-2); }
+    #welcome-levels dd { word-break: normal; }
+}
+
 @media (hover: hover) {
     #welcome #welcome-continue:hover { background: var(--omoi-primary-hover); }
     #welcome #welcome-back:hover { background: var(--omoi-hover); }
