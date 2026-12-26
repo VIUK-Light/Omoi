@@ -1,10 +1,13 @@
 // 通常版の問い・進捗は使わず、名前も答えも入力しない。
 (() => {
     const intro = document.querySelector("#intro");
+    const setup = document.querySelector("#setup");
     const play = document.querySelector("#play");
     const finish = document.querySelector("#finish");
-    const players = document.querySelector("#players");
+    const start = document.querySelector("#start");
+    const backHome = document.querySelector("#back-home");
     const stop = document.querySelector("#stop");
+    const confirmStop = document.querySelector("#confirm-stop");
     const speaker = document.querySelector("#speaker");
     const next = document.querySelector("#next");
     const more = document.querySelector("#more");
@@ -13,15 +16,28 @@
     const readLabel = read.querySelector("span");
     const readError = document.querySelector("#read-error");
     const remaining = kidsDecks.map(() => []);
+    const round = new Set();
+    const roundSize = 3;
     let playerCount;
     let player;
-    let position;
+    let theme;
     let card;
     let utterance;
 
+    function showScreen(screen) {
+        for (const section of [intro, setup, play, finish]) {
+            section.hidden = section !== screen;
+        }
+        document.querySelector("#back").hidden = screen !== intro;
+        backHome.hidden = screen !== setup && screen !== finish;
+        stop.hidden = screen !== play;
+        if (screen === intro) start.focus();
+        else if (screen !== play) screen.querySelector("h1").focus();
+    }
+
     function setReading(voice) {
         utterance = voice;
-        readLabel.textContent = voice ? "とめる" : "よんで";
+        setKidsText(readLabel, voice ? "止める" : "読み上げ");
         read.setAttribute("aria-pressed", String(Boolean(voice)));
     }
 
@@ -39,13 +55,13 @@
         readError.textContent = "";
         const lines = [card.scene, card.question];
         if (!hint.hidden) lines.push(card.more);
-        const voice = new SpeechSynthesisUtterance(lines.join("").replaceAll(" ", ""));
+        const voice = new SpeechSynthesisUtterance(lines.join(""));
         voice.lang = "ja-JP";
         voice.rate = 0.9;
         voice.onend = voice.onerror = (event) => {
             if (utterance !== voice) return;
             setReading(null);
-            if (event.type === "error") readError.textContent = "よみあげが できなかったよ。";
+            if (event.type === "error") setKidsText(readError, "読み上げができません。");
         };
         setReading(voice);
         window.speechSynthesis.speak(voice);
@@ -59,39 +75,36 @@
     function showTurn() {
         showHint(false);
         readError.textContent = "";
-        speaker.textContent = player + "ばんの ひと";
-        const lastCard = position === kidsDecks.length - 1;
-        next.querySelector("span").textContent = player < playerCount ? "こうたい" : lastCard ? "おわる" : "つぎへ";
+        setKidsText(speaker, player + "番の人");
+        const nextCard = round.size === roundSize ? "おわる" : "つぎへ";
+        setKidsText(next.querySelector("span"), player < playerCount ? "つぎの人へ" : nextCard);
         speaker.focus();
     }
 
-    function showCard(index) {
-        // 各テーマで使い切るまでは、前の回と同じカードを引かない。
+    function showCard() {
+        const index = theme === "mix" ? round.size : Number(theme);
         const pool = remaining[index];
         if (!pool.length) pool.push(...kidsDecks[index]);
-        [card] = pool.splice(Math.floor(Math.random() * pool.length), 1);
-        position = index;
+        // 残りを使い切って補充したときも、同じ回で出したカードは選ばない。
+        const choices = pool.filter(item => !round.has(item));
+        card = choices[Math.floor(Math.random() * choices.length)];
+        pool.splice(pool.indexOf(card), 1);
+        round.add(card);
         player = 1;
-        document.querySelector("#topic").textContent = card.topic;
-        document.querySelector("#count").textContent = (position + 1) + " / " + kidsDecks.length;
-        document.querySelector("#scene").textContent = card.scene;
-        document.querySelector("#question").textContent = card.question;
-        hint.querySelector("p").textContent = card.more;
+        setKidsText(document.querySelector("#topic"), card.topic);
+        document.querySelector("#count").textContent = round.size + " / " + roundSize;
+        setKidsText(document.querySelector("#scene"), card.scene);
+        setKidsText(document.querySelector("#question"), card.question);
+        setKidsText(hint.querySelector("p"), card.more);
         showTurn();
     }
 
     function startRound() {
-        playerCount = Number(players.querySelector(":checked").value);
-        intro.hidden = finish.hidden = true;
-        play.hidden = stop.hidden = false;
-        showCard(0);
-    }
-
-    function endRound() {
-        stopReading();
-        play.hidden = stop.hidden = true;
-        finish.hidden = false;
-        finish.querySelector("h1").focus();
+        playerCount = Number(document.querySelector("#players :checked").value);
+        theme = document.querySelector("#topics :checked").value;
+        round.clear();
+        showScreen(play);
+        showCard();
     }
 
     function advance() {
@@ -99,21 +112,27 @@
         if (player < playerCount) {
             player++;
             showTurn();
-        } else if (position + 1 < kidsDecks.length) {
-            showCard(position + 1);
+        } else if (round.size < roundSize) {
+            showCard();
         } else {
-            endRound();
+            showScreen(finish);
         }
     }
 
-    document.querySelector("#start").addEventListener("click", startRound);
+    start.addEventListener("click", () => showScreen(setup));
+    backHome.addEventListener("click", () => showScreen(intro));
+    document.querySelector("#begin").addEventListener("click", startRound);
     document.querySelector("#again").addEventListener("click", startRound);
-    document.querySelector("#home").addEventListener("click", () => {
-        finish.hidden = true;
-        intro.hidden = false;
-        players.querySelector(":checked").focus();
+    document.querySelector("#change").addEventListener("click", () => showScreen(setup));
+    stop.addEventListener("click", () => {
+        stopReading();
+        confirmStop.showModal();
     });
-    stop.addEventListener("click", endRound);
+    document.querySelector("#keep").addEventListener("click", () => confirmStop.close());
+    document.querySelector("#leave").addEventListener("click", () => {
+        confirmStop.close();
+        showScreen(finish);
+    });
     next.addEventListener("click", advance);
     document.querySelector("#pass").addEventListener("click", advance);
     more.addEventListener("click", () => {
@@ -125,5 +144,9 @@
         read.addEventListener("click", readCard);
         window.addEventListener("pagehide", stopReading);
     }
-    players.hidden = document.querySelector("#begin").hidden = false;
+    document.querySelectorAll("[data-reading]").forEach(element => {
+        setKidsText(element, element.textContent);
+    });
+    document.querySelector("#reading-setting").hidden = false;
+    start.hidden = false;
 })();
