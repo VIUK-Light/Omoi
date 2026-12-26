@@ -38,6 +38,8 @@
     <link rel="stylesheet" href="../../スタイル/question.css">
     <script src="../../スクリプト/theme.js"></script>
     <link rel="stylesheet" href="../../スタイル/theme.css">
+    <link rel="stylesheet" href="../../スタイル/welcome-theme.css" media="screen">
+    <link rel="stylesheet" href="../../スタイル/custom-question.css" media="screen">
 </head>
 <body>
     <main class="question-screen">
@@ -101,6 +103,19 @@
 
         <!-- 質問 -->
         <p id="questionLive" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+        <article id="dialogueCard" aria-labelledby="questionText" hidden>
+            <header class="dialogue-heading">
+                <strong lang="en">Omoi</strong>
+                <span id="dialogueDepth" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3 2 8l10 5 10-5Z"/>
+                        <path d="M2 12l10 5 10-5"/>
+                        <path d="M2 16l10 5 10-5"/>
+                    </svg>
+                    話の深さ<span id="dialogueDepthName"></span>
+                </span>
+            </header>
+        </article>
         <div class="question-content" aria-live="polite" aria-atomic="true" aria-busy="true">
             <p id="sharedQuestionNotice" class="shared-question-notice" role="note" hidden>
                 共有された質問です
@@ -119,6 +134,7 @@
 
             <button type="button" id="retryLoadButton" hidden>再試行する</button>
 
+            <div id="dialogueBar" hidden></div>
             <div class="question-tools">
                 <details class="question-tool-group">
                     <summary
@@ -225,6 +241,7 @@
 
             <section id="questionSummary" class="question-summary" aria-label="問いの要点" hidden>
                 <div id="questionSummaryText" class="question-summary-content"></div>
+                <button type="button" id="closeSummary" hidden>要点を閉じる</button>
             </section>
 
             <div

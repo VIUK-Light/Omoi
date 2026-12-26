@@ -323,11 +323,43 @@ function setState(nextState) {
         state !== "ready" || currentQuestionIndex === 0;
     questionContent.setAttribute("aria-busy", String(state === "loading"));
     retryLoadButton.hidden = state !== "error";
+    if (mode === "custom") dialogueBar.hidden = state !== "ready";
     if (classroomModeButton) {
         classroomModeButton.disabled = state !== "ready";
     }
     updateQuestionProgress();
     updateNextQuestionLabel();
+}
+
+// 自分で選ぶでは、場面・問いとその補助を同じカードに配置する。
+// 同じボタンを移すことで、ふりがな・共有・キーボード操作の状態も共用する。
+const dialogueDepth = document.getElementById("dialogueDepth");
+const dialogueBar = document.getElementById("dialogueBar");
+const toolGroup = document.querySelector(".question-tool-group");
+const toolMenuButton = document.querySelector(".question-tool-parent");
+
+function closeQuestionSummary() {
+    setQuestionSummaryOpen(false);
+    const trigger = mode === "custom" ? toolMenuButton : questionSummaryToggle;
+    trigger.focus();
+}
+
+function setupCustomCard() {
+    questionScreen.classList.add("astryx-entry");
+    const card = document.getElementById("dialogueCard");
+    card.hidden = false;
+    card.appendChild(questionContent);
+    card.appendChild(dialogueBar);
+    dialogueBar.appendChild(hintButton);
+    dialogueBar.appendChild(detailButton);
+    dialogueBar.appendChild(shareControl);
+    dialogueBar.appendChild(document.querySelector(".question-tools"));
+    card.appendChild(questionSummary);
+    card.appendChild(hintsPanel);
+    card.appendChild(detailPanel);
+    const closeSummary = document.getElementById("closeSummary");
+    closeSummary.hidden = false;
+    closeSummary.addEventListener("click", closeQuestionSummary);
 }
 
 function applySharedMode() {
@@ -340,7 +372,8 @@ function applySharedMode() {
     otherQuestionsLink.hidden = !isSharedQuestion;
     if (!isSharedQuestion && mode === "custom") {
         changeCategoryLink.href = "../選択/custom-select.html?edit=1";
-        changeCategoryLink.textContent = "← 選択を編集する";
+        changeCategoryLink.textContent = "選択を編集";
+        setupCustomCard();
     }
     if (!isSharedQuestion && mode === "student") {
         changeCategoryLink.href = "../選択/student-select.html?edit=1";
@@ -364,6 +397,7 @@ function applySharedMode() {
 }
 
 function showMessage(message) {
+    dialogueDepth.hidden = true;
     questionText.textContent = message;
     scenarioText.textContent = "";
     questionText.removeAttribute("data-furigana-path");
@@ -1431,6 +1465,11 @@ function showQuestion() {
     renderFuriganaText(scenarioText, scenario, "scenario");
     scenarioBlock.setAttribute("aria-hidden", String(scenario === ""));
 
+    if (mode === "custom") {
+        dialogueDepth.hidden = false;
+        dialogueDepth.dataset.level = String(currentQuestion.level);
+        document.getElementById("dialogueDepthName").textContent = levelNames[currentQuestion.level];
+    }
     updateQuestionLayout(currentQuestion);
 
     // 前の質問の状態をリセット
@@ -1520,8 +1559,12 @@ function showQuestion() {
     updateNextQuestionLabel();
     saveProgress();
     syncUrlWithCurrentQuestion(currentQuestion);
+    if (mode === "custom") {
+        toolGroup.open = false;
+        window.scrollTo?.(0, 0);
+    }
     if (!isSharedQuestion && typeof questionText?.focus === "function") {
-        questionText.focus({ preventScroll: false });
+        questionText.focus({ preventScroll: mode === "custom" });
     }
 }
 
@@ -2248,6 +2291,15 @@ hintButton.addEventListener("click", function () {
 
 questionSummaryToggle.addEventListener("click", function () {
     setQuestionSummaryOpen(questionSummary.hidden);
+    if (mode === "custom") {
+        toolGroup.open = false;
+        if (!questionSummary.hidden) {
+            questionSummary.setAttribute("tabindex", "-1");
+            questionSummary.focus();
+        } else {
+            toolMenuButton.focus();
+        }
+    }
 });
 
 shareButton.addEventListener("click", function () {
@@ -2481,8 +2533,7 @@ document.addEventListener("keydown", function (event) {
             furiganaSettings.open = false;
             furiganaSettingsSummary.focus();
         } else if (!questionSummary.hidden) {
-            setQuestionSummaryOpen(false);
-            questionSummaryToggle.focus();
+            closeQuestionSummary();
         } else if (!hintsPanel.hidden) {
             closeHintsPanel();
         } else if (!detailPanel.hidden) {
@@ -2519,30 +2570,32 @@ window.addEventListener("pagehide", function () {
 });
 
 // details を閉じたままにすると中身（ヒントなど）が描画されないため、
-// デスクトップでは常に開いてボタンを直接並べ、スマホ版では「その他」ボタンで開閉する。
+// 自分で選ぶとスマホ版は「その他」で開閉し、他の画面のPC版は展開しておく。
 const toolGroupDesktopQuery = window.matchMedia("(min-width: 600px)");
+const useToolMenu = () => mode === "custom" || !toolGroupDesktopQuery.matches;
 const syncToolGroups = () => {
     document.querySelectorAll(".question-tool-group").forEach((group) => {
-        group.open = toolGroupDesktopQuery.matches;
+        group.open = !useToolMenu();
     });
 };
 syncToolGroups();
 toolGroupDesktopQuery.addEventListener("change", syncToolGroups);
 
-// スマホ版の親ボタンview（details）を、外側クリック/Escapeで閉じる。
+// 補助メニューを外側クリック/Escapeで閉じる。
 document.querySelectorAll(".question-tool-group").forEach((group) => {
-    // スマホ版でメニューを閉じたら、そこから開いたパネル(ヒント・要点・背景)も一緒に閉じる。
+    // メニュー内にある操作のパネルだけを閉じる。
     group.addEventListener("toggle", () => {
-        if (toolGroupDesktopQuery.matches || group.open) {
+        if (!useToolMenu() || group.open) {
             return;
         }
+        if (mode === "custom") return;
         setQuestionSummaryOpen(false);
         setHintsPanelOpen(false);
         setDetailPanelOpen(false);
     });
 
     document.addEventListener("click", (event) => {
-        if (toolGroupDesktopQuery.matches) {
+        if (!useToolMenu()) {
             return;
         }
         if (group.open && !group.contains(event.target)) {
@@ -2551,7 +2604,7 @@ document.querySelectorAll(".question-tool-group").forEach((group) => {
     });
 
     group.addEventListener("keydown", (event) => {
-        if (toolGroupDesktopQuery.matches) {
+        if (!useToolMenu()) {
             return;
         }
         if (event.key === "Escape" && group.open) {

@@ -1,0 +1,244 @@
+/* 自分で選ぶから開いたカード。授業・単問共有には適用しない。 */
+@font-face {
+    font-family: "Omoi Noto Sans JP";
+    src: url("fonts/noto-sans-jp-entry.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Omoi Noto Sans JP";
+    src: url("fonts/noto-sans-jp-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+2026;
+}
+.question-screen.astryx-entry {
+    --card-width: 40rem;
+    --inset: clamp(1.25rem, 4vw, 2.5rem);
+    --line: color-mix(in srgb, var(--omoi-ink) 16%, transparent);
+    --secondary: color-mix(in srgb, var(--omoi-ink) 20%, var(--color-text-secondary));
+    padding: calc(8px + env(safe-area-inset-top, 0px)) clamp(16px, 5vw, 40px)
+        calc(1rem + env(safe-area-inset-bottom, 0px));
+    font-family: "Omoi Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif;
+    overflow-wrap: anywhere;
+}
+.astryx-entry .question-topbar {
+    margin: 0 0 var(--spacing-6) calc(16px - clamp(16px, 5vw, 40px));
+    padding-right: 96px;
+}
+.astryx-entry #changeCategoryLink {
+    min-height: var(--spacing-11);
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    padding: 0 6px;
+    color: var(--omoi-ink);
+    gap: var(--spacing-2);
+}
+.astryx-entry #changeCategoryLink::before {
+    content: "";
+    border: solid currentColor;
+    border-width: 0 0 1.7px 1.7px;
+    width: .55em;
+    height: .55em;
+    transform: rotate(45deg);
+}
+#dialogueCard {
+    box-sizing: border-box;
+    width: min(100%, var(--card-width));
+    margin: auto auto 0;
+    padding: var(--spacing-5) var(--inset) var(--spacing-3);
+    border-radius: var(--radius-page);
+    background: var(--omoi-page);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-low);
+}
+:root[data-background="star"] #dialogueCard {
+    background: color-mix(in srgb, var(--omoi-page) 96%, transparent);
+}
+.dialogue-heading, #dialogueDepth:not([hidden]), #dialogueBar:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+}
+.dialogue-heading { justify-content: space-between; flex-wrap: wrap; }
+.dialogue-heading strong { letter-spacing: -.05em; font-size: 1.375rem; line-height: 1.2; }
+#dialogueDepth { font-size: .8125rem; color: var(--secondary); font-weight: 500; }
+#dialogueDepthName { font-weight: var(--font-weight-bold); }
+#dialogueDepth svg {
+    width: 1.4em;
+    height: 1.4em;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+#dialogueDepth[data-level="2"] path:not(:first-child),
+#dialogueDepth[data-level="3"] path:last-child { display: none; }
+#dialogueDepth[data-level="2"] path { transform: translateY(4px); }
+#dialogueDepth[data-level="3"] path { transform: translateY(2px); }
+
+#dialogueCard .question-content {
+    padding-block: clamp(2rem, 5svh, 3.5rem);
+    min-height: 12rem;
+    text-align: left;
+}
+#dialogueCard .scenario-block {
+    padding: 0;
+    min-height: 0;
+    border: none;
+    background: none;
+    margin: 0 0 var(--spacing-5);
+}
+#dialogueCard .scenario-block[aria-hidden="true"], #dialogueCard .scenario-label { display: none; }
+#dialogueCard .scenario-text {
+    color: var(--secondary);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    line-height: 1.85;
+}
+#dialogueCard #questionText {
+    text-align: left;
+    letter-spacing: .005em;
+    font-weight: var(--font-weight-bold);
+    font-size: clamp(1.25rem, 3.5vw, 1.875rem);
+    line-height: 1.65;
+    text-wrap: balance;
+    word-break: normal;
+}
+/* 十分な幅があるときは文節で改行し、拡大時や狭い画面では禁則を優先する。 */
+#dialogueCard #questionText wbr { display: none; }
+@media (min-width: 24rem) {
+    .astryx-entry:not(.text-size-large) #dialogueCard :is(#questionText, .scenario-text):has(wbr) {
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+    }
+    .astryx-entry:not(.text-size-large) #dialogueCard :is(#questionText, .scenario-text) wbr { display: inline; }
+}
+#dialogueCard .long-question-text #questionText {
+    font-size: clamp(1.1875rem, 3vw, 1.625rem);
+    text-wrap: pretty;
+}
+#dialogueCard:has(.scenario-block[aria-hidden="true"]) #questionText {
+    text-align: center;
+}
+.text-size-small #dialogueCard #questionText { font-size: clamp(1.0625rem, 2.6vw, 1.375rem); }
+.text-size-small #dialogueCard .scenario-text { font-size: .875rem; }
+.text-size-large #dialogueCard #questionText { font-size: clamp(1.75rem, 4vw, 2.375rem); }
+.text-size-large #dialogueCard .scenario-text { font-size: 1.375rem; }
+#dialogueCard #questionText:has(ruby), #dialogueCard .scenario-text:has(ruby) { line-height: 2.4; }
+
+#dialogueBar:not([hidden]) {
+    position: relative;
+    padding-top: var(--spacing-3);
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    gap: var(--spacing-1);
+}
+#dialogueBar .question-tool {
+    padding: 0 var(--spacing-2);
+    min-width: var(--spacing-11);
+    min-height: var(--spacing-11);
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--radius-container);
+    color: var(--omoi-ink);
+    background: transparent;
+    gap: var(--spacing-2);
+    cursor: pointer;
+    font-weight: 500;
+    font-size: .875rem;
+}
+#dialogueBar .question-tool:is([aria-expanded="true"], [aria-pressed="true"]),
+#dialogueBar details[open] > summary {
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+}
+#dialogueBar .share-control { margin-left: auto; }
+#dialogueBar .question-tools { padding: 0; border: 0; }
+#dialogueBar .question-tool-parent { display: inline-flex; }
+#dialogueBar .question-tool-parent svg { fill: currentColor; stroke: none; width: 22px; height: 22px; }
+#dialogueBar .question-tool-menu { display: none; }
+#dialogueBar details[open] .question-tool-menu {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    bottom: calc(100% - 4px);
+    right: 0;
+    width: min(14rem, 100%);
+    box-sizing: border-box;
+    padding: var(--spacing-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-container);
+    background: var(--omoi-page);
+    box-shadow: var(--shadow-low);
+    gap: var(--spacing-1);
+    max-height: 50svh;
+    overflow: auto;
+}
+#dialogueBar .question-tool-menu button { width: 100%; justify-content: flex-start; }
+#dialogueCard :is(.hints-panel, .question-summary, .detail-panel) {
+    margin-block: var(--spacing-3);
+    padding: var(--spacing-4);
+    border: none;
+    border-radius: var(--radius-container);
+}
+#dialogueCard #closeSummary {
+    display: block;
+    margin: var(--spacing-2) auto 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: .875rem;
+    color: var(--omoi-link);
+    cursor: pointer;
+    min-height: var(--spacing-11);
+}
+#dialogueCard #termsList { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.astryx-entry .question-footer {
+    width: min(100%, var(--card-width));
+    margin: var(--spacing-6) auto auto;
+}
+.astryx-entry .question-actions { padding: 0; gap: var(--spacing-3); }
+.astryx-entry #nextQuestionButton {
+    border: 0;
+    border-radius: var(--radius-container);
+    min-height: 3.5rem;
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .04em;
+}
+.astryx-entry .question-navigation { margin-top: var(--spacing-2); }
+.astryx-entry :is(.next-note, .previous-button, .finish-button) { color: var(--secondary); }
+.astryx-entry .previous-button:disabled { opacity: .45; }
+.astryx-entry :is(button, summary, a):focus-visible {
+    outline: var(--focus-outline-width) solid var(--omoi-focus);
+    outline-offset: var(--focus-outline-offset);
+}
+@media (hover: hover) {
+    #dialogueBar .question-tool:hover { background: var(--omoi-hover); color: var(--omoi-ink); }
+    .astryx-entry #nextQuestionButton:enabled:hover { background: var(--color-text-secondary); }
+    .astryx-entry :is(.finish-button, .previous-button):enabled:hover { text-decoration: underline; }
+}
+@media (max-width: 30rem) {
+    #dialogueBar .question-tool { font-size: .8125rem; padding-inline: 5px; gap: 4px; }
+}
+@media (max-width: 23.75rem) {
+    .question-screen.astryx-entry { --inset: 14px; }
+    #dialogueBar:not([hidden]) { gap: 0; }
+    #dialogueBar .question-tool { padding-inline: 3px; }
+    #dialogueBar :is(#hintButton, #detailButton) svg { display: none; }
+}
+@media (max-height: 44rem) {
+    #dialogueCard .question-content { min-height: 8rem; padding-block: var(--spacing-5); }
+    .astryx-entry .question-footer { margin-top: var(--spacing-4); }
+    .astryx-entry .question-topbar { margin-bottom: var(--spacing-3); }
+}
+@media (max-width: 22rem) {
+    .astryx-entry:not(.text-size-large, .text-size-small) #dialogueCard #questionText { font-size: 1.1875rem; }
+    .astryx-entry:not(.text-size-large, .text-size-small) #dialogueCard .scenario-text:not(:has(ruby)) { font-size: .9375rem; line-height: 1.7; }
+}
+@media (forced-colors: active) {
+    #dialogueBar .question-tool, .astryx-entry #nextQuestionButton { border: 1px solid ButtonText; }
+}
