@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../スタイル/entry.css">
     <script src="cards.js" defer></script>
     <script src="furigana.js" defer></script>
+    <script src="card-view.js" defer></script>
     <script src="kids.js" defer></script>
 </head>
 <body class="kids-page">
@@ -32,7 +33,7 @@
             <header>
                 <h1>Omoi <span class="kids-name">Kids</span></h1>
                 <p data-reading>公園のルールや、学校でのこと。</p>
-                <p data-reading>みんなはどう考える？</p>
+                <p data-reading>あなたはどう考える？</p>
             </header>
             <noscript>カードを見るには JavaScript をオンにしてください。</noscript>
             <button type="button" class="start-button" id="start" hidden>
@@ -43,15 +44,16 @@
         <section class="start-content" id="setup" hidden>
             <h1 tabindex="-1">カードをえらぶ</h1>
             <fieldset id="players">
-                <legend data-reading>何人で話す？</legend>
+                <legend data-reading>何人であそぶ？</legend>
                 <div class="kids-choices">
+                    <label class="depth-option"><input type="radio" name="players" value="1"><span data-reading>1人</span></label>
                     <label class="depth-option"><input type="radio" name="players" value="2" checked><span data-reading>2人</span></label>
                     <label class="depth-option"><input type="radio" name="players" value="3"><span data-reading>3人</span></label>
                     <label class="depth-option"><input type="radio" name="players" value="4"><span data-reading>4人</span></label>
                 </div>
             </fieldset>
             <fieldset id="topics">
-                <legend data-reading>話したいテーマは？</legend>
+                <legend>どのテーマにする？</legend>
                 <div class="kids-choices">
                     <label class="depth-option"><input type="radio" name="topic" value="mix" checked><span>おまかせ</span></label>
                     <label class="depth-option"><input type="radio" name="topic" value="0"><span data-reading>町のくらし</span></label>
@@ -64,39 +66,14 @@
                     <span data-reading>カードを3まい引く</span>
                     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
-                <p class="kids-note" data-reading data-phrases>同じカードで一人ずつ話そう。パスもできるよ。</p>
+                <p class="kids-note" data-phrases aria-live="polite"></p>
             </div>
         </section>
 
         <section class="start-content" id="play" hidden>
             <div>
                 <h1 id="speaker" tabindex="-1" aria-describedby="count scene question"></h1>
-                <div class="trial-sheet">
-                    <div class="trial-meta">
-                        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M14 17.5a8 8 0 0 1-5.5.3L4 20l1.2-4A7.5 7.5 0 1 1 18 9"/>
-                            <path d="M21.7 15.8a5.3 5.3 0 0 1-1 3.1l.8 3-3.2-1.3a5.3 5.3 0 1 1 3.4-4.8Z"/>
-                        </svg>
-                        <span id="topic"></span>
-                        <span id="count"></span>
-                    </div>
-                    <div class="trial-card">
-                        <p id="scene"></p>
-                        <p id="question" data-phrases></p>
-                    </div>
-                    <div class="kids-tools">
-                        <button type="button" id="read" aria-pressed="false" hidden>
-                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
-                            <span data-reading>読み上げ</span>
-                        </button>
-                        <button type="button" id="more" aria-controls="trial-hint" aria-expanded="false">
-                            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
-                            <span data-reading>もっと話す</span>
-                        </button>
-                    </div>
-                    <div id="trial-hint" hidden><p></p></div>
-                    <p id="read-error" role="status"></p>
-                </div>
+                <div class="trial-sheet"></div>
             </div>
             <div class="trial-actions">
                 <button type="button" id="pass" class="trial-pass">パスする</button>
@@ -119,7 +96,7 @@
         <section class="start-content" id="finish" hidden>
             <header>
                 <h1 tabindex="-1" data-reading>今日はここまで</h1>
-                <p data-reading data-phrases>みんなの考えを聞いて、どんなことを思った？</p>
+                <p data-reading data-phrases>また考えたいのは、どのカード？</p>
             </header>
             <div>
                 <button type="button" class="start-button" id="again">

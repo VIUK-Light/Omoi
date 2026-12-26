@@ -1,6 +1,6 @@
 // Kids の本文で使う読み。本文はそのまま読み上げに渡し、画面にだけルビを付ける。
 const kidsReadings = {
-    "2人": "ふたり", "3人": "さんにん", "4人": "よにん", 一人: "ひとり",
+    "1人": "ひとり", "2人": "ふたり", "3人": "さんにん", "4人": "よにん", 一人: "ひとり",
     一: "ひと", 一回: "いっかい", 上: "あ", 下: "した", 中: "なか", 人: "ひと",
     人数: "にんずう", 今: "いま", 今日: "きょう", 何: "なに", 何人: "なんにん",
     何回: "なんかい", 作: "つく", 公園: "こうえん", 出: "で", 分: "わ", 切: "き",
@@ -34,7 +34,7 @@ function setKidsText(element, text) {
 
 function appendKidsText(element, text) {
     let offset = 0;
-    for (const match of text.matchAll(/[234]人|\p{Script=Han}+/gu)) {
+    for (const match of text.matchAll(/[1-4]人|\p{Script=Han}+/gu)) {
         const word = match[0];
         const reading = kidsReadings[word];
         if (!reading) continue;

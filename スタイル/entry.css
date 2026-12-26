@@ -813,6 +813,7 @@ body, .theme-control {
 
 /* Kids のホーム、選択、質問 */
 .kids-page .question-start {
+    container: kids / inline-size;
     --text-body-size: 1rem;
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -855,6 +856,7 @@ body, .theme-control {
     text-wrap: balance;
 }
 .kids-page #setup h1 { margin: 0; }
+.kids-page #setup { container: choices / inline-size; }
 .kids-page fieldset { min-width: 0; padding: 0; margin: 0; border: none; }
 .kids-page legend {
     padding: 0;
@@ -865,7 +867,7 @@ body, .theme-control {
     --color-icon-blue: var(--omoi-kids);
     --color-background-blue: color-mix(in srgb, var(--omoi-kids) 30%, var(--omoi-page));
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--spacing-2);
     margin-top: var(--spacing-3);
 }
@@ -950,6 +952,7 @@ body, .theme-control {
     margin-block: -.75em;
 }
 .kids-page .trial-actions button { font-size: var(--text-body-size); }
+.kids-page #pass[hidden] + #next { grid-column: 1 / -1; }
 .kids-page .trial-card {
     align-content: center;
     justify-items: start;
@@ -1019,6 +1022,7 @@ body, .theme-control {
     .kids-page .trial-card { gap: var(--spacing-2); padding-block: var(--spacing-3); }
 }
 @media (max-height: 620px) {
+    .kids-page .question-start { padding-top: calc(3.75rem + env(safe-area-inset-top, 0px)); }
     .kids-page #setup { gap: var(--spacing-2); }
     .kids-page .trial-card { padding-block: var(--spacing-2); }
     .kids-page #scene { line-height: 1.75; }
@@ -1026,9 +1030,23 @@ body, .theme-control {
 }
 @media (max-width: 359px) {
     .kids-page .start-content { --text-large-size: 1.125rem; }
-    .kids-choices .depth-option { gap: var(--spacing-1); font-size: var(--text-body-size); }
+    .kids-page #setup { font-size: var(--text-body-size); }
+    .kids-choices .depth-option { gap: var(--spacing-1); }
     :root .kids-page .trial-actions .start-button { padding-inline: var(--spacing-2); }
     .kids-page .kids-tools button { gap: var(--spacing-1); padding-inline: var(--spacing-1); }
+}
+/* 端末で文字を拡大したときは、ふりがなの設定と選択肢を行ごとに折り返す。 */
+@container kids (width < 17.75rem) {
+    .kids-page #reading-setting {
+        position: static;
+        align-self: flex-end;
+        margin-bottom: var(--spacing-2);
+    }
+    .kids-page .trial-actions { grid-template-columns: 1fr; }
+}
+@container choices (width < 17em) {
+    .kids-choices { grid-template-columns: 1fr 1fr; }
+    .kids-page #topics .kids-choices { grid-template-columns: 1fr; }
 }
 
 .role-links {

@@ -61,7 +61,7 @@ test('Kids aligns kana, kanji and furigana with the icons on each screen', async
         for (const { name, fontSize } of labels) {
           expect(fontSize, name).toBeGreaterThanOrEqual(minChoiceSize);
         }
-        for (const [left, right] of [[3, 4], [5, 6]]) {
+        for (const [left, right] of [[0, 1], [1, 2], [2, 3], [4, 5], [6, 7]]) {
           expect(Math.abs(labels[left].words[0].base.y - labels[right].words[0].base.y)).toBeLessThanOrEqual(1);
         }
       }
@@ -79,12 +79,38 @@ test('Kids aligns kana, kanji and furigana with the icons on each screen', async
 
   await page.locator('#start').click();
   await page.locator('#topics input[value="0"]').check();
-  await checkLabels('setup', '#setup .depth-option, #begin', 8);
+  await checkLabels('setup', '#setup .depth-option, #begin', 9);
   await page.locator('#begin').click();
   await expect(page.locator('#topic rt')).toHaveText(['まち', 'かね']);
   await expect(page.locator('#read rt, #more rt, #next rt')).toHaveText(['よ', 'あ', 'はな', 'ひと']);
   await checkLabels('play', '.trial-meta, #read, #more, #next', 4);
+  await page.locator('#next').click();
+  await page.locator('#next').click();
+  await expect(page.locator('#speaker')).toHaveText('ふりかえり');
+  await checkLabels('reflection', '.trial-meta, #read, #more, #next', 4);
   await page.locator('#stop').click();
   await page.locator('#leave').click();
   await checkLabels('finish', '#again, #change', 2);
+});
+
+test('Kids keeps settings and the four choices usable with enlarged text', async ({ page }) => {
+  await page.goto('/kids/');
+  await page.locator('#start').click();
+  for (const [width, height, size] of [[320, 568, 125], [390, 844, 200]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(percent => { document.documentElement.style.fontSize = percent + '%'; }, size);
+    await page.evaluate(() => document.fonts.ready);
+    const back = await page.locator('#back-home').boundingBox();
+    const setting = await page.locator('#reading-setting').boundingBox();
+    expect(back.y + back.height).toBeLessThanOrEqual(setting.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const choices = await page.locator('#setup .depth-option').evaluateAll(measureLabels);
+    for (const { words, center, name } of choices) {
+      expect(Math.abs(words[0].base.y - center), name).toBeLessThanOrEqual(1);
+    }
+    await page.locator('#players input[value="1"]').check();
+    await page.locator('#back-home').click();
+    await expect(page.locator('#intro')).toBeVisible();
+    await page.locator('#start').click();
+  }
 });
