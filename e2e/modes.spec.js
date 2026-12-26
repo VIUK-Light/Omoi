@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishCategoryGuide, openStudentSettings } = require('./welcome-guide');
+const { finishCategoryGuide } = require('./welcome-guide');
 
 const deck = require('./published-deck');
 const schoolCount = deck.filter(q => q.labels.includes('school')).length;
@@ -114,14 +114,13 @@ test('custom confirmation disables start and sharing until an excluded question 
   expect((await readProgress(page)).ids).toHaveLength(1);
 });
 
-test('student mode opens its settings screen and starts without a warning', async ({ page }) => {
-  await page.goto('/画面/選択/select.html');
-  await page.locator('#modeStudent').click();
-  await expect(page).toHaveURL(/\/student-select\.html$/);
-  await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
+test('Omoi School opens student settings and starts without a warning', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /Omoi School/ }).click();
+  await page.getByRole('link', { name: '生徒として使う', exact: false }).click();
   await expect(page.locator('html[data-student-select-ready="true"]')).toBeAttached(ready);
-
-  await openStudentSettings(page);
+  await page.getByRole('button', { name: '設定へ進む' }).click();
+  await expect(page.locator('#avoidHeavy')).toBeChecked();
   await expect(page.getByRole('heading', { name: '自分で設定する' })).toBeVisible();
   await page.locator('#quickStartButton').click();
   await expect(page).toHaveURL(/\/question\.html\?mode=student(?:&[^#]*)?$/);

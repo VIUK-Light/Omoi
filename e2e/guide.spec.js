@@ -4,13 +4,13 @@ const guide = '/画面/案内/guide.html';
 
 test('使い方から選択画面へ直接進める', async ({ page }) => {
   for (const [name, file] of [
-    ['レベルから選ぶ', 'level-select'],
-    ['カテゴリーから選ぶ', 'custom-select'],
-    ['学校で使う', 'student-select'],
+    ['レベルから選ぶ', '/画面/選択/level-select.html'],
+    ['カテゴリーから選ぶ', '/画面/選択/custom-select.html'],
+    ['学校で使う', '/school/index.html'],
   ]) {
     await page.goto(guide);
     await page.getByRole('link', { name }).click();
-    await expect(page).toHaveURL(url => decodeURIComponent(url.pathname) === '/画面/選択/' + file + '.html');
+    await expect(page).toHaveURL(url => decodeURIComponent(url.pathname) === file);
   }
 });
 
