@@ -9,7 +9,7 @@ test('a first visit introduces the themes and three features without asking a qu
   await expect(dialog).toHaveAccessibleName('Omoiへようこそ');
   await expect(dialog.locator('.welcome-nav')).toBeHidden();
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*正解のない問い.*互いの価値観.*無料の質問カード.*自分の経験を話す必要はありません/);
+  await expect(heading).toHaveAccessibleDescription(/全2ページの1ページ目.*人間関係.*社会問題.*人生の選択.*正解のない問い/);
   await expect(dialog).not.toContainText('？');
   await expect(dialog.locator('svg:visible, .welcome-mark')).toHaveCount(0);
   await expect(dialog.getByRole('button')).toHaveCount(2);
@@ -43,8 +43,8 @@ test('a first visit introduces the themes and three features without asking a qu
   await expect(other.getByRole('dialog')).toBeHidden();
   await expect(other.getByRole('link', { name: '使い方' })).toBeVisible();
   expect(await other.locator('.description').innerText()).toBe(
-    '日常の選択から、社会や倫理の問題まで。\n' +
-    '互いの考えと、その理由を知る1,020の問い。'
+    '人間関係から社会問題、倫理、人生の選択まで。\n' +
+    '正解のない問いをきっかけに、相手の考えと自分の考えを深める無償の質問カード。'
   );
 });
 

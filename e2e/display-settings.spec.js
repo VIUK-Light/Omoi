@@ -60,15 +60,14 @@ test('display settings extend the theme and stay on the device', async ({ page }
     await expect(page.locator('.theme-control')).toBeAttached(ready);
 
     const root = page.locator('html');
-    await expect(root).toHaveAttribute('data-background', 'none', ready);
+    await expect(root).toHaveAttribute('data-background', 'star', ready);
     await page.locator('.theme-control > summary').click();
 
     await expect(page.getByRole('button', { name: 'セピア' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'ナイト' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'VIUK-Light', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'クリスマス' })).toBeVisible();
-    await expect(page.locator('[data-theme-background="none"]')).toHaveAttribute('aria-pressed', 'true', ready);
-    await expect(page.locator('#themeScrimControl')).toBeHidden();
+    await expect(page.getByRole('button', { name: '星空' })).toHaveAttribute('aria-pressed', 'true', ready);
 
     await page.getByRole('button', { name: 'セピア' }).click();
     await expect(root).toHaveAttribute('data-theme', 'sepia', ready);
@@ -87,22 +86,23 @@ test('the chosen theme and background follow across every page', async ({ page }
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await finishWelcome(page);
-    await expect(page.locator('html')).toHaveAttribute('data-background', 'none', ready);
+    await expect(page.locator('html')).toHaveAttribute('data-background', 'star', ready);
     await expect(page.locator('.theme-control')).toBeAttached(ready);
 
     await page.locator('.theme-control > summary').click();
     await page.getByRole('button', { name: 'ナイト' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night', ready);
 
-    await page.getByRole('button', { name: '星空' }).click();
+    await page.locator('[data-theme-background="none"]').click();
+    await expect(page.locator('#themeScrimControl')).toBeHidden();
     await page.goto('/画面/選択/select.html');
-    await expect(page.locator('html')).toHaveAttribute('data-background', 'star', ready);
+    await expect(page.locator('html')).toHaveAttribute('data-background', 'none', ready);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night', ready);
     await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(16, 21, 31)', ready);
 
     await page.goto('/画面/対話/question.html?level=2');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night', ready);
-    await expect(page.locator('html')).toHaveAttribute('data-background', 'star', ready);
+    await expect(page.locator('html')).toHaveAttribute('data-background', 'none', ready);
 });
 
 test('every page offers the same display settings', async ({ page }) => {
@@ -153,7 +153,7 @@ test('reset restores the default display settings', async ({ page }) => {
 
     await page.getByRole('button', { name: '表示設定を初期化' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', ready);
-    await expect(page.locator('html')).toHaveAttribute('data-background', 'none', ready);
+    await expect(page.locator('html')).toHaveAttribute('data-background', 'star', ready);
 });
 
 test('the setting kept under the old key is carried over', async ({ page }) => {

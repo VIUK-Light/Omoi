@@ -14,7 +14,7 @@ html:has(#welcome[open]) { overflow: hidden; }
     padding: 0;
     overflow: hidden;
     border: 0;
-    border-radius: 10px;
+    border-radius: 30px;
     background: var(--omoi-page);
     color: var(--omoi-ink);
     box-shadow: 0 16px 60px rgb(0 0 0 / 12%);
@@ -125,7 +125,6 @@ html:has(#welcome[open]) { overflow: hidden; }
     height: 44px;
 }
 #welcome #welcome-continue {
-    border-radius: 6px;
     margin: var(--welcome-gap) var(--welcome-inset) var(--welcome-inset);
     min-height: 50px;
     padding: var(--spacing-2) var(--spacing-4);
