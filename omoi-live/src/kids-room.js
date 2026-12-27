@@ -25,6 +25,24 @@ function connectedIds(server) {
     return ids;
 }
 
+// 班の変更で空いた番号は再利用しない。先生の古い画面で別の子を動かさないため。
+function assignGroup({ kids, participants }, member, number) {
+    const group = kids.groups[number - 1];
+    member.group = number;
+    if (!group) {
+        member.number = participants.length + 1;
+        return;
+    }
+    group.lastNumber ??= Math.max(0, ...participants.filter(p => p.group === number && p !== member).map(p => p.number));
+    member.number = ++group.lastNumber;
+    group.representative ??= member.number;
+}
+
+function invalidateVotes(votes, number) {
+    // 未投票と区別して、選び直す必要がある子にだけ知らせる。
+    for (const voter in votes) if (votes[voter] === number) votes[voter] = null;
+}
+
 // 未選択の意見は先生と自分の班だけ。共有は先生が確認した時点の内容で固定する。
 export function kidsSnapshot(server, attachment) {
     const id = attachment?.kids;
@@ -62,7 +80,8 @@ export function kidsSnapshot(server, attachment) {
         ideas: Object.entries(discussion?.ideas ?? {}).map(([n, text]) => ({
             number: Number(n), text, count: votes.filter(v => v === Number(n)).length
         })),
-        vote: discussion?.votes[member.number] ?? null
+        vote: discussion?.votes[member.number] ?? null,
+        revote: discussion?.votes[member.number] === null
     };
 }
 
@@ -88,10 +107,9 @@ async function join(server, ws, data, limit) {
             if (server.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN || ws.deserializeAttachment()) return;
             if (!check.ok) return reject("入室の確認ができませんでした。もう一度お試しください。", "turnstile");
             if (participants.length >= limit) return reject("教室がいっぱいです。", "full");
-            const number = 1 + participants.filter(p => p.group === group).length;
-            member = { id: randomToken(24), group, number };
+            member = { id: randomToken(24) };
+            assignGroup(room, member, group);
             participants.push(member);
-            if (group && number === 1) kids.groups[group - 1].representative = number;
             await server.save();
         }
         ws.serializeAttachment({ kids: member.id });
@@ -139,6 +157,25 @@ export async function handleKidsMessage(server, ws, data, attachment, limit) {
             group.representative = candidate.number;
             break;
         }
+        case "kids-transfer": {
+            if (!teacher || !group || !Number.isInteger(data.toGroup) ||
+                !groups[data.toGroup - 1] || data.toGroup === data.group) return deny();
+            const child = participants.find(p => p.group === data.group && p.number === data.number);
+            if (!child) return stale();
+            // 提出したまとめは元の班に残し、全カードの個人案・投票は取り除く。
+            for (const { ideas, votes } of Object.values(group.discussions)) {
+                delete ideas[child.number];
+                delete votes[child.number];
+                invalidateVotes(votes, child.number);
+            }
+            if (group.representative === child.number) {
+                const remaining = participants.filter(p => p.group === data.group && p !== child);
+                const online = connectedIds(server);
+                group.representative = (remaining.find(p => online.has(p.id)) ?? remaining[0])?.number ?? null;
+            }
+            assignGroup(room, child, data.toGroup);
+            break;
+        }
         case "kids-idea":
         case "kids-vote": {
             if (!group || member?.group !== data.group || kids.spotlight ||
@@ -151,7 +188,7 @@ export async function handleKidsMessage(server, ws, data, attachment, limit) {
                 if (ideas[member.number] !== data.text.trim()) {
                     ideas[member.number] = data.text.trim();
                     // 変更前の案への票を、別の内容に引き継がない。
-                    for (const voter in votes) if (votes[voter] === member.number) delete votes[voter];
+                    invalidateVotes(votes, member.number);
                 }
             } else {
                 if (!Number.isInteger(data.number) || !ideas[data.number] || ideas[data.number] !== data.text) return stale();

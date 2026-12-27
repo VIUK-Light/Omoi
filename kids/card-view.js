@@ -2,6 +2,7 @@
 function kidsReflection(card, solo = false) {
     return {
         topic: card.topic,
+        original: solo ? card : null,
         scene: solo ? `たとえば、「${card.example}」` : card.question,
         question: solo
             ? "自分の考えと、どこが同じ？ どこがちがう？"
@@ -12,8 +13,9 @@ function kidsReflection(card, solo = false) {
     };
 }
 
-// 戻るボタンを続けて押したとき、二度目が次の画面の同じ場所にあるボタンへ届かないようにする。
+// 画面が切り替わった直後の二度押しで、同じ場所の別の操作まで実行しない。
 function ignoreSecondPress(first) {
+    if (!first.detail) return;
     let touched = false;
     // click だけでは、連打の回数もタッチかどうかも分からない端末がある。
     function press(event) {
@@ -49,6 +51,10 @@ function createKidsCardView(onLeave, actions) {
         <div class="trial-card">
             <p id="scene"></p>
             <p id="question" data-phrases></p>
+            <details id="original" hidden>
+                <summary data-reading>もとのカードを見る</summary>
+                <p></p><p></p>
+            </details>
         </div>
         <div class="kids-tools">
             <button type="button" id="read" aria-pressed="false" hidden>
@@ -67,6 +73,7 @@ function createKidsCardView(onLeave, actions) {
     const nextLabel = document.querySelector("#next span");
     const more = document.querySelector("#more");
     const hint = document.querySelector("#trial-hint");
+    const original = document.querySelector("#original");
     const read = document.querySelector("#read");
     const readLabel = read.querySelector("span");
     const readError = document.querySelector("#read-error");
@@ -92,7 +99,9 @@ function createKidsCardView(onLeave, actions) {
             return;
         }
         readError.textContent = "";
-        const lines = [content.scene, content.question];
+        const lines = [];
+        if (content.original && original.open) lines.push(content.original.scene, content.original.question);
+        lines.push(content.scene, content.question);
         if (!hint.hidden) lines.push(content.more);
         const voice = new SpeechSynthesisUtterance(lines.join(""));
         voice.lang = "ja-JP";
@@ -123,6 +132,13 @@ function createKidsCardView(onLeave, actions) {
         document.querySelector("#count").textContent = count;
         setKidsText(document.querySelector("#scene"), card.scene);
         setKidsText(document.querySelector("#question"), card.question);
+        original.open = false;
+        original.hidden = !card.original;
+        if (card.original) {
+            const [scene, question] = original.querySelectorAll("p");
+            setKidsText(scene, card.original.scene);
+            setKidsText(question, card.original.question);
+        }
         setKidsText(hint.querySelector("p"), card.more);
         setKidsText(more.querySelector("span"), moreLabel);
         setKidsText(nextLabel, action);
@@ -136,6 +152,7 @@ function createKidsCardView(onLeave, actions) {
     }
 
     document.querySelector("#stop").addEventListener("click", askStop);
+    original.querySelector("summary").addEventListener("click", stopReading);
     document.querySelector("#keep").addEventListener("click", () => confirmStop.close());
     document.querySelector("#leave").addEventListener("click", () => {
         confirmStop.close();
@@ -150,6 +167,26 @@ function createKidsCardView(onLeave, actions) {
         read.addEventListener("click", readCard);
         window.addEventListener("pagehide", stopReading);
     }
+    // 規約の全文は別のタブで開き、今のカードや話す順番をそのまま残す。
+    const terms = document.querySelector("main footer a");
+    const rules = document.createElement("dialog");
+    rules.id = "kids-rules";
+    rules.setAttribute("aria-labelledby", "rules-title");
+    rules.innerHTML = `
+        <h2 id="rules-title">つかうときのやくそく</h2>
+        <p data-reading>${actions ? "話したくないときは、聞くだけでもいいよ。" : "話したくないときは、パスしていいよ。"}</p>
+        <p data-reading>ちがう考えも、さいごまで聞こう。</p>
+        <a target="_blank" rel="noopener">おうちの人・先生へ（利用規約）</a>
+        <form method="dialog"><button class="start-button" autofocus></button></form>`;
+    rules.querySelector("a").href = terms.href;
+    terms.closest("main").append(rules);
+    terms.setAttribute("aria-haspopup", "dialog");
+    terms.addEventListener("click", event => {
+        event.preventDefault();
+        stopReading();
+        rules.querySelector("button").textContent = document.querySelector("#play").hidden ? "もどる" : "カードにもどる";
+        rules.showModal();
+    });
     document.querySelectorAll("[data-reading]").forEach(element => {
         setKidsText(element, element.textContent);
     });
