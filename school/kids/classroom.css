@@ -151,7 +151,7 @@
     background: color-mix(in srgb, var(--color-background-blue) 15%, var(--omoi-page));
     border: 1px solid var(--color-border);
 }
-.lesson-count, #share form, .stage-header {
+.lesson-count, #share form {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -237,30 +237,42 @@
     .share-row { margin-top: var(--spacing-2); }
 }
 
-/* 授業中は見開きのように文章と挿絵を並べる。色は絵と設定のオン表示に残す。 */
-.classroom:has(#play:not([hidden])) {
-    --edge: clamp(1rem, 4vw, 5rem);
+/* 授業中の表示設定とカードの左右をそろえる。 */
+body:has(#play:not([hidden])) {
+    --lesson-width: 72rem;
+    --edge: clamp(.625rem, 4vw, 5rem);
     --inset: clamp(.5rem, 1.6dvh, 1.5rem);
+}
+.classroom:has(#play:not([hidden])) {
     min-height: 100dvh;
     padding: max(var(--inset), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
         max(var(--inset), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
 }
-.classroom:has(#play:not([hidden])) footer, .lesson-wide .theme-control { display: none; }
-body:has(#play:not([hidden])) .theme-control { position: absolute; }
+.classroom:has(#play:not([hidden])) footer,
+.lesson-wide :is(.theme-control, #stop, #teacher-tools) { display: none; }
+body:has(#play:not([hidden])) .theme-control {
+    position: absolute;
+    top: calc(max(var(--inset), env(safe-area-inset-top)) + 1.5rem - 18px);
+    right: max(var(--edge), env(safe-area-inset-right), (100% - var(--lesson-width)) / 2);
+}
 .lesson-wide .classroom:has(#play:not([hidden])) { background: var(--omoi-page); }
 .classroom:has(#play:not([hidden])) #lesson-tools,
-.stage-title, .stage-display, #large-text, #fullscreen {
+.stage-title, #large-text, #fullscreen {
     display: flex;
     align-items: center;
     gap: clamp(.5rem, 1.3vw, 1.5rem);
 }
 .classroom:has(#play:not([hidden])) #lesson-tools {
+    box-sizing: border-box;
+    width: min(100%, var(--lesson-width));
+    margin-inline: auto;
+    min-height: 3rem;
     flex-wrap: wrap;
-    padding-right: 3rem;
-    margin-bottom: .5rem;
+    justify-content: flex-end;
+    padding-right: 3.25rem;
 }
-.lesson-wide .classroom:has(#play:not([hidden])) #lesson-tools { display: none; }
-.classroom #stop { position: static; margin-right: auto; }
+.lesson-wide .classroom:has(#play:not([hidden])) #lesson-tools { padding-right: 0; }
+.classroom #stop { position: static; margin-right: auto; padding-inline: 0; }
 .classroom #reading-setting { min-height: 2.75rem; }
 .classroom:has(#play:not([hidden])) #reading-setting {
     position: static;
@@ -277,7 +289,10 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
     gap: .4em;
     justify-content: center;
 }
-#large-text span { line-height: 2.35; }
+/* 本文をアイコンの中央に置き、ふりがなの分を上下に均等に確保する。 */
+#large-text span, #play #speaker, #play #stage-actions button > span {
+    line-height: 3;
+}
 #large-text[aria-pressed="true"] .plus { display: none; }
 #large-text[aria-pressed="true"], #play #read[aria-pressed="true"], #play #more[aria-expanded="true"] {
     color: var(--omoi-ink);
@@ -287,45 +302,33 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #play {
     --scene-size: clamp(1.125rem, min(5.75vw, 3.35dvh), 2rem);
     --question-size: clamp(1.375rem, min(7.25vw, 4.9dvh), 2.75rem);
-    --action-size: clamp(1rem, 4.6vw, 1.375rem);
-    /* 本文の収まり具合で見出しから挿絵までの距離を変えない。 */
+    --action-size: clamp(1rem, 4.6vw, 1.25rem);
+    /* 長文で本文の余白を詰めても、挿絵と操作欄の位置は変えない。 */
     --frame-gap: clamp(.375rem, 1.25svh, 1rem);
-    --stage-gap: clamp(.5rem, 1.65dvh, 1.25rem);
-    width: min(100%, 72rem);
+    width: min(100%, var(--lesson-width));
     flex: 1;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: 1fr auto;
     align-items: stretch;
     gap: var(--frame-gap);
     letter-spacing: normal;
 }
-#play .stage-header {
-    gap: .25rem .5rem;
-    padding-bottom: var(--frame-gap);
-    border-bottom: 1px solid var(--omoi-rule);
-}
 .stage-title { flex-wrap: wrap; row-gap: 0; }
-.stage-title .glyph { font-size: clamp(1.4rem, 5vw, 2.125rem); }
-.stage-title g, #fullscreen .shrink, .lesson-wide #fullscreen .expand { display: none; }
-#play[data-step="think"] .think, #play[data-step="talk"] .talk,
-#play[data-step="reflect"] .reflect, .lesson-wide #fullscreen .shrink { display: inline; }
+#fullscreen .shrink, .lesson-wide #fullscreen .expand { display: none; }
+.lesson-wide #fullscreen .shrink { display: inline; }
 #play #speaker {
-    /* 「ふりかえり」にも、前の見出しと同じだけふりがなの高さを確保する。 */
-    min-height: 2.5em;
-    align-content: center;
     margin: 0;
-    font-size: clamp(1.375rem, 6.1vw, 2.125rem);
-    line-height: 1.7;
+    color: var(--omoi-kids);
+    font-size: clamp(1.125rem, 5.25vw, 1.5rem);
+    font-weight: 600;
     letter-spacing: normal;
     text-wrap: balance;
 }
-.stage-display { margin-left: auto; font-size: 1rem; flex-wrap: wrap; }
-#play #fullscreen span { line-height: 1.5; }
 #play .trial-sheet {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    /* 挿絵を先頭に置き、文章だけを残りの高さの中で中央にそろえる。 */
-    grid-template-rows: auto minmax(min-content, 1fr);
-    gap: var(--stage-gap);
+    /* 縦長の画面では見出しと挿絵の位置を保ち、残りを本文に使う。 */
+    grid-template-rows: auto auto minmax(min-content, 1fr);
+    gap: var(--frame-gap);
     align-items: center;
     align-content: start;
     padding: 0;
@@ -339,11 +342,11 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     margin: 0;
-    gap: .4em;
-    font-size: clamp(1rem, 4.5vw, 1.375rem);
+    gap: .2em;
+    font-size: clamp(1rem, 4vw, 1.125rem);
     line-height: 1.8;
-    color: var(--omoi-ink);
-    font-weight: 600;
+    color: var(--omoi-muted);
+    font-weight: 500;
     text-align: center;
 }
 #picture { display: block; width: 100%; height: min(16svh, 50vw); object-fit: contain; }
@@ -351,21 +354,22 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #play .trial-card {
     min-height: 0;
     padding: 0;
-    gap: clamp(1rem, 3.5dvh, 2.5rem);
+    gap: clamp(1rem, 2.6dvh, 2rem);
     grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
 }
 #play #scene, #play #question, #play #trial-hint {
     color: var(--omoi-ink);
     line-height: 1.8;
     line-break: strict;
     word-break: auto-phrase;
-    text-wrap: balance;
     font-weight: 500;
     letter-spacing: normal;
 }
-#play #scene { font-size: var(--scene-size); }
-#play #scene > span { text-wrap: balance; }
-#play #question { font-size: var(--question-size); font-weight: 750; line-height: 1.65; }
+#play #scene { font-size: var(--scene-size); font-weight: 400; }
+#play #question { font-size: var(--question-size); font-weight: 700; line-height: 1.65; }
+/* 句の区切りを優先する。WebKit で均等割りすると「る？」だけが次の行に残る。 */
+#play #scene, #play #question { text-wrap: wrap; }
 #play rt { font-weight: 500; }
 #play #trial-hint {
     grid-column: 1 / -1;
@@ -386,9 +390,9 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #stage-actions {
     display: flex;
     flex-direction: column;
-    gap: var(--stage-gap);
+    gap: var(--frame-gap);
     border-top: 1px solid var(--omoi-rule);
-    padding-top: var(--stage-gap);
+    padding-top: var(--frame-gap);
 }
 #stage-actions .kids-tools, #stage-actions .trial-actions {
     display: flex;
@@ -405,9 +409,7 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
     font-weight: 600;
     letter-spacing: normal;
 }
-#play #stage-actions button > span { line-height: 2; }
 #stage-actions #more { margin-left: 0; }
-#stage-actions #more .glyph { border: .08em solid; border-radius: 50%; }
 #stage-actions #previous:disabled { display: none; }
 #stage-actions #next, #join .start-button, #finish .start-button {
     background: var(--omoi-ink);
@@ -417,11 +419,11 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #stage-actions #next {
     font-size: calc(var(--action-size) * 1.15);
     width: auto;
-    padding-inline: .8em;
+    padding: 0 .8em;
     flex: 1;
     min-height: 3.5rem;
 }
-#stage-actions .glyph { stroke-width: 2; }
+#stage-actions .glyph { width: 1.1em; height: 1.1em; }
 #play :is(button, label):focus-visible, .classroom #lesson-tools button:focus-visible {
     outline: 3px solid var(--omoi-focus);
     outline-offset: 3px;
@@ -438,76 +440,76 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 @media (min-width: 48rem) and (min-aspect-ratio: 11/10) {
     #play .trial-sheet {
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        grid-template-rows: minmax(min-content, 1fr);
+        grid-template-rows: min-content auto;
+        align-content: center;
         column-gap: 3vw;
     }
-    #play .trial-meta { grid-area: 1 / 2; align-self: start; margin-top: 4svh; }
+    #play .stage-title { align-self: start; }
+    #play .trial-meta { grid-area: 1 / 2 / 3; }
     #play #picture { height: min(35svh, 25vw); }
     #stage-actions { flex-direction: row; align-items: center; justify-content: space-between; }
-    #stage-actions #next { min-width: 18vw; flex: none; }
+    #stage-actions #next { min-width: 11em; flex: none; }
     #stage-actions .trial-actions { justify-content: flex-end; }
+    body.presenter:has(#play:not([hidden])) { --lesson-width: 100%; }
     .presenter #play {
-        width: 100%;
         --scene-size: clamp(1.5rem, min(3.17vw, 5.1dvh), 5.5rem);
         --question-size: clamp(1.75rem, min(4.17vw, 7.25dvh), 7.25rem);
         --action-size: clamp(1.125rem, min(1.95vw, 3.3dvh), 3rem);
     }
-    .presenter #play #speaker, .presenter .stage-title .glyph { font-size: clamp(1.5rem, min(2.6vw, 4.8dvh), 4rem); }
+    .presenter #play #speaker { font-size: clamp(1.375rem, min(2.35vw, 4dvh), 4rem); }
     .presenter #play .trial-meta { font-size: clamp(1.125rem, min(2.1vw, 3.75dvh), 3rem); }
-    .presenter .stage-display { font-size: clamp(1rem, 1.5vw, 1.75rem); }
     .presenter #play #scene { line-height: 1.7; font-weight: 550; }
     .presenter.lesson-wide #play {
         --scene-size: clamp(1.5rem, min(3.67vw, 6.15dvh), 8rem);
         --question-size: clamp(1.875rem, min(4.5vw, 8dvh), 10rem);
         --action-size: clamp(1.25rem, min(2.16vw, 4.2dvh), 4rem);
     }
-    .presenter.lesson-wide .stage-display { font-size: clamp(1.1rem, min(1.8vw, 3.4dvh), 3rem); }
+    .presenter.lesson-wide #lesson-tools { font-size: clamp(1.1rem, min(1.8vw, 3.4dvh), 3rem); }
     .presenter.lesson-wide #reading-setting input { width: 2.3em; height: 1.2em; padding: .1em; }
-    .presenter.lesson-wide #stage-actions #next { min-width: 21vw; border-radius: .5em; }
+    .presenter.lesson-wide #stage-actions #next { border-radius: .5em; }
     .presenter #play:has(#more[aria-expanded="true"]) {
         --scene-size: clamp(1.25rem, min(2.85vw, 4.8dvh), 6rem);
         --question-size: clamp(1.625rem, min(3.7vw, 6.6dvh), 8rem);
-        --stage-gap: 1.25dvh;
     }
     .presenter #play:has(#more[aria-expanded="true"]) .trial-card { gap: 1.5dvh; }
-    #play:has(#more[aria-expanded="true"]) #scene > span { display: inline; }
 }
 @media (max-aspect-ratio: 11/10), (max-width: 47.99rem) {
     #play .trial-card { width: min(100%, 22 * var(--scene-size)); justify-self: center; }
-    #play:is(.large-text, :has(#more[aria-expanded="true"])) { --stage-gap: .5rem; }
     #play:is(.large-text, :has(#more[aria-expanded="true"])) .trial-card { gap: .5rem; }
 }
-@media (max-height: 44rem) {
-    #play { --stage-gap: .5rem; --scene-size: clamp(1.125rem, min(5.3vw, 3.15dvh), 1.4rem); }
+@media (max-height: 46rem) {
+    #play {
+        --scene-size: clamp(1.125rem, min(5.3vw, 3.15dvh), 1.4rem);
+        --question-size: clamp(1.375rem, min(6.5vw, 4.9dvh), 2.75rem);
+    }
     #play .trial-card { gap: .5rem; }
-    .classroom:has(#play:not([hidden])) #lesson-tools { margin-bottom: .15rem; }
 }
 @media (max-height: 38rem) {
     #play #scene, #play #trial-hint { line-height: 1.68; }
-    #play #question > span { display: inline; }
-    #play { --stage-gap: .375rem; --action-size: 1rem; }
+    #play { --action-size: 1rem; }
     #stage-actions #next { min-height: 3rem; }
 }
 @media (max-height: 44rem) and (max-width: 47.99rem) {
     #play .trial-meta { display: flex; justify-content: center; }
     #play #picture { width: 4rem; height: 3rem; }
 }
-@container kids (width < 24rem) {
-    #fullscreen { min-width: 2.75rem; font-size: .9375rem; }
-    #lesson-tools #stop, #large-text, .stage-display { font-size: .9375rem; }
-    .classroom:has(#play:not([hidden])) #lesson-tools { padding-right: 2.625rem; gap: .375rem; }
+@container kids (width < 30rem) {
+    #fullscreen { min-width: 2.75rem; padding: 0; }
+    #fullscreen span { display: none; }
+    #lesson-tools #stop, #large-text { font-size: .9375rem; }
+    .classroom:has(#play:not([hidden])) #lesson-tools { padding-right: 2.625rem; gap: .25rem; }
     #play .kids-tools button, #play .trial-actions button { padding-inline: .35rem; gap: .25rem; }
 }
-@container kids (width < 21rem) {
-    #large-text .glyph, #fullscreen .glyph { display: none; }
+@container kids (width < 22.5rem) {
+    .classroom:has(#play:not([hidden])) #lesson-tools { padding-right: 2.5rem; justify-content: space-between; }
+    .classroom #stop { margin-right: 0; }
+    #fullscreen { min-width: 2.25rem; }
+    #large-text .glyph { display: none; }
     #reading-setting input { width: 2.25rem; }
-    .classroom #stop { padding-inline: .25rem; }
-    .classroom:has(#play:not([hidden])) #reading-setting { gap: .25rem; }
-    #play #speaker { font-size: 1.25rem; }
+    #large-text { padding-inline: 0; }
+    .classroom:has(#play:not([hidden])) #reading-setting { gap: .25rem; font-size: .9375rem; }
 }
 @container kids (width < 17.75rem) {
-    .stage-display { margin-left: 0; }
-    .stage-title .glyph { display: none; }
     #stage-actions .trial-actions { flex-wrap: wrap; }
     #stage-actions #next { width: 100%; }
     #stage-actions button { max-width: 100%; }
@@ -599,18 +601,17 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #prepare #delivery-error:not(:empty), #progress-status { color: var(--omoi-danger); }
 #delivery-error:empty, #progress-status:empty, #opinion-status:empty { display: none; }
 #prepare #project span { line-height: 1.4; }
-#join-mode { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .5rem; }
+#join-mode { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); margin: 0; }
 #join-mode label {
-    display: flex; align-items: center; justify-content: center; gap: .35rem;
-    font-size: 1rem; min-height: 3.5rem; border-radius: var(--radius-container);
-    border: 1px solid var(--omoi-rule);
+    box-sizing: border-box;
+    min-height: 3.75rem;
+    padding: 0;
+    flex-wrap: nowrap;
+    font-size: 1rem;
 }
-#join-mode input { margin: 0; accent-color: var(--omoi-kids); }
-#join-mode label:has(:checked) {
-    border-color: var(--omoi-kids);
-    box-shadow: inset 0 0 0 1px var(--omoi-kids);
-    background: color-mix(in srgb, var(--omoi-kids) 8%, var(--omoi-page));
-}
+/* ふりがなを含む二段を枠の中央に置き、丸印は下段の文字にそろえる。 */
+.classroom:has(#furigana:checked) #join-mode label { padding-block-start: .625em; }
+#join-mode input { width: 1em; height: 1em; }
 #join #join-action {
     line-height: 1.5;
 }
@@ -624,9 +625,8 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #group-choices button { min-height: 4rem; min-width: 7rem; }
 #live-notice { font-size: 1rem; text-align: center; line-height: 1.6; }
 #live-role { font-size: clamp(1rem, 1.4vw, 1.75rem); font-weight: 600; }
-#play #manage, #play #opinion { padding: .35em .65em; line-height: 1.5; }
+#lesson-tools #manage, #play #opinion { padding: .35em .65em; line-height: 1.5; }
 #play #opinion { font-size: min(1.25rem, var(--action-size)); }
-#play .stage-display { justify-content: flex-end; row-gap: 0; }
 #play #stage-actions:has(#opinion:not([hidden])) { flex-wrap: wrap; }
 #play #stage-actions .trial-actions:has(#previous:disabled):has(#next[hidden]) { display: none; }
 #play #stage-actions .trial-actions:has(#next[hidden]) #previous { flex: 1; }
@@ -638,7 +638,6 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
         gap: .45rem;
     }
     #play:has(#opinion:not([hidden])) #picture { max-height: 15dvh; }
-    #play .stage-title:has(#live-role:not([hidden])) { flex: 1 1 12rem; }
     #play #live-role { flex-basis: 100%; font-size: clamp(.9375rem, 4.6vw, 1rem); word-break: keep-all; }
 }
 
@@ -733,27 +732,26 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #hide-opinion { display: block; margin-left: auto; font-size: max(.62em, 1rem); }
 
 /* 長い文章と狭い画面の組み合わせにだけ適用する。 */
-#play[data-fit] { --stage-gap: .375rem; }
 #play[data-fit] .trial-card { gap: .5rem; }
-#play[data-fit] #scene > span, #play[data-fit] #question > span { display: inline; }
+#play[data-fit="short"] #scene > span { display: inline; }
 #play[data-fit] #scene { line-height: 1.68; }
 #play[data-fit="short"] #question, #play[data-fit="short"] #trial-hint { line-height: 1.6; }
 @media (min-width: 48rem) and (min-aspect-ratio: 11/10) {
     .presenter #play[data-fit] {
         --scene-size: clamp(1.375rem, min(3vw, 5dvh), 6rem);
         --question-size: clamp(1.75rem, min(3.8vw, 6.65dvh), 8rem);
-        --stage-gap: 1dvh;
     }
-    /* ルビを含む行の均等割りで末尾の数文字だけが次の行に残るのを防ぐ。 */
-    .presenter #play[data-fit] :is(#question, #scene, #scene > span) { text-wrap: wrap; }
+    .presenter.lesson-wide #play[data-fit="compact"] {
+        --scene-size: clamp(1.5rem, min(3.25vw, 5.5dvh), 6rem);
+        --question-size: clamp(1.875rem, min(4.5vw, 8dvh), 10rem);
+    }
     .presenter #play[data-fit="short"] {
         --scene-size: clamp(1.25rem, min(2.65vw, 4.5dvh), 6rem);
         --question-size: clamp(1.625rem, min(3.65vw, 6dvh), 8rem);
     }
 }
 @media (max-height: 34rem) and (min-width: 48rem) {
-    #play .stage-header { padding-bottom: 0; }
-    #play #speaker { font-size: 1.25rem; }
+    #play #speaker { font-size: 1.125rem; }
     #play .trial-meta { font-size: 1rem; }
     #play #picture { max-height: 25dvh; }
     #play #trial-hint { line-height: 1.5; font-size: 1rem; }
