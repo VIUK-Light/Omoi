@@ -2,6 +2,7 @@ import { verifyTurnstile } from "./turnstile.js";
 import { validClassroomPassword, verifyClassroomPassword } from "./classroom-password.js";
 import { CODE_LENGTH, randomToken } from "./room-code.js";
 import { handleKidsMessage, kidsSnapshot } from "./kids-room.js";
+import { validGroupCount } from "./group-count.js";
 
 // RoomDO: 対話モードのルーム1つぶんの状態とWebSocket同期を担う。
 // 通常の対話は2人以上で始まり、授業では教師が進行を担当する。
@@ -11,7 +12,6 @@ import { handleKidsMessage, kidsSnapshot } from "./kids-room.js";
 const NAME_MAX = 20;
 const ANSWER_MAX = 1000;
 const CLASSROOM_STUDENT_LIMIT = 40;
-const CLASSROOM_GROUP_LIMIT = 10;
 const GROUP_MESSAGE_MAX = 500;
 const GROUP_HISTORY_LIMIT = 100;
 const ANSWER_HISTORY_PAGE_SIZE = 10;
@@ -699,8 +699,7 @@ export class RoomDO {
         const { classroom, phase, participants } = this.room;
         const { groupCount, waitForAll } = data;
         if ((waitForAll !== undefined && typeof waitForAll !== "boolean") ||
-            (groupCount !== undefined && (phase !== "lobby" || !Number.isInteger(groupCount) ||
-                groupCount < 0 || groupCount === 1 || groupCount > CLASSROOM_GROUP_LIMIT))) {
+            (groupCount !== undefined && (phase !== "lobby" || !validGroupCount(groupCount)))) {
             return this.sendError(ws, "授業の設定を確認してください。");
         }
         if (groupCount !== undefined) {

@@ -91,7 +91,20 @@
                         <legend>進め方</legend>
                         <label><input type="radio" name="delivery" value="local" checked>投影・カード配布</label>
                         <label><input type="radio" name="delivery" value="class">Omoi Live で一斉に進める</label>
-                        <label><input type="radio" name="delivery" value="groups">Omoi Live で5班に分かれる</label>
+                        <label><input type="radio" name="delivery" value="groups">Omoi Live で班に分かれる</label>
+                        <label id="group-count-field" hidden>班数
+                            <select id="group-count">
+                                <option value="2">2班</option>
+                                <option value="3">3班</option>
+                                <option value="4">4班</option>
+                                <option value="5" selected>5班</option>
+                                <option value="6">6班</option>
+                                <option value="7">7班</option>
+                                <option value="8">8班</option>
+                                <option value="9">9班</option>
+                                <option value="10">10班</option>
+                            </select>
+                        </label>
                     </fieldset>
                     <p id="delivery-note">配ったカードは手元の端末で進められます。</p>
                     <p id="delivery-error" role="alert"></p>

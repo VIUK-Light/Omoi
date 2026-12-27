@@ -2,7 +2,7 @@
 function createKidsLive({ teacher, cards, connecting, display, finishLesson, shareLesson, stopReading }) {
     const $ = id => document.getElementById(id);
     const steps = ["一人で考える", "話し合う", "ふりかえる"];
-    const groupName = n => n + ([1, 3].includes(n) ? "ぱん" : "はん");
+    const groupName = n => n + ([1, 3, 6, 8, 10].includes(n) ? "ぱん" : "はん");
     const cardAt = position => state.cards[Math.floor(position / steps.length)];
     const field = () => "omoi-kids-" + (teacher ? "teacher-" : "child-") + code;
     let code, credential, state, socket, timer;
@@ -19,7 +19,7 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         if ($("write").open) $("opinion-status").textContent = text;
     }
 
-    async function create(numbers, grouped) {
+    async function create(numbers, groupCount) {
         const button = $("project");
         if (button.disabled) return;
         const controls = [$("themes"), $("library-cards"), $("delivery"), button, ...$("selection").querySelectorAll("button")];
@@ -27,7 +27,7 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         button.setAttribute("aria-busy", "true");
         $("delivery-error").textContent = "Omoi Live に接続しています…";
         try {
-            const info = await OmoiLive.createRoom(numbers, { mode: "kids", groupCount: grouped ? 5 : 0 });
+            const info = await OmoiLive.createRoom(numbers, { mode: "kids", groupCount });
             // 先生の鍵は作成したタブだけで使う。URL、QRコード、子ども用の状態には含めない。
             code = info.code;
             sessionStorage.setItem(field(), info.hostKey);
