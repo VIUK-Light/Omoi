@@ -304,7 +304,9 @@
             groups: "班に1台なら一緒に入力します。1人1台なら班内で投票し、代表が意見をまとめます。"
         }[mode];
         $("delivery-error").textContent = "";
-        $("delivery-name").textContent = $("delivery").querySelector("input:checked").parentElement.textContent.trim();
+        $("delivery-name").textContent = mode === "groups"
+            ? `Omoi Live（${$("group-count").value}班）`
+            : $("delivery").querySelector("input:checked").parentElement.textContent.trim();
     }
     $("delivery").addEventListener("change", () => {
         showDelivery();
