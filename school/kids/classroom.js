@@ -310,8 +310,9 @@
         }
         if (teacher) {
             // 授業は準備の画面から始まるので、履歴を重ねずに元の準備へ戻る。
+            // 続けて押しても二つ戻らないよう、先に画面を切り替える。
+            showScreen("prepare");
             if (history.state?.kids) history.back();
-            else showScreen("prepare");
         } else location.href = "?join";
     });
     $("more").addEventListener("click", () => {
