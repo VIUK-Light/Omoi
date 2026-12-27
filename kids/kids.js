@@ -8,10 +8,12 @@
     const backHome = document.querySelector("#back-home");
     const players = document.querySelector("#players");
     const pass = document.querySelector("#pass");
-    const view = createKidsCardView(() => showScreen(finish));
+    const view = createKidsCardView(finishRound);
     const remaining = kidsDecks.map(() => []);
     const round = new Set();
     const roundSize = 3;
+    const cards = new Map(kidsDecks.flat().map(item => [item.number, item]));
+    const confirmStop = document.querySelector("#confirm-stop");
     let playerCount;
     let player;
     let theme;
@@ -28,6 +30,48 @@
         document.querySelector("#stop").hidden = screen !== play;
         if (screen === intro) start.focus();
         else if (screen !== play) screen.querySelector("h1").focus();
+    }
+
+    // 再読み込みや「戻る」で続きに戻れるよう、進行だけをこのタブの履歴に置く。
+    // はじめの画面の次に履歴を1件だけ足し、以後はその1件を書き換える。
+    function saveProgress(push = false) {
+        const screen = [setup, play, finish].find(section => !section.hidden);
+        const numbers = list => [...list].map(item => item.number);
+        const kids = {
+            screen: screen.id,
+            players: players.querySelector(":checked").value,
+            topic: document.querySelector("#topics :checked").value,
+            remaining: remaining.map(numbers),
+            round: numbers(round),
+            player, hasAnswer, reflecting
+        };
+        try {
+            if (push) history.pushState({ kids }, "");
+            else history.replaceState({ kids }, "");
+        } catch {
+            // 履歴を使えない環境でも、カードはそのまま遊べる。
+        }
+    }
+
+    function restoreProgress(saved) {
+        const screen = [setup, play, finish].find(section => section.id === saved.screen);
+        const playersInput = players.querySelector(`[value="${saved.players}"]`);
+        const topicInput = document.querySelector(`#topics [value="${saved.topic}"]`);
+        const numbers = [...saved.remaining.flat(), ...saved.round];
+        if (!screen || !playersInput || !topicInput || numbers.some(number => !cards.has(number))
+            || (screen === play && !saved.round.length)) return false;
+        playersInput.checked = topicInput.checked = true;
+        playerCount = Number(saved.players);
+        theme = saved.topic;
+        remaining.forEach((pool, i) => pool.splice(0, pool.length, ...saved.remaining[i].map(n => cards.get(n))));
+        round.clear();
+        for (const number of saved.round) round.add(cards.get(number));
+        card = [...round].at(-1);
+        ({ player, hasAnswer, reflecting } = saved);
+        updateSetup();
+        showScreen(screen);
+        if (screen === play) showTurn();
+        return true;
     }
 
     function updateSetup() {
@@ -55,6 +99,7 @@
             count: round.size + " / " + roundSize,
             moreLabel: solo ? "もっと考える" : "もっと話す"
         });
+        saveProgress();
     }
 
     function showCard() {
@@ -80,6 +125,11 @@
         showCard();
     }
 
+    function finishRound() {
+        showScreen(finish);
+        saveProgress();
+    }
+
     function advance(passed) {
         view.stopReading();
         if (!reflecting) {
@@ -97,17 +147,49 @@
             }
         }
         if (round.size < roundSize) showCard();
-        else showScreen(finish);
+        else finishRound();
     }
 
-    start.addEventListener("click", () => showScreen(setup));
-    backHome.addEventListener("click", () => showScreen(intro));
-    players.addEventListener("change", updateSetup);
+    start.addEventListener("click", () => {
+        showScreen(setup);
+        saveProgress(true);
+    });
+    backHome.addEventListener("click", event => {
+        ignoreSecondPress(event);
+        // 続けて押しても二つ戻らないよう、先に画面を切り替える。
+        showScreen(intro);
+        if (history.state?.kids) history.back();
+    });
+    setup.addEventListener("change", () => {
+        updateSetup();
+        saveProgress();
+    });
+    window.addEventListener("popstate", event => {
+        const saved = event.state?.kids;
+        if (saved) {
+            // 確認を開いたまま元の履歴に戻っただけなら、画面を作り直さない。
+            if (!confirmStop.open) restoreProgress(saved);
+            return;
+        }
+        // 途中で「戻る」を押したら、「ここまで」と同じ確認を先に出す。
+        if (!play.hidden && !confirmStop.open) {
+            view.askStop();
+            history.forward();
+            return;
+        }
+        confirmStop.close();
+        view.stopReading();
+        showScreen(intro);
+    });
     document.querySelector("#begin").addEventListener("click", startRound);
     document.querySelector("#again").addEventListener("click", startRound);
-    document.querySelector("#change").addEventListener("click", () => showScreen(setup));
+    document.querySelector("#change").addEventListener("click", () => {
+        showScreen(setup);
+        saveProgress();
+    });
     document.querySelector("#next").addEventListener("click", () => advance(false));
     pass.addEventListener("click", () => advance(true));
     updateSetup();
     start.hidden = false;
+    if (history.state?.kids) restoreProgress(history.state.kids);
 })();
