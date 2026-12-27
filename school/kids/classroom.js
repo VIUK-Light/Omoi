@@ -9,7 +9,6 @@
     const screens = ["class-home", "prepare", "join", "connecting", "play", "finish"];
     let lesson = [];
     let position = 0;
-    let enteringLive = false;
     let currentScreen;
 
     // 選んだカードと進み具合を、このタブの履歴に置く。再読み込みや「戻る」で
@@ -56,7 +55,8 @@
         $("reading-setting").hidden = id === "prepare" || id === "connecting";
         if (id !== "class-home") {
             $("back").href = "./";
-            $("back").querySelector("span").textContent = id === "prepare" ? "使う人を選び直す" : "もどる";
+            $("back").querySelector("span").textContent = id === "prepare" ? "使う人を選び直す"
+                : id === "connecting" ? "さいしょにもどる" : "もどる";
         }
         if (id === "join") $("code").focus();
         else if (id !== "play") $(id).querySelector("h1").focus();
@@ -69,15 +69,21 @@
         return numbers.map(n => cards.get(n));
     }
 
+    function normalizedCode(value) {
+        return value.normalize("NFKC").replace(/[\s-]/g, "").toUpperCase();
+    }
+
     function joinLesson(value) {
-        const digits = value.normalize("NFKC").replace(/[\s-]/g, "");
+        const digits = normalizedCode(value);
         const selected = decodeLesson(digits);
         if (!selected) {
             showScreen("join");
             $("code").setAttribute("aria-invalid", "true");
             let message = "カードが見つからないよ。先生の数字をたしかめてね。";
             if (!digits) message = "先生の数字を入れてね。";
-            else if (/\D/.test(digits)) message = "数字だけを入れてね。";
+            else if (/^[A-Z0-9]{6}$/.test(digits) && /[A-Z]/.test(digits)) {
+                message = "Liveのコードかな？ 「Liveのコード」をえらんでね。";
+            } else if (/\D/.test(digits)) message = "数字だけを入れてね。";
             else if (digits.length % 2) message = "数字を2つずつ入れてね。";
             setKidsText($("code-error"), message);
             return;
@@ -86,10 +92,20 @@
         startLesson();
     }
 
+    const liveChoice = $("join-mode").querySelector('[value="live"]');
+    function updateJoinMode() {
+        const enteringLive = liveChoice.checked;
+        $("code").inputMode = enteringLive ? "text" : "numeric";
+        $("code").setAttribute("aria-label", enteringLive ? "Liveのコード" : "カードの数字");
+        $("code").removeAttribute("aria-invalid");
+        $("code-error").textContent = "";
+        setKidsText($("code-note"), enteringLive ? "6つの もじを 入れてね。" : "「04 17」は「0417」でもいいよ。");
+        $("join-action").textContent = enteringLive ? "Omoi Live にはいる" : "ひらく";
+    }
     $("join-form").addEventListener("submit", event => {
         event.preventDefault();
-        if (enteringLive) {
-            const code = $("code").value.normalize("NFKC").replace(/[\s-]/g, "").toUpperCase();
+        if (liveChoice.checked) {
+            const code = normalizedCode($("code").value);
             if (/^[A-Z0-9]{6}$/.test(code)) location.href = "?live=" + code;
             else {
                 $("code").setAttribute("aria-invalid", "true");
@@ -97,17 +113,7 @@
             }
         } else joinLesson($("code").value);
     });
-    $("join-mode").addEventListener("click", () => {
-        enteringLive = !enteringLive;
-        $("code").value = "";
-        $("code").inputMode = enteringLive ? "text" : "numeric";
-        $("code").removeAttribute("aria-invalid");
-        $("code-error").textContent = "";
-        setKidsText($("join-form").querySelector("label"), enteringLive ? "Omoi Live のコード" : "カードの数字");
-        setKidsText($("code-note"), enteringLive ? "6つの もじを 入れてね。" : "「04 17」は「0417」でもいいよ。");
-        setKidsText($("join-mode"), enteringLive ? "カードの数字でひらく" : "Omoi Live に入る");
-        $("code").focus();
-    });
+    $("join-mode").addEventListener("change", updateJoinMode);
     $("code").addEventListener("input", () => {
         $("code").removeAttribute("aria-invalid");
         $("code-error").textContent = "";
@@ -186,7 +192,7 @@
         const local = link.protocol === "file:" || ["localhost", "0.0.0.0", "[::1]"].includes(link.hostname)
             || /^127\./.test(link.hostname);
         $("local-link-note").hidden = !local;
-        $("share-note").textContent = live.active ? "「子ども」→「Omoi Live に入る」のコード" : "「子ども」で入れる数字";
+        $("share-note").textContent = live.active ? "「子ども」→「Liveのコード」で入れる6文字" : "「子ども」で入れる数字";
         $("share-code").textContent = live.active ? live.code : numbers.join(" ");
         $("share-link").value = link.href;
         $("copy-state").textContent = "";
@@ -293,10 +299,15 @@
             groups: "班に1台なら一緒に入力します。1人1台なら班内で投票し、代表が意見をまとめます。"
         }[delivery()];
         $("delivery-error").textContent = "";
+        $("delivery-name").textContent = $("delivery").querySelector("input:checked").parentElement.textContent.trim();
     }
     $("delivery").addEventListener("change", () => {
         showDelivery();
         saveLesson();
+    });
+    $("change-delivery").addEventListener("click", () => {
+        $("delivery").querySelector("input:checked").focus({ preventScroll: true });
+        $("delivery").scrollIntoView({ block: "center" });
     });
     $("project").addEventListener("click", () => {
         if (delivery() === "local") startLesson();
@@ -411,6 +422,11 @@
         live.connect(params.get("live"));
     } else {
         document.body.classList.toggle("presenter", teacher);
+        if (params.has("join") && params.has("code")) {
+            liveChoice.checked = true;
+            $("code").value = params.get("code").slice(0, 6);
+            updateJoinMode();
+        }
         if (restoreLesson(history.state?.kids)) {
             // 再読み込みの前と同じ場面から続ける。
         } else if (params.has("cards")) {

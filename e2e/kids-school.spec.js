@@ -275,6 +275,42 @@ test('School keeps the back link clear of the settings and lesson actions visibl
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
+test('Children can switch entry methods and retry a Live code without retyping it', async ({ page }) => {
+  await page.route('**/api/rooms/ABC234/access', route => route.fulfill({ status: 404 }));
+  await page.goto('/school/kids/?join');
+  const code = page.locator('#code');
+  await code.fill('ABC234');
+  await page.locator('#join-action').click();
+  await expect(page.locator('#code-error')).toContainText('Liveのコードかな？');
+  for (const mode of ['live', 'cards', 'live']) {
+    await page.locator('#join-mode input[value="' + mode + '"]').check();
+    await expect(code).toHaveValue('ABC234');
+    await expect(page.locator('#join-action')).toHaveText(mode === 'live' ? 'Omoi Live にはいる' : 'ひらく');
+  }
+  await page.locator('#join-action').click();
+  await expect(page.locator('#retry')).toBeVisible();
+  expect(await text(page, '#connection-back')).toBe('コードを入れなおす');
+  await page.locator('#connection-back').click();
+  await expect(page.locator('#join-mode input[value="live"]')).toBeChecked();
+  await expect(code).toHaveValue('ABC234');
+  await expect(code).toBeFocused();
+});
+
+test('The phone preparation bar shows the selected delivery and links to its controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/school/kids/?teacher');
+  await page.locator('#library-cards label').first().click();
+  await expect(page.locator('#change-delivery')).toBeInViewport({ ratio: 1 });
+  await page.locator('#change-delivery').click();
+  await expect(page.locator('#delivery input:checked')).toBeFocused();
+  await expect(page.locator('#delivery')).toBeInViewport({ ratio: 1 });
+  await page.locator('#delivery [value="groups"]').check();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator('#delivery-name')).toContainText('Omoi Live');
+  await expect(page.locator('#project')).toHaveText('Liveを始める');
+  await expect(page.locator('#distribute')).toBeHidden();
+});
+
 test('Every Kids card has a unique classroom number and an example with furigana', async ({ page }) => {
   await page.goto('/school/kids/');
   const result = await page.evaluate(() => {

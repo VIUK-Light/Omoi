@@ -44,7 +44,7 @@
         </section>
 
         <section class="start-content" id="setup" hidden>
-            <h1 tabindex="-1">カードをえらぶ</h1>
+            <h1 tabindex="-1">あそびかたをえらぶ</h1>
             <fieldset id="players">
                 <legend data-reading>何人であそぶ？</legend>
                 <div class="kids-choices">
@@ -57,11 +57,12 @@
             <fieldset id="topics">
                 <legend>どのテーマにする？</legend>
                 <div class="kids-choices">
-                    <label class="depth-option"><input type="radio" name="topic" value="mix" checked><span>おまかせ</span></label>
+                    <label class="depth-option"><input type="radio" name="topic" value="mix" aria-describedby="mix-note" checked><span>おまかせ</span></label>
                     <label class="depth-option"><input type="radio" name="topic" value="0"><span data-reading>町のくらし</span></label>
                     <label class="depth-option"><input type="radio" name="topic" value="1"><span>しぜんとごみ</span></label>
                     <label class="depth-option"><input type="radio" name="topic" value="2"><span data-reading>みんなの声</span></label>
                 </div>
+                <p id="mix-note">3つのテーマから1まいずつ</p>
             </fieldset>
             <div>
                 <button type="button" class="start-button" id="begin">
@@ -98,11 +99,12 @@
         <section class="start-content" id="finish" hidden>
             <header>
                 <h1 tabindex="-1" data-reading>今日はここまで</h1>
-                <p data-reading data-phrases>また考えたいのは、どのカード？</p>
+                <p id="finish-note" data-phrases></p>
             </header>
+            <div id="review" hidden></div>
             <div>
                 <button type="button" class="start-button" id="again">
-                    <span data-reading>もう一回</span>
+                    <span data-reading>また3まい引く</span>
                     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
                 <button type="button" id="change"><span data-reading>人数やテーマをかえる</span></button>

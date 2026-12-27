@@ -97,6 +97,9 @@
                     <p id="delivery-error" role="alert"></p>
                 </div>
                 <div class="lesson-actions">
+                    <button type="button" id="change-delivery" aria-controls="delivery">
+                        進め方 <strong id="delivery-name">投影・カード配布</strong><span>変更</span>
+                    </button>
                     <div class="lesson-count" role="status"><span>選択中</span><strong id="total"></strong></div>
                     <button id="project" type="button" class="start-button" disabled>
                         <span>投影を始める</span>
@@ -113,22 +116,28 @@
                 <p data-reading data-phrases>先生が見せたコードを入れてね。</p>
             </header>
             <form id="join-form" novalidate>
-                <label for="code" data-reading>カードの数字</label>
-                <input id="code" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-note code-error">
+                <fieldset id="join-mode" aria-label="ひらきかた">
+                    <label><input type="radio" name="join-mode" value="cards" checked><span data-reading>カードの数字</span></label>
+                    <label><input type="radio" name="join-mode" value="live">Liveのコード</label>
+                </fieldset>
+                <input id="code" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="カードの数字" aria-describedby="code-note code-error">
                 <p id="code-note" data-reading>「04 17」は「0417」でもいいよ。</p>
                 <p id="code-error" role="alert"></p>
                 <button type="submit" class="start-button">
-                    ひらく
+                    <span id="join-action">ひらく</span>
                     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
                 </button>
-                <button id="join-mode" type="button">Omoi Live に入る</button>
             </form>
         </section>
 
         <section class="start-content" id="connecting" hidden>
             <h1 tabindex="-1" id="live-title">つないでいるよ</h1>
             <div id="group-choices" hidden></div>
-            <button class="secondary" id="retry" hidden>もう一回つなぐ</button>
+            <div id="confirm-group" hidden>
+                <button class="start-button" id="enter-group" type="button">はいる</button>
+                <button class="secondary" id="choose-other" type="button">えらびなおす</button>
+            </div>
+            <button class="secondary" id="retry" data-reading hidden>もう一回つなぐ</button>
             <a id="connection-back" href="?join">もどる</a>
         </section>
         <p id="live-notice" role="status" hidden></p>
@@ -191,10 +200,10 @@
                 <label>代表<select class="representative"></select></label>
                 <span class="waiting">未提出</span>
                 <details>
-                    <summary>意見を見る</summary>
+                    <summary><span></span><span class="projection-note">投影中は確認する意見も教室に映ります。</span></summary>
                     <div class="opinion-preview">
                         <p></p>
-                        <button type="button" class="secondary">みんなに見せる</button>
+                        <button type="button" class="secondary">全員の端末に送る</button>
                     </div>
                 </details>
             </section>
@@ -203,6 +212,7 @@
             <form method="dialog" class="dialog-title">
                 <h2 id="progress-title">授業の進行</h2>
                 <p id="attendance"></p>
+                <button type="button" class="secondary" id="transfer" aria-haspopup="dialog">班を変更</button>
                 <button type="button" class="secondary" id="invite">子どもに配る</button>
                 <button class="secondary">閉じる</button>
             </form>
@@ -214,6 +224,18 @@
             <div id="groups"></div>
             <p role="status" id="progress-status"></p>
         </dialog>
+        <dialog id="transfer-dialog" aria-labelledby="transfer-title">
+            <form id="transfer-form">
+                <h2 id="transfer-title">子どもの班を変更</h2>
+                <label>今の班と端末の番号<select id="transfer-member" required></select></label>
+                <label>移動先<select id="transfer-group" required></select></label>
+                <p>この子の全カードの個人の案、投票、書きかけの文は消えます。提出済みの班の意見は元の班に残ります。</p>
+                <div class="trial-actions">
+                    <button type="button" class="secondary" id="cancel-transfer">キャンセル</button>
+                    <button type="submit" class="start-button">変更する</button>
+                </div>
+            </form>
+        </dialog>
         <dialog id="write" aria-labelledby="write-title">
             <div class="dialog-title">
                 <h2 id="write-title"></h2>
@@ -223,19 +245,23 @@
             <div id="ballot" hidden>
                 <form id="idea-form">
                     <label data-reading for="idea-text">自分の いけん</label>
-                    <p id="idea-note" data-reading>はんの 人だけが 読めるよ。なまえは かかないでね。</p>
+                    <p id="idea-note" data-reading>まず、はんの人に見せるよ。はんのいけんになると、先生やクラスのみんなも読むことがあるよ。なまえはかかないでね。</p>
+                    <p id="idea-warning" data-reading hidden>かきなおして見せると、このいけんの ひょうは、なくなるよ。</p>
                     <textarea id="idea-text" rows="2" maxlength="180" aria-describedby="idea-note" required></textarea>
+                    <p id="idea-draft" role="status" hidden>まだおくっていないよ。</p>
                     <button type="submit" class="secondary"><span data-reading>はんに 見せる</span></button>
                 </form>
                 <p id="vote-help" data-reading>いいと思う いけんを 1つ えらぼう。</p>
+                <p id="revote-note" role="status" data-reading hidden>いけんがかわったよ。もう一回えらんでね。</p>
                 <div id="ideas" aria-labelledby="vote-help"></div>
                 <p id="tally" role="status"></p>
             </div>
             <form id="write-form">
                 <label for="opinion-text">はんの いけん</label>
+                <p id="opinion-note" data-reading>先生におくるよ。先生がみんなに見せることがあるよ。なまえはかかないでね。</p>
                 <button type="button" class="secondary" id="use-idea" hidden></button>
                 <textarea id="opinion-text" rows="4" maxlength="180" required></textarea>
-                <p data-reading>なまえはかかないでね。先生がみんなに見せることがあるよ。</p>
+                <p id="opinion-draft" role="status" hidden>まだおくっていないよ。</p>
                 <button type="submit" class="start-button" id="send-opinion">先生に おくる</button>
             </form>
             <p id="opinion-status" role="status"></p>
