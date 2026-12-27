@@ -14,15 +14,24 @@ function kidsReflection(card, solo = false) {
 
 // 戻るボタンを続けて押したとき、二度目が次の画面の同じ場所にあるボタンへ届かないようにする。
 function ignoreSecondPress(first) {
+    let touched = false;
+    // click だけでは、連打の回数もタッチかどうかも分からない端末がある。
+    function press(event) {
+        touched = event.pointerType === "touch";
+    }
     function ignore(event) {
-        // 押し直した別の操作は通す。タッチでは連打の回数が届かない端末がある。
-        const repeated = event.detail > 1 || (event.detail === 1 && event.pointerType === "touch");
-        if (!repeated || Math.hypot(event.clientX - first.clientX, event.clientY - first.clientY) > 30) return;
+        // マウスで押し直した操作と、キーボードの操作は通す。
+        if (!event.detail || (event.detail === 1 && !touched)) return;
+        if (Math.hypot(event.clientX - first.clientX, event.clientY - first.clientY) > 30) return;
         event.preventDefault();
         event.stopPropagation();
     }
+    document.addEventListener("pointerdown", press, true);
     document.addEventListener("click", ignore, true);
-    setTimeout(() => document.removeEventListener("click", ignore, true), 400);
+    setTimeout(() => {
+        document.removeEventListener("pointerdown", press, true);
+        document.removeEventListener("click", ignore, true);
+    }, 500);
 }
 
 function createKidsCardView(onLeave, actions) {
