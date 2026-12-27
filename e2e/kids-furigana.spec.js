@@ -6,23 +6,93 @@ function measureLabels(controls) {
   const measure = node => {
     range.selectNodeContents(node);
     const { left, top, width, height } = range.getBoundingClientRect();
-    return { x: left + width / 2, y: top + height / 2 + scrollY, top: top + scrollY };
+    return { x: left + width / 2, y: top + height / 2 + scrollY, top: top + scrollY, bottom: top + height + scrollY };
   };
   return controls.map(control => {
     const label = control.querySelector('span');
-    const icon = (control.querySelector('input, svg') || control).getBoundingClientRect();
+    const bounds = control.getBoundingClientRect();
+    const icon = control.querySelector('input, svg');
+    const anchor = (icon?.getClientRects().length ? icon : control).getBoundingClientRect();
     const words = [...label.childNodes].filter(node => node.textContent.trim()).map(node => {
       if (node.nodeType === Node.TEXT_NODE) return { base: measure(node) };
       const rt = node.querySelector('rt');
-      return { base: measure(node.firstChild), reading: measure(rt.firstChild) };
+      const reading = getComputedStyle(rt).visibility === 'visible' ? measure(rt.firstChild) : null;
+      return { base: measure(node.firstChild), reading };
     });
     return {
       name: control.id || label.textContent,
       fontSize: parseFloat(getComputedStyle(label).fontSize),
-      top: control.getBoundingClientRect().top + scrollY,
-      center: icon.top + icon.height / 2 + scrollY,
+      top: bounds.top + scrollY,
+      controlCenter: bounds.top + bounds.height / 2 + scrollY,
+      center: anchor.top + anchor.height / 2 + scrollY,
       words,
     };
+  });
+}
+
+function expectAligned(labels) {
+  for (const { name, top, center, words } of labels) {
+    expect(words.length, name).toBeGreaterThan(0);
+    for (const { base, reading } of words) {
+      expect(Math.abs(base.y - center), name).toBeLessThanOrEqual(1);
+      if (!reading) continue;
+      expect(reading.top, name).toBeGreaterThanOrEqual(top);
+      expect(reading.y, name).toBeLessThanOrEqual(base.top);
+      expect(Math.abs(reading.x - base.x), name).toBeLessThanOrEqual(1);
+    }
+  }
+}
+
+for (const [width, height] of [[1470, 766], [390, 844], [320, 568]]) {
+  test(`Kids for school aligns entry and lesson controls at ${width}x${height}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {} } });
+      window.SpeechSynthesisUtterance = class {};
+    });
+    await page.setViewportSize({ width, height });
+    await page.goto('/school/kids/?join');
+    await page.evaluate(() => document.fonts.ready);
+    const choices = page.locator('#join-mode label');
+    await expect(choices.locator('rt')).toHaveText(['すうじ', 'ライブ']);
+    for (const show of [true, false]) {
+      await page.locator('#furigana').setChecked(show);
+      const modes = await choices.evaluateAll(measureLabels);
+      expectAligned(modes);
+      expect(Math.abs(modes[0].center - modes[1].center)).toBeLessThanOrEqual(1);
+      // 親文字と丸印だけが合っていても、読みを含めて上に偏ることがある。
+      for (const { name, words, controlCenter } of modes) {
+        const readings = words.filter(word => word.reading);
+        expect(readings, name).toHaveLength(show ? 1 : 0);
+        const top = Math.min(...words.map(word => (word.reading || word.base).top));
+        const bottom = Math.max(...words.map(word => word.base.bottom));
+        expect(Math.abs((top + bottom) / 2 - controlCenter), name).toBeLessThanOrEqual(2);
+      }
+    }
+    await page.locator('#furigana').check();
+
+    await page.locator('#code').fill('04 17');
+    await page.locator('#code').press('Enter');
+    await page.locator('#picture').evaluate(img => img.decode());
+    const toolbar = await page.locator('#stop, #large-text, #reading-setting, #fullscreen, .theme-control summary')
+      .evaluateAll(nodes => nodes.map(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.top + rect.height / 2;
+      }));
+    expect(Math.max(...toolbar) - Math.min(...toolbar)).toBeLessThanOrEqual(1);
+    const next = page.locator('#next');
+    const initial = await next.boundingBox();
+    for (const step of ['think', 'talk', 'reflect']) {
+      if (step !== 'think') await next.click();
+      await expect(page.locator('#play')).toHaveAttribute('data-step', step);
+      const controls = await page.locator('#large-text, #read, #more, #next').evaluateAll(measureLabels);
+      expect(controls).toHaveLength(4);
+      expectAligned(controls);
+      const box = await next.boundingBox();
+      expect(Math.abs(box.y - initial.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.height - initial.height)).toBeLessThanOrEqual(1);
+      await expect(next).toBeInViewport({ ratio: 1 });
+    }
   });
 }
 
@@ -46,16 +116,7 @@ test('Kids aligns kana, kanji and furigana with the icons on each screen', async
       const labels = await controls.evaluateAll(measureLabels);
       expect(labels).toHaveLength(count);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      for (const { name, top, center, words } of labels) {
-        expect(words.length, name).toBeGreaterThan(0);
-        for (const { base, reading } of words) {
-          expect(Math.abs(base.y - center), name).toBeLessThanOrEqual(1);
-          if (!reading) continue;
-          expect(reading.top, name).toBeGreaterThanOrEqual(top);
-          expect(reading.y, name).toBeLessThanOrEqual(base.top);
-          expect(Math.abs(reading.x - base.x), name).toBeLessThanOrEqual(1);
-        }
-      }
+      expectAligned(labels);
       if (screen === 'setup') {
         await expect(page.locator('#begin')).toBeInViewport({ ratio: 1 });
         for (const { name, fontSize } of labels) {

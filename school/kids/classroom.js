@@ -54,6 +54,8 @@
         $("stop").hidden = id !== "play";
         $("teacher-tools").hidden = !teacher || id !== "play";
         $("large-text").hidden = teacher || id !== "play";
+        $("fullscreen").hidden = id !== "play";
+        if (id !== "play") $("manage").hidden = true;
         $("back").hidden = id === "play";
         $("reading-setting").hidden = id === "prepare" || id === "connecting";
         if (id !== "class-home") {
@@ -250,7 +252,7 @@
         const card = lesson[index];
         const count = (index + 1) + " / " + lesson.length;
         $("play").dataset.step = ["think", "talk", "reflect"][step];
-        // 二文の場面は句読点を優先し、一文の場面は行の長さをそろえる。
+        // 二文の場面と前の問いを再掲するときは、句読点での改行を優先する。
         $("scene").toggleAttribute("data-phrases", step !== 0 || /。./u.test(card.scene));
         const art = "illustrations/" + card.number + ".webp";
         if ($("picture").getAttribute("src") !== art) $("picture").src = art;
@@ -354,9 +356,6 @@
     const fullscreen = $("fullscreen");
     function setWideView(wide) {
         document.body.classList.toggle("lesson-wide", wide);
-        const settings = [$("large-text"), $("reading-setting")];
-        if (wide) fullscreen.before(...settings);
-        else $("lesson-tools").append(...settings);
         const native = Boolean(document.fullscreenElement);
         const label = teacher && (wide ? native : document.fullscreenEnabled)
             ? (wide ? "全画面を終了" : "全画面")
