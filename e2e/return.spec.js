@@ -146,6 +146,33 @@ test('Double-clicking a return button neither goes back twice nor presses what a
   }
 });
 
+test('A double tap is ignored even when the click event does not say it came from touch', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  // iOS Safari のように、click からは連打の回数もタッチかどうかも分からない状態にする。
+  await page.addInitScript(() => {
+    Object.defineProperty(PointerEvent.prototype, 'detail', { get: () => 1 });
+    const { get } = Object.getOwnPropertyDescriptor(PointerEvent.prototype, 'pointerType');
+    Object.defineProperty(PointerEvent.prototype, 'pointerType', {
+      get() { return this.type === 'click' ? 'mouse' : get.call(this); },
+    });
+  });
+  await page.goto('/');
+  await page.goto('/kids/');
+  await page.locator('#start').tap();
+  const box = await page.locator('#back-home').boundingBox();
+  const point = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.touchscreen.tap(...point);
+  await page.touchscreen.tap(...point);
+  await page.waitForTimeout(700);
+  await expect(page).toHaveURL(/\/kids\/$/);
+  await expect(page.locator('#start')).toBeVisible();
+  // 時間をおいて押せば、同じ位置のボタンも普通に使える。
+  await page.touchscreen.tap(...point);
+  await expect(page.locator('.edition-links')).toBeVisible();
+  await context.close();
+});
+
 test('Children who typed the card number stay in the lesson after a reload', async ({ page }) => {
   await page.goto('/school/kids/?join');
   await page.locator('#code').fill('0417');
