@@ -308,6 +308,9 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #play[data-step="think"] .think, #play[data-step="talk"] .talk,
 #play[data-step="reflect"] .reflect, .lesson-wide #fullscreen .shrink { display: inline; }
 #play #speaker {
+    /* 「ふりかえり」にも、前の見出しと同じだけふりがなの高さを確保する。 */
+    min-height: 2.5em;
+    align-content: center;
     margin: 0;
     font-size: clamp(1.375rem, 6.1vw, 2.125rem);
     line-height: 1.7;
