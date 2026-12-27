@@ -3,6 +3,7 @@
 // - /api/rooms/:code/ws WebSocket 接続（RoomDO へ転送）
 // - /r/:code /host/:code は public/room.html を返す。それ以外は静的アセット。
 import { RoomDO } from "./room.js";
+import { kidsSettings } from "./kids-room.js";
 import {
     RateLimiterDO,
     ROOM_CREATE_LIMIT, ROOM_CREATE_CLIENT_LIMIT, ROOM_CREATE_IP_LIMIT, ROOM_CREATE_WINDOW_MS,
@@ -258,7 +259,7 @@ export default {
                 return json({ error: "turnstile verification failed", reason: turnstile.reason }, 403);
             }
             const mode = body?.mode ?? "standard";
-            if (mode !== "standard" && mode !== "classroom") {
+            if (mode !== "standard" && mode !== "classroom" && mode !== "kids") {
                 return json({ error: "invalid room mode" }, 400);
             }
             const password = body?.password;
@@ -271,9 +272,10 @@ export default {
                 return json({ error: "invalid classroom roster number setting" }, 400);
             }
             const rosterNumberRequired = mode === "classroom" && rosterNumberSetting === true;
-            let questions;
+            let questions, kids;
             try {
-                questions = normalizeQuestions(body);
+                if (mode === "kids") kids = kidsSettings(body);
+                else questions = normalizeQuestions(body);
             } catch (error) {
                 return json({ error: error.message }, 400);
             }
@@ -285,10 +287,11 @@ export default {
                 const stub = env.ROOM.get(id);
                 const setup = await stub.fetch("https://room/setup", {
                     method: "POST",
-                    body: JSON.stringify({ questions, hostKey, mode, passwordVerifier, rosterNumberRequired })
+                    body: JSON.stringify({ questions, kids, hostKey, mode, passwordVerifier, rosterNumberRequired })
                 });
                 if (setup.status === 409) continue; // コード重複。付け直す
                 if (!setup.ok) return json({ error: "room setup failed" }, 500);
+                if (kids) return json({ mode, code, hostKey }, 200, { "Cache-Control": "no-store" });
                 return json({
                     code,
                     hostKey,
@@ -346,7 +349,10 @@ export default {
         const accessMatch = /^\/api\/rooms\/([A-Z0-9]{6})\/access$/.exec(path);
         if (accessMatch && request.method === "GET") {
             const id = env.ROOM.idFromName(accessMatch[1]);
-            return env.ROOM.get(id).fetch("https://room/access");
+            const access = await env.ROOM.get(id).fetch("https://room/access");
+            return new Response(access.body, { status: access.status, headers: {
+                ...corsHeaders(), "Content-Type": "application/json", "Cache-Control": "no-store"
+            } });
         }
 
         // WebSocket 接続は RoomDO へ転送

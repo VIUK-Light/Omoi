@@ -1,6 +1,7 @@
 import { verifyTurnstile } from "./turnstile.js";
 import { validClassroomPassword, verifyClassroomPassword } from "./classroom-password.js";
 import { CODE_LENGTH, randomToken } from "./room-code.js";
+import { handleKidsMessage, kidsSnapshot } from "./kids-room.js";
 
 // RoomDO: 対話モードのルーム1つぶんの状態とWebSocket同期を担う。
 // 通常の対話は2人以上で始まり、授業では教師が進行を担当する。
@@ -78,6 +79,7 @@ export class RoomDO {
         if (!room) return;
         const now = Date.now();
         if (now >= room.lastActivity + INACTIVITY_MS) {
+            if (room.kids) room.phase = "ended";
             await this.destroy();
             return;
         }
@@ -177,6 +179,7 @@ export class RoomDO {
     // 接続ごとに見せないものを除いたスナップショット。
     // participants には各自のチェック状況も載せる（全員が同じ情報を持つ）
     snapshotFor(attachment) {
+        if (this.room.kids) return kidsSnapshot(this, attachment);
         if (attachment?.presentation) return this.presentationSnapshot();
         const me = this.participantFor(attachment);
         if (!me) return null;
@@ -327,6 +330,14 @@ export class RoomDO {
             const body = await request.json();
             const room = await this.ensureRoom();
             if (room) return new Response(JSON.stringify({ occupied: true }), { status: 409 });
+            if (body.mode === "kids") {
+                this.room = {
+                    phase: "active", participants: [],
+                    kids: { ...body.kids, hostKey: body.hostKey, position: 0, spotlight: null }
+                };
+                await this.save();
+                return Response.json({ ok: true });
+            }
             if (!Array.isArray(body.questions) || body.questions.length === 0 ||
                 typeof body.hostKey !== "string" || !body.hostKey) {
                 return new Response("invalid", { status: 400 });
@@ -361,6 +372,7 @@ export class RoomDO {
             const room = await this.ensureRoom();
             const headers = { "Cache-Control": "no-store" };
             if (!room || room.phase === "ended") return new Response(null, { status: 404, headers });
+            if (room.kids) return Response.json({ mode: "kids", groupCount: room.kids.groups.length }, { headers });
             return Response.json({
                 passwordRequired: Boolean(room.classroom?.passwordVerifier),
                 ...(room.classroom ? { mode: "classroom" } : {}),
@@ -402,6 +414,7 @@ export class RoomDO {
         }
         if (!data || typeof data !== "object") return;
         const attachment = ws.deserializeAttachment();
+        if (room.kids) return handleKidsMessage(this, ws, data, attachment, CLASSROOM_STUDENT_LIMIT);
         if (attachment?.presentation) return;
         const me = this.participantFor(attachment);
         switch (data.t) {
@@ -902,6 +915,10 @@ export class RoomDO {
     }
 
     async webSocketClose(ws) {
+        if (ws.deserializeAttachment()?.kids) {
+            if ((await this.ensureRoom())?.kids) this.broadcast();
+            return;
+        }
         if (!ws.deserializeAttachment()?.pid) return;
         const room = await this.ensureRoom();
         if (!room || room.phase === "ended") return;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { RoomDO } from "../omoi-live/src/room.js";
+import { kidsSettings } from "../omoi-live/src/kids-room.js";
 
 function socket(pid, events = []) {
     let attachment = pid ? { pid } : null;
@@ -36,6 +37,82 @@ function finalQuestion() {
         nextOk: { 0: { A: true } }
     };
 }
+
+test("Kids lessons accept only unique card numbers and class or five-group delivery", () => {
+    for (const cards of [[], ["00"], ["19"], [14], ["01", "01"], ["01", "02", "03", "04"]]) {
+        assert.throws(() => kidsSettings({ cards, groupCount: 5 }));
+    }
+    assert.throws(() => kidsSettings({ cards: ["01"], groupCount: 4 }));
+    assert.deepEqual(kidsSettings({ cards: ["14"], groupCount: 0 }).groups, []);
+});
+
+test("Kids keeps ideas within a group and only shares the agreed text reviewed by the teacher", async () => {
+    const teacher = socket(), a = socket(), b = socket(), other = socket(), waiting = socket();
+    const sockets = [teacher, a, b, other, waiting];
+    let deleted = false;
+    const room = new RoomDO({
+        getWebSockets: () => sockets,
+        storage: { put: async () => {}, setAlarm: async () => {}, deleteAll: async () => { deleted = true; } }
+    }, { OMOI_LIVE_LOCAL_TEST_BYPASS: "1" });
+    room.room = {
+        phase: "active", participants: [],
+        kids: { ...kidsSettings({ cards: ["14", "01"], groupCount: 5 }), hostKey: "teacher-only", position: 0, spotlight: null }
+    };
+    const send = (ws, msg) => room.webSocketMessage(ws, JSON.stringify(msg));
+    const last = ws => ws.messages.findLast(m => m.t === "state").state;
+    const rejects = async (ws, msg, code = "forbidden") => {
+        await send(ws, msg);
+        assert.equal(ws.messages.at(-1).code, code);
+    };
+    await send(teacher, { t: "kids-join", hostKey: "teacher-only" });
+    for (const ws of [a, b, other]) await send(ws, { t: "kids-join", group: ws === other ? 2 : 1 });
+    assert.equal(last(teacher).groups.length, 5);
+    assert.equal(last(a).representative, true);
+    assert.equal(last(b).representative, false);
+    assert.equal(last(other).groupSize, 1);
+    const move = { t: "kids-move", from: 0, to: 1, group: 1 };
+    await rejects(b, move);
+    await rejects(a, { ...move, group: 0 });
+    await rejects(a, { t: "end" });
+    await send(a, move);
+    assert.deepEqual([last(a).position, last(b).position, last(other).position], [1, 1, 0]);
+    await rejects(a, move, "stale");
+
+    const idea = { t: "kids-idea", group: 1, card: "14", text: "班内だけの案" };
+    const vote = { ...idea, t: "kids-vote", number: 1 };
+    await send(a, idea);
+    await rejects(other, vote);
+    await send(b, vote);
+    await send(b, vote);
+    assert.equal(last(a).ideas[0].count, 1);
+    await send(a, { ...idea, text: "修正した案" });
+    assert.equal(last(b).vote, null);
+    await rejects(b, vote, "stale");
+    for (const ws of [teacher, other]) assert.doesNotMatch(JSON.stringify(ws.messages), /班内だけの案|修正した案/);
+
+    const opinion = { t: "kids-opinion", group: 1, card: "14", text: "班のまとめ" };
+    await rejects(b, opinion);
+    await send(a, opinion);
+    assert.equal(last(teacher).groups[0].opinion, opinion.text);
+    assert.doesNotMatch(JSON.stringify(other.messages), /班のまとめ/);
+    const share = { ...opinion, t: "kids-share" };
+    await rejects(a, share);
+    await rejects(teacher, { ...share, text: "別の文" }, "stale");
+    await send(teacher, share);
+    assert.deepEqual(last(other).spotlight, { group: 1, card: "14", text: opinion.text });
+    await rejects(a, { ...opinion, text: "共有中の変更" });
+    await send(teacher, { ...move, group: 0, to: 3 });
+    assert.equal(last(other).spotlight, null);
+    assert.equal(last(b).opinion, "");
+    assert.deepEqual(last(b).ideas, []);
+    await rejects(a, opinion, "stale");
+    assert.deepEqual(waiting.messages, []);
+    for (const ws of sockets) assert.doesNotMatch(JSON.stringify(ws.messages), /teacher-only/);
+    await send(teacher, { t: "end" });
+    assert.equal(deleted, true);
+    assert.deepEqual(last(a), { phase: "ended" });
+    assert.equal(room.room, null);
+});
 
 test("room state is sent only to joined, open connections", () => {
     const member = socket("A");

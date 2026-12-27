@@ -389,14 +389,14 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   console.log("helpers delivered; over-limit helpers rejected");
 }
 
-// 6. 問いは切り詰めずにすべて受け付ける（本流の全問は level2〜4 の合計 1020問）
+// 6. 実際の収録数にかかわらず、共有番号の上限までは切り詰めずに受け付ける。
 {
   const post = questions => fetch(BASE + "/api/rooms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ questions, turnstileToken: "test" })
   });
-  const total = 1020;
+  const total = 2048;
   const response = await post(Array.from({ length: total }, (_, i) => ({ question: `問い${i + 1}`, scenario: "" })));
   expectOrThrow(response.ok, `${total}問のルームが作れない`);
   const info = await response.json();

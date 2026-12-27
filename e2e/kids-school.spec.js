@@ -44,20 +44,22 @@ test('School distributes the selected cards in order and lets each device advanc
   await page.locator('#project').click();
   await expect(page.locator('#previous')).toBeDisabled();
   await expect(page.locator('#teacher-tools')).toBeVisible();
-  await expect(page.locator('#pace')).toBeHidden();
+  await expect(page.locator('#picture')).toHaveAttribute('src', 'illustrations/17.webp');
   await expect(page.locator('#next')).toBeInViewport({ ratio: 1 });
 
   const child = await context.newPage();
   await child.setViewportSize({ width: 390, height: 844 });
   await child.goto(link);
   await expect(child.locator('#teacher-tools')).toBeHidden();
-  await expect(child.locator('#pace')).toBeVisible();
+  await expect(child.locator('#pace')).toHaveCount(0);
+  await expect(child.locator('#picture')).toHaveJSProperty('complete', true);
   await expect(child.locator('#speaker')).toHaveAccessibleName('一人で考えよう');
   await expect(child.locator('#next')).toHaveAccessibleName('話し合う');
   expect(await text(child, '#speaker')).toBe('一人で考えよう');
   const fontSize = p => p.locator('#question').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   expect(await fontSize(page)).toBeGreaterThan(await fontSize(child));
   await page.locator('#more').click();
+  await expect(page.locator('#more')).toHaveCSS('color', await page.locator('#scene').evaluate(el => getComputedStyle(el).color));
   await page.locator('#next').click();
   expect(await text(page, '#speaker')).toBe('みんなで話そう');
   expect(await text(child, '#speaker')).toBe('一人で考えよう');
@@ -88,6 +90,70 @@ test('School distributes the selected cards in order and lets each device advanc
   await child.locator('#again').click();
   expect(await text(child, '#topic')).toBe('みんなの声');
   await child.close();
+});
+
+test('Projection keeps the lesson readable when the browser denies fullscreen', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'fullscreenEnabled', { value: true });
+    Element.prototype.requestFullscreen = async () => { throw new Error('blocked'); };
+  });
+  await page.goto('/school/kids/?teacher');
+  await page.locator('#themes label').last().click();
+  await page.getByRole('checkbox', { name: /みんなのしゃしん/ }).check();
+  await page.locator('#project').click();
+  const fontSize = () => page.locator('#question').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  const originalSize = await fontSize();
+  await page.getByRole('button', { name: '全画面' }).click();
+  await expect(page.locator('#teacher-tools')).toBeHidden();
+  await expect(page.locator('.theme-control')).toBeHidden();
+  await expect(page.locator('#furigana')).toBeVisible();
+  await expect(page.locator('#fullscreen')).toBeVisible();
+  expect(await fontSize()).toBeGreaterThan(originalSize);
+  await page.locator('#more').click();
+  await expect(page.locator('#trial-hint')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#next')).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#speaker')).toHaveAccessibleName('みんなで話そう');
+  await expect(page.locator('#scene')).toHaveText('そのしゃしんをどうする？');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#speaker')).toHaveAccessibleName('一人で考えよう');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#teacher-tools')).toBeVisible();
+  await expect(page.locator('#question')).toHaveText('そのしゃしんをどうする？');
+});
+
+test('Children can enlarge the card and listen without reading the furigana twice', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'speechSynthesis', { value: {
+      speak(utterance) { window.spoken = utterance.text; }, cancel() {},
+    } });
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  });
+  await page.goto('/school/kids/?cards=14');
+  const question = page.locator('#question');
+  await expect(question).toHaveText('そのしゃしんをどうする？');
+  await expect(page.locator('#next')).toBeInViewport({ ratio: 1 });
+  const size = () => question.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  const originalSize = await size();
+  const zoom = page.getByRole('button', { name: '大きな字' });
+  await zoom.click();
+  await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+  expect(await size()).toBeGreaterThan(originalSize);
+  await page.locator('#more').click();
+  await expect(page.locator('#trial-hint')).toBeInViewport({ ratio: 1 });
+  await page.locator('#read').click();
+  expect(await page.evaluate(() => window.spoken)).toBe(
+    await text(page, '#scene') + await text(page, '#question') + await text(page, '#trial-hint'));
+  await page.locator('#next').click();
+  await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#read')).toHaveAttribute('aria-pressed', 'false');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.locator('#previous').click();
+  await expect(question).toHaveText('そのしゃしんをどうする？');
 });
 
 test('Kids for school accepts card numbers and never falls back to a random lesson on bad input', async ({ page }) => {
