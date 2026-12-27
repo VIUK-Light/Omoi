@@ -1,20 +1,23 @@
-// 配布するのはカードの番号だけ。先生と子どもが同じ順に、各端末で進める。
+// カード番号での配布と Omoi Live の両方で、同じ授業画面を使う。
 (() => {
     const $ = id => document.getElementById(id);
     const params = new URLSearchParams(location.search);
     const teacher = params.has("teacher") && !params.has("cards");
     const cards = new Map(kidsDecks.flat().map(card => [card.number, card]));
     const maxCards = 3;
-    const view = createKidsCardView(finishLesson);
-    const screens = ["class-home", "prepare", "join", "play", "finish"];
+    const view = createKidsCardView(() => live.active ? live.leave() : finishLesson(), $("stage-actions"));
+    const screens = ["class-home", "prepare", "join", "connecting", "play", "finish"];
     let lesson = [];
     let position = 0;
+    let enteringLive = false;
 
     function showScreen(id) {
         for (const screen of screens) $(screen).hidden = screen !== id;
         $("stop").hidden = id !== "play";
+        $("teacher-tools").hidden = !teacher || id !== "play";
+        $("large-text").hidden = teacher || id !== "play";
         $("back").hidden = id === "play";
-        $("reading-setting").hidden = id === "prepare";
+        $("reading-setting").hidden = id === "prepare" || id === "connecting";
         if (id !== "class-home") {
             $("back").href = "./";
             $("back").querySelector("span").textContent = id === "prepare" ? "使う人を選び直す" : "もどる";
@@ -23,8 +26,7 @@
         else if (id !== "play") $(id).querySelector("h1").focus();
     }
 
-    function decodeLesson(value) {
-        const code = value.normalize("NFKC").replace(/[\s-]/g, "");
+    function decodeLesson(code) {
         if (!/^\d+$/.test(code) || code.length % 2 || code.length > maxCards * 2) return null;
         const numbers = code.match(/../g);
         if (new Set(numbers).size !== numbers.length || numbers.some(n => !cards.has(n))) return null;
@@ -32,11 +34,16 @@
     }
 
     function joinLesson(value) {
-        const selected = decodeLesson(value);
+        const digits = value.normalize("NFKC").replace(/[\s-]/g, "");
+        const selected = decodeLesson(digits);
         if (!selected) {
             showScreen("join");
             $("code").setAttribute("aria-invalid", "true");
-            setKidsText($("code-error"), "カードが見つからないよ。数字をたしかめてね。");
+            let message = "カードが見つからないよ。先生の数字をたしかめてね。";
+            if (!digits) message = "先生の数字を入れてね。";
+            else if (/\D/.test(digits)) message = "数字だけを入れてね。";
+            else if (digits.length % 2) message = "数字を2つずつ入れてね。";
+            setKidsText($("code-error"), message);
             return;
         }
         lesson = selected;
@@ -45,7 +52,25 @@
 
     $("join-form").addEventListener("submit", event => {
         event.preventDefault();
-        joinLesson($("code").value);
+        if (enteringLive) {
+            const code = $("code").value.normalize("NFKC").replace(/[\s-]/g, "").toUpperCase();
+            if (/^[A-Z0-9]{6}$/.test(code)) location.href = "?live=" + code;
+            else {
+                $("code").setAttribute("aria-invalid", "true");
+                $("code-error").textContent = "6つの もじを たしかめてね。";
+            }
+        } else joinLesson($("code").value);
+    });
+    $("join-mode").addEventListener("click", () => {
+        enteringLive = !enteringLive;
+        $("code").value = "";
+        $("code").inputMode = enteringLive ? "text" : "numeric";
+        $("code").removeAttribute("aria-invalid");
+        $("code-error").textContent = "";
+        setKidsText($("join-form").querySelector("label"), enteringLive ? "Omoi Live のコード" : "カードの数字");
+        setKidsText($("code-note"), enteringLive ? "6つの もじを 入れてね。" : "「04 17」は「0417」でもいいよ。");
+        setKidsText($("join-mode"), enteringLive ? "カードの数字でひらく" : "Omoi Live に入る");
+        $("code").focus();
     });
     $("code").addEventListener("input", () => {
         $("code").removeAttribute("aria-invalid");
@@ -118,11 +143,13 @@
         view.stopReading();
         const numbers = lesson.map(card => card.number);
         const link = new URL("./", location.href);
-        link.searchParams.set("cards", numbers.join(""));
+        if (live.active) link.searchParams.set("live", live.code);
+        else link.searchParams.set("cards", numbers.join(""));
         const local = link.protocol === "file:" || ["localhost", "0.0.0.0", "[::1]"].includes(link.hostname)
             || /^127\./.test(link.hostname);
         $("local-link-note").hidden = !local;
-        $("share-code").textContent = numbers.join(" ");
+        $("share-note").textContent = live.active ? "「子ども」→「Omoi Live に入る」のコード" : "「子ども」で入れる数字";
+        $("share-code").textContent = live.active ? live.code : numbers.join(" ");
         $("share-link").value = link.href;
         $("copy-state").textContent = "";
         $("qr").replaceChildren();
@@ -153,13 +180,31 @@
         showStep();
     }
 
+    // ふりがなの実測に合わせ、あふれたときだけ余白と挿絵から縮める。
+    // 子どもが拡大を選んだ場合は文字の大きさを保ち、縦に読めるようにする。
+    function fitLesson() {
+        const play = $("play");
+        if (play.hidden) return;
+        delete play.dataset.fit;
+        for (const size of ["compact", "short"]) {
+            if (document.documentElement.scrollHeight <= window.innerHeight + 1) break;
+            play.dataset.fit = size;
+        }
+    }
+    window.addEventListener("resize", fitLesson);
+    document.fonts.ready.then(fitLesson);
+
     function showStep() {
         const index = Math.floor(position / 3);
         const step = position % 3;
         const card = lesson[index];
         const count = (index + 1) + " / " + lesson.length;
-        // 投影する場面と、話し合いで再掲する問いは句読点の位置で折り返す。
-        $("scene").toggleAttribute("data-phrases", teacher || step !== 0);
+        $("play").dataset.step = ["think", "talk", "reflect"][step];
+        // 二文の場面は句読点を優先し、一文の場面は行の長さをそろえる。
+        $("scene").toggleAttribute("data-phrases", step !== 0 || /。./u.test(card.scene));
+        const art = "illustrations/" + card.number + ".webp";
+        if ($("picture").getAttribute("src") !== art) $("picture").src = art;
+        $("count").hidden = lesson.length === 1;
         $("previous").disabled = position === 0;
         if (step === 0) {
             view.show({ title: "一人で考えよう", card, count, action: "話し合う", moreLabel: "もっと考える" });
@@ -174,49 +219,148 @@
                 action: index === lesson.length - 1 ? "おわる" : "つぎのカードへ"
             });
         }
+        fitLesson();
     }
 
     function finishLesson() {
         view.stopReading();
-        if (document.fullscreenElement) document.exitFullscreen();
+        leaveWideView();
         showScreen("finish");
     }
 
     $("next").addEventListener("click", () => {
+        if (live.active) return live.move(1);
         position++;
         if (position === lesson.length * 3) finishLesson();
         else showStep();
     });
     $("previous").addEventListener("click", () => {
+        if (live.active) return live.move(-1);
         position--;
         showStep();
     });
-    $("project").addEventListener("click", startLesson);
+    const delivery = () => $("delivery").querySelector(":checked").value;
+    $("delivery").addEventListener("change", () => {
+        const local = delivery() === "local";
+        $("distribute").hidden = !local;
+        $("project").querySelector("span").textContent = local ? "投影を始める" : "Liveを始める";
+        $("delivery-note").textContent = {
+            local: "配ったカードは手元の端末で進められます。",
+            class: "先生が全員の画面を進めます。名前・回答の入力はありません。",
+            groups: "班に1台なら一緒に入力します。1人1台なら班内で投票し、代表が意見をまとめます。"
+        }[delivery()];
+        $("delivery-error").textContent = "";
+    });
+    $("project").addEventListener("click", () => {
+        if (delivery() === "local") startLesson();
+        else live.create(lesson.map(card => card.number), delivery() === "groups");
+    });
     $("again").addEventListener("click", startLesson);
     $("change").addEventListener("click", () => {
+        if (params.has("live")) {
+            location.href = teacher ? "?teacher" : "?join";
+            return;
+        }
         if (teacher) showScreen("prepare");
         else location.href = "?join";
     });
-    $("fullscreen").addEventListener("click", async () => {
-        try {
-            if (document.fullscreenElement) await document.exitFullscreen();
-            else await document.documentElement.requestFullscreen();
-        } catch {
-            $("fullscreen").hidden = true;
-        }
+    $("more").addEventListener("click", () => {
+        fitLesson();
+        const hint = $("trial-hint");
+        if (hint.hidden) return;
+        // 画面が小さいときは追加の問いを優先して、入る範囲で操作まで見せる。
+        $("stage-actions").scrollIntoView({ block: "nearest" });
+        hint.scrollIntoView({ block: "nearest" });
     });
-    document.addEventListener("fullscreenchange", () => {
-        $("fullscreen").textContent = document.fullscreenElement ? "全画面を終了" : "全画面";
+    $("large-text").addEventListener("click", () => {
+        const large = $("play").classList.toggle("large-text");
+        $("large-text").setAttribute("aria-pressed", String(large));
+        fitLesson();
     });
 
+    // 全画面にできない端末でも、授業に必要な操作だけを残して表示する。
+    const fullscreen = $("fullscreen");
+    function setWideView(wide) {
+        document.body.classList.toggle("lesson-wide", wide);
+        const settings = [$("large-text"), $("reading-setting")];
+        if (wide) fullscreen.before(...settings);
+        else $("lesson-tools").append(...settings);
+        const native = Boolean(document.fullscreenElement);
+        const label = teacher && (wide ? native : document.fullscreenEnabled)
+            ? (wide ? "全画面を終了" : "全画面")
+            : (wide ? "もどす" : "ひろげる");
+        fullscreen.querySelector("span").textContent = label;
+        fullscreen.setAttribute("aria-label", label);
+        fitLesson();
+        window.scrollTo(0, 0);
+    }
+
+    function leaveWideView() {
+        setWideView(false);
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => setWideView(!$("play").hidden));
+        }
+    }
+
+    fullscreen.addEventListener("click", async () => {
+        if (document.body.classList.contains("lesson-wide")) {
+            leaveWideView();
+            return;
+        }
+        if (document.fullscreenEnabled) {
+            try {
+                await document.documentElement.requestFullscreen();
+                return;
+            } catch {
+                // ブラウザーが要求を拒否したときも、同じボタンで元に戻せる。
+            }
+        }
+        setWideView(true);
+    });
+    document.addEventListener("fullscreenchange", () => {
+        setWideView(Boolean(document.fullscreenElement) && !$("play").hidden);
+    });
+    document.addEventListener("keydown", event => {
+        if (!document.body.classList.contains("lesson-wide") || document.querySelector("dialog[open]")) return;
+        if (event.key === "Escape" && !document.fullscreenElement) leaveWideView();
+        if (!teacher || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === "ArrowRight") $("next").click();
+        if (event.key === "ArrowLeft") $("previous").click();
+    });
+
+    setWideView(false);
+    const live = createKidsLive({
+        teacher, cards, shareLesson, finishLesson, stopReading: view.stopReading,
+        connecting: () => showScreen("connecting"),
+        display(state) {
+            const changed = $("play").hidden || position !== state.position;
+            lesson = state.cards.map(number => cards.get(number));
+            position = state.position;
+            if ($("play").hidden) showScreen("play");
+            if (changed) showStep();
+            const canMove = teacher || state.representative;
+            $("previous").hidden = !canMove;
+            $("next").hidden = !canMove || (!teacher && position === lesson.length * 3 - 1);
+            $("next").parentElement.hidden = $("previous").hidden && $("next").hidden;
+            fitLesson();
+        }
+    });
+    if (!teacher) $("stop").textContent = "やめる";
     setKidsText($("change").querySelector("span"), teacher ? "カードをえらびなおす" : "数字を入れなおす");
-    if (params.has("cards")) {
+    if (params.has("live")) {
+        document.body.classList.toggle("presenter", teacher);
+        $("again").hidden = true;
+        $("stop-title").textContent = teacher ? "全員の授業を終了しますか？" : "ここで やめますか？";
+        $("stop-note").textContent = teacher
+            ? "終了すると全員の接続が切れ、班の意見や投票は消えます。"
+            : "この がめんだけ とじるよ。";
+        if (teacher) $("leave").textContent = "授業を終了";
+        setKidsText($("change").querySelector("span"), teacher ? "授業の準備にもどる" : "もどる");
+        live.connect(params.get("live"));
+    } else if (params.has("cards")) {
         joinLesson(params.get("cards"));
     } else if (teacher) {
         document.body.classList.add("presenter");
-        $("teacher-tools").hidden = false;
-        $("pace").hidden = true;
-        $("fullscreen").hidden = !document.fullscreenEnabled;
         listTheme();
         showScreen("prepare");
     } else if (params.has("join")) {

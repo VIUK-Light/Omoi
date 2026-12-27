@@ -12,8 +12,9 @@ function kidsReflection(card, solo = false) {
     };
 }
 
-function createKidsCardView(onLeave) {
-    document.querySelector(".trial-sheet").innerHTML = `
+function createKidsCardView(onLeave, actions) {
+    const sheet = document.querySelector(".trial-sheet");
+    if (!sheet.querySelector(".trial-meta")) sheet.innerHTML = `
         <div class="trial-meta">
             <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M14 17.5a8 8 0 0 1-5.5.3L4 20l1.2-4A7.5 7.5 0 1 1 18 9"/>
@@ -21,7 +22,8 @@ function createKidsCardView(onLeave) {
             </svg>
             <span id="topic"></span>
             <span id="count"></span>
-        </div>
+        </div>`;
+    sheet.insertAdjacentHTML("beforeend", `
         <div class="trial-card">
             <p id="scene"></p>
             <p id="question" data-phrases></p>
@@ -37,7 +39,8 @@ function createKidsCardView(onLeave) {
             </button>
         </div>
         <div id="trial-hint" hidden><p></p></div>
-        <p id="read-error" role="status"></p>`;
+        <p id="read-error" role="status"></p>`);
+    if (actions) actions.prepend(sheet.querySelector(".kids-tools"));
     const speaker = document.querySelector("#speaker");
     const nextLabel = document.querySelector("#next span");
     const more = document.querySelector("#more");
@@ -84,6 +87,8 @@ function createKidsCardView(onLeave) {
     function showHint(open) {
         hint.hidden = !open;
         more.setAttribute("aria-expanded", String(open));
+        if (open) more.setAttribute("aria-describedby", hint.id);
+        else more.removeAttribute("aria-describedby");
     }
 
     function show({ title, card, count, action, moreLabel = "もっと話す" }) {

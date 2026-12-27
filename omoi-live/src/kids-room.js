@@ -1,0 +1,187 @@
+// Kids は通常の提出・チャットと独立した進行。端末は班内の番号で区別する。
+import { randomToken } from "./room-code.js";
+import { verifyTurnstile } from "./turnstile.js";
+
+const STEPS = 3;
+const OPINION_MAX = 180;
+const TEACHER = "teacher";
+
+export function kidsSettings({ cards, groupCount }) {
+    if (!Array.isArray(cards) || cards.length < 1 || cards.length > 3 ||
+        cards.some(n => typeof n !== "string" || !/^(0[1-9]|1[0-8])$/.test(n)) ||
+        new Set(cards).size !== cards.length || ![0, 5].includes(groupCount)) {
+        throw new Error("invalid Kids lesson");
+    }
+    return { cards, groups: Array.from({ length: groupCount }, () => ({
+        position: 0, representative: null, opinions: {}, discussions: {}
+    })) };
+}
+
+function connectedIds(server) {
+    const ids = new Set();
+    for (const socket of server.state.getWebSockets()) {
+        if (socket.readyState === WebSocket.OPEN) ids.add(socket.deserializeAttachment()?.kids);
+    }
+    return ids;
+}
+
+// 未選択の意見は先生と自分の班だけ。共有は先生が確認した時点の内容で固定する。
+export function kidsSnapshot(server, attachment) {
+    const id = attachment?.kids;
+    if (!id) return null;
+    const { kids, participants, phase } = server.room;
+    if (phase === "ended") return { phase };
+    const { cards, groups, position, spotlight } = kids;
+    const common = { phase, cards, position, spotlight, groupCount: groups.length };
+    if (id === TEACHER) {
+        const online = connectedIds(server);
+        const card = cards[Math.floor(position / STEPS)];
+        return {
+            ...common, teacher: true,
+            count: participants.filter(p => online.has(p.id)).length,
+            groups: groups.map((g, i) => ({
+                position: g.position, representative: g.representative,
+                members: participants.filter(p => p.group === i + 1)
+                    .map(p => ({ number: p.number, connected: online.has(p.id) })),
+                opinion: g.opinions[card] || ""
+            }))
+        };
+    }
+    const member = participants.find(p => p.id === id);
+    if (!member) return null;
+    const group = groups[member.group - 1];
+    if (!group) return common;
+    const card = cards[Math.floor(group.position / STEPS)];
+    const discussion = group.discussions[card];
+    const votes = Object.values(discussion?.votes ?? {});
+    return {
+        ...common, position: group.position, group: member.group, number: member.number,
+        representative: group.representative === member.number,
+        opinion: group.opinions[card] || "",
+        groupSize: participants.filter(p => p.group === member.group).length,
+        ideas: Object.entries(discussion?.ideas ?? {}).map(([n, text]) => ({
+            number: Number(n), text, count: votes.filter(v => v === Number(n)).length
+        })),
+        vote: discussion?.votes[member.number] ?? null
+    };
+}
+
+async function join(server, ws, data, limit) {
+    const room = server.room;
+    const { kids, participants } = room;
+    function reject(message, code) {
+        server.sendError(ws, message, code);
+        ws.close(1008, code);
+    }
+    if (data.hostKey != null) {
+        if (data.hostKey !== kids.hostKey) return reject("先生の画面から開き直してください。", "invalid-host");
+        ws.serializeAttachment({ kids: TEACHER });
+    } else {
+        let member = participants.find(p => p.id === data.ticket);
+        if (!member) {
+            if (data.ticket) return reject("もう一度入りなおしてね。", "invalid-ticket");
+            const group = data.group;
+            if (!(Number.isInteger(group) && (kids.groups.length ? group >= 1 && group <= kids.groups.length : group === 0))) {
+                return reject("グループをえらんでね。", "invalid-group");
+            }
+            const check = await verifyTurnstile(server.env, data.turnstileToken, null);
+            if (server.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN || ws.deserializeAttachment()) return;
+            if (!check.ok) return reject("入室の確認ができませんでした。もう一度お試しください。", "turnstile");
+            if (participants.length >= limit) return reject("教室がいっぱいです。", "full");
+            const number = 1 + participants.filter(p => p.group === group).length;
+            member = { id: randomToken(24), group, number };
+            participants.push(member);
+            if (group && number === 1) kids.groups[group - 1].representative = number;
+            await server.save();
+        }
+        ws.serializeAttachment({ kids: member.id });
+        ws.send(JSON.stringify({ t: "kids-ticket", ticket: member.id }));
+    }
+    server.broadcast();
+}
+
+export async function handleKidsMessage(server, ws, data, attachment, limit) {
+    const room = server.room;
+    const { kids, participants } = room;
+    const id = attachment?.kids;
+    const deny = () => server.sendError(ws, "この操作はできません。", "forbidden");
+    if (!id) return data.t === "kids-join" ? join(server, ws, data, limit) : deny();
+    if (data.t === "ping") return ws.send(JSON.stringify({ t: "pong" }));
+    const teacher = id === TEACHER;
+    const member = participants.find(p => p.id === id);
+    const { groups, cards } = kids;
+    const group = Number.isInteger(data.group) ? groups[data.group - 1] : null;
+    const representative = group && member?.group === data.group && group.representative === member.number;
+    const card = cards[Math.floor(kids.position / STEPS)];
+    const stale = () => {
+        ws.send(JSON.stringify({ t: "state", state: kidsSnapshot(server, attachment) }));
+        server.sendError(ws, "画面が変わりました。もう一度たしかめてください。", "stale");
+    };
+    switch (data.t) {
+        case "kids-move": {
+            const all = data.group === 0;
+            if (!(all ? teacher : group && (teacher || representative))) return deny();
+            const target = all ? kids : group;
+            if (data.from !== target.position) return stale();
+            if (!Number.isInteger(data.to) || data.to < 0 || data.to >= cards.length * STEPS ||
+                (!teacher && (kids.spotlight || Math.abs(data.to - data.from) !== 1))) return deny();
+            target.position = data.to;
+            if (all) {
+                for (const other of groups) other.position = data.to;
+                kids.spotlight = null;
+            }
+            break;
+        }
+        case "kids-representative": {
+            if (!teacher || !group) return deny();
+            const candidate = participants.find(p => p.group === data.group && p.number === data.number);
+            if (!candidate || !connectedIds(server).has(candidate.id)) return stale();
+            group.representative = candidate.number;
+            break;
+        }
+        case "kids-idea":
+        case "kids-vote": {
+            if (!group || member?.group !== data.group || kids.spotlight ||
+                participants.filter(p => p.group === member.group).length < 2) return deny();
+            if (data.card !== cards[Math.floor(group.position / STEPS)]) return stale();
+            const discussion = group.discussions[data.card] ??= { ideas: {}, votes: {} };
+            const { ideas, votes } = discussion;
+            if (data.t === "kids-idea") {
+                if (typeof data.text !== "string" || !data.text.trim() || data.text.length > OPINION_MAX) return deny();
+                if (ideas[member.number] !== data.text.trim()) {
+                    ideas[member.number] = data.text.trim();
+                    // 変更前の案への票を、別の内容に引き継がない。
+                    for (const voter in votes) if (votes[voter] === member.number) delete votes[voter];
+                }
+            } else {
+                if (!Number.isInteger(data.number) || !ideas[data.number] || ideas[data.number] !== data.text) return stale();
+                votes[member.number] = data.number;
+            }
+            break;
+        }
+        case "kids-opinion": {
+            if (!representative || kids.spotlight || typeof data.text !== "string" ||
+                !data.text.trim() || data.text.length > OPINION_MAX) return deny();
+            if (data.card !== cards[Math.floor(group.position / STEPS)]) return stale();
+            // 1枚につき1班1件。送り直したときは前の文を残さない。
+            group.opinions[data.card] = data.text.trim();
+            break;
+        }
+        case "kids-share":
+            if (!teacher || !group) return deny();
+            if (data.card !== card || !group.opinions[card] || data.text !== group.opinions[card]) return stale();
+            kids.spotlight = { group: data.group, card, text: group.opinions[card] };
+            break;
+        case "kids-hide":
+            if (!teacher) return deny();
+            kids.spotlight = null;
+            break;
+        case "end":
+            if (!teacher) return deny();
+            room.phase = "ended";
+            return server.destroy();
+        default: return deny();
+    }
+    await server.save();
+    server.broadcast();
+}

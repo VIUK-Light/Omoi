@@ -231,18 +231,23 @@
         }
     }
 
-    // カード配列([{question, scenario}])をシャッフルしてルームに投入し、ホストURLを返す。
+    async function joinToken() {
+        return await localWorkerTestMode(origin()) ? null : getTurnstileToken();
+    }
+
+    // Kids は選択順にカード番号だけを送り、同じ画面で授業を続ける。
     // 問いは切り詰めず、選ばれた全問をルームに渡す
     async function createRoom(cards, options) {
         if (!Array.isArray(cards) || cards.length === 0) {
             throw new Error("問いが選ばれていません。");
         }
         const roomOrigin = origin();
-        const testMode = await localWorkerTestMode(roomOrigin);
-        const turnstileToken = testMode ? null : await getTurnstileToken();
+        const turnstileToken = await joinToken();
         const classroom = options?.mode === "classroom";
-        const ordered = options?.shuffle === false ? cards.slice() : shuffleCards(cards.slice());
-        const body = { questions: ordered, turnstileToken, clientId: clientId() };
+        const kids = options?.mode === "kids";
+        const body = { turnstileToken, clientId: clientId() };
+        if (kids) Object.assign(body, { mode: "kids", cards, groupCount: options.groupCount });
+        else body.questions = options?.shuffle === false ? cards.slice() : shuffleCards(cards.slice());
         if (classroom) {
             body.mode = "classroom";
             if (options.password) body.password = options.password;
@@ -259,6 +264,12 @@
             throw new Error("ルームを作成できませんでした (" + response.status + ")" + (detail ? ": " + detail.slice(0, 200) : ""));
         }
         const data = await response.json();
+        if (kids) {
+            if (data?.mode !== "kids" || !/^[A-Z0-9]{6}$/.test(data.code) || !data.hostKey) {
+                throw new Error("Omoi Live が Kids に対応していません。");
+            }
+            return { code: data.code, hostKey: data.hostKey };
+        }
         if (body.password && data?.passwordRequired !== true) {
             throw new Error("接続先はパスワード付きのOmoi Live schoolに対応していません。");
         }
@@ -427,7 +438,7 @@
     }
 
     // ページ読み込み時に Turnstile スクリプトを先読みしておく（クリック時の待ち時間を減らす）
-    if (TURNSTILE_SITEKEY && !localPage) loadTurnstileScript();
+    if (TURNSTILE_SITEKEY && !localPage && !document.currentScript?.hasAttribute("data-lazy")) loadTurnstileScript();
 
-    window.OmoiLive = { origin, clientId, createRoom, cardsForLevel, cardsForPickup, cardsForIds, startLiveMode };
+    window.OmoiLive = { origin, clientId, joinToken, createRoom, cardsForLevel, cardsForPickup, cardsForIds, startLiveMode };
 })();
