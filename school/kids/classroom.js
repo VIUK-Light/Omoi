@@ -17,6 +17,7 @@
         if (params.has("live")) return;
         const kids = {
             screen: currentScreen, position, delivery: delivery(),
+            groupCount: Number($("group-count").value),
             cards: lesson.map(card => card.number).join("")
         };
         try {
@@ -35,8 +36,10 @@
         lesson = selected;
         position = saved.position;
         if (teacher) {
-            const choice = $("delivery").querySelector(`[value="${saved.delivery}"]`);
+            const choice = $("delivery").querySelector(`input[value="${saved.delivery}"]`);
             if (choice) choice.checked = true;
+            const count = [...$("group-count").options].find(option => Number(option.value) === saved.groupCount);
+            if (count) count.selected = true;
             showDelivery();
             listTheme();
         }
@@ -288,18 +291,22 @@
         position--;
         showStep();
     });
-    const delivery = () => $("delivery").querySelector(":checked").value;
+    const delivery = () => $("delivery").querySelector("input:checked").value;
     function showDelivery() {
-        const local = delivery() === "local";
+        const mode = delivery();
+        const local = mode === "local";
+        $("group-count-field").hidden = mode !== "groups";
         $("distribute").hidden = !local;
         $("project").querySelector("span").textContent = local ? "投影を始める" : "Liveを始める";
         $("delivery-note").textContent = {
             local: "配ったカードは手元の端末で進められます。",
             class: "先生が全員の画面を進めます。名前・回答の入力はありません。",
             groups: "班に1台なら一緒に入力します。1人1台なら班内で投票し、代表が意見をまとめます。"
-        }[delivery()];
+        }[mode];
         $("delivery-error").textContent = "";
-        $("delivery-name").textContent = $("delivery").querySelector("input:checked").parentElement.textContent.trim();
+        $("delivery-name").textContent = mode === "groups"
+            ? `Omoi Live（${$("group-count").value}班）`
+            : $("delivery").querySelector("input:checked").parentElement.textContent.trim();
     }
     $("delivery").addEventListener("change", () => {
         showDelivery();
@@ -310,8 +317,10 @@
         $("delivery").scrollIntoView({ block: "center" });
     });
     $("project").addEventListener("click", () => {
-        if (delivery() === "local") startLesson();
-        else live.create(lesson.map(card => card.number), delivery() === "groups");
+        const mode = delivery();
+        if (mode === "local") return startLesson();
+        const groupCount = mode === "groups" ? Number($("group-count").value) : 0;
+        live.create(lesson.map(card => card.number), groupCount);
     });
     $("again").addEventListener("click", startLesson);
     $("change").addEventListener("click", event => {

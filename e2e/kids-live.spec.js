@@ -4,12 +4,13 @@ const { test, expect } = require('@playwright/test');
 test.skip(process.env.KIDS_LIVE !== '1', 'ローカルの Omoi Live が必要です');
 test.setTimeout(120000);
 
-async function createLesson(page, mode) {
+async function createLesson(page, mode, groupCount) {
   await page.goto('/school/kids/?teacher');
   await page.locator('#themes label').last().click();
   await page.getByRole('checkbox', { name: /みんなのしゃしん/ }).check();
   if (mode === 'groups') await page.getByRole('checkbox', { name: /みんなの声/ }).check();
   await page.locator('#delivery input[value="' + mode + '"]').check();
+  if (groupCount) await page.locator('#group-count').selectOption(String(groupCount));
   await page.locator('#project').click();
   await expect(page.locator('#share')).toBeVisible({ timeout: 15000 });
   const link = await page.locator('#share-link').inputValue();
@@ -35,6 +36,50 @@ test('Teacher moves every device with no name, submission or child navigation', 
   await page.locator('#leave').click();
   await expect(child.locator('#finish')).toBeVisible();
 });
+
+for (const groupCount of [2, 10]) {
+  test(`Kids Live offers exactly ${groupCount} groups and the teacher can advance the last group`, async ({ page, context }) => {
+    const link = await createLesson(page, 'groups', groupCount);
+    const child = await context.newPage();
+    await child.setViewportSize({ width: 320, height: 568 });
+    await child.goto(link);
+    const choices = child.locator('#group-choices button');
+    await expect(choices).toHaveCount(groupCount);
+    const lastGroup = groupCount === 10 ? '10ぱん' : '2はん';
+    await expect(choices.last()).toHaveText(lastGroup);
+    await expect(choices.last()).toBeInViewport({ ratio: 1 });
+    await choices.first().click();
+    await child.locator('#choose-other').click();
+    await choices.last().click();
+    await expect(child.locator('#live-title')).toHaveText(lastGroup + 'でいい？');
+    await expect(child.locator('#enter-group')).toBeInViewport({ ratio: 1 });
+    await child.locator('#enter-group').click();
+    await expect(child.locator('#live-role')).toHaveText(lastGroup + '・1ばん（だいひょう）');
+    await page.locator('#manage').click();
+    const rows = page.locator('.group-row');
+    await expect(rows).toHaveCount(groupCount);
+    await expect(rows.last().locator('h3')).toHaveText(groupCount + '班');
+    await expect(rows.first().locator('small')).toHaveText('0台');
+    await expect(rows.last().locator('small')).toHaveText('1台');
+    await rows.last().locator('.group-step').selectOption('1');
+    await expect(child.locator('#speaker')).toHaveAccessibleName('みんなで話そう');
+    await page.locator('#transfer').click();
+    await page.locator('#transfer-member').selectOption(groupCount + ':1');
+    const target = page.locator('#transfer-group');
+    await expect(target.locator('option:not([value=""])')).toHaveCount(groupCount);
+    await expect(target.locator('option').last()).toHaveJSProperty('disabled', true);
+    await target.selectOption('1');
+    await page.locator('#transfer-form button[type=submit]').click();
+    await expect(child.locator('#live-role')).toHaveText('1ぱん・1ばん（だいひょう）');
+    await expect(child.locator('#speaker')).toHaveAccessibleName('一人で考えよう');
+    await expect(rows.last().locator('small')).toHaveText('0台');
+    await expect(rows.first().locator('small')).toHaveText('1台');
+    await page.locator('#progress').getByRole('button', { name: '閉じる' }).click();
+    await page.locator('#stop').click();
+    await page.locator('#leave').click();
+    await expect(child.locator('#finish')).toBeVisible();
+  });
+}
 
 test('Five groups, voting, representative changes, private summaries and teacher spotlight', async ({ page, context }, info) => {
   const link = await createLesson(page, 'groups');

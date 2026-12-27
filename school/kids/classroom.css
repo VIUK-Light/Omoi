@@ -594,6 +594,8 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
     min-height: 2.75rem; font-size: 1rem;
 }
 #delivery input { width: 1.125rem; height: 1.125rem; flex: none; margin: 0; accent-color: var(--omoi-ink); }
+#group-count-field { padding-left: 1.725rem; }
+#group-count { width: auto; min-width: 6rem; margin: 0; }
 #prepare #delivery-error:not(:empty), #progress-status { color: var(--omoi-danger); }
 #delivery-error:empty, #progress-status:empty, #opinion-status:empty { display: none; }
 #prepare #project span { line-height: 1.4; }
@@ -612,7 +614,8 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #join #join-action {
     line-height: 1.5;
 }
-#connecting { text-align: center; }
+#connecting { text-align: center; width: min(100%, 39rem); }
+#live-title { word-break: keep-all; text-wrap: balance; }
 #connecting a { font-size: 1rem; color: inherit; }
 #connecting .start-button { box-sizing: border-box; text-decoration: none; color: var(--color-on-accent); }
 #confirm-group { display: grid; gap: 1rem; }
@@ -635,9 +638,8 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
         gap: .45rem;
     }
     #play:has(#opinion:not([hidden])) #picture { max-height: 15dvh; }
-    #play #live-role { font-size: 1rem; }
     #play .stage-title:has(#live-role:not([hidden])) { flex: 1 1 12rem; }
-    #play #live-role { flex-basis: 100%; }
+    #play #live-role { flex-basis: 100%; font-size: clamp(.9375rem, 4.6vw, 1rem); word-break: keep-all; }
 }
 
 /* 先生の進行表と、班の中でだけ使う投票 */
@@ -667,7 +669,7 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
     padding: .4rem; min-height: 2.75rem; font: inherit; border-radius: .55rem;
     display: block; width: 100%; box-sizing: border-box; margin-top: .25rem;
 }
-#progress :is(select,summary):focus-visible, #write textarea:focus-visible {
+#group-count:focus-visible, #progress :is(select,summary):focus-visible, #write textarea:focus-visible {
     outline: 3px solid var(--omoi-focus); outline-offset: 2px;
 }
 #transfer-form { display: grid; gap: 1rem; }
