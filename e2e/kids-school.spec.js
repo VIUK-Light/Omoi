@@ -92,8 +92,11 @@ test('School distributes the selected cards in order and lets each device advanc
   await child.close();
 });
 
-for (const [role, width, height] of [['teacher', 1280, 720], ['child', 390, 844]]) {
-  test(`The ${role} illustration stays in place when moving through the same card`, async ({ page }) => {
+for (const [role, width, height] of [
+  ['teacher', 1280, 720], ['teacher', 1024, 768],
+  ['child', 768, 1024], ['child', 390, 844], ['child', 320, 568],
+]) {
+  test(`The ${role} illustration stays in place on the same card at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     if (role === 'teacher') {
       await page.goto('/school/kids/?teacher');
