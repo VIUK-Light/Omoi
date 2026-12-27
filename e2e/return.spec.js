@@ -115,6 +115,27 @@ test('Back never brings back an older card selection after the teacher changes i
   expect(await baseText(page.locator('#topic'))).toBe('町のお金');
 });
 
+test('Double-clicking a return button goes back only one screen', async ({ page }) => {
+  // 二度目の click が履歴の移動より先に届く状況を確実に作る。
+  const pressTwice = button => button.evaluate(element => { element.click(); if (element.offsetParent) element.click(); });
+  await page.goto('/');
+  await page.goto('/kids/');
+  await page.locator('#start').click();
+  await pressTwice(page.locator('#back-home'));
+  await expect(page.locator('#start')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
+  await expect(page).toHaveURL(/\/kids\/$/);
+
+  await page.goto('/school/kids/?teacher');
+  await page.getByRole('checkbox', { name: /町のお金/ }).check();
+  await page.locator('#project').click();
+  for (let i = 0; i < 3; i++) await page.locator('#next').click();
+  await pressTwice(page.locator('#change'));
+  await expect.poll(() => page.evaluate(() => history.state?.kids?.screen)).toBe('prepare');
+  await expect(page.locator('#prepare')).toBeVisible();
+  await expect(page.locator('#total')).toHaveText('1 / 3');
+});
+
 test('Children who typed the card number stay in the lesson after a reload', async ({ page }) => {
   await page.goto('/school/kids/?join');
   await page.locator('#code').fill('0417');
