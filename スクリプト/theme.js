@@ -116,10 +116,6 @@
             button.setAttribute("aria-pressed", String(display.background === button.dataset.themeBackground));
         });
 
-        const summary = control.querySelector("summary");
-        summary.setAttribute("aria-label", "表示設定");
-        summary.title = "表示設定";
-
         const scrimControl = control.querySelector("#themeScrimControl");
         if (scrimControl) {
             scrimControl.hidden = display.background === "none";
@@ -154,30 +150,31 @@
         `;
     }
 
-    function panelMarkup() {
+    function panelMarkup(kids, title) {
+        const names = kids ? { auto: "おまかせ", star: "ほしぞら", sakura: "さくら", momiji: "もみじ", hanabi: "はなび" } : {};
         const themeSwatches = Object.entries(themes)
-            .map(([mode, label]) => themeSwatch(mode, label))
+            .map(([mode, label]) => themeSwatch(mode, names[mode] || label))
             .join("");
         const backgroundSwatches = Object.entries(backgrounds)
-            .map(([id, label]) => backgroundSwatch(id, label))
+            .map(([id, label]) => backgroundSwatch(id, names[id] || label))
             .join("");
 
         return `
-            <p class="theme-panel__title">表示設定</p>
+            <p class="theme-panel__title">${title}</p>
             <fieldset class="theme-panel__group">
-                <legend>テーマ</legend>
+                <legend>${kids ? "いろ" : "テーマ"}</legend>
                 <div class="theme-swatches">${themeSwatches}</div>
             </fieldset>
             <fieldset class="theme-panel__group">
-                <legend>背景</legend>
+                <legend>${kids ? "もよう" : "背景"}</legend>
                 <div class="theme-swatches theme-swatches--backgrounds">${backgroundSwatches}</div>
                 <div class="theme-panel__scrim" id="themeScrimControl">
-                    <label for="themeScrimRange">背景の濃さ</label>
+                    <label for="themeScrimRange">${kids ? "もようの こさ" : "背景の濃さ"}</label>
                     <input type="range" id="themeScrimRange" min="0" max="100" step="5" value="${display.scrim}">
                     <output id="themeScrimValue" for="themeScrimRange">${display.scrim}%</output>
                 </div>
             </fieldset>
-            <button type="button" class="theme-panel__reset" data-theme-reset>表示設定を初期化</button>
+            <button type="button" class="theme-panel__reset" data-theme-reset>${kids ? "いろや もようを もとにもどす" : "表示設定を初期化"}</button>
         `;
     }
 
@@ -254,11 +251,13 @@
     }
 
     function addControl() {
+        const kids = document.body.classList.contains("kids-page");
+        const title = kids ? "いろと もよう" : "表示設定";
         const control = document.createElement("details");
         control.className = "theme-control";
         control.innerHTML = `
-            <summary aria-label="表示設定" title="表示設定">${panelIcon()}</summary>
-            <div class="theme-menu theme-panel" role="group" aria-label="表示設定">${panelMarkup()}</div>
+            <summary aria-label="${title}" title="${title}">${panelIcon()}</summary>
+            <div class="theme-menu theme-panel" role="group" aria-label="${title}">${panelMarkup(kids, title)}</div>
         `;
 
         updateBackgroundLayer();

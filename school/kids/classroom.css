@@ -5,7 +5,7 @@
 .classroom button, .classroom input { font: inherit; color: inherit; }
 .classroom :where(a, button, summary, label:has(input[type=radio]), label:has(input[type=checkbox])) { cursor: pointer; }
 .classroom button:disabled { cursor: default; opacity: .45; }
-.classroom button:focus-visible, .classroom :is(input, summary):focus-visible {
+.classroom button:focus-visible, .classroom :is(input, summary, select):focus-visible {
     outline: 2px solid var(--omoi-focus);
     outline-offset: 3px;
 }
@@ -200,6 +200,7 @@
     border-top: 1px solid var(--omoi-rule);
 }
 .lesson-count { font-size: .875rem; color: var(--omoi-secondary); }
+#change-delivery { display: none; }
 #total { font-size: var(--text-heading-2-size); color: var(--omoi-ink); font-variant-numeric: tabular-nums; }
 #prepare .lesson-actions button { min-height: 3.25rem; }
 #prepare .lesson-actions button:disabled {
@@ -538,6 +539,19 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
         background: var(--omoi-page);
         padding-block: var(--spacing-3) calc(var(--spacing-3) + env(safe-area-inset-bottom, 0px));
     }
+    #change-delivery {
+        display: flex;
+        align-items: center;
+        grid-column: 1 / -1;
+        gap: .65rem;
+        padding: .35rem 0;
+        text-align: left;
+        font-size: .875rem;
+        background: transparent;
+        border: 0;
+    }
+    #change-delivery span { flex: none; margin-left: auto; text-decoration: underline; }
+    #change-delivery :is(strong, span) { color: var(--omoi-kids); }
     .lesson-count { display: grid; gap: 0; font-size: .8125rem; }
     #total { font-size: 1.125rem; }
     #prepare .lesson-actions button { padding-inline: var(--spacing-3); }
@@ -545,6 +559,8 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
     #selection :is(summary, button), #delivery :is(input, select) { scroll-margin-bottom: 6rem; }
     @media (min-height: 32rem) {
         .lesson-actions { position: sticky; bottom: 0; z-index: 1; }
+        /* 進め方の行を含む固定欄の下にフォーカスが隠れないようにする。 */
+        #prepare :is(fieldset, #selection) :is(label, input, select, summary, button) { scroll-margin-bottom: 9rem; }
     }
 }
 @container kids (width < 21rem) {
@@ -583,13 +599,27 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #prepare #delivery-error:not(:empty), #progress-status { color: var(--omoi-danger); }
 #delivery-error:empty, #progress-status:empty, #opinion-status:empty { display: none; }
 #prepare #project span { line-height: 1.4; }
-#join-mode {
-    display: block; background: transparent; text-decoration: underline;
-    font-size: 1rem; min-height: 3rem; border: 0; margin: 1rem auto 0; color: inherit;
+#join-mode { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .5rem; }
+#join-mode label {
+    display: flex; align-items: center; justify-content: center; gap: .35rem;
+    font-size: 1rem; min-height: 3.5rem; border-radius: var(--radius-container);
+    border: 1px solid var(--omoi-rule);
+}
+#join-mode input { margin: 0; accent-color: var(--omoi-kids); }
+#join-mode label:has(:checked) {
+    border-color: var(--omoi-kids);
+    box-shadow: inset 0 0 0 1px var(--omoi-kids);
+    background: color-mix(in srgb, var(--omoi-kids) 8%, var(--omoi-page));
+}
+#join #join-action {
+    line-height: 1.5;
 }
 #connecting { text-align: center; width: min(100%, 39rem); }
 #live-title { word-break: keep-all; text-wrap: balance; }
 #connecting a { font-size: 1rem; color: inherit; }
+#connecting .start-button { box-sizing: border-box; text-decoration: none; color: var(--color-on-accent); }
+#confirm-group { display: grid; gap: 1rem; }
+#confirm-group .secondary { justify-self: center; }
 #group-choices { display: flex; justify-content: center; flex-wrap: wrap; gap: .875rem; }
 #group-choices button { min-height: 4rem; min-width: 7rem; }
 #live-notice { font-size: 1rem; text-align: center; line-height: 1.6; }
@@ -613,7 +643,7 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 }
 
 /* 先生の進行表と、班の中でだけ使う投票 */
-.classroom :is(#progress, #write, #spotlight) {
+.classroom :is(#progress, #write, #spotlight, #transfer-dialog) {
     width: min(100% - 2rem, 44rem);
     max-height: calc(100dvh - 2rem);
     box-sizing: border-box;
@@ -642,6 +672,10 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 #group-count:focus-visible, #progress :is(select,summary):focus-visible, #write textarea:focus-visible {
     outline: 3px solid var(--omoi-focus); outline-offset: 2px;
 }
+#transfer-form { display: grid; gap: 1rem; }
+#transfer-form .trial-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); }
+#transfer-form .trial-actions button { padding-inline: .5rem; }
+#transfer-form .start-button { font-size: 1.125rem; width: auto; }
 .progress-all { align-items: end; margin-block: 1rem; }
 .progress-all label, .group-row label { flex: 1 1 auto; min-width: 0; max-width: 100%; }
 #progress #align { width: auto; font-size: 1rem; min-height: 2.75rem; flex: auto; }
@@ -650,7 +684,8 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
 .group-row label:first-of-type { flex-grow: 2; }
 .group-row :is(details, .waiting) { min-width: 7.5rem; }
 .group-row details[open] { width: 100%; }
-.group-row summary { min-height: 2.75rem; line-height: 2.75; font-weight: 600; }
+.group-row summary { min-height: 2.75rem; line-height: 1.5; font-weight: 600; }
+.group-row .projection-note { display: block; color: var(--omoi-muted); font-size: .9375rem; font-weight: 400; }
 .group-row p, #spotlight-text, #ideas span { white-space: pre-wrap; overflow-wrap: anywhere; }
 #progress #attendance { flex: auto; }
 @media (min-width: 54rem) {
@@ -668,13 +703,18 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
     #progress .group-row > div { min-width: 5.5rem; }
     #progress .group-row label { flex: 1 1 11rem; }
     #progress .group-row label:first-of-type { flex: 2 1 15rem; }
-    #progress .group-row details[open] { display: grid; grid-template-columns: 8rem 1fr; align-items: center; }
+    #progress .group-row details { flex: 1 1 21rem; }
+    #progress .group-row details[open] {
+        flex-basis: 100%; display: grid; grid-template-columns: minmax(16rem, 40%) 1fr; gap: 1rem; align-items: center;
+    }
     #progress .opinion-preview p { flex: auto; margin: 0; }
     #progress .opinion-preview button { flex: none; }
 }
 .classroom #write { width: min(100% - 2rem, 33rem); font-size: 1.125rem; line-height: 1.9; }
 #write textarea { resize: vertical; }
-#write-form p, #idea-note { font-size: 1rem; }
+#write-form p, #idea-form p { font-size: 1rem; }
+#write :is(#idea-warning, #revote-note) { font-weight: 600; color: var(--omoi-danger); }
+#write :is(#idea-draft, #opinion-draft) { font-weight: 600; color: var(--omoi-kids); }
 #write #use-idea { width: 100%; margin-block: .5rem; }
 #write #send-opinion { min-height: 3rem; font-size: 1.15rem; }
 #write #idea-form button { width: 100%; margin-top: .5rem; }
@@ -704,6 +744,8 @@ body:has(#play:not([hidden])) .theme-control { position: absolute; }
         --question-size: clamp(1.75rem, min(3.8vw, 6.65dvh), 8rem);
         --stage-gap: 1dvh;
     }
+    /* ルビを含む行の均等割りで末尾の数文字だけが次の行に残るのを防ぐ。 */
+    .presenter #play[data-fit] :is(#question, #scene, #scene > span) { text-wrap: wrap; }
     .presenter #play[data-fit="short"] {
         --scene-size: clamp(1.25rem, min(2.65vw, 4.5dvh), 6rem);
         --question-size: clamp(1.625rem, min(3.65vw, 6dvh), 8rem);
