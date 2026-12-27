@@ -26,7 +26,7 @@ test('Kids asks before Back ends a round and continues the same turn after a rel
   await page.reload();
   expect(await baseText(page.locator('#speaker'))).toBe('2番の人');
   expect(await baseText(page.locator('#question'))).toBe(question);
-  await expect(page.locator('#count')).toHaveText('1 / 3');
+  await expect(page.locator('#count')).toHaveText('1まいめ／3まい');
 
   const dialog = page.getByRole('dialog', { name: 'ここでやめますか？' });
   for (let i = 0; i < 2; i++) {

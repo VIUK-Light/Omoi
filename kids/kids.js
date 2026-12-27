@@ -8,7 +8,7 @@
     const backHome = document.querySelector("#back-home");
     const players = document.querySelector("#players");
     const pass = document.querySelector("#pass");
-    const view = createKidsCardView(finishRound);
+    const view = createKidsCardView(() => finishRound(false));
     const remaining = kidsDecks.map(() => []);
     const round = new Set();
     const roundSize = 3;
@@ -20,6 +20,7 @@
     let card;
     let hasAnswer;
     let reflecting;
+    let canReview = false;
 
     function showScreen(screen) {
         for (const section of [intro, setup, play, finish]) {
@@ -28,6 +29,7 @@
         document.querySelector("#back").hidden = screen !== intro;
         backHome.hidden = screen !== setup && screen !== finish;
         document.querySelector("#stop").hidden = screen !== play;
+        if (screen === finish) showReview();
         if (screen === intro) start.focus();
         else if (screen !== play) screen.querySelector("h1").focus();
     }
@@ -43,7 +45,7 @@
             topic: document.querySelector("#topics :checked").value,
             remaining: remaining.map(numbers),
             round: numbers(round),
-            player, hasAnswer, reflecting
+            player, hasAnswer, reflecting, canReview
         };
         try {
             if (push) history.pushState({ kids }, "");
@@ -68,6 +70,7 @@
         for (const number of saved.round) round.add(cards.get(number));
         card = [...round].at(-1);
         ({ player, hasAnswer, reflecting } = saved);
+        canReview = !!saved.canReview;
         updateSetup();
         showScreen(screen);
         if (screen === play) showTurn();
@@ -76,9 +79,10 @@
 
     function updateSetup() {
         const solo = players.querySelector(":checked").value === "1";
+        document.querySelector("#mix-note").hidden = !document.querySelector("#topics [value=mix]").checked;
         setKidsText(document.querySelector(".kids-note"), solo
             ? "考えたあとで、れいを読もう。パスもできるよ。"
-            : "一人ずつ話して、ふりかえろう。パスもできるよ。");
+            : "だれから話す？ 一人ずつ話そう。話したくないときは、パスしていいよ。");
     }
 
     function showTurn() {
@@ -87,7 +91,7 @@
         let title = solo ? "自分の考え" : player + "番の人";
         let action = solo ? "れいを見る" : "ふりかえる";
         if (reflecting) {
-            title = "ふりかえり";
+            title = solo ? "こんな考えもあるよ" : "ふりかえり";
             action = last ? "おわる" : "つぎのカードへ";
         } else if (player < playerCount) {
             action = "つぎの人へ";
@@ -96,7 +100,7 @@
         view.show({
             title, action,
             card: reflecting ? kidsReflection(card, solo) : card,
-            count: round.size + " / " + roundSize,
+            count: round.size + "まいめ／" + roundSize + "まい",
             moreLabel: solo ? "もっと考える" : "もっと話す"
         });
         saveProgress();
@@ -121,11 +125,34 @@
         playerCount = Number(players.querySelector(":checked").value);
         theme = document.querySelector("#topics :checked").value;
         round.clear();
+        canReview = false;
         showScreen(play);
         showCard();
     }
 
-    function finishRound() {
+    function showReview() {
+        const review = document.querySelector("#review");
+        review.replaceChildren();
+        review.hidden = !canReview;
+        setKidsText(document.querySelector("#finish-note"), canReview
+            ? "また考えたいのは、どのカード？" : "またあそぼうね。");
+        if (!canReview) return;
+        for (const item of round) {
+            const detail = document.createElement("details");
+            const title = document.createElement("summary");
+            setKidsText(title, item.topic);
+            detail.append(title);
+            for (const line of [item.scene, item.question]) {
+                const p = document.createElement("p");
+                setKidsText(p, line);
+                detail.append(p);
+            }
+            review.append(detail);
+        }
+    }
+
+    function finishRound(completed = true) {
+        if (!completed) canReview = false;
         showScreen(finish);
         saveProgress();
     }
@@ -133,7 +160,10 @@
     function advance(passed) {
         view.stopReading();
         if (!reflecting) {
-            if (!passed) hasAnswer = true;
+            if (!passed) {
+                hasAnswer = true;
+                canReview = true;
+            }
             if (player < playerCount) {
                 player++;
                 showTurn();
@@ -181,14 +211,23 @@
         view.stopReading();
         showScreen(intro);
     });
-    document.querySelector("#begin").addEventListener("click", startRound);
-    document.querySelector("#again").addEventListener("click", startRound);
+    for (const id of ["begin", "again", "next", "pass"]) {
+        document.getElementById(id).addEventListener("click", event => {
+            ignoreSecondPress(event);
+            if (id === "begin" || id === "again") startRound();
+            else advance(id === "pass");
+        });
+    }
     document.querySelector("#change").addEventListener("click", () => {
         showScreen(setup);
         saveProgress();
     });
-    document.querySelector("#next").addEventListener("click", () => advance(false));
-    pass.addEventListener("click", () => advance(true));
+    document.querySelector("#more").addEventListener("click", () => {
+        const hint = document.querySelector("#trial-hint");
+        if (hint.hidden) return;
+        play.querySelector(".trial-actions").scrollIntoView({ block: "nearest" });
+        hint.scrollIntoView({ block: "nearest" });
+    });
     updateSetup();
     start.hidden = false;
     if (history.state?.kids) restoreProgress(history.state.kids);

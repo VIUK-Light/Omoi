@@ -11,6 +11,38 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
     let group = 0;
     let pendingOpinion = null;
     let autoShare = false;
+    // 書きかけの文はこのページのメモリだけに置き、送信済みの文とは分ける。
+    const drafts = { idea: new Map(), opinion: new Map() };
+    const ownIdea = () => state.ideas.find(idea => idea.number === state.number);
+    const submitted = kind => kind === "idea" ? ownIdea()?.text ?? "" : state.opinion;
+
+    function clearWriting() {
+        drafts.idea.clear();
+        drafts.opinion.clear();
+        pendingOpinion = null;
+        $("ideas").replaceChildren();
+        $("idea-text").value = $("opinion-text").value = "";
+        $("use-idea").onclick = null;
+    }
+
+    function showDraft(kind) {
+        const editable = kind === "idea" ? state.groupSize > 1 : state.representative;
+        const unsent = editable && drafts[kind].has(cardAt(state.position));
+        $(kind + "-draft").hidden = !unsent;
+        const hints = editable ? [kind + "-note"] : [];
+        if (kind === "idea" && !$("idea-warning").hidden) hints.push("idea-warning");
+        if (unsent) hints.push(kind + "-draft");
+        $(kind + "-text").setAttribute("aria-describedby", hints.join(" "));
+    }
+
+    function edit(kind) {
+        const card = cardAt(state.position);
+        const value = $(kind + "-text").value;
+        if (value === submitted(kind)) drafts[kind].delete(card);
+        else drafts[kind].set(card, value);
+        showDraft(kind);
+        if (kind === "opinion") $("use-idea").disabled = !!value.trim();
+    }
 
     function notice(text) {
         $("live-notice").hidden = !text;
@@ -22,7 +54,8 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
     async function create(numbers, groupCount) {
         const button = $("project");
         if (button.disabled) return;
-        const controls = [$("themes"), $("library-cards"), $("delivery"), button, ...$("selection").querySelectorAll("button")];
+        const controls = [$("themes"), $("library-cards"), $("delivery"), $("change-delivery"), button,
+            ...$("selection").querySelectorAll("button")];
         for (const control of controls) control.disabled = true;
         button.setAttribute("aria-busy", "true");
         $("delivery-error").textContent = "Omoi Live に接続しています…";
@@ -42,12 +75,23 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
 
     function failed(text) {
         active = false;
+        clearWriting();
         clearTimeout(timer);
         socket?.close();
-        $("live-title").textContent = text;
+        if (teacher) $("live-title").textContent = text;
+        else setKidsText($("live-title"), text);
         $("group-choices").hidden = true;
+        $("confirm-group").hidden = true;
         $("retry").hidden = false;
-        $("connection-back").href = teacher ? "?teacher" : "?join";
+        const back = $("connection-back");
+        if (teacher) {
+            back.href = "?teacher";
+            back.textContent = "授業の準備にもどる";
+        } else {
+            back.href = "?join&code=" + encodeURIComponent(code);
+            back.classList.add("start-button");
+            setKidsText(back, "コードを入れなおす");
+        }
         for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
         connecting();
     }
@@ -68,22 +112,34 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
                 const access = await res.json();
                 if (access.mode !== "kids") return failed("コードをたしかめてね。");
                 if (access.groupCount) {
-                    $("live-title").textContent = "じぶんの はんを えらんでね";
-                    $("group-choices").hidden = false;
+                    function chooseGroup() {
+                        $("live-title").textContent = "じぶんの はんを えらんでね";
+                        $("group-choices").hidden = false;
+                        $("confirm-group").hidden = true;
+                        $("live-title").focus();
+                    }
+                    $("choose-other").onclick = chooseGroup;
+                    $("enter-group").onclick = () => {
+                        $("confirm-group").hidden = true;
+                        $("live-title").textContent = "つないでいるよ";
+                        openSocket();
+                    };
                     for (let n = 1; n <= access.groupCount; n++) {
                         const choice = document.createElement("button");
                         choice.type = "button";
                         choice.className = "secondary";
                         choice.textContent = groupName(n);
-                        choice.onclick = () => {
+                        choice.onclick = event => {
+                            ignoreSecondPress(event);
                             group = n;
                             $("group-choices").hidden = true;
-                            $("live-title").textContent = "つないでいるよ";
-                            openSocket();
+                            $("live-title").textContent = groupName(n) + "でいい？";
+                            $("confirm-group").hidden = false;
+                            $("live-title").focus();
                         };
                         $("group-choices").append(choice);
                     }
-                    $("live-title").focus();
+                    chooseGroup();
                     return;
                 }
             }
@@ -160,10 +216,10 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         socket?.close();
         if (!leaving) sessionStorage.removeItem(field());
         for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
-        $("ideas").replaceChildren();
+        clearWriting();
         $("groups").replaceChildren();
-        $("idea-text").value = $("opinion-text").value = $("spotlight-text").textContent = "";
-        state = pendingOpinion = null;
+        $("spotlight-text").textContent = "";
+        state = null;
         notice("");
         finishLesson();
     }
@@ -171,23 +227,35 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
     function render(next) {
         const prev = state;
         state = next;
-        const isNew = !prev || state.position !== prev.position;
+        const moved = prev && (state.group !== prev.group || state.number !== prev.number);
+        const isNew = !prev || moved || state.position !== prev.position;
         if (!state.cards.every(n => cards.has(n))) return failed("カードが見つかりません。");
+        if (moved) {
+            clearWriting();
+            notice(groupName(state.group) + "に かわったよ。");
+        }
         if (isNew || state.spotlight || state.representative !== prev?.representative) $("write").close();
         $("live-role").hidden = !state.group;
         if (state.group) {
             $("live-role").textContent = groupName(state.group) + "・" + state.number + "ばん" + (state.representative ? "（だいひょう）" : "");
+            const card = cardAt(state.position);
+            for (const kind of ["idea", "opinion"]) {
+                if (drafts[kind].get(card)?.trim() === submitted(kind)) drafts[kind].delete(card);
+            }
+            if (state.revote && state.groupSize > 1 && !$("write").open && !state.spotlight) {
+                notice("いけんがかわったよ。もういっかいえらんでね。");
+            }
         }
         $("manage").hidden = !teacher;
         $("opinion").hidden = !state.group;
         $("opinion").textContent = state.groupSize > 1 ? "いけんと とうひょう" : state.opinion ? "はんの いけん" : "いけんを かく";
         if ($("write").open) renderBallot();
+        if (isNew || !state.representative) pendingOpinion = null;
         if (pendingOpinion && state.opinion === pendingOpinion) {
             $("write").close();
             pendingOpinion = null;
             notice("おくったよ。");
         }
-        if (isNew) pendingOpinion = null;
         $("send-opinion").disabled = !!pendingOpinion;
         display(state);
         if (teacher && $("progress").open) renderProgress(isNew);
@@ -209,6 +277,7 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         $("spotlight-text").textContent = text;
         if ($("spotlight").open) return;
         stopReading();
+        $("transfer-dialog").close();
         $("progress").close();
         $("share").close();
         $("hide-opinion").textContent = teacher ? "共有を終える" : "とじる";
@@ -227,6 +296,9 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         const card = cardAt(state.position);
         $("attendance").textContent = state.count + "台が参加中　" + cards.get(card).topic;
         $("progress-help").hidden = !state.groups.length;
+        $("transfer").hidden = !state.groups.length;
+        $("transfer").disabled = !state.groups.some(g => g.members.length);
+        const cardNumber = (Math.floor(state.position / steps.length) + 1) + "枚目";
         if (reset) {
             stepOptions($("class-step"));
             $("class-step").value = state.position;
@@ -263,6 +335,8 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
             const body = row.querySelector("p");
             if (reset || body.textContent !== g.opinion) preview.open = false;
             preview.hidden = !g.opinion;
+            preview.querySelector("summary span").textContent = cardNumber + "「" + cards.get(card).topic + "」の意見を見る";
+            row.querySelector(".waiting").textContent = cardNumber + " 未提出";
             row.querySelector(".waiting").hidden = !!g.opinion;
             body.textContent = g.opinion;
             row.querySelector("button").onclick = () => send({ t: "kids-share", group: n, card, text: g.opinion });
@@ -279,6 +353,32 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         if (send({ t: "kids-move", group: 0, from: state.position, to: Number($("class-step").value) })) $("progress").close();
     };
     $("invite").onclick = () => { $("progress").close(); shareLesson(); };
+    $("transfer").onclick = () => {
+        const members = $("transfer-member");
+        members.replaceChildren(new Option("端末を選択", ""));
+        state.groups.forEach((g, i) => {
+            for (const m of g.members) {
+                const label = (i + 1) + "班・" + m.number + "番" + (m.connected ? "" : "（不在）");
+                members.add(new Option(label, (i + 1) + ":" + m.number));
+            }
+        });
+        $("transfer-group").replaceChildren(new Option("班を選択", ""));
+        state.groups.forEach((_, i) => $("transfer-group").add(new Option((i + 1) + "班", i + 1)));
+        $("transfer-dialog").showModal();
+    };
+    $("transfer-member").onchange = () => {
+        const source = $("transfer-member").value.split(":")[0];
+        const target = $("transfer-group");
+        for (const option of target.options) option.disabled = option.value === source;
+        if (target.value === source) target.value = "";
+    };
+    $("cancel-transfer").onclick = () => $("transfer-dialog").close();
+    $("transfer-form").onsubmit = event => {
+        event.preventDefault();
+        const [group, number] = $("transfer-member").value.split(":").map(Number);
+        const toGroup = Number($("transfer-group").value);
+        if (send({ t: "kids-transfer", group, number, toGroup })) $("transfer-dialog").close();
+    };
     $("hide-opinion").onclick = () => teacher ? send({ t: "kids-hide" }) : $("spotlight").close();
     $("spotlight").oncancel = event => {
         if (teacher) { event.preventDefault(); send({ t: "kids-hide" }); }
@@ -288,12 +388,18 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         $("ballot").hidden = !shared;
         $("write-form").hidden = !state.representative && !state.opinion;
         $("opinion-text").readOnly = !state.representative;
+        $("opinion-note").hidden = !state.representative;
         if (!state.representative) $("opinion-text").value = state.opinion;
         $("send-opinion").hidden = !state.representative;
         $("use-idea").hidden = true;
         setKidsText($("send-opinion"), state.opinion ? "先生に おくりなおす" : "先生に おくる");
-        if (!shared) return;
+        showDraft("opinion");
         const list = $("ideas");
+        while (list.children.length > state.ideas.length) list.lastChild.remove();
+        if (!shared) return;
+        $("idea-warning").hidden = !ownIdea()?.count;
+        $("revote-note").hidden = !state.revote;
+        showDraft("idea");
         let count = 0;
         state.ideas.forEach((idea, i) => {
             let button = list.children[i];
@@ -314,7 +420,8 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         $("vote-help").hidden = !state.ideas.length;
         const most = Math.max(0, ...state.ideas.map(idea => idea.count));
         const top = state.ideas.filter(idea => most > 0 && idea.count === most);
-        const result = top.length ? "\n" + top.map(idea => idea.number + "ばん").join("と") + "が いちばん。" : "";
+        const result = count < state.groupSize ? "\nいま、みんながえらんでいるよ。"
+            : "\n" + top.map(idea => idea.number + "ばん").join("と") + "が いちばん。";
         $("tally").textContent = state.ideas.length ? "とうひょう　" + count + " / " + state.groupSize + result : "";
         if (state.representative && top.length === 1) {
             const use = $("use-idea");
@@ -324,12 +431,13 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
             use.disabled = !!$("opinion-text").value.trim();
             use.onclick = () => {
                 $("opinion-text").value = top[0].text;
-                use.disabled = true;
+                edit("opinion");
                 $("opinion-text").focus();
             };
         }
     }
-    $("opinion-text").oninput = () => { $("use-idea").disabled = !!$("opinion-text").value.trim(); };
+    $("idea-text").oninput = () => edit("idea");
+    $("opinion-text").oninput = () => edit("opinion");
     $("idea-form").onsubmit = event => {
         event.preventDefault();
         const text = $("idea-text").value.trim();
@@ -338,10 +446,11 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
     $("opinion").onclick = () => {
         stopReading();
         $("write-title").textContent = groupName(state.group) + "の いけん";
-        setKidsText($("write-question"), cards.get(cardAt(state.position)).question);
-        $("idea-text").value = state.ideas.find(idea => idea.number === state.number)?.text || "";
+        const card = cardAt(state.position);
+        setKidsText($("write-question"), cards.get(card).question);
+        $("idea-text").value = drafts.idea.get(card) ?? submitted("idea");
         $("ideas").replaceChildren();
-        $("opinion-text").value = state.opinion;
+        $("opinion-text").value = drafts.opinion.get(card) ?? state.opinion;
         renderBallot();
         $("opinion-status").textContent = "";
         $("write").showModal();
@@ -359,6 +468,7 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
     $("retry").onclick = () => location.reload();
     window.addEventListener("pagehide", () => {
         active = false;
+        clearWriting();
         clearTimeout(timer);
         socket?.close();
     });
