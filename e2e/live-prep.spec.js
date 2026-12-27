@@ -60,7 +60,12 @@ test('individual selection requires a choice and preserves the automatic setting
   await page.locator('#themeGroups .label-card').first().click();
   await page.locator('[data-student-count="5"]').click();
   const toggle = page.locator('#togglePicker');
+  const count = await page.locator('#themeGroups .label-card .label-card-count').first().innerText();
   await toggle.click();
+  await expect(page.locator('#questionTopicFilter option:checked')).toContainText('学校・友達');
+  await expect(page.locator('#selectAllQuestions')).toHaveText(`候補${count}をすべて選択`);
+  await expect(page.locator('#countSettingsBlock')).toBeVisible();
+  await expect(page.locator('[data-student-count="5"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#nextButton')).toBeDisabled();
   await expect(page.locator('#studentTotal')).toHaveText('0問');
   await page.locator('#questionSearch').fill('友達');
@@ -68,6 +73,10 @@ test('individual selection requires a choice and preserves the automatic setting
   const results = page.locator('#questionPicker .question-pick-label');
   await results.first().click();
   await results.nth(1).click();
+  for (const block of ['levelSettingsBlock', 'countSettingsBlock', 'avoidHeavyToggle']) {
+    await expect(page.locator('#' + block)).toBeVisible();
+  }
+  await expect(page.locator('#avoidHeavy')).toBeDisabled();
   await expect(page.locator('#studentTotal')).toHaveText('2問');
   await expect(page.locator('#nextButton')).toBeEnabled();
   await page.mouse.move(0, 0);
@@ -78,6 +87,7 @@ test('individual selection requires a choice and preserves the automatic setting
   await expect(page.locator('#studentTotal')).toHaveText('1問');
   await toggle.click();
   await page.locator('#exitIndividualMode').click();
+  await expect(page.locator('#avoidHeavy')).toBeEnabled();
   await expect(page.locator('#nextButton')).toBeEnabled();
   await expect(page.locator('#themeGroups input:checked')).toHaveCount(1);
   await expect(page.locator('#studentTotal')).toHaveText('5問');

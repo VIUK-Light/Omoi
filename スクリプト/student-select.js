@@ -185,7 +185,10 @@
         const note = browser.querySelector(".prep-note");
         note.hidden = !open && manual;
         if (open) {
-            note.textContent = "カテゴリーを問わず、話の深さと安全設定に合う問いを検索します。";
+            const categories = themeGroupDefinitions.filter(isGroupSelected).map(group => group.title);
+            note.textContent = categories.length
+                ? "選択中の「" + categories.join("」「") + "」から探せます。テーマで検索範囲を変更できます。"
+                : "話の深さと安全設定に合う問いを検索します。";
         } else {
             note.textContent = selectedThemes.size
                 ? "学校・若者向け以外の問いも含め、重複を除きます。"
@@ -196,12 +199,14 @@
             ? (manual ? "選んだ問いを見る" : "カテゴリーに戻る")
             : (manual ? "問いを追加する" : "問いを個別に選ぶ");
         themeSettingsBlock.hidden = open || manual;
-        countSettingsBlock.hidden = open || manual;
+        levelSettingsBlock.disabled = manual;
+        avoidHeavyInput.disabled = manual;
+        // 個別選択中も自動選択に戻ったときの問数を残し、選択した実数と区別する。
+        countSettingsBlock.disabled = open || manual;
+        countSettingsBlock.querySelector("legend").textContent = open || manual ? "問いの数（自動選択時）" : "問いの数";
         selectedQuestionsSection.hidden = open || !manual;
         if (manual) {
-            individualModeCount.textContent = avoidHeavy
-                ? "特に配慮が必要な問いを除いています。"
-                : "重い内容の問いも選べる設定です。";
+            individualModeCount.textContent = "個別選択を解除すると、話の深さと安全設定を変更できます。";
         }
     }
 
@@ -256,7 +261,9 @@
 
         return questions.filter(question => {
             if (!levelHeavyMatch(question)) return false;
-            if (topic !== "all" && !question.labels.includes(topic)) return false;
+            if (topic === "@selected") {
+                if (!question.labels.some(label => selectedThemes.has(label))) return false;
+            } else if (topic !== "all" && !question.labels.includes(topic)) return false;
             if (!term) return true;
             const haystack = [
                 question.question,
@@ -517,6 +524,7 @@
                 ? `${selectedQuestionIds.size}問を選んでいます。選んだ問いだけを出題します。${avoidHeavy ? "重い内容は除外中です。" : ""}`
                 : "";
         }
+        if (livePrep) return;
         for (const element of [
             themeSettingsBlock,
             levelSettingsBlock,
@@ -829,11 +837,16 @@
         }
     }
 
-    function populateTopicFilter() {
+    function populateTopicFilter(useCategories = false) {
         if (!questionTopicFilter) return;
-        const previous = questionTopicFilter.value || "all";
+        const previous = useCategories && selectedThemes.size ? "@selected" : questionTopicFilter.value || "all";
         questionTopicFilter.replaceChildren();
 
+        if (livePrep && selectedThemes.size) {
+            const names = themeGroupDefinitions.filter(isGroupSelected).map(group => group.title);
+            const title = names.length === 1 ? names[0] : "選択したカテゴリー";
+            questionTopicFilter.add(new Option(title + "（" + basePool().length + "問）", "@selected"));
+        }
         const allOption = document.createElement("option");
         allOption.value = "all";
         allOption.textContent = "すべてのテーマ";
@@ -857,7 +870,7 @@
         renderThemes();
         renderLevelButtons();
         renderCountButtons();
-        populateTopicFilter();
+        populateTopicFilter(livePrep);
         renderThemeSummary();
         renderPicker();
         updateSelectionUi();
@@ -1135,6 +1148,10 @@
 
         if (selectedQuestionIds.size > 0) {
             window.OmoiShare.setOrderedDeckIds(url, [...selectedQuestionIds]);
+            if (livePrep) {
+                if (selectedThemes.size) url.searchParams.set("themes", [...selectedThemes].join(","));
+                if (countMode !== "0") url.searchParams.set("count", countMode);
+            }
             if (isTeacher && selectedLevels.size) {
                 url.searchParams.set("pickerLevels", [...selectedLevels].sort().join(","));
             }
@@ -1312,7 +1329,11 @@
             if (role !== 'teacher' || !pickerBody) return;
             pickerBody.hidden = !pickerBody.hidden;
             if (livePrep) {
-                if (!pickerBody.hidden) renderPicker();
+                if (!pickerBody.hidden) {
+                    if (!selectedQuestionIds.size) populateTopicFilter(true);
+                    visibleQuestionCount = pageSize;
+                    renderPicker();
+                }
                 updateSelectionUi();
                 togglePickerButton.scrollIntoView({block: "nearest"});
             } else {

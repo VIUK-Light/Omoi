@@ -383,9 +383,36 @@
 
     if (canStartClassroomLive && classroomLive && classroomLiveStart) {
         classroomLive.hidden = false;
+        const peek = document.getElementById("peekPassword");
+        const reveal = () => { classroomPassword.type = "text"; };
+        const conceal = () => { classroomPassword.type = "password"; };
+        classroomPassword.addEventListener("pointerenter", event => {
+            if (event.pointerType === "mouse") reveal();
+        });
+        classroomPassword.addEventListener("pointerleave", conceal);
+        classroomPassword.addEventListener("blur", conceal);
+        peek.addEventListener("pointerdown", event => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            peek.setPointerCapture(event.pointerId);
+            reveal();
+        });
+        peek.addEventListener("keydown", event => {
+            if (event.key === " " || event.key === "Enter") {
+                event.preventDefault();
+                reveal();
+            }
+        });
+        for (const type of ["keyup", "pointerup", "pointercancel", "lostpointercapture", "blur"]) {
+            peek.addEventListener(type, conceal);
+        }
+        window.addEventListener("blur", conceal);
+        window.addEventListener("pagehide", conceal);
+        document.addEventListener("visibilitychange", conceal);
         if (purpose === "live") classroomLiveStart.classList.replace("student-preview-secondary-button", "student-preview-primary-button");
         classroomLive.addEventListener("submit", async event => {
             event.preventDefault();
+            conceal();
             if (classroomLiveStart.disabled || deck.length === 0) return;
             const password = classroomPassword.value;
             const ids = deck.map(question => question.id);

@@ -647,7 +647,8 @@ function groupRubyPhrases(element) {
     const content = document.createDocumentFragment();
     let phrase = null;
     for (const node of [...element.childNodes]) {
-        if (node.nodeName === "WBR" || (node.nodeType === Node.TEXT_NODE && /[\r\n]/u.test(node.data))) {
+        if (node.nodeName === "WBR" || node.className === "classroom-break" ||
+            (node.nodeType === Node.TEXT_NODE && /[\r\n]/u.test(node.data))) {
             content.append(node);
             phrase = null;
             continue;
@@ -666,10 +667,30 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
     const segments = currentFurigana[fieldPath];
     const wrapsAsPhrases = fieldPath === "question" || fieldPath === "scenario";
     const classroomPhrases = classroomModeEnabled && wrapsAsPhrases;
+    const separateQuestions = classroomModeEnabled && fieldPath === "question" && text.includes("？　");
     const breaks = wrapsAsPhrases
         ? (window.OmoiJapaneseLineBreaks?.(text) ?? []).filter(offset =>
             !noLineStart.includes(text[offset]) && !noLineEnd.includes(text[offset - 1]))
         : [];
+
+    // 投影時は「？　」で問いを分ける。読みの位置とコピー用の原文は維持する。
+    function appendBody(value, offset) {
+        if (!separateQuestions || !value.includes("　")) {
+            appendTextWithBreaks(element, value, breaks, offset);
+            return;
+        }
+        for (const part of value.split(/(　)/u)) {
+            if (part === "　" && text[offset - 1] === "？") {
+                const gap = document.createElement("span");
+                gap.className = "classroom-break";
+                gap.textContent = part;
+                element.appendChild(gap);
+            } else {
+                appendTextWithBreaks(element, part, breaks, offset);
+            }
+            offset += part.length;
+        }
+    }
 
     if (!furiganaEnabled || !segments) {
         const content = text + suffix;
@@ -677,7 +698,7 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
             ? content.match(/[^、]*、[、。！？）」』】]*|[^、]+$/gu)
             : null;
         // 短い前置きだけが一行に残らないよう、長さの近い二節をまとめる。
-        if (clauses?.length === 2 &&
+        if (!separateQuestions && clauses?.length === 2 &&
             clauses.every(clause => clause.length <= 21 && clause.trim().length * 3 >= content.length)) {
             element.replaceChildren();
             let offset = 0;
@@ -688,9 +709,9 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
                 element.appendChild(part);
                 offset += clause.length;
             }
-        } else if (breaks.length > 0) {
+        } else if (breaks.length > 0 || separateQuestions) {
             element.replaceChildren();
-            appendTextWithBreaks(element, content, breaks);
+            appendBody(content, 0);
         } else {
             element.textContent = content;
         }
@@ -703,7 +724,7 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
     const annotated = classroomPhrases ? removeRedundantKanaFromReadings(segments) : segments;
     for (const segment of annotated) {
         if (typeof segment.text === "string") {
-            appendTextWithBreaks(element, segment.text, breaks, offset);
+            appendBody(segment.text, offset);
             offset += segment.text.length;
         } else {
             // ルビのまとまりはそのままにし、本文の境界にだけ改行候補を入れる。
@@ -1352,6 +1373,7 @@ function toggleSpeech() {
 if (speakButton) {
     speakButton.addEventListener("click", function () {
         if (state !== "ready") return;
+        closeToolMenu();
         toggleSpeech();
     });
 }
@@ -2398,7 +2420,7 @@ function setClassroomMode(enabled) {
         setDetailPanelOpen(false);
     }
     updateDisplayModes();
-    if (furiganaEnabled) refreshFuriganaText();
+    refreshFuriganaText();
     saveProgress();
 }
 
@@ -2532,7 +2554,9 @@ function closeHintsPanel() {
 document.addEventListener("keydown", function (event) {
     if (event.defaultPrevented || finishConfirmDialog.open || confirmDialog?.open || reportDialog?.open) return;
     if (event.key === "Escape") {
-        if (shareMenu && !shareMenu.hidden) {
+        if (toolGroup.open && useToolMenu()) {
+            closeToolMenu();
+        } else if (shareMenu && !shareMenu.hidden) {
             setShareMenuOpen(false);
             shareButton.focus();
         } else if (furiganaSettings.open) {
@@ -2579,6 +2603,19 @@ window.addEventListener("pagehide", function () {
 // 共通の質問カードとスマホ版は「その他」で開閉し、他の画面のPC版は展開しておく。
 const toolGroupDesktopQuery = window.matchMedia("(min-width: 600px)");
 const useToolMenu = () => usesDialogueCard || !toolGroupDesktopQuery.matches;
+function closeToolMenu() {
+    if (!useToolMenu() || !toolGroup.open) return;
+    toolGroup.open = false;
+    toolMenuButton.focus({ preventScroll: true });
+}
+
+// SVGの上を押した場合も、summaryの既定動作と二重に開閉しない。
+toolMenuButton.addEventListener("click", event => {
+    if (!useToolMenu()) return;
+    event.preventDefault();
+    toolGroup.open = !toolGroup.open;
+});
+
 const syncToolGroups = () => {
     document.querySelectorAll(".question-tool-group").forEach((group) => {
         group.open = !useToolMenu();
@@ -2609,15 +2646,6 @@ document.querySelectorAll(".question-tool-group").forEach((group) => {
         }
     });
 
-    group.addEventListener("keydown", (event) => {
-        if (!useToolMenu()) {
-            return;
-        }
-        if (event.key === "Escape" && group.open) {
-            group.open = false;
-            group.querySelector("summary")?.focus();
-        }
-    });
 });
 
 // ------- 問いの報告 -------
@@ -2692,6 +2720,7 @@ if (reportButton && reportDialog) {
     reportButton.addEventListener("click", async () => {
         const question = sessionQuestions[currentQuestionIndex];
         if (!question) return;
+        closeToolMenu();
         // 前の送信結果や自動で閉じる処理が、開き直した画面に作用しないようにする。
         const report = { question, sending: false };
         activeReport = report;
