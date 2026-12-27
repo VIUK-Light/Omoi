@@ -108,10 +108,12 @@ function createKidsCardView(onLeave, actions) {
         window.scrollTo(0, 0);
     }
 
-    document.querySelector("#stop").addEventListener("click", () => {
+    function askStop() {
         stopReading();
         confirmStop.showModal();
-    });
+    }
+
+    document.querySelector("#stop").addEventListener("click", askStop);
     document.querySelector("#keep").addEventListener("click", () => confirmStop.close());
     document.querySelector("#leave").addEventListener("click", () => {
         confirmStop.close();
@@ -129,6 +131,21 @@ function createKidsCardView(onLeave, actions) {
     document.querySelectorAll("[data-reading]").forEach(element => {
         setKidsText(element, element.textContent);
     });
+    // 表示設定だけを端末に残す。家庭用と学校用で同じ設定を使う。
+    const furigana = document.querySelector("#furigana");
+    const furiganaKey = "omoi-kids-furigana";
+    try {
+        furigana.checked = localStorage.getItem(furiganaKey) !== "off";
+    } catch {
+        // 保存できない端末では、毎回ふりがなを表示して始める。
+    }
+    furigana.addEventListener("change", () => {
+        try {
+            localStorage.setItem(furiganaKey, furigana.checked ? "on" : "off");
+        } catch {
+            // 保存できなくても、この画面での切り替えは使える。
+        }
+    });
     document.querySelector("#reading-setting").hidden = false;
-    return { show, stopReading };
+    return { show, stopReading, askStop };
 }

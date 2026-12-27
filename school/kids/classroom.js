@@ -10,8 +10,44 @@
     let lesson = [];
     let position = 0;
     let enteringLive = false;
+    let currentScreen;
+
+    // 選んだカードと進み具合を、このタブの履歴に置く。再読み込みや「戻る」で
+    // 続きに戻れる。Live の進行はサーバーから届くので、ここには残さない。
+    function saveLesson(push = false) {
+        if (params.has("live")) return;
+        const kids = {
+            screen: currentScreen, position, delivery: delivery(),
+            cards: lesson.map(card => card.number).join("")
+        };
+        try {
+            if (push) history.pushState({ kids }, "");
+            else history.replaceState({ kids }, "");
+        } catch {
+            // 履歴を使えない環境でも、授業はそのまま進められる。
+        }
+    }
+
+    function restoreLesson(saved) {
+        const selected = saved?.cards ? decodeLesson(saved.cards) : [];
+        if (!selected || !(teacher ? ["prepare", "play", "finish"] : ["join", "play", "finish"]).includes(saved?.screen)) return false;
+        if (!["prepare", "join"].includes(saved.screen) && !selected.length) return false;
+        if (saved.screen === "play" && !(saved.position >= 0 && saved.position < selected.length * 3)) return false;
+        lesson = selected;
+        position = saved.position;
+        if (teacher) {
+            const choice = $("delivery").querySelector(`[value="${saved.delivery}"]`);
+            if (choice) choice.checked = true;
+            showDelivery();
+            listTheme();
+        }
+        showScreen(saved.screen);
+        if (saved.screen === "play") showStep();
+        return true;
+    }
 
     function showScreen(id) {
+        currentScreen = id;
         for (const screen of screens) $(screen).hidden = screen !== id;
         $("stop").hidden = id !== "play";
         $("teacher-tools").hidden = !teacher || id !== "play";
@@ -119,6 +155,7 @@
                 const index = lesson.indexOf(card);
                 lesson.splice(index, 1);
                 updateLesson();
+                saveLesson();
                 const buttons = $("selection").querySelectorAll("button");
                 (buttons[index] || buttons[index - 1] || $("library-cards").querySelector("input")).focus();
             });
@@ -137,6 +174,7 @@
         if (event.target.checked) lesson.push(card);
         else lesson.splice(lesson.indexOf(card), 1);
         updateLesson();
+        saveLesson();
     });
 
     function shareLesson() {
@@ -176,7 +214,10 @@
 
     function startLesson() {
         position = 0;
+        // 準備や入力の画面から始めたときは、「戻る」でその画面に戻れるようにする。
+        const push = ["prepare", "join"].includes(currentScreen);
         showScreen("play");
+        if (push) saveLesson(true);
         showStep();
     }
 
@@ -220,12 +261,14 @@
             });
         }
         fitLesson();
+        saveLesson();
     }
 
     function finishLesson() {
         view.stopReading();
         leaveWideView();
         showScreen("finish");
+        saveLesson();
     }
 
     $("next").addEventListener("click", () => {
@@ -240,7 +283,7 @@
         showStep();
     });
     const delivery = () => $("delivery").querySelector(":checked").value;
-    $("delivery").addEventListener("change", () => {
+    function showDelivery() {
         const local = delivery() === "local";
         $("distribute").hidden = !local;
         $("project").querySelector("span").textContent = local ? "投影を始める" : "Liveを始める";
@@ -250,6 +293,10 @@
             groups: "班に1台なら一緒に入力します。1人1台なら班内で投票し、代表が意見をまとめます。"
         }[delivery()];
         $("delivery-error").textContent = "";
+    }
+    $("delivery").addEventListener("change", () => {
+        showDelivery();
+        saveLesson();
     });
     $("project").addEventListener("click", () => {
         if (delivery() === "local") startLesson();
@@ -261,8 +308,10 @@
             location.href = teacher ? "?teacher" : "?join";
             return;
         }
-        if (teacher) showScreen("prepare");
-        else location.href = "?join";
+        if (teacher) {
+            showScreen("prepare");
+            saveLesson();
+        } else location.href = "?join";
     });
     $("more").addEventListener("click", () => {
         fitLesson();
@@ -357,13 +406,26 @@
         if (teacher) $("leave").textContent = "授業を終了";
         setKidsText($("change").querySelector("span"), teacher ? "授業の準備にもどる" : "もどる");
         live.connect(params.get("live"));
-    } else if (params.has("cards")) {
-        joinLesson(params.get("cards"));
-    } else if (teacher) {
-        document.body.classList.add("presenter");
-        listTheme();
-        showScreen("prepare");
-    } else if (params.has("join")) {
-        showScreen("join");
+    } else {
+        document.body.classList.toggle("presenter", teacher);
+        if (restoreLesson(history.state?.kids)) {
+            // 再読み込みの前と同じ場面から続ける。
+        } else if (params.has("cards")) {
+            joinLesson(params.get("cards"));
+        } else if (teacher) {
+            listTheme();
+            showScreen("prepare");
+            saveLesson();
+        } else if (params.has("join")) {
+            showScreen("join");
+            saveLesson();
+        }
+        window.addEventListener("popstate", event => {
+            if (!event.state?.kids) return;
+            view.stopReading();
+            leaveWideView();
+            for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+            restoreLesson(event.state.kids);
+        });
     }
 })();

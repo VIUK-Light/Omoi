@@ -1,16 +1,18 @@
 /* ホーム・選択画面用の Noto Sans JP。収録外の文字は端末のゴシック体で表示する。 */
+/* 表示した後に字体が差し替わると、文字の大きさが変わって見える。
+   各画面で先読みし、間に合わなければその画面では端末のフォントのまま読む。 */
 @font-face {
     font-family: "Omoi Noto Sans JP";
     src: url("fonts/noto-sans-jp-entry.woff2") format("woff2");
     font-weight: 100 900;
-    font-display: swap;
+    font-display: optional;
 }
 
 @font-face {
     font-family: "Omoi Noto Sans JP";
     src: url("fonts/noto-sans-jp-latin.woff2") format("woff2");
     font-weight: 100 900;
-    font-display: swap;
+    font-display: optional;
     unicode-range: U+0020-007E, U+00A0-00FF, U+2026;
 }
 

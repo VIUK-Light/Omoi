@@ -4,8 +4,8 @@ const guide = '/画面/案内/guide.html';
 
 test('使い方から選択画面へ直接進める', async ({ page }) => {
   for (const [name, file] of [
-    ['レベルから選ぶ', '/画面/選択/level-select.html'],
-    ['カテゴリーから選ぶ', '/画面/選択/custom-select.html'],
+    ['すべてから選ぶ', '/画面/選択/level-select.html'],
+    ['自分で選ぶ', '/画面/選択/custom-select.html'],
     ['学校で使う', '/school/index.html'],
   ]) {
     await page.goto(guide);
@@ -24,7 +24,7 @@ test('使い方の詳細は必要な項目を開け、旧リンクからも読�
   for (const choice of await choices.all()) await expect(choice).toBeInViewport({ ratio: 1 });
   await expect(page.locator('main details[open]')).toHaveCount(0);
   await page.getByText('スマホで意見を共有する').press('Enter');
-  await expect(page.getByText(/対話モード（Omoi Live）では、各自/)).toBeVisible();
+  await expect(page.getByText(/Omoi Live では、各自/)).toBeVisible();
   for (const id of ['privacy', 'safe-conversation']) {
     await page.goto(guide + '#' + id);
     await expect(page.locator('#' + id)).toBeInViewport();
