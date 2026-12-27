@@ -229,7 +229,7 @@ test('Kids for school accepts card numbers and never falls back to a random less
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/school/kids/?cards=0299');
   await expect(page.locator('#join')).toBeVisible();
-  await expect(page.locator('#code')).toHaveAccessibleName('カードの数字');
+  await expect(page.locator('#code')).toHaveAccessibleName('カードのすうじ');
   await expect(page.locator('#code-error')).not.toBeEmpty();
   await page.locator('#back').click();
   await page.getByRole('link', { name: '子ども', exact: true }).click();
@@ -320,9 +320,11 @@ test('Children can switch entry methods and retry a Live code without retyping i
   const code = page.locator('#code');
   await code.fill('ABC234');
   await page.locator('#join-action').click();
-  await expect(page.locator('#code-error')).toContainText('Liveのコードかな？');
+  await expect(page.locator('#code-error')).toContainText('「ライブのコード」をえらんでみてね。');
   for (const mode of ['live', 'cards', 'live']) {
-    await page.locator('#join-mode input[value="' + mode + '"]').check();
+    const label = mode === 'live' ? 'ライブのコード' : 'カードのすうじ';
+    await page.getByRole('radio', { name: label }).check();
+    await expect(code).toHaveAccessibleName(label);
     await expect(code).toHaveValue('ABC234');
     await expect(page.locator('#join-action')).toHaveText(mode === 'live' ? 'Omoi Live にはいる' : 'ひらく');
   }

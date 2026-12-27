@@ -140,15 +140,15 @@
                 <fieldset id="join-mode" class="kids-choices" aria-label="ひらきかた">
                     <label class="depth-option">
                         <input type="radio" name="join-mode" value="cards" checked>
-                        <span data-reading>カードの数字</span>
+                        <span id="cards-label">カードのすうじ</span>
                     </label>
                     <label class="depth-option">
-                        <input type="radio" name="join-mode" value="live" aria-label="Liveのコード">
-                        <span><ruby>Live<rt aria-hidden="true">ライブ</rt></ruby>のコード</span>
+                        <input type="radio" name="join-mode" value="live">
+                        <span id="live-label">ライブのコード</span>
                     </label>
                 </fieldset>
-                <input id="code" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="カードの数字" aria-describedby="code-note code-error">
-                <p id="code-note" data-reading>「04 17」は「0417」でもいいよ。</p>
+                <input id="code" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-labelledby="cards-label" aria-describedby="code-note code-error">
+                <p id="code-note">「04 17」は「0417」でもいいよ。</p>
                 <p id="code-error" role="alert"></p>
                 <button type="submit" class="start-button">
                     <span id="join-action">ひらく</span>

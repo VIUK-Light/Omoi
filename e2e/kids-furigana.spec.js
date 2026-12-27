@@ -6,13 +6,14 @@ function measureLabels(controls) {
   const measure = node => {
     range.selectNodeContents(node);
     const { left, top, width, height } = range.getBoundingClientRect();
-    return { x: left + width / 2, y: top + height / 2 + scrollY, top: top + scrollY, bottom: top + height + scrollY };
+    return { x: left + width / 2, y: top + height / 2 + scrollY, top: top + scrollY, width };
   };
   return controls.map(control => {
     const label = control.querySelector('span');
     const bounds = control.getBoundingClientRect();
     const icon = control.querySelector('input, svg');
-    const anchor = (icon?.getClientRects().length ? icon : control).getBoundingClientRect();
+    const visibleIcon = icon?.getClientRects().length && getComputedStyle(icon).opacity !== '0';
+    const anchor = visibleIcon ? icon.getBoundingClientRect() : bounds;
     const words = [...label.childNodes].filter(node => node.textContent.trim()).map(node => {
       if (node.nodeType === Node.TEXT_NODE) return { base: measure(node) };
       const rt = node.querySelector('rt');
@@ -22,8 +23,9 @@ function measureLabels(controls) {
     return {
       name: control.id || label.textContent,
       fontSize: parseFloat(getComputedStyle(label).fontSize),
+      fontWeight: getComputedStyle(label).fontWeight,
       top: bounds.top + scrollY,
-      controlCenter: bounds.top + bounds.height / 2 + scrollY,
+      centerX: bounds.left + bounds.width / 2,
       center: anchor.top + anchor.height / 2 + scrollY,
       words,
     };
@@ -54,21 +56,26 @@ for (const [width, height] of [[1470, 766], [390, 844], [320, 568]]) {
     await page.goto('/school/kids/?join');
     await page.evaluate(() => document.fonts.ready);
     const choices = page.locator('#join-mode label');
-    await expect(choices.locator('rt')).toHaveText(['すうじ', 'ライブ']);
-    for (const show of [true, false]) {
-      await page.locator('#furigana').setChecked(show);
-      const modes = await choices.evaluateAll(measureLabels);
-      expectAligned(modes);
-      expect(Math.abs(modes[0].center - modes[1].center)).toBeLessThanOrEqual(1);
-      // 親文字と丸印だけが合っていても、読みを含めて上に偏ることがある。
-      for (const { name, words, controlCenter } of modes) {
-        const readings = words.filter(word => word.reading);
-        expect(readings, name).toHaveLength(show ? 1 : 0);
-        const top = Math.min(...words.map(word => (word.reading || word.base).top));
-        const bottom = Math.max(...words.map(word => word.base.bottom));
-        expect(Math.abs((top + bottom) / 2 - controlCenter), name).toBeLessThanOrEqual(2);
-      }
+    await expect(choices).toHaveText(['カードのすうじ', 'ライブのコード']);
+    const modes = await choices.evaluateAll(measureLabels);
+    expectAligned(modes);
+    const [cards, live] = modes;
+    expect(cards.fontSize).toBe(live.fontSize);
+    expect(cards.fontWeight).toBe(live.fontWeight);
+    expect(cards.words[0].base.width).toBeCloseTo(live.words[0].base.width, 1);
+    expect(cards.center).toBeCloseTo(live.center, 1);
+    for (const { centerX, words } of modes) {
+      expect(words).toHaveLength(1);
+      expect(Math.abs(words[0].base.x - centerX)).toBeLessThanOrEqual(1);
     }
+
+    // 説明文が変わっても選択欄の位置と文字の大きさは変えない。
+    await page.getByRole('radio', { name: 'ライブのコード' }).check();
+    expect(await choices.evaluateAll(measureLabels)).toEqual(modes);
+    await page.locator('#furigana').uncheck();
+    expect(await choices.evaluateAll(measureLabels)).toEqual(modes);
+    await page.getByRole('radio', { name: 'カードのすうじ' }).check();
+    expect(await choices.evaluateAll(measureLabels)).toEqual(modes);
     await page.locator('#furigana').check();
 
     await page.locator('#code').fill('04 17');

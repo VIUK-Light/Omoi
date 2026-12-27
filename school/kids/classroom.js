@@ -87,7 +87,7 @@
             let message = "カードが見つからないよ。先生の数字をたしかめてね。";
             if (!digits) message = "先生の数字を入れてね。";
             else if (/^[A-Z0-9]{6}$/.test(digits) && /[A-Z]/.test(digits)) {
-                message = "Liveのコードかな？ 「Liveのコード」をえらんでね。";
+                message = "「ライブのコード」をえらんでみてね。";
             } else if (/\D/.test(digits)) message = "数字だけを入れてね。";
             else if (digits.length % 2) message = "数字を2つずつ入れてね。";
             setKidsText($("code-error"), message);
@@ -101,10 +101,10 @@
     function updateJoinMode() {
         const enteringLive = liveChoice.checked;
         $("code").inputMode = enteringLive ? "text" : "numeric";
-        $("code").setAttribute("aria-label", enteringLive ? "Liveのコード" : "カードの数字");
+        $("code").setAttribute("aria-labelledby", enteringLive ? "live-label" : "cards-label");
         $("code").removeAttribute("aria-invalid");
         $("code-error").textContent = "";
-        setKidsText($("code-note"), enteringLive ? "6つの もじを 入れてね。" : "「04 17」は「0417」でもいいよ。");
+        $("code-note").textContent = enteringLive ? "6つの もじを いれてね。" : "「04 17」は「0417」でもいいよ。";
         $("join-action").textContent = enteringLive ? "Omoi Live にはいる" : "ひらく";
     }
     $("join-form").addEventListener("submit", event => {
@@ -197,7 +197,7 @@
         const local = link.protocol === "file:" || ["localhost", "0.0.0.0", "[::1]"].includes(link.hostname)
             || /^127\./.test(link.hostname);
         $("local-link-note").hidden = !local;
-        $("share-note").textContent = live.active ? "「子ども」→「Liveのコード」で入れる6文字" : "「子ども」で入れる数字";
+        $("share-note").textContent = live.active ? "「子ども」→「ライブのコード」で入れる6文字" : "「子ども」で入れる数字";
         $("share-code").textContent = live.active ? live.code : numbers.join(" ");
         $("share-link").value = link.href;
         $("copy-state").textContent = "";
