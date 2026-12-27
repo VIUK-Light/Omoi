@@ -96,6 +96,25 @@ test('Kids for school keeps the prepared cards and the step on reload and Back',
   await expect(page.locator('#count')).toHaveText('1 / 2');
 });
 
+test('Back never brings back an older card selection after the teacher changes it', async ({ page }) => {
+  await page.goto('/school/kids/');
+  await page.getByRole('link', { name: '先生', exact: true }).click();
+  await page.getByRole('checkbox', { name: /図書室の本/ }).check();
+  await page.locator('#project').click();
+  for (let i = 0; i < 3; i++) await page.locator('#next').click();
+  await page.locator('#change').click();
+  await expect(page.locator('#prepare h1')).toBeFocused();
+  await page.getByRole('checkbox', { name: /図書室の本/ }).uncheck();
+  await page.getByRole('checkbox', { name: /町のお金/ }).check();
+  await page.goBack();
+  await expect(page.locator('#class-home')).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('checkbox', { name: /町のお金/ })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /図書室の本/ })).not.toBeChecked();
+  await page.locator('#project').click();
+  expect(await baseText(page.locator('#topic'))).toBe('町のお金');
+});
+
 test('Children who typed the card number stay in the lesson after a reload', async ({ page }) => {
   await page.goto('/school/kids/?join');
   await page.locator('#code').fill('0417');
