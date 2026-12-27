@@ -8,6 +8,33 @@ async function text(page, selector) {
   });
 }
 
+test('Kids teachers can select 2–10 groups and keep the count when reloading or switching modes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/school/kids/?teacher');
+  const count = page.locator('#group-count');
+  const grouped = page.getByRole('radio', { name: 'Omoi Live で班に分かれる' });
+  await expect(count).toBeHidden();
+  await grouped.check();
+  await expect(count).toHaveAccessibleName('班数');
+  await expect(count).toHaveValue('5');
+  await expect(count.locator('option')).toHaveText(['2班', '3班', '4班', '5班', '6班', '7班', '8班', '9班', '10班']);
+  await count.selectOption('10');
+  await page.reload();
+  await expect(grouped).toBeChecked();
+  await expect(count).toBeVisible();
+  await expect(count).toHaveValue('10');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('radio', { name: 'Omoi Live で一斉に進める' }).check();
+  await expect(count).toBeHidden();
+  await grouped.check();
+  await expect(count).toHaveValue('10');
+  await count.selectOption('2');
+  await page.getByRole('radio', { name: '投影・カード配布' }).check();
+  await expect(count).toBeHidden();
+  await grouped.check();
+  await expect(count).toHaveValue('2');
+});
+
 test('School distributes the selected cards in order and lets each device advance independently', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/school/');
