@@ -303,7 +303,8 @@
         else live.create(lesson.map(card => card.number), delivery() === "groups");
     });
     $("again").addEventListener("click", startLesson);
-    $("change").addEventListener("click", () => {
+    $("change").addEventListener("click", event => {
+        ignoreSecondPress(event);
         if (params.has("live")) {
             location.href = teacher ? "?teacher" : "?join";
             return;
