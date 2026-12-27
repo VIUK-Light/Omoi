@@ -92,6 +92,33 @@ test('School distributes the selected cards in order and lets each device advanc
   await child.close();
 });
 
+for (const [role, width, height] of [['teacher', 1280, 720], ['child', 390, 844]]) {
+  test(`The ${role} illustration stays in place when moving through the same card`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    if (role === 'teacher') {
+      await page.goto('/school/kids/?teacher');
+      await page.getByRole('checkbox', { name: /図書室の本/ }).check();
+      await page.locator('#project').click();
+    } else {
+      await page.goto('/school/kids/?cards=02');
+    }
+    const picture = page.locator('#picture');
+    await picture.evaluate(img => img.decode());
+    await page.evaluate(() => document.fonts.ready);
+    await expect(picture).toBeInViewport({ ratio: 1 });
+    const initial = await picture.boundingBox();
+    for (const [action, step] of [['next', 'talk'], ['next', 'reflect'], ['previous', 'talk'], ['previous', 'think']]) {
+      await page.locator('#' + action).click();
+      await expect(page.locator('#play')).toHaveAttribute('data-step', step);
+      await expect(picture).toHaveAttribute('src', 'illustrations/02.webp');
+      const box = await picture.boundingBox();
+      for (const key of ['x', 'y', 'width', 'height']) {
+        expect(Math.abs(box[key] - initial[key]), `${key} after ${action} to ${step}`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
+
 test('Projection keeps the lesson readable when the browser denies fullscreen', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => {
