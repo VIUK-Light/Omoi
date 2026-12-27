@@ -165,6 +165,14 @@
     color: var(--color-on-accent);
     border-color: var(--color-accent);
 }
+.prep-settings .level-filter:disabled,
+.prep-settings #avoidHeavy:disabled,
+.prep-settings #avoidHeavyToggle:has(input:disabled) { cursor: not-allowed; }
+.prep-settings .level-filter:disabled:not([aria-pressed="true"]) {
+    color: var(--secondary);
+    background: transparent;
+    border-style: dashed;
+}
 .prep-settings .student-toggle-list:has(#avoidHeavyToggle[hidden]) { display: none; }
 .prep-settings .student-toggle {
     align-items: center;
