@@ -115,25 +115,35 @@ test('Back never brings back an older card selection after the teacher changes i
   expect(await baseText(page.locator('#topic'))).toBe('町のお金');
 });
 
-test('Double-clicking a return button goes back only one screen', async ({ page }) => {
-  // 二度目の click が履歴の移動より先に届く状況を確実に作る。
-  const pressTwice = button => button.evaluate(element => { element.click(); if (element.offsetParent) element.click(); });
+test('Double-clicking a return button neither goes back twice nor presses what appears below it', async ({ page }) => {
   await page.goto('/');
   await page.goto('/kids/');
   await page.locator('#start').click();
-  await pressTwice(page.locator('#back-home'));
-  await expect(page.locator('#start')).toBeVisible();
+  await page.locator('#back-home').dblclick();
   await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
+  await expect(page.locator('#start')).toBeVisible();
+  await page.waitForTimeout(500);
   await expect(page).toHaveURL(/\/kids\/$/);
 
-  await page.goto('/school/kids/?teacher');
-  await page.getByRole('checkbox', { name: /町のお金/ }).check();
-  await page.locator('#project').click();
-  for (let i = 0; i < 3; i++) await page.locator('#next').click();
-  await pressTwice(page.locator('#change'));
-  await expect.poll(() => page.evaluate(() => history.state?.kids?.screen)).toBe('prepare');
-  await expect(page.locator('#prepare')).toBeVisible();
-  await expect(page.locator('#total')).toHaveText('1 / 3');
+  for (const [width, height] of [[1280, 720], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/school/');
+    await page.goto('/school/kids/?teacher');
+    await page.getByRole('checkbox', { name: /町のお金/ }).check();
+    await page.locator('#project').click();
+    for (let i = 0; i < 3; i++) await page.locator('#next').click();
+    // 準備の画面でカードが並ぶ位置にボタンを置き、二度目が届けば選択が変わるようにする。
+    await page.locator('#change').evaluate(element => {
+      Object.assign(element.style, { position: 'fixed', left: '40px', top: '300px', width: '120px', height: '120px' });
+    });
+    await page.locator('#change').dblclick();
+    await expect.poll(() => page.evaluate(() => history.state?.kids?.screen)).toBe('prepare');
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(/\/school\/kids\/\?teacher$/);
+    await expect(page.locator('#prepare')).toBeVisible();
+    await expect(page.locator('#total')).toHaveText('1 / 3');
+    await expect(page.getByRole('checkbox', { name: /町のお金/ })).toBeChecked();
+  }
 });
 
 test('Children who typed the card number stay in the lesson after a reload', async ({ page }) => {

@@ -154,7 +154,8 @@
         showScreen(setup);
         saveProgress(true);
     });
-    backHome.addEventListener("click", () => {
+    backHome.addEventListener("click", event => {
+        ignoreSecondPress(event);
         // 続けて押しても二つ戻らないよう、先に画面を切り替える。
         showScreen(intro);
         if (history.state?.kids) history.back();
