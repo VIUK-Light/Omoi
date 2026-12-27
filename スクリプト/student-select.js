@@ -453,7 +453,40 @@
         const url = new URL(window.location.href);
         if (roleChosen && role) url.searchParams.set("role", role);
         else url.searchParams.delete("role");
-        history.replaceState(null, "", url.toString());
+        history.replaceState(history.state, "", url.toString());
+    }
+
+    // 選んだ条件をこの画面の履歴に置き、ブラウザの「戻る」や再読み込みで復元する。
+    function saveSettings() {
+        if (!indexReady) return;
+        try {
+            history.replaceState({ ...history.state, studentSettings: {
+                themes: [...selectedThemes],
+                levels: [...selectedLevels],
+                ids: [...selectedQuestionIds],
+                count: countMode,
+                heavy: avoidHeavy,
+                classroom
+            } }, "");
+        } catch (error) {
+            // 履歴に置けない環境でも、選んだ条件でそのまま始められる。
+        }
+    }
+
+    function restoreFromHistory() {
+        const saved = history.state?.studentSettings;
+        if (!saved) return;
+        const questionIds = new Set(questions.map(question => question.id));
+        const refill = (target, values, isValid) => {
+            target.clear();
+            for (const value of values) if (isValid(value)) target.add(value);
+        };
+        refill(selectedThemes, saved.themes, id => labelsById.has(id));
+        refill(selectedLevels, saved.levels, level => [2, 3, 4].includes(level));
+        refill(selectedQuestionIds, saved.ids, id => questionIds.has(id));
+        countMode = saved.count;
+        avoidHeavy = saved.heavy;
+        classroom = saved.classroom;
     }
 
     function renderRoleNavigation() {
@@ -547,6 +580,7 @@
     }
 
     function renderSummary() {
+        saveSettings();
         if (!studentTotal || !studentBreakdown) return;
         if (safetyNote) safetyNote.hidden = true;
         if (!indexReady) {
@@ -1094,6 +1128,7 @@
 
             restoreEditSettings();
             restoreFromParams();
+            restoreFromHistory();
             if (purpose === "live") classroom = true;
 
             indexReady = true;
@@ -1178,6 +1213,7 @@
         if (classroom) {
             url.searchParams.set("classroom", "1");
         }
+        if (fromSchool && !isTeacher) url.searchParams.set("from", "school");
         return url;
     }
 
@@ -1224,6 +1260,7 @@
     if (classroomInput) {
         classroomInput.addEventListener("change", function () {
             classroom = classroomInput.checked;
+            saveSettings();
             if (classroom && avoidHeavyInput && !avoidHeavyInput.checked) {
                 // 個別に選んだ問いがあるときも、選択済みの問いを外さずに済む場合は除外を有効にする。
                 if (selectedQuestionIds.size && individuallySelectedQuestions().some(q => q.sensitivity === 4)) return;
@@ -1383,6 +1420,7 @@
             if (isTeacher) url.searchParams.set("role", "teacher");
             if (avoidHeavy || isTeacher) url.searchParams.set("heavy", "1");
             if (classroom || isTeacher) url.searchParams.set("classroom", "1");
+            if (fromSchool && !isTeacher) url.searchParams.set("from", "school");
             redirect(url);
         });
     }

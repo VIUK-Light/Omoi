@@ -12,6 +12,28 @@ function kidsReflection(card, solo = false) {
     };
 }
 
+// 戻るボタンを続けて押したとき、二度目が次の画面の同じ場所にあるボタンへ届かないようにする。
+function ignoreSecondPress(first) {
+    let touched = false;
+    // click だけでは、連打の回数もタッチかどうかも分からない端末がある。
+    function press(event) {
+        touched = event.pointerType === "touch";
+    }
+    function ignore(event) {
+        // マウスで押し直した操作と、キーボードの操作は通す。
+        if (!event.detail || (event.detail === 1 && !touched)) return;
+        if (Math.hypot(event.clientX - first.clientX, event.clientY - first.clientY) > 30) return;
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("click", ignore, true);
+    setTimeout(() => {
+        document.removeEventListener("pointerdown", press, true);
+        document.removeEventListener("click", ignore, true);
+    }, 500);
+}
+
 function createKidsCardView(onLeave, actions) {
     const sheet = document.querySelector(".trial-sheet");
     if (!sheet.querySelector(".trial-meta")) sheet.innerHTML = `
@@ -108,10 +130,12 @@ function createKidsCardView(onLeave, actions) {
         window.scrollTo(0, 0);
     }
 
-    document.querySelector("#stop").addEventListener("click", () => {
+    function askStop() {
         stopReading();
         confirmStop.showModal();
-    });
+    }
+
+    document.querySelector("#stop").addEventListener("click", askStop);
     document.querySelector("#keep").addEventListener("click", () => confirmStop.close());
     document.querySelector("#leave").addEventListener("click", () => {
         confirmStop.close();
@@ -129,6 +153,21 @@ function createKidsCardView(onLeave, actions) {
     document.querySelectorAll("[data-reading]").forEach(element => {
         setKidsText(element, element.textContent);
     });
+    // 表示設定だけを端末に残す。家庭用と学校用で同じ設定を使う。
+    const furigana = document.querySelector("#furigana");
+    const furiganaKey = "omoi-kids-furigana";
+    try {
+        furigana.checked = localStorage.getItem(furiganaKey) !== "off";
+    } catch {
+        // 保存できない端末では、毎回ふりがなを表示して始める。
+    }
+    furigana.addEventListener("change", () => {
+        try {
+            localStorage.setItem(furiganaKey, furigana.checked ? "on" : "off");
+        } catch {
+            // 保存できなくても、この画面での切り替えは使える。
+        }
+    });
     document.querySelector("#reading-setting").hidden = false;
-    return { show, stopReading };
+    return { show, stopReading, askStop };
 }

@@ -99,6 +99,10 @@ const parsedStudentCount = mode === "student"
     : null;
 const studentHeavy = mode === "student" &&
     (params.get("heavy") === "1" || params.get("heavy") === "true");
+// School の入口から始めた生徒は、設定を変えたあとも School に戻れるようにする。
+const fromSchool = mode === "student" && params.get("from") === "school";
+const studentSettingsHref = "../選択/student-select.html?edit=1" +
+    (fromSchool ? "&role=student&from=school" : "");
 const classroomFromUrl = params.get("classroom") === "1" ||
     params.get("classroom") === "true";
 const orderedStudentDeck = mode === "student"
@@ -382,12 +386,12 @@ function applySharedMode() {
         }
     }
     if (!isSharedQuestion && mode === "student") {
-        changeCategoryLink.href = "../選択/student-select.html?edit=1";
+        changeCategoryLink.href = studentSettingsHref;
         changeCategoryLink.textContent = "← 設定を変える";
     }
     if (completeSettingsLink) {
         completeSettingsLink.href = mode === "student"
-            ? "../選択/student-select.html?edit=1"
+            ? studentSettingsHref
             : mode === "custom"
                 ? "../選択/custom-select.html?edit=1"
                 : "../選択/select.html";
@@ -1653,6 +1657,7 @@ function syncUrlWithCurrentQuestion(question) {
         if (classroomModeEnabled) {
             url.searchParams.set("classroom", "1");
         }
+        if (fromSchool) url.searchParams.set("from", "school");
     }
     try {
         window.history?.replaceState(null, "", url.href);
