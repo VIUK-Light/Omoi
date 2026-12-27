@@ -38,11 +38,16 @@ function finalQuestion() {
     };
 }
 
-test("Kids lessons accept only unique card numbers and class or five-group delivery", () => {
+test("Kids lessons accept only unique card numbers and class or 2–10 groups", () => {
     for (const cards of [[], ["00"], ["19"], [14], ["01", "01"], ["01", "02", "03", "04"]]) {
         assert.throws(() => kidsSettings({ cards, groupCount: 5 }));
     }
-    assert.throws(() => kidsSettings({ cards: ["01"], groupCount: 4 }));
+    for (const groupCount of [undefined, null, false, "5", -1, 1, 2.5, 11]) {
+        assert.throws(() => kidsSettings({ cards: ["01"], groupCount }));
+    }
+    for (let groupCount = 2; groupCount <= 10; groupCount++) {
+        assert.equal(kidsSettings({ cards: ["01"], groupCount }).groups.length, groupCount);
+    }
     assert.deepEqual(kidsSettings({ cards: ["14"], groupCount: 0 }).groups, []);
 });
 

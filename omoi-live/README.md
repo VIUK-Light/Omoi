@@ -19,7 +19,7 @@ Cloudflare Workers + Durable Objects で動く。UI は `public/`、API と WebS
 
 ## Omoi Kids for school
 
-既存の Worker と `RoomDO` を使います。`POST /api/rooms` に `mode: "kids"`、カード番号の配列 `cards`（01〜18の重複しない1〜3枚）、`groupCount`（一斉進行は0、班別は5）を渡します。作成と初回参加には既存の Turnstile を使います。配布先は `/school/kids/?live=コード` です。先生の鍵と子どもの再接続用チケットはタブの sessionStorage に保存し、配布URLに含めません。
+既存の Worker と `RoomDO` を使います。`POST /api/rooms` に `mode: "kids"`、カード番号の配列 `cards`（01〜18の重複しない1〜3枚）、`groupCount`（一斉進行は0、班別は2〜10の整数）を渡します。作成と初回参加には既存の Turnstile を使います。配布先は `/school/kids/?live=コード` です。先生の鍵と子どもの再接続用チケットはタブの sessionStorage に保存し、配布URLに含めません。
 
 - 一斉進行では授業の位置だけを同期します。班別では班ごとに位置と代表番号を管理し、先生が全体または班ごとに変更できます。
 - 案と集計は同じ班だけに送ります。1端末1票で、案を編集するとその案への票を取り消し、投票した端末に再投票を促します。書きかけの文はページのメモリでカードごとに管理します。代表が提出したまとめは先生と班に届き、先生が確認した文だけを全員に共有できます。
