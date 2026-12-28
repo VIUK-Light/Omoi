@@ -354,6 +354,25 @@ test('Kids leads grown-ups to printing the Kids cards and back', async ({ page }
   await expect(page.locator('#start')).toBeVisible();
 });
 
+test('Kids lines up the theme choices and keeps the picked card from pushing the button down', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 746 });
+  await page.goto('/kids/');
+  await page.getByRole('button', { name: 'みんなのしゃしん' }).click();
+  // 上下の選択肢で、丸印・文字の始まり・絵の位置がそろう。
+  const offsets = await page.locator('#topics label').evaluateAll(labels => labels.map(label => {
+    const { left } = label.getBoundingClientRect();
+    return ['input', 'span', '.topic-art'].map(part => Math.round(label.querySelector(part).getBoundingClientRect().left - left));
+  }));
+  for (const offset of offsets) expect(offset).toEqual(offsets[0]);
+  await expect(page.locator('.kids-note')).toBeInViewport({ ratio: 1 });
+  // いちばん長い題名でも、見出しは1行のままにする。
+  await page.locator('#back-home').click();
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.getByRole('button', { name: 'きゅうしょくのごはん' }).click();
+  expect(await page.locator('#setup h1').evaluate(h1 => h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight))).toBeLessThan(1.5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
+});
+
 for (const [width, height] of [[1280, 720], [844, 390], [390, 844], [320, 568]]) {
   test(`Kids fits its home, choices and cards at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });

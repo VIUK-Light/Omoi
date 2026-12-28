@@ -845,6 +845,8 @@ body, .theme-control {
     font-size: var(--text-body-size);
 }
 .kids-page rt { font-size: .52em; font-weight: 400; }
+/* 読みの方が長くても「3 人」のように字の間を広げない。 */
+.kids-page ruby { ruby-align: center; }
 .kids-page main:has(#furigana:not(:checked)) rt { visibility: hidden; }
 /* WebKit でもルビの配置はブラウザーに任せ、本文の上下に同じ空きを取ってアイコンとそろえる。 */
 .kids-page .start-content :is(.depth-option, button, .trial-meta) > span { line-height: 3; }
@@ -1168,7 +1170,7 @@ body, .theme-control {
 .kids-page #picked p { margin: 0; font-weight: var(--font-weight-bold); line-height: 1.8; }
 .kids-page #picked small { display: block; font-size: .875rem; font-weight: 400; color: var(--omoi-secondary); }
 .topic-art { display: none; }
-.topic-art img + img { margin-left: -1.75rem; }
+.topic-art .glyph { height: 100%; width: auto; color: var(--omoi-kids); stroke-width: 1.2; }
 .topic-art img { display: block; width: auto; height: 100%; min-width: 0; object-fit: contain; }
 
 /* カードの絵 */
@@ -1203,7 +1205,21 @@ body, .theme-control {
     .kids-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 5rem); }
     .kids-page #gallery ul { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--spacing-3); }
     .kids-page #for-adults ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-6); }
-    .topic-art { display: flex; order: -1; height: 3rem; }
+    /* 丸印と文字を左、絵を右の決まった幅に置き、4つの選択肢で縦の線をそろえる。 */
+    .kids-page #topics .depth-option {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) 4.5rem;
+        justify-content: stretch;
+        padding-inline: var(--spacing-4) var(--spacing-3);
+    }
+    .topic-art { display: flex; justify-content: center; height: 3rem; }
+    /* 選んだカードは見出しの右に置き、選択肢とボタンを下に押し出さない。 */
+    .kids-page #setup:has(#picked:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--spacing-4); align-items: center; }
+    .kids-page #setup h1 { white-space: nowrap; }
+    .kids-page #setup > :not(h1, #picked) { grid-column: 1 / -1; }
+    .kids-page #picked { margin-block: -.75rem; justify-self: end; }
+    .kids-page #picked p { font-size: 1.125rem; word-break: auto-phrase; }
+    .kids-page #picked img { width: 4.5rem; }
     .kids-page #play:not([data-step]) { width: min(100%, 58rem); }
     .kids-page #play:not([data-step]) .trial-sheet {
         display: grid;
