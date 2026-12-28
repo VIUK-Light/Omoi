@@ -1,6 +1,7 @@
 const dbList = document.getElementById("dbList");
 const dbCount = document.getElementById("dbCount");
 const dbSearch = document.getElementById("dbSearch");
+const dbCollection = document.getElementById("dbCollection");
 const fromTeacher = new URLSearchParams(window.location.search).get("from") === "teacher";
 if (fromTeacher) {
     const backLink = document.getElementById("databaseBackLink");
@@ -17,6 +18,7 @@ const printSelectedButton = document.getElementById("printSelected");
 
 const STORAGE_KEY = "omoi-print-selection";
 
+let regularQuestions = [];
 let questions = [];
 let labelsById = new Map();
 let selectedIds = new Set();
@@ -38,7 +40,7 @@ async function loadData() {
     }
     for (const label of labelsDoc.labels ?? []) labelsById.set(label.id, label);
     const detailsById = new Map(detailIndexDoc.questions.map(question => [question.id, question]));
-    questions = (indexDoc.questions ?? []).map(q => ({
+    regularQuestions = indexDoc.questions.map(q => ({
         ...q,
         ...detailsById.get(q.id),
         labels: Array.isArray(q.labels) ? q.labels : [],
@@ -50,40 +52,60 @@ async function loadData() {
         content_warning: Array.isArray(q.content_warning) ? q.content_warning : [],
         reading: q.reading ?? "",
         search: q.search ?? ""
-    }));
+    })).sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
 
     // category/theme options
-    const categories = [...new Set(questions.map(q => q.category))].sort();
-    for (const c of categories) {
-        const opt = document.createElement("option");
-        opt.value = c;
-        opt.textContent = c;
-        dbCategory.append(opt);
-    }
-    const themes = (labelsDoc.labels ?? []).filter(l => l.kind === "topic").sort((a, b) => a.order - b.order);
-    for (const t of themes) {
-        const opt = document.createElement("option");
-        opt.value = t.id;
-        opt.textContent = t.name;
-        dbTheme.append(opt);
-    }
+    const categories = [...new Set(regularQuestions.map(q => q.category))].sort();
+    for (const category of categories) dbCategory.append(new Option(category, category));
 
     // restore selection
     try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
         if (Array.isArray(saved)) {
-            const available = new Set(questions.map(q => q.id));
+            const available = new Set([...regularQuestions, ...kidsQuestions].map(q => q.id));
             saved.filter(id => available.has(id)).forEach(id => selectedIds.add(id));
         }
     } catch (e) {}
 
+    updateCollection();
+}
+
+function updateCollection() {
+    const collection = dbCollection.querySelector("input:checked").value;
+    const kidsOnly = collection === "kids";
+    questions = kidsOnly ? kidsQuestions : regularQuestions;
+    if (collection === "all") questions = [...regularQuestions, ...kidsQuestions];
+
+    dbTheme.replaceChildren(new Option("すべて", "all"));
+    if (!kidsOnly) {
+        const themes = [...labelsById.values()].filter(l => l.kind === "topic").sort((a, b) => a.order - b.order);
+        for (const theme of themes) dbTheme.append(new Option(theme.name, theme.id));
+    }
+    if (collection !== "regular") {
+        let group = dbTheme;
+        if (!kidsOnly) {
+            group = document.createElement("optgroup");
+            group.label = "Omoi Kids";
+            dbTheme.append(group);
+        }
+        for (const theme of kidsThemes) group.append(new Option(theme, theme));
+    }
+    updateFilters();
+}
+
+function updateFilters() {
+    const kidsOnly = dbCollection.querySelector("input:checked").value === "kids" || kidsThemes.includes(dbTheme.value);
+    for (const filter of [dbLevel, dbCategory]) {
+        filter.closest("label").hidden = kidsOnly;
+        filter.disabled = kidsOnly;
+    }
     render();
 }
 
 function filteredQuestions() {
-    const term = normalizeSearch(dbSearch.value);
-    const level = dbLevel.value;
-    const category = dbCategory.value;
+    const term = normalizeSearch(dbSearch.value).trim();
+    const level = dbLevel.disabled ? "all" : dbLevel.value;
+    const category = dbCategory.disabled ? "all" : dbCategory.value;
     const theme = dbTheme.value;
     return questions.filter(q => {
         if (level !== "all" && String(q.level) !== level) return false;
@@ -95,9 +117,8 @@ function filteredQuestions() {
             ...(Array.isArray(q.detail?.sources) ? q.detail.sources.map(source => source?.title) : [])
         ].filter(Boolean);
         const haystack = [q.question, q.category, q.search, q.reading, ...detailSearch, ...q.labels.map(l => labelsById.get(l)?.name ?? l)].join(" ").normalize("NFKC").toLowerCase();
-        if (haystack.includes(term)) return true;
-        return false;
-    }).sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
+        return haystack.includes(term);
+    });
 }
 
 function labelName(id) { return labelsById.get(id)?.name ?? id; }
@@ -121,6 +142,7 @@ function termParts(term) {
 }
 
 function hasDetail(q) {
+    if (q.kids) return q.kidsDetails.length > 0;
     return Boolean(q.scenario) || (q.summary && q.summary !== q.question) ||
         (Array.isArray(q.hints) && q.hints.length > 0) ||
         (Array.isArray(q.terms) && q.terms.length > 0) ||
@@ -151,15 +173,24 @@ function renderCard(q) {
 
     const badge = document.createElement("span");
     badge.className = "db-level-badge";
-    badge.textContent = `${levelNames[q.level] ?? q.level}`;
+    badge.textContent = q.kids ? "Omoi Kids" : levelNames[q.level] ?? q.level;
     head.append(badge);
 
     const idEl = document.createElement("span");
-    idEl.className = "db-card-id";
-    idEl.textContent = q.id;
+    idEl.className = q.kids ? "db-kids-topic" : "db-card-id";
+    idEl.textContent = q.kids ? `${q.kids.number}　${q.kids.topic}` : q.id;
     head.append(idEl);
 
     card.append(head);
+
+    if (q.kids) {
+        const picture = document.createElement("img");
+        picture.className = "db-kids-picture";
+        picture.loading = "lazy";
+        picture.alt = "";
+        picture.src = `../../school/kids/illustrations/${q.kids.number}.webp`;
+        card.append(picture);
+    }
 
     const questionText = document.createElement("p");
     questionText.className = "db-card-question";
@@ -171,7 +202,7 @@ function renderCard(q) {
     meta.textContent = [
         ...q.labels.filter(label => label !== "student").map(labelName),
         q.category ? `カテゴリ: ${q.category}` : "",
-        `追加日: ${formatAddedDate(q.addedDate)}`
+        q.kids ? "" : `追加日: ${formatAddedDate(q.addedDate)}`
     ].filter(Boolean).join(" ・ ");
     card.append(meta);
 
@@ -198,6 +229,19 @@ function renderCard(q) {
 }
 
 function appendDetails(details, q) {
+        if (q.kids) {
+            for (const [label, text] of q.kidsDetails) {
+                const block = document.createElement("div");
+                block.className = "db-detail-block";
+                const heading = document.createElement("strong");
+                heading.textContent = label;
+                const body = document.createElement("p");
+                body.textContent = text;
+                block.append(heading, body);
+                details.append(block);
+            }
+            return;
+        }
         const metadata = [
             ["追加日", formatAddedDate(q.addedDate)],
             ["カテゴリ", q.category],
@@ -366,10 +410,11 @@ if (clearSelectionButton) clearSelectionButton.addEventListener("click", () => {
     render();
 });
 if (printSelectedButton) printSelectedButton.addEventListener("click", printSelected);
+dbCollection.addEventListener("change", updateCollection);
 if (dbSearch) dbSearch.addEventListener("input", render);
 if (dbLevel) dbLevel.addEventListener("change", render);
 if (dbCategory) dbCategory.addEventListener("change", render);
-if (dbTheme) dbTheme.addEventListener("change", render);
+dbTheme.addEventListener("change", updateFilters);
 
 loadData().catch(err => {
     dbCount.textContent = "読み込みに失敗しました。";

@@ -53,7 +53,7 @@ function readSelection() {
 
 async function loadData() {
     const indexDoc = await fetch("../../データ/索引/questions-index.json").then(r => r.json()).then(window.OmoiPublished?.index);
-    questions = indexDoc.questions ?? [];
+    questions = [...(indexDoc.questions ?? []), ...kidsQuestions];
     render();
 }
 
@@ -117,20 +117,24 @@ function getActiveLayout() {
 function buildCard(q) {
     const card = document.createElement("article");
     card.className = "print-card";
+    function setCopy(element, text) {
+        if (q.kids) appendKidsText(element, text);
+        else element.textContent = text;
+    }
 
     const header = document.createElement("header");
     header.className = "print-card-header";
     const brand = document.createElement("span");
     brand.className = "print-card-brand";
-    brand.textContent = "Omoi";
+    brand.textContent = q.kids ? "Omoi Kids" : "Omoi";
     header.append(brand);
 
     const meta = document.createElement("span");
     meta.className = "print-card-meta";
-    meta.textContent = [
-        q.level ? `${levelNames[q.level] ?? q.level}` : "",
+    setCopy(meta, [
+        q.kids ? `${q.kids.number}　${q.kids.topic}` : levelNames[q.level] ?? q.level,
         optId.checked ? q.id : ""
-    ].filter(Boolean).join(" ・ ");
+    ].filter(Boolean).join(" ・ "));
     header.append(meta);
     card.append(header);
 
@@ -140,10 +144,10 @@ function buildCard(q) {
     if (optScenario.checked && q.scenario) {
         const scenarioBlock = document.createElement("section");
         scenarioBlock.className = "print-card-scenario";
-        appendLabel(scenarioBlock, "こんな場面を想像してください");
+        appendLabel(scenarioBlock, q.kids ? "ばめん" : "こんな場面を想像してください");
         const scenarioText = document.createElement("p");
         scenarioText.className = "print-card-copy";
-        scenarioText.textContent = q.scenario;
+        setCopy(scenarioText, q.scenario);
         scenarioBlock.append(scenarioText);
         content.append(scenarioBlock);
     }
@@ -151,7 +155,7 @@ function buildCard(q) {
     if (optQuestion.checked) {
         const question = document.createElement("p");
         question.className = "print-card-question";
-        question.textContent = q.question || "";
+        setCopy(question, q.question || "");
         content.append(question);
     }
 
@@ -167,7 +171,20 @@ function buildCard(q) {
         content.append(detail);
     }
 
-    if (optHints.checked && Array.isArray(q.hints) && q.hints.length > 0) {
+    if (optHints.checked && q.kids) {
+        for (const [title, text] of q.kidsDetails) {
+            const section = document.createElement("section");
+            section.className = "print-card-extra print-card-hints";
+            const heading = document.createElement("p");
+            heading.className = "print-card-label";
+            appendKidsText(heading, title);
+            const copy = document.createElement("p");
+            copy.className = "print-card-copy";
+            appendKidsText(copy, text);
+            section.append(heading, copy);
+            content.append(section);
+        }
+    } else if (optHints.checked && Array.isArray(q.hints) && q.hints.length > 0) {
         const hints = document.createElement("section");
         hints.className = "print-card-extra print-card-hints";
         appendLabel(hints, "会話のヒント");

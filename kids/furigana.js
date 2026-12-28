@@ -16,8 +16,10 @@ const kidsReadings = {
     言: "い", 話: "はな", 読: "よ", 買: "か", 赤: "あか", 走: "はし", 足: "た",
     車: "くるま", 近: "ちか", 道: "みち", 金: "かね", 雨: "あめ", 音: "おと",
     食: "た", 休: "やす", 先生: "せんせい", 教室: "きょうしつ", 数字: "すうじ",
-    入: "い", 合: "あ", 合図: "あいず", 字: "じ"
+    入: "い", 合: "あ", 合図: "あいず", 字: "じ", 意見: "いけん", 例: "れい"
 };
+
+const kidsReadingPattern = /[1-4]人|\p{Script=Han}+/gu;
 
 function setKidsText(element, text) {
     // ルビの境目でボタン名や見出しが「話 し 合 う」と分かれないようにする。
@@ -38,7 +40,7 @@ function setKidsText(element, text) {
 
 function appendKidsText(element, text) {
     let offset = 0;
-    for (const match of text.matchAll(/[1-4]人|\p{Script=Han}+/gu)) {
+    for (const match of text.matchAll(kidsReadingPattern)) {
         const word = match[0];
         const reading = kidsReadings[word];
         if (!reading) continue;
