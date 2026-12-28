@@ -51,9 +51,15 @@
     },
     {
       "id": "money",
-      "name": "お金・経済",
+      "name": "お金",
       "kind": "topic",
       "order": 80
+    },
+    {
+      "id": "economy",
+      "name": "経済・税・社会保障",
+      "kind": "topic",
+      "order": 85
     },
     {
       "id": "health",

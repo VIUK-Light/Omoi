@@ -9,7 +9,8 @@ export const labelDefinitions = Object.freeze([
     { id: "care", name: "介護・福祉", kind: "topic", order: 50 },
     { id: "romance", name: "恋愛・結婚", kind: "topic", order: 60 },
     { id: "work", name: "仕事", kind: "topic", order: 70 },
-    { id: "money", name: "お金・経済", kind: "topic", order: 80 },
+    { id: "money", name: "お金", kind: "topic", order: 80 },
+    { id: "economy", name: "経済・税・社会保障", kind: "topic", order: 85 },
     { id: "health", name: "健康・医療", kind: "topic", order: 90 },
     { id: "disability", name: "障害", kind: "topic", order: 100 },
     { id: "gender", name: "ジェンダー", kind: "topic", order: 110 },
@@ -77,14 +78,15 @@ const topicRules = Object.freeze([
     { test: /poverty|money|debt|financial/, labels: ["money"] },
     { test: /privacy|surveillance|location|tracking/, labels: ["privacy"] },
 
-    { test: /economy|price|debt|tax|social_security|minimum_wage|wage|money|expenses|lending|poverty/, labels: ["money"] },
+    // 家計や貸し借りは money、税・物価・賃金・社会保障などの仕組みは economy に分ける。
+    { test: /debt|money|expenses|lending|poverty/, labels: ["money"] },
+    { test: /economy|price|tax|social_security|minimum_wage|wage/, labels: ["economy"] },
     { test: /ai_|technology/, labels: ["technology"] },
 
     { test: /sex|reproductive|menstruation|pregnan|contraception|consent|body|sex_education/, labels: ["sexuality"] },
 
     { test: /disab|accommodation|dementia/, labels: ["disability"] },
     { test: /mental|medicine|medical|health|prenatal|genetic|icu/, labels: ["health"] },
-    { test: /social_security|money/, labels: ["money"] },
     { test: /ai_|medical_ai/, labels: ["technology"] },
 
     { test: /privacy|surveillance|location|tracking|photo_consent|account_privacy|facial|predictive/, labels: ["privacy"] },
