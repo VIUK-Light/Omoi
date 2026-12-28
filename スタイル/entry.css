@@ -1097,8 +1097,8 @@ body, .theme-control {
 }
 /* Kids のホーム：最初の画面に「はじめる」と今日のカード、その下に全カードを置く。 */
 .kids-page #intro { width: min(100%, 64rem); gap: clamp(2.5rem, 7svh, 4.5rem); padding-bottom: var(--spacing-8); }
-/* 一覧を下に送ったとき、表示設定のボタンをカードに重ねない。 */
-.kids-page:has(#intro:not([hidden])) .theme-control { position: absolute; }
+/* 下に送っても、表示設定のボタンをカードに重ねず、ふりがなの切り替えと同じ高さに保つ。 */
+.kids-page:has(#gallery) .theme-control { position: absolute; }
 .kids-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-8); align-items: center; }
 .kids-hero > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 4svh, 2.5rem); }
 .kids-page #intro :is(h2, h3) { margin: 0; line-height: 1.8; font-weight: var(--font-weight-bold); }
@@ -1227,8 +1227,13 @@ body, .theme-control {
         column-gap: clamp(1rem, 3vw, 2.5rem);
     }
     .kids-page #play:not([data-step]) .trial-sheet > :not(.card-picture, .trial-card) { grid-column: 1 / -1; }
-    .card-picture { height: auto; min-height: clamp(9rem, 38svh, 20rem); margin-block: var(--spacing-3); position: relative; }
+    .card-picture { height: auto; min-height: clamp(9rem, 30svh, 20rem); margin-block: var(--spacing-5) var(--spacing-4); position: relative; }
     .card-picture img { position: absolute; inset: 0; }
+    /* ノートパソコンの高さでも、見出しからボタンまでを1画面に収める。 */
+    @media (max-height: 820px) {
+        .kids-page #play:not([data-step]) { gap: var(--spacing-5); }
+        .kids-page #play:not([data-step]) #speaker { margin-bottom: var(--spacing-2); }
+    }
     /* 横向きのスマホでも、「はじめる」を最初の画面に収める。 */
     @media (max-height: 500px) {
         .kids-hero { align-items: start; }
