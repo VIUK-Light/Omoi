@@ -36,9 +36,14 @@ test('Live preparation fits each screen and updates the candidate and set sizes'
     if (width === 1280) await capture('live-prep-pc');
   }
   const choices = page.locator('#themeGroups input[name="theme-group"]');
+  const title = standard.locator('.label-card-name');
+  const accent = await title.evaluate(el => getComputedStyle(el).color);
+  await expect(standard).toHaveCSS('border-color', accent);
   await choices.first().press('Space');
   await expect(choices.first()).toBeFocused();
   await expect(standard).toHaveAttribute('aria-pressed', 'false');
+  await expect(title).toHaveCSS('color', accent);
+  await expect(page.locator('.student-category-card:has(:checked)')).not.toHaveCSS('border-color', accent);
   await choices.nth(3).check();
   await page.locator('[data-student-level="3"]').click();
   await page.locator('[data-student-count="5"]').click();

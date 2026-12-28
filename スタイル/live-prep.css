@@ -87,7 +87,10 @@
     padding: 0;
     margin: 0;
 }
-.live-prep .student-category-grid { gap: var(--spacing-3); }
+.live-prep .student-category-grid {
+    --choice-color: var(--color-icon-blue);
+    gap: var(--spacing-3);
+}
 .live-prep :is(.student-category-card, .prep-default) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -120,19 +123,29 @@
 .live-prep .label-card-name { font-size: 1rem; }
 .live-prep .label-card-count { font-size: .8125rem; color: var(--secondary); margin-top: 3px; }
 .live-prep .label-card-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* 複数選択を解除して標準に戻すボタンは、未選択のときも区別する。 */
+.live-prep .prep-default {
+    --choice-color: #216d57;
+    --selected: color-mix(in srgb, var(--choice-color) 15%, var(--omoi-page));
+    background: color-mix(in srgb, var(--choice-color) 5%, var(--omoi-page));
+}
+:root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .prep-default {
+    --choice-color: #92dfc3;
+}
+.live-prep .prep-default :is(svg, .label-card-name) { color: var(--choice-color); }
 .live-prep :is(.student-category-card:has(input:checked), .prep-default[aria-pressed="true"]) {
     background: var(--selected);
     color: var(--omoi-ink);
-    border-color: var(--color-icon-blue);
-    box-shadow: inset 0 0 0 1px var(--color-icon-blue);
+    border-color: var(--choice-color);
+    box-shadow: inset 0 0 0 1px var(--choice-color);
 }
 .live-prep :is(.student-category-card:has(input:checked), .prep-default[aria-pressed="true"]) svg {
     background: var(--omoi-page);
-    color: var(--color-icon-blue);
+    color: var(--choice-color);
 }
 .live-prep :is(.student-category-card:has(input:checked), .prep-default[aria-pressed="true"]) .label-check {
-    background: var(--color-icon-blue);
-    border-color: var(--color-icon-blue);
+    background: var(--choice-color);
+    border-color: var(--choice-color);
     color: var(--omoi-page);
 }
 .prep-default[aria-pressed="true"] .label-check::after { opacity: 1; }
