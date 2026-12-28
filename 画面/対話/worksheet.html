@@ -14,13 +14,14 @@
     <main class="worksheet-screen">
         <div class="worksheet-toolbar">
             <a href="../選択/student-preview.html" id="backLink" class="back-link">← セットの確認に戻る</a>
-            <div class="worksheet-toolbar-actions">
-                <label class="worksheet-option" id="helpersOption">
-                    <input type="checkbox" id="includeHelpers">
-                    <span>要点・ヒント・用語も載せる</span>
-                </label>
-                <button type="button" id="printButton" class="worksheet-print-button" disabled>印刷する</button>
-            </div>
+            <button type="button" id="printButton" class="worksheet-print-button" disabled>印刷する</button>
+            <fieldset class="worksheet-options" id="worksheetOptions">
+                <legend>印刷の設定</legend>
+                <label class="worksheet-option"><input type="checkbox" id="useColor" checked> カラー</label>
+                <label class="worksheet-option"><input type="checkbox" id="showCategory" checked> カテゴリー名</label>
+                <label class="worksheet-option" id="heavyOption" hidden><input type="checkbox" id="showHeavy" checked> 重い内容の注意</label>
+                <label class="worksheet-option" id="helpersOption"><input type="checkbox" id="includeHelpers"> 要点・ヒント・用語</label>
+            </fieldset>
         </div>
 
         <article class="worksheet-sheet" id="worksheetPage" aria-labelledby="worksheetTitle">
