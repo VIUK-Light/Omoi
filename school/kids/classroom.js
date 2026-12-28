@@ -189,7 +189,6 @@
     });
 
     function shareLesson() {
-        view.stopReading();
         const numbers = lesson.map(card => card.number);
         const link = new URL("./", location.href);
         if (live.active) link.searchParams.set("live", live.code);
@@ -276,7 +275,6 @@
     }
 
     function finishLesson() {
-        view.stopReading();
         leaveWideView();
         showScreen("finish");
         saveLesson();
@@ -401,7 +399,7 @@
 
     setWideView(false);
     const live = createKidsLive({
-        teacher, cards, shareLesson, finishLesson, stopReading: view.stopReading,
+        teacher, cards, shareLesson, finishLesson,
         connecting: () => showScreen("connecting"),
         display(state) {
             const changed = $("play").hidden || position !== state.position;
@@ -449,7 +447,6 @@
         }
         window.addEventListener("popstate", event => {
             if (!event.state?.kids) return;
-            view.stopReading();
             leaveWideView();
             for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
             restoreLesson(event.state.kids);
