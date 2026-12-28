@@ -1,4 +1,4 @@
-// 家庭用と学校用で、カードの表示・ふりがな・読み上げを共通にする。
+// 家庭用と学校用で、カードの表示・ふりがなを共通にする。
 function kidsReflection(card, solo = false) {
     return {
         topic: card.topic,
@@ -57,63 +57,19 @@ function createKidsCardView(onLeave, actions) {
             </details>
         </div>
         <div class="kids-tools">
-            <button type="button" id="read" aria-pressed="false" hidden>
-                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-5v16l-5-5H4ZM15 8q3 4 0 8m2-11q6 7 0 14"/></svg>
-                <span data-reading>読み上げ</span>
-            </button>
             <button type="button" id="more" aria-controls="trial-hint" aria-expanded="false">
                 <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg>
                 <span></span>
             </button>
         </div>
-        <div id="trial-hint" hidden><p></p></div>
-        <p id="read-error" role="status"></p>`);
+        <div id="trial-hint" hidden><p></p></div>`);
     if (actions) actions.prepend(sheet.querySelector(".kids-tools"));
     const speaker = document.querySelector("#speaker");
     const nextLabel = document.querySelector("#next span");
     const more = document.querySelector("#more");
     const hint = document.querySelector("#trial-hint");
     const original = document.querySelector("#original");
-    const read = document.querySelector("#read");
-    const readLabel = read.querySelector("span");
-    const readError = document.querySelector("#read-error");
     const confirmStop = document.querySelector("#confirm-stop");
-    let content;
-    let utterance;
-
-    function setReading(voice) {
-        utterance = voice;
-        setKidsText(readLabel, voice ? "止める" : "読み上げ");
-        read.setAttribute("aria-pressed", String(Boolean(voice)));
-    }
-
-    function stopReading() {
-        if (!utterance) return;
-        setReading(null);
-        window.speechSynthesis.cancel();
-    }
-
-    function readCard() {
-        if (utterance) {
-            stopReading();
-            return;
-        }
-        readError.textContent = "";
-        const lines = [];
-        if (content.original && original.open) lines.push(content.original.scene, content.original.question);
-        lines.push(content.scene, content.question);
-        if (!hint.hidden) lines.push(content.more);
-        const voice = new SpeechSynthesisUtterance(lines.join(""));
-        voice.lang = "ja-JP";
-        voice.rate = 0.9;
-        voice.onend = voice.onerror = (event) => {
-            if (utterance !== voice) return;
-            setReading(null);
-            if (event.type === "error") setKidsText(readError, "読み上げができません。");
-        };
-        setReading(voice);
-        window.speechSynthesis.speak(voice);
-    }
 
     function showHint(open) {
         hint.hidden = !open;
@@ -123,10 +79,7 @@ function createKidsCardView(onLeave, actions) {
     }
 
     function show({ title, card, count, action, moreLabel = "もっと話す" }) {
-        stopReading();
         showHint(false);
-        readError.textContent = "";
-        content = card;
         setKidsText(speaker, title);
         setKidsText(document.querySelector("#topic"), card.topic);
         document.querySelector("#count").textContent = count;
@@ -147,26 +100,16 @@ function createKidsCardView(onLeave, actions) {
     }
 
     function askStop() {
-        stopReading();
         confirmStop.showModal();
     }
 
     document.querySelector("#stop").addEventListener("click", askStop);
-    original.querySelector("summary").addEventListener("click", stopReading);
     document.querySelector("#keep").addEventListener("click", () => confirmStop.close());
     document.querySelector("#leave").addEventListener("click", () => {
         confirmStop.close();
         onLeave();
     });
-    more.addEventListener("click", () => {
-        stopReading();
-        showHint(hint.hidden);
-    });
-    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        read.hidden = false;
-        read.addEventListener("click", readCard);
-        window.addEventListener("pagehide", stopReading);
-    }
+    more.addEventListener("click", () => showHint(hint.hidden));
     // 規約の全文は別のタブで開き、今のカードや話す順番をそのまま残す。
     const terms = document.querySelector("main footer a");
     const rules = document.createElement("dialog");
@@ -183,7 +126,6 @@ function createKidsCardView(onLeave, actions) {
     terms.setAttribute("aria-haspopup", "dialog");
     terms.addEventListener("click", event => {
         event.preventDefault();
-        stopReading();
         rules.querySelector("button").textContent = document.querySelector("#play").hidden ? "もどる" : "カードにもどる";
         rules.showModal();
     });
@@ -206,5 +148,5 @@ function createKidsCardView(onLeave, actions) {
         }
     });
     document.querySelector("#reading-setting").hidden = false;
-    return { show, stopReading, askStop };
+    return { show, askStop };
 }

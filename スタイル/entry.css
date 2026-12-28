@@ -991,14 +991,12 @@ body, .theme-control {
 .kids-tools {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
     border-top: 1px solid var(--omoi-rule);
     padding-top: var(--spacing-2);
 }
 .kids-page .kids-tools button { padding-block: var(--spacing-1); }
-.kids-page #more { margin-left: auto; }
 .kids-page #more[aria-expanded="true"] .glyph { transform: rotate(45deg); }
-.kids-tools #more[aria-expanded="true"], .kids-tools #read[aria-pressed="true"] {
+.kids-tools #more[aria-expanded="true"] {
     background: var(--color-accent);
     color: var(--color-on-accent);
 }
@@ -1010,7 +1008,6 @@ body, .theme-control {
     border-radius: var(--radius-container);
     font-size: var(--text-body-size);
 }
-.kids-page #read-error { margin: 0; font-size: var(--text-body-size); }
 .kids-page #change { width: 100%; margin-top: var(--spacing-2); }
 .kids-page #play:has(#original:not([hidden])) #speaker { font-size: clamp(1.5rem, 7.5vw, 2.25rem); }
 .kids-page #play:not([data-step]) .trial-meta { flex-wrap: wrap; row-gap: 0; }

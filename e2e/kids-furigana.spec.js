@@ -50,10 +50,6 @@ function expectAligned(labels) {
 for (const [width, height] of [[1470, 766], [390, 844], [320, 568]]) {
   test(`Kids for school aligns entry and lesson controls at ${width}x${height}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-    await page.addInitScript(() => {
-      Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {} } });
-      window.SpeechSynthesisUtterance = class {};
-    });
     await page.setViewportSize({ width, height });
     await page.goto('/school/kids/?join');
     await page.evaluate(() => document.fonts.ready);
@@ -95,7 +91,7 @@ for (const [width, height] of [[1470, 766], [390, 844], [320, 568]]) {
       if (step !== 'think') await next.click();
       await expect(page.locator('#play')).toHaveAttribute('data-step', step);
       const buttons = await page.locator('#stage-actions button:visible').evaluateAll(measureLabels);
-      expect(buttons).toHaveLength(step === 'think' ? 3 : 4);
+      expect(buttons).toHaveLength(step === 'think' ? 2 : 3);
       expectAligned(buttons);
       expectAligned(await page.locator('#large-text').evaluateAll(measureLabels));
       for (const button of buttons) {
@@ -115,8 +111,6 @@ test('Kids aligns kana, kanji and furigana with the icons on each screen', async
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.addInitScript(() => {
     Math.random = () => 0.5; // 町のお金
-    Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {} } });
-    window.SpeechSynthesisUtterance = class {};
   });
   await page.goto('/kids/');
   const toggle = page.getByRole('switch', { name: 'ふりがな' });
@@ -158,12 +152,12 @@ test('Kids aligns kana, kanji and furigana with the icons on each screen', async
   await checkLabels('setup', '#setup .depth-option, #begin', 9);
   await page.locator('#begin').click();
   await expect(page.locator('#topic rt')).toHaveText(['まち', 'かね']);
-  await expect(page.locator('#read rt, #more rt, #next rt')).toHaveText(['よ', 'あ', 'はな', 'ひと']);
-  await checkLabels('play', '.trial-meta, #read, #more, #next', 4);
+  await expect(page.locator('#more rt, #next rt')).toHaveText(['はな', 'ひと']);
+  await checkLabels('play', '.trial-meta, #more, #next', 3);
   await page.locator('#next').click();
   await page.locator('#next').click();
   await expect(page.locator('#speaker')).toHaveText('ふりかえり');
-  await checkLabels('reflection', '.trial-meta, #read, #more, #next', 4);
+  await checkLabels('reflection', '.trial-meta, #more, #next', 3);
   await page.locator('#stop').click();
   await page.locator('#leave').click();
   await checkLabels('finish', '#again, #change', 2);

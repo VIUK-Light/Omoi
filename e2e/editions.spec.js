@@ -203,14 +203,12 @@ test('Kids ignores repeated taps on the same turn control and keeps the current 
 });
 
 test('Kids confirms early exit and keeps the same turn on cancel or Escape', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
   await page.goto('/kids/');
   await page.locator('#start').click();
   for (const size of [3, 4]) {
     const choice = page.locator(`#players input[value="${size}"]`);
     await choice.check();
     await page.locator('#begin').click();
-    await expect(page.locator('#read')).toBeHidden();
     for (let n = 1; n < size; n++) {
       expect(await baseText(page.locator('#speaker'))).toBe(n + '番の人');
       expect(await baseText(page.locator('#next'))).toBe('つぎの人へ');
@@ -248,51 +246,6 @@ test('Kids confirms early exit and keeps the same turn on cancel or Escape', asy
   await expect(page.locator('#start')).toBeFocused();
   await page.getByRole('link', { name: 'Omoiにもどる' }).click();
   await expect(page.locator('.edition-links')).toBeVisible();
-});
-
-test('Kids reads the scene, question and open follow-up, and cancels on handoff', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.SpeechSynthesisUtterance = class {
-      constructor(text) { this.text = text; }
-    };
-    Object.defineProperty(window, 'speechSynthesis', { value: {
-      speak(voice) { this.current = voice; },
-      cancel() { this.current = null; }
-    } });
-  });
-  await page.goto('/kids/');
-  await page.locator('#start').click();
-  await page.locator('#begin').click();
-  await page.locator('#more').click();
-  const lines = await Promise.all(['#scene', '#question', '#trial-hint p'].map(id => baseText(page.locator(id))));
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(lines.join(''));
-  expect(await page.evaluate(() => window.speechSynthesis.current.lang)).toBe('ja-JP');
-  expect(await baseText(page.locator('#read'))).toBe('止める');
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
-  await page.locator('#read').click();
-  await page.locator('#next').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
-  expect(await baseText(page.locator('#read'))).toBe('読み上げ');
-  await page.locator('#next').click();
-  await page.locator('#more').click();
-  const reflection = await Promise.all(['#scene', '#question', '#trial-hint p'].map(id => baseText(page.locator(id))));
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(reflection.join(''));
-  await page.locator('#next').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
-  await page.locator('#stop').click();
-  await page.locator('#leave').click();
-  await page.locator('#change').click();
-  await page.locator('#players input[value="1"]').check();
-  await page.locator('#begin').click();
-  await page.locator('#next').click();
-  await page.locator('#original summary').click();
-  const original = await Promise.all(['#original p:first-of-type', '#original p:last-of-type', '#scene', '#question']
-    .map(id => baseText(page.locator(id))));
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(original.join(''));
 });
 
 test('Kids shows what the cards are like and starts from the card a child picks', async ({ page }) => {
