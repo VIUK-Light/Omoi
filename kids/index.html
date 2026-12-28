@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <title>Omoi Kids｜町と学校のことを話そう</title>
+    <meta name="description" content="公園のルールや学校でのことを、絵のカードを見ながら話せる小学校低学年向けの質問カードです。1人でも、家族や友だちと4人まででも使えます。">
     <link rel="icon" href="../画像/omoi-icon.svg" type="image/svg+xml">
     <link rel="preload" href="../スタイル/fonts/noto-sans-jp-entry.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../スタイル/fonts/noto-sans-jp-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,19 +33,49 @@
         </label>
 
         <section class="start-content" id="intro">
-            <header>
-                <h1>Omoi <span class="kids-name">Kids</span></h1>
-                <p data-reading>公園のルールや、学校でのこと。</p>
-                <p data-reading>あなたはどう考える？</p>
-            </header>
-            <noscript>カードを見るには JavaScript をオンにしてください。</noscript>
-            <button type="button" class="start-button" id="start" hidden>
-                はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-            </button>
+            <div class="kids-hero">
+                <div>
+                    <header>
+                        <h1>Omoi <span class="kids-name">Kids</span></h1>
+                        <p data-reading>公園のルールや、学校でのこと。</p>
+                        <p data-reading>あなたはどう考える？</p>
+                    </header>
+                    <noscript>カードを見るには JavaScript をオンにしてください。</noscript>
+                    <button type="button" class="start-button" id="start" hidden>
+                        はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                    </button>
+                </div>
+                <article id="today" aria-labelledby="today-title" hidden>
+                    <h2 id="today-title" data-reading>今日のカード</h2>
+                    <img alt="" width="471" height="366">
+                    <p class="today-scene"></p>
+                    <p class="today-question" data-phrases></p>
+                    <button type="button" id="today-start"><span data-reading>このカードで話す</span></button>
+                </article>
+            </div>
+            <section id="gallery" aria-labelledby="gallery-title" hidden>
+                <h2 id="gallery-title">すきなカードからはじめる</h2>
+            </section>
+            <section id="for-adults" aria-labelledby="adults-title">
+                <h2 id="adults-title">おうちの人へ</h2>
+                <ul>
+                    <li><strong>小学校低学年から</strong>漢字は小学1・2年生で習うものだけを使い、ふりがなも付けています。</li>
+                    <li><strong>1台で、1人から4人まで</strong>1回に使うカードは3枚です。順番に画面を見ながら話します。</li>
+                    <li><strong>正解や点数はありません</strong>話したくないときはパスできます。名前や答えの入力もありません。</li>
+                </ul>
+                <p>
+                    <a href="../画面/データベース/database.html?from=kids">カードを印刷する</a>
+                    <a href="../school/kids/">学校の授業で使う</a>
+                </p>
+            </section>
         </section>
 
         <section class="start-content" id="setup" hidden>
             <h1 tabindex="-1">あそびかたをえらぶ</h1>
+            <div id="picked" hidden>
+                <img alt="" width="471" height="366">
+                <p><small>さいしょのカード</small><span></span></p>
+            </div>
             <fieldset id="players">
                 <legend data-reading>何人であそぶ？</legend>
                 <div class="kids-choices">
@@ -57,10 +88,10 @@
             <fieldset id="topics">
                 <legend>どのテーマにする？</legend>
                 <div class="kids-choices">
-                    <label class="depth-option"><input type="radio" name="topic" value="mix" aria-describedby="mix-note" checked><span>おまかせ</span></label>
-                    <label class="depth-option"><input type="radio" name="topic" value="0"><span data-reading>町のくらし</span></label>
-                    <label class="depth-option"><input type="radio" name="topic" value="1"><span>しぜんとごみ</span></label>
-                    <label class="depth-option"><input type="radio" name="topic" value="2"><span data-reading>みんなの声</span></label>
+                    <label class="depth-option"><input type="radio" name="topic" value="mix" aria-describedby="mix-note" checked><span>おまかせ</span><i class="topic-art"><img src="../school/kids/illustrations/02.webp" alt="" width="471" height="366"><img src="../school/kids/illustrations/12.webp" alt="" width="471" height="366"><img src="../school/kids/illustrations/16.webp" alt="" width="471" height="366"></i></label>
+                    <label class="depth-option"><input type="radio" name="topic" value="0"><span data-reading>町のくらし</span><i class="topic-art"><img src="../school/kids/illustrations/04.webp" alt="" width="471" height="366"></i></label>
+                    <label class="depth-option"><input type="radio" name="topic" value="1"><span>しぜんとごみ</span><i class="topic-art"><img src="../school/kids/illustrations/09.webp" alt="" width="471" height="366"></i></label>
+                    <label class="depth-option"><input type="radio" name="topic" value="2"><span data-reading>みんなの声</span><i class="topic-art"><img src="../school/kids/illustrations/17.webp" alt="" width="471" height="366"></i></label>
                 </div>
                 <p id="mix-note">3つのテーマから1まいずつ</p>
             </fieldset>
