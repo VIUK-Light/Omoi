@@ -2,7 +2,14 @@ const dbList = document.getElementById("dbList");
 const dbCount = document.getElementById("dbCount");
 const dbSearch = document.getElementById("dbSearch");
 const dbCollection = document.getElementById("dbCollection");
-const fromTeacher = new URLSearchParams(window.location.search).get("from") === "teacher";
+const from = new URLSearchParams(window.location.search).get("from");
+const fromTeacher = from === "teacher";
+if (from === "kids") {
+    dbCollection.querySelector("[value=kids]").checked = true;
+    const backLink = document.getElementById("databaseBackLink");
+    backLink.href = "../../kids/index.html";
+    backLink.textContent = "← Omoi Kidsへ";
+}
 if (fromTeacher) {
     const backLink = document.getElementById("databaseBackLink");
     backLink.href = "../選択/teacher-dashboard.html";
