@@ -67,7 +67,7 @@
     const themeGroupDefinitions = [
         { title: "学校・友達", ids: ["school", "bullying", "friendship"] },
         { title: "家族・恋愛・支え", ids: ["family", "care", "romance"] },
-        { title: "お金・仕事・進路", ids: ["money", "work"] },
+        { title: "お金・経済・仕事", ids: ["money", "economy", "work"] },
         { title: "SNS・情報", ids: ["media", "technology", "privacy"] },
         { title: "こころ・体", ids: ["health", "sexuality", "gender", "disability"] },
         { title: "社会・未来", ids: ["politics", "environment", "culture", "ethics", "crime"] },
@@ -130,8 +130,9 @@
     if (avoidHeavyInput) avoidHeavyInput.checked = avoidHeavy;
     let classroom = purpose === "live";
 
-    // Live とワークシートは、同じ準備画面で問いを選ぶ。
-    const lessonPrep = Boolean(purpose);
+    // 先生は、Live・ワークシート・授業用の問いを同じ準備画面で選ぶ。
+    const lessonPrep = roleParam === "teacher";
+    const prepHeadings = { live: "Omoi Live schoolの問いを選ぶ", worksheet: "ワークシートの問いを選ぶ", "": "授業用の問いを選ぶ" };
     const prepIcons = {
         student: "m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7",
         school: "M3 21V9l9-6 9 6v12H3Zm7 0v-6h4v6M12 8v3M6 12v2m12-2v2",
@@ -156,7 +157,7 @@
     function setupLessonPrep() {
         const screen = settingsStep.closest("main");
         screen.classList.add("live-prep", "astryx-entry");
-        document.title = purpose === "live" ? "授業の問いを選ぶ - Omoi Live school" : "ワークシートの問いを選ぶ - Omoi";
+        document.title = purpose === "live" ? "授業の問いを選ぶ - Omoi Live school" : prepHeadings[purpose] + " - Omoi";
         backToDashboard.textContent = "教師向けダッシュボード";
         backToDashboard.setAttribute("aria-label", "教師向けダッシュボードへ");
         const layout = document.getElementById("lessonPrepLayout").content.cloneNode(true);
@@ -188,7 +189,7 @@
         const note = browser.querySelector(".prep-note");
         note.hidden = !open && manual;
         if (open) {
-            const categories = themeGroupDefinitions.filter(isGroupSelected).map(group => group.title);
+            const categories = selectedThemeNames();
             note.textContent = categories.length
                 ? "選択中の「" + categories.join("」「") + "」から探せます。テーマで検索範囲を変更できます。"
                 : "話の深さと安全設定に合う問いを検索します。";
@@ -312,9 +313,53 @@
     }
 
     function groupCount(group) {
+        // 中のテーマでしぼっているときは、しぼった後の数にする。
+        const chosen = group.ids.filter(id => selectedThemes.has(id));
+        const ids = chosen.length > 0 ? chosen : group.ids;
         return questions.filter(question =>
-            question.labels.some(label => group.ids.includes(label)) && levelHeavyMatch(question)
+            question.labels.some(label => ids.includes(label)) && levelHeavyMatch(question)
         ).length;
+    }
+
+    function selectedThemeNames() {
+        return themeGroupDefinitions.filter(isGroupSelected).flatMap(group =>
+            group.ids.every(id => selectedThemes.has(id))
+                ? [group.title]
+                : group.ids.filter(id => selectedThemes.has(id)).map(labelName)
+        );
+    }
+
+    // 選んだカテゴリーの中を、「話の深さ」と同じ選び方でさらにしぼる。
+    function renderTopicButtons(group, container, onChange) {
+        const all = group.ids.every(id => selectedThemes.has(id));
+        container.hidden = !isGroupSelected(group) || group.ids.length < 2;
+        const buttons = ["", ...group.ids].map(id => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.topic = id;
+            const pressed = id ? !all && selectedThemes.has(id) : all;
+            button.setAttribute("aria-pressed", String(pressed));
+            const count = id ? themeCount(id) : 0;
+            button.textContent = id ? `${labelName(id)} ${count}` : "すべて";
+            if (id) button.setAttribute("aria-label", `${labelName(id)} ${count}問`);
+            button.disabled = Boolean(id) && count === 0 && !pressed;
+            button.addEventListener("click", () => {
+                const next = new Set(id && !all ? group.ids.filter(value => selectedThemes.has(value)) : []);
+                if (!id) group.ids.forEach(value => next.add(value));
+                else if (next.has(id)) next.delete(id);
+                else next.add(id);
+                // 最後の1つを外したら、カテゴリー全体に戻す。
+                if (next.size === 0) group.ids.forEach(value => next.add(value));
+                for (const value of group.ids) {
+                    if (next.has(value)) selectedThemes.add(value);
+                    else selectedThemes.delete(value);
+                }
+                onChange();
+                container.querySelector(`[data-topic="${id}"]`).focus({ preventScroll: true });
+            });
+            return button;
+        });
+        container.replaceChildren(...buttons);
     }
 
     function isGroupSelected(group) {
@@ -362,6 +407,10 @@
             input.dataset.topicIds = group.ids.join(",");
             input.checked = selected;
             input.disabled = count === 0 && !selected;
+            const topics = document.createElement("div");
+            topics.className = "prep-topics";
+            topics.setAttribute("role", "group");
+            topics.setAttribute("aria-label", group.title + "の中のテーマ");
             input.addEventListener("change", function () {
                 if (input.checked) {
                     for (const id of group.ids) selectedThemes.add(id);
@@ -369,7 +418,7 @@
                     for (const id of group.ids) selectedThemes.delete(id);
                 }
                 if (lessonPrep) {
-                    input.disabled = count === 0 && !input.checked;
+                    refreshTopics();
                     grid.querySelector(".prep-default").setAttribute("aria-pressed", String(!selectedThemes.size));
                 } else {
                     renderThemes();
@@ -395,15 +444,36 @@
 
             const hint = document.createElement("small");
             hint.className = "label-card-hint";
-            hint.textContent = labels.map(label => label.name).join("・");
+            // テーマ名の途中では改行しない。
+            labels.forEach((label, index) => {
+                const topicName = document.createElement("span");
+                topicName.textContent = label.name + (index < labels.length - 1 ? "、" : "");
+                hint.append(topicName, document.createElement("wbr"));
+            });
 
             body.append(name, countElement, hint);
             if (lessonPrep) {
                 card.append(prepIcon(group.ids[0]));
-                card.title = hint.textContent;
             }
             card.append(input, check, body);
-            grid.append(card);
+            if (!lessonPrep) {
+                grid.append(card);
+                continue;
+            }
+            function refreshTopics() {
+                const available = groupCount(group);
+                input.disabled = available === 0 && !input.checked;
+                countElement.textContent = `${available}問`;
+                renderTopicButtons(group, topics, () => {
+                    refreshTopics();
+                    updateSelectionUi();
+                });
+            }
+            const item = document.createElement("div");
+            item.className = "prep-category";
+            item.append(card, topics);
+            grid.append(item);
+            refreshTopics();
         }
 
         themeGroupsElement.append(grid);
@@ -500,10 +570,10 @@
         backToSelect.hidden = roleChosen;
         backToRole.hidden = !roleChosen || teacherSettings;
         backToDashboard.hidden = !teacherSettings;
-        quickStartSection.hidden = Boolean(purpose);
+        quickStartSection.hidden = lessonPrep;
         classroomToggle.hidden = Boolean(purpose);
-        if (purpose) {
-            studentHeading.textContent = purpose === "live" ? "Omoi Live schoolの問いを選ぶ" : "ワークシートの問いを選ぶ";
+        if (lessonPrep) {
+            studentHeading.textContent = prepHeadings[purpose];
             nextButton.textContent = "セットを確認する";
         }
     }
@@ -621,7 +691,7 @@
         } else if (lessonPrep) {
             studentBreakdown.textContent = selectedQuestionIds.size
                 ? "個別に選んだ問い"
-                : `候補${basePool().length}問から${purpose === "live" ? "出題" : "おまかせ"}`;
+                : `候補${basePool().length}問から${purpose === "worksheet" ? "おまかせ" : "出題"}`;
         } else if (selectedQuestionIds.size > 0) {
             studentBreakdown.textContent = `個別に選んだ${selectedQuestionIds.size}問で始めます`;
         } else {
@@ -881,7 +951,7 @@
         questionTopicFilter.replaceChildren();
 
         if (lessonPrep && selectedThemes.size) {
-            const names = themeGroupDefinitions.filter(isGroupSelected).map(group => group.title);
+            const names = selectedThemeNames();
             const title = names.length === 1 ? names[0] : "選択したカテゴリー";
             questionTopicFilter.add(new Option(title + "（" + basePool().length + "問）", "@selected"));
         }

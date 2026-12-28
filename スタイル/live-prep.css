@@ -1,4 +1,4 @@
-/* Omoi Live school とワークシートの準備。生徒用の設定画面とは分ける。 */
+/* 先生の授業準備（Live・ワークシート・授業用の問い）。生徒用の設定画面とは分ける。 */
 @font-face {
     font-family: "Omoi Noto Sans JP";
     src: url("fonts/noto-sans-jp-entry.woff2") format("woff2");
@@ -122,7 +122,37 @@
 .live-prep .label-check { order: 1; border-color: var(--omoi-muted); }
 .live-prep .label-card-name { font-size: 1rem; }
 .live-prep .label-card-count { font-size: .8125rem; color: var(--secondary); margin-top: 3px; }
-.live-prep .label-card-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.live-prep .label-card-hint { font-size: .75rem; line-height: 1.5; color: var(--secondary); margin-top: 2px; }
+/* 問数は名前の横に置き、中のテーマが見えてもカードを高くしない。 */
+.prep-category .label-card-body { display: block; }
+.prep-category .label-card-name { margin-right: var(--spacing-2); }
+.prep-category .label-card-count { display: inline-block; margin: 0; }
+.prep-category .label-card-hint { display: block; }
+/* 選んだ後は、下のボタンに同じテーマが並ぶ。 */
+.prep-category:has(.prep-topics:not([hidden])) .label-card-hint { display: none; }
+.prep-category { display: flex; flex-direction: column; min-width: 0; }
+.prep-category .student-category-card { flex: 1 0 auto; }
+/* 選んだカテゴリーの中のテーマ。文字数が違うので、幅は文字に合わせる。 */
+.prep-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--spacing-2); }
+.prep-topics[hidden] { display: none; }
+.prep-topics button {
+    min-height: 2.5rem;
+    padding: 4px 12px;
+    font: inherit;
+    font-size: .8125rem;
+    color: var(--omoi-ink);
+    background: var(--omoi-page);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+}
+.prep-topics button[aria-pressed="true"] {
+    background: var(--selected);
+    border-color: var(--color-icon-blue);
+    box-shadow: inset 0 0 0 1px var(--color-icon-blue);
+    font-weight: var(--font-weight-semibold);
+}
+.prep-topics button:disabled { color: var(--secondary); border-style: dashed; cursor: not-allowed; }
 /* 複数選択を解除して標準に戻すボタンは、未選択のときも区別する。 */
 .live-prep .prep-default {
     --choice-color: #216d57;
@@ -179,7 +209,7 @@
     border-color: var(--color-accent);
 }
 .prep-settings .level-filter:disabled,
-.prep-settings #avoidHeavy:disabled,
+.prep-settings .student-toggle input:disabled,
 .prep-settings #avoidHeavyToggle:has(input:disabled) { cursor: not-allowed; }
 .prep-settings .level-filter:disabled:not([aria-pressed="true"]) {
     color: var(--secondary);
@@ -187,6 +217,7 @@
     border-style: dashed;
 }
 .prep-settings .student-toggle-list:has(#avoidHeavyToggle[hidden]) { display: none; }
+.prep-settings .student-toggle-list { gap: var(--spacing-5); }
 .prep-settings .student-toggle {
     align-items: center;
     justify-content: space-between;
@@ -198,7 +229,7 @@
 .prep-settings .student-toggle-body small { font-size: .8125rem; color: var(--secondary); }
 .prep-settings .student-toggle input { order: 1; }
 @media (forced-colors: none) {
-    .prep-settings #avoidHeavy {
+    .prep-settings .student-toggle input {
         appearance: none;
         box-sizing: border-box;
         width: 2.875rem;
@@ -209,7 +240,7 @@
         margin: 0;
         cursor: pointer;
     }
-    .prep-settings #avoidHeavy::before {
+    .prep-settings .student-toggle input::before {
         content: "";
         display: block;
         background: var(--omoi-page);
@@ -217,8 +248,8 @@
         width: calc(1.75rem - 8px);
         height: calc(1.75rem - 8px);
     }
-    .prep-settings #avoidHeavy:checked { background: var(--color-icon-blue); }
-    .prep-settings #avoidHeavy:checked::before { margin-left: auto; }
+    .prep-settings .student-toggle input:checked { background: var(--color-icon-blue); }
+    .prep-settings .student-toggle input:checked::before { margin-left: auto; }
 }
 .prep-settings .student-safety-note { margin: 0; font-size: .875rem; }
 .live-prep #actionBar {
@@ -387,6 +418,7 @@
     .live-prep #nextButton { padding-inline: var(--spacing-3); }
 }
 @media (forced-colors: active) {
+    .prep-topics button[aria-pressed="true"],
     .prep-settings .level-filter[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
     .live-prep :is(.label-check, .question-pick-check) { border: 2px solid ButtonText; }
     .live-prep :is(.label-check, .question-pick-check)::after { color: CanvasText; }
