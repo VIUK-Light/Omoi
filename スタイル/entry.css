@@ -873,7 +873,7 @@ body, .theme-control {
     gap: var(--spacing-2);
     margin-top: var(--spacing-3);
 }
-.kids-page #topics .kids-choices { grid-template-columns: 1fr 1fr; }
+.kids-page #topics .kids-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .kids-page #mix-note {
     margin: .5rem 0 0;
     color: var(--omoi-secondary);
@@ -1092,6 +1092,131 @@ body, .theme-control {
     .kids-page #play:not([data-step]) .trial-meta .glyph { width: 1.25em; height: 1.25em; }
     .kids-page #play:not([data-step]) #count { font-size: .875rem; }
     .kids-page #question { letter-spacing: -.035em; }
+}
+/* Kids のホーム：最初の画面に「はじめる」と今日のカード、その下に全カードを置く。 */
+.kids-page #intro { width: min(100%, 64rem); gap: clamp(2.5rem, 7svh, 4.5rem); padding-bottom: var(--spacing-8); }
+/* 一覧を下に送ったとき、表示設定のボタンをカードに重ねない。 */
+.kids-page:has(#intro:not([hidden])) .theme-control { position: absolute; }
+.kids-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-8); align-items: center; }
+.kids-hero > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 4svh, 2.5rem); }
+.kids-page #intro :is(h2, h3) { margin: 0; line-height: 1.8; font-weight: var(--font-weight-bold); }
+.kids-page #intro h2 { font-size: var(--text-large-size); }
+.kids-page #intro h3 { font-size: var(--text-body-size); color: var(--omoi-kids); margin-top: var(--spacing-5); }
+.kids-page #intro img { display: block; width: 100%; height: auto; object-fit: contain; }
+.kids-page #today {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-3);
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid var(--omoi-rule);
+    border-radius: var(--radius-page);
+    text-align: left;
+}
+.kids-page #today[hidden] { display: none; }
+.kids-page #intro #today-title { font-size: var(--text-body-size); color: var(--omoi-kids); }
+.kids-page #intro #today img { height: clamp(9rem, 27svh, 15rem); }
+.kids-page #today p { margin: 0; line-height: 1.85; font-size: var(--text-body-size); color: var(--omoi-secondary); }
+.kids-page #today .today-question {
+    color: var(--omoi-ink);
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-bold);
+    word-break: auto-phrase;
+}
+.kids-page #today-start, .kids-page #gallery button {
+    border: 0;
+    border-radius: var(--radius-container);
+    color: var(--omoi-ink);
+    background: var(--omoi-surface);
+    font: inherit;
+    font-size: var(--text-body-size);
+    font-weight: var(--font-weight-semibold);
+}
+.kids-page #today-start:hover, .kids-page #gallery button:hover {
+    background: color-mix(in srgb, var(--omoi-kids) 16%, var(--omoi-page));
+}
+.kids-page #gallery, .kids-page #for-adults { text-align: left; }
+.kids-page #gallery ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-2);
+    margin: var(--spacing-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+.kids-page #gallery li { display: grid; }
+.kids-page #gallery button {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-2);
+    font-size: .875rem;
+}
+.kids-page #gallery img { aspect-ratio: 4 / 3; }
+.kids-page #intro #gallery button > span { line-height: 1.9; word-break: auto-phrase; text-wrap: balance; }
+.kids-page #for-adults { border-top: 1px solid var(--omoi-rule); padding-top: var(--spacing-6); }
+.kids-page #for-adults ul { display: grid; gap: var(--spacing-5); margin: var(--spacing-4) 0; padding: 0; list-style: none; }
+.kids-page #for-adults li { font-size: .9375rem; line-height: 1.8; color: var(--omoi-secondary); }
+.kids-page #for-adults strong { display: block; font-size: 1rem; color: var(--omoi-ink); }
+.kids-page #for-adults p { display: flex; flex-wrap: wrap; gap: 0 var(--spacing-6); margin: 0; }
+.kids-page #for-adults a { display: inline-flex; align-items: center; min-height: var(--spacing-11); font-size: 1rem; color: var(--omoi-ink); }
+
+/* ホームで選んだカードと、テーマの絵 */
+.kids-page #picked { display: flex; align-items: center; gap: var(--spacing-3); }
+.kids-page #picked[hidden] { display: none; }
+.kids-page #picked img { width: 5.5rem; height: auto; }
+.kids-page #picked p { margin: 0; font-weight: var(--font-weight-bold); line-height: 1.8; }
+.kids-page #picked small { display: block; font-size: .875rem; font-weight: 400; color: var(--omoi-secondary); }
+.topic-art { display: none; }
+.topic-art img + img { margin-left: -1.75rem; }
+.topic-art img { display: block; width: auto; height: 100%; min-width: 0; object-fit: contain; }
+
+/* カードの絵 */
+.card-picture { height: clamp(6rem, 15svh, 12rem); margin-top: var(--spacing-3); }
+.card-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.kids-page #play:not([data-step]) .trial-card { min-height: 0; padding-block: var(--spacing-3) var(--spacing-5); }
+.kids-page #review summary { display: flex; align-items: center; gap: var(--spacing-3); list-style: none; padding-block: var(--spacing-2); }
+.kids-page #review summary::-webkit-details-marker { display: none; }
+.kids-page #review summary img { width: 4.5rem; height: 3.5rem; object-fit: contain; }
+.kids-page #review summary::after {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    margin: 0 .25rem 0 auto;
+    border: solid var(--omoi-secondary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.kids-page #review details[open] summary::after { transform: rotate(-135deg); }
+
+@container kids (width < 40rem) {
+    /* 縦に余裕があるスマホでは、テーマの絵を文字の上に置く。 */
+    @media (min-height: 780px) {
+        .topic-art { display: flex; justify-content: center; order: -1; flex: 0 0 100%; height: 3.25rem; margin-top: .25rem; }
+        #setup:has(#picked:not([hidden])) .topic-art { display: none; }
+    }
+    @media (max-height: 620px) {
+        .card-picture { display: none; }
+    }
+}
+@container kids (width >= 40rem) {
+    .kids-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 5rem); }
+    .kids-page #gallery ul { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--spacing-3); }
+    .kids-page #for-adults ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-6); }
+    .topic-art { display: flex; order: -1; height: 3rem; }
+    .kids-page #play:not([data-step]) { width: min(100%, 58rem); }
+    .kids-page #play:not([data-step]) .trial-sheet {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: clamp(1rem, 3vw, 2.5rem);
+    }
+    .kids-page #play:not([data-step]) .trial-sheet > :not(.card-picture, .trial-card) { grid-column: 1 / -1; }
+    .card-picture { height: auto; min-height: clamp(9rem, 38svh, 20rem); margin-block: var(--spacing-3); position: relative; }
+    .card-picture img { position: absolute; inset: 0; }
+    /* 横向きのスマホでも、「はじめる」を最初の画面に収める。 */
+    @media (max-height: 500px) {
+        .kids-hero { align-items: start; }
+    }
 }
 /* 端末で文字を拡大したときは、ふりがなの設定と選択肢を行ごとに折り返す。 */
 @container kids (width < 17.75rem) {

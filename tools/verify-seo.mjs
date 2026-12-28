@@ -39,6 +39,12 @@ const publicPages = [
         url: `${origin}/education/`,
         shareImage: "画像/特集/og-education.png",
         requiredTypes: ["WebPage", "BreadcrumbList"]
+    },
+    {
+        file: "kids/index.html",
+        favicon: "../画像/omoi-icon.svg",
+        url: `${origin}/kids/`,
+        requiredTypes: ["WebPage", "BreadcrumbList"]
     }
 ];
 
@@ -263,7 +269,9 @@ for (const page of publicPages) {
         errors.push(`${page.file}: public page must not be noindex`);
     }
 
-    if ((html.match(/<h1\b/gi) || []).length !== 1) {
+    // Kids は1ページで画面を切り替えるため、最初に隠れている画面の見出しは数えない。
+    const visibleHtml = html.replace(/<section\b[^>]*\shidden>[\s\S]*?<\/section>/gi, "");
+    if ((visibleHtml.match(/<h1\b/gi) || []).length !== 1) {
         errors.push(`${page.file}: expected exactly one h1`);
     }
 
