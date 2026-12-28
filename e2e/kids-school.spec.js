@@ -8,6 +8,11 @@ async function text(page, selector) {
   });
 }
 
+// 先生画面の初回案内は専用のテストで確かめる。ほかのテストは見終えた状態から始める。
+test.beforeEach(({ page }) => page.addInitScript(() => {
+  localStorage.setItem('omoi-kids-teacher-welcome-seen', '1');
+}));
+
 test('Kids teachers can select 2–10 groups and keep the count when reloading or switching modes', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/school/kids/?teacher');
