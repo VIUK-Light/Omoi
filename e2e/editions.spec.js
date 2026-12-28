@@ -295,6 +295,23 @@ test('Kids reads the scene, question and open follow-up, and cancels on handoff'
   expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(original.join(''));
 });
 
+test('the teacher dashboard always returns to School after visiting teaching tools', async ({ page }) => {
+  await page.goto('/school/');
+  const teacher = page.getByRole('link', { name: /先生として使う/ });
+  const back = page.getByRole('link', { name: /使う人を選び直す/ });
+  await teacher.click();
+  await finishTeacherGuide(page);
+  for (const name of ['Omoi Live schoolで授業を準備する', '質問データベースを開く', 'ワークシートを印刷する', '授業用の問いを選ぶ']) {
+    await page.getByRole('link', { name }).click();
+    await page.getByRole('link', { name: /教師向けダッシュボードへ/ }).click();
+    await back.click();
+    await expect(page).toHaveURL('/school/');
+    await teacher.click();
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/school/');
+});
+
 test('School leads to the student settings and teacher dashboard with a way back', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: /Omoi School/ }).click();

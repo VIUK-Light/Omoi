@@ -264,15 +264,13 @@ test('individual question selection starts an exact deck and survives a reload',
 });
 
 test('the settings screen restores the saved student session for editing', async ({ page }) => {
-  await openSettings(page);
+  await openSettings(page, 'student');
 
   await chooseTheme(page, 'bullying');
   await page.locator('[data-student-level="2"]').click();
   await page.locator('[data-student-count="5"]').click();
   await page.locator('#avoidHeavy').check();
   await page.locator('#nextButton').click();
-  await expect(page).toHaveURL(/\/student-preview\.html\?mode=student/);
-  await page.locator('#startButton').click();
   await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
 
   await expect(page.locator('#changeCategoryLink')).toHaveText('← 設定を変える');
@@ -287,6 +285,28 @@ test('the settings screen restores the saved student session for editing', async
   await expect(page.locator('[data-student-count="5"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#avoidHeavy')).toBeChecked();
   await expect(page.locator('.student-picker-block')).toBeHidden();
+});
+
+test('editing a lesson after reload returns the teacher to the dashboard and School', async ({ page }) => {
+  await page.goto('/school/');
+  await page.getByRole('link', { name: /先生として使う/ }).click();
+  await finishTeacherGuide(page);
+  await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
+  await chooseTheme(page, 'bullying');
+  await page.locator('[data-student-count="5"]').click();
+  await page.locator('#nextButton').click();
+  await page.locator('#startButton').click();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  await page.reload();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  await page.locator('#changeCategoryLink').click();
+  await page.locator('#confirmOkButton').click();
+  await expect(page.locator('#themeGroups input[data-topic-ids*="bullying"]')).toBeChecked(ready);
+  await expect(page.locator('[data-student-count="5"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.student-picker-block')).toBeVisible();
+  await page.locator('#backToDashboard').click();
+  await page.getByRole('link', { name: /使う人を選び直す/ }).click();
+  await expect(page).toHaveURL('/school/');
 });
 
 test('teacher role reveals individual question selection, student role hides it', async ({ page }) => {
@@ -498,6 +518,7 @@ test('a filtered classroom set keeps its order through preview, sharing, playbac
   await page.locator('#shareButton').click();
   await expect(page.locator('#previewShareStatus')).toContainText('コピーしました');
   const sharedUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(sharedUrl).searchParams.has('role')).toBe(false);
   expect(orderedIds(sharedUrl)).toEqual(ids);
   const secondContext = await browser.newContext();
   try {
