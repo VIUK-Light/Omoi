@@ -73,6 +73,31 @@
         { title: "社会・未来", ids: ["politics", "environment", "culture", "ethics", "crime"] },
         { title: "自分", ids: ["values"] }
     ];
+    // テーマの中身が伝わる問い。前から順に、設定に合うものを例として見せる。
+    const themeExamples = {
+        school: ["bridge-108", "education-003", "bridge-111"],
+        bullying: ["bridge-077", "bridge-086", "bridge-076", "bullying-014"],
+        friendship: ["bridge-064", "bridge-032", "bridge-048"],
+        family: ["bridge-131", "family-law-003", "bridge-143"],
+        care: ["bridge-146", "bridge-150", "bridge-154", "caregiving-001"],
+        romance: ["bridge-072", "jealousy-014", "bridge-074", "r6-18-01-l3", "relationship-107"],
+        money: ["bridge-024", "bridge-013", "bridge-177"],
+        economy: ["economy-004", "r6-03-04-l3", "economy-001"],
+        work: ["bridge-157", "bridge-174", "bridge-168", "work-policy-002"],
+        media: ["bridge-196", "media-001", "r6-07-05-l3"],
+        technology: ["technology-004", "technology-007", "technology-005", "bridge-191"],
+        privacy: ["bridge-192", "bridge-186", "r6-09-05-l3"],
+        health: ["bridge-214", "medicine-001", "bridge-210"],
+        sexuality: ["sex-education-004", "menstruation-003", "sex-education-001"],
+        gender: ["bridge-229", "gender-l3-018", "bridge-227"],
+        disability: ["bridge-216", "bridge-222", "bridge-220"],
+        politics: ["r6-02-02-l3", "politics-003", "r6-01-01-l3", "bridge-252"],
+        environment: ["environment-003", "bridge-249", "animals-001"],
+        culture: ["bridge-245", "r6-20-03-l3", "bridge-243"],
+        ethics: ["ethics-003", "bridge-258", "bridge-280"],
+        crime: ["justice-002", "r6-10-02-l3", "r6-10-04-l3"],
+        values: ["bridge-271", "bridge-266", "bridge-274"]
+    };
     const themeHints = {
         school: "校則・進路など",
         care: "家族や友達を支える",
@@ -329,19 +354,69 @@
         );
     }
 
-    // 選んだカテゴリーの中を、「話の深さ」と同じ選び方でさらにしぼる。
-    function renderTopicButtons(group, container, onChange) {
+    function exampleQuestions(id, limit) {
+        const pool = questions.filter(question => question.labels.includes(id) && levelHeavyMatch(question));
+        const chosen = (themeExamples[id] || []).map(value => pool.find(question => question.id === value)).filter(Boolean);
+        if (chosen.length < limit) {
+            // 状況の説明がないと分かりにくい問いは後に回す。
+            const unclear = question => Number(/[このそ]の|こうした|そんな|今の/.test(question.question) || question.question.length < 24);
+            chosen.push(...pool.filter(question => !chosen.includes(question))
+                .sort((a, b) => unclear(a) - unclear(b) || a.labels.length - b.labels.length));
+        }
+        return chosen.slice(0, limit).map(question => question.question);
+    }
+
+    // 選んだカテゴリーの中のテーマを問いの例と一緒に見せ、さらにしぼれるようにする。
+    function renderTopics(group, container, onChange) {
         const all = group.ids.every(id => selectedThemes.has(id));
-        container.hidden = !isGroupSelected(group) || group.ids.length < 2;
-        const buttons = ["", ...group.ids].map(id => {
-            const button = document.createElement("button");
-            button.type = "button";
+        const single = group.ids.length === 1;
+        const chosenCount = group.ids.filter(id => selectedThemes.has(id)).length;
+        container.hidden = !isGroupSelected(group);
+        if (container.hidden) {
+            container.replaceChildren();
+            return;
+        }
+        const heading = document.createElement("p");
+        heading.className = "prep-topics-title";
+        const suffix = document.createElement("span");
+        suffix.textContent = "の問いの例";
+        heading.append(`「${group.title}」`, document.createElement("wbr"), suffix);
+        const rows = (single ? group.ids : ["", ...group.ids]).map(id => {
+            const button = document.createElement(single ? "div" : "button");
             button.dataset.topic = id;
             const pressed = id ? !all && selectedThemes.has(id) : all;
-            button.setAttribute("aria-pressed", String(pressed));
             const count = id ? themeCount(id) : 0;
-            button.textContent = id ? `${labelName(id)} ${count}` : "すべて";
-            if (id) button.setAttribute("aria-label", `${labelName(id)} ${count}問`);
+            if (id) {
+                button.className = "prep-topic";
+                const name = document.createElement("span");
+                name.className = "prep-topic-name";
+                const amount = document.createElement("small");
+                amount.textContent = count + "問";
+                name.append(labelName(id), amount);
+                const examples = document.createElement("span");
+                examples.className = "prep-topic-examples";
+                examples.id = "topic-examples-" + id;
+                // 1つにしぼったら、例を増やして中身を確かめられるようにする。
+                examples.append(...exampleQuestions(id, single || (pressed && chosenCount === 1) ? 3 : 1).map(text => {
+                    const example = document.createElement("span");
+                    example.textContent = text;
+                    return example;
+                }));
+                button.append(name, examples);
+            } else {
+                button.textContent = "すべてのテーマ";
+            }
+            if (single) return button;
+            button.type = "button";
+            button.setAttribute("aria-pressed", String(pressed));
+            if (id) {
+                const check = document.createElement("span");
+                check.className = "label-check";
+                check.setAttribute("aria-hidden", "true");
+                button.append(check);
+                button.setAttribute("aria-label", `${labelName(id)} ${count}問`);
+                button.setAttribute("aria-describedby", "topic-examples-" + id);
+            }
             button.disabled = Boolean(id) && count === 0 && !pressed;
             button.addEventListener("click", () => {
                 const next = new Set(id && !all ? group.ids.filter(value => selectedThemes.has(value)) : []);
@@ -359,7 +434,7 @@
             });
             return button;
         });
-        container.replaceChildren(...buttons);
+        container.replaceChildren(heading, ...rows);
     }
 
     function isGroupSelected(group) {
@@ -410,7 +485,7 @@
             const topics = document.createElement("div");
             topics.className = "prep-topics";
             topics.setAttribute("role", "group");
-            topics.setAttribute("aria-label", group.title + "の中のテーマ");
+            topics.setAttribute("aria-label", group.title + "のテーマと問いの例");
             input.addEventListener("change", function () {
                 if (input.checked) {
                     for (const id of group.ids) selectedThemes.add(id);
@@ -464,13 +539,15 @@
                 const available = groupCount(group);
                 input.disabled = available === 0 && !input.checked;
                 countElement.textContent = `${available}問`;
-                renderTopicButtons(group, topics, () => {
+                renderTopics(group, topics, () => {
                     refreshTopics();
                     updateSelectionUi();
                 });
             }
             const item = document.createElement("div");
             item.className = "prep-category";
+            // 先頭は「学校・若者向け」。例はカードの並びを崩さず、その段の下に開く。
+            item.style.setProperty("--row", Math.floor((themeGroupDefinitions.indexOf(group) + 1) / 2));
             item.append(card, topics);
             grid.append(item);
             refreshTopics();
