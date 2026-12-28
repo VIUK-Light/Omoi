@@ -147,12 +147,12 @@
 }
 
 #teacher-frame img + img { position: absolute; opacity: 0; inset: 0; }
-#teacher-frame:is([data-scene="present"], [data-scene="worksheet"]) {
+#teacher-frame:is([data-scene="present"], [data-scene="worksheet"], [data-scene="kids-think"], [data-scene="kids-talk"], [data-scene="kids-reflect"]) {
     border: 0;
     overflow: hidden;
 }
 
-#teacher-frame:is([data-scene="present"], [data-scene="worksheet"]) img {
+#teacher-frame:is([data-scene="present"], [data-scene="worksheet"], [data-scene="kids-think"], [data-scene="kids-talk"], [data-scene="kids-reflect"]) img {
     max-width: 88cqw;
     max-height: 78cqh;
 }
@@ -191,7 +191,7 @@
     #teacher-frame.is-ready[data-scene="worksheet"] {
         animation: teacher-paper 1.15s var(--ease-entrance) both;
     }
-    #teacher-frame.is-ready[data-scene="present"] {
+    #teacher-frame.is-ready:is([data-scene="present"], [data-scene="kids-think"]) {
         animation: teacher-project 1s var(--ease-entrance) both;
     }
 
@@ -211,8 +211,23 @@
         --welcome-target-x: 18%;
         --welcome-target-y: 76%;
     }
+    #teacher-frame[data-scene="kids-select"] {
+        --welcome-target: 52.6% 4.4% 43.6% 92.6%;
+        --welcome-target-x: 94%;
+        --welcome-target-y: 55%;
+    }
+    #teacher-frame[data-scene="kids-share"] {
+        --welcome-target: 75.2% 35% 14.8% 35%;
+        --welcome-target-x: 60%;
+        --welcome-target-y: 82%;
+    }
+    #teacher-frame[data-scene="kids-live"] {
+        --welcome-target: 61% 90.1% 31.1% 4.3%;
+        --welcome-target-x: 7%;
+        --welcome-target-y: 65%;
+    }
 
-    #teacher-frame.is-ready:is([data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"])::before {
+    #teacher-frame.is-ready:is([data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"], [data-scene="kids-select"], [data-scene="kids-share"], [data-scene="kids-live"])::before {
         content: "";
         position: absolute;
         inset: var(--welcome-target);
@@ -223,7 +238,7 @@
     }
     #teacher-frame.is-ready[data-scene="confirm"]::before { border-radius: 1.6cqw; }
 
-    #teacher-frame.is-ready:is([data-scene="select"], [data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"])::after {
+    #teacher-frame.is-ready:is([data-scene="select"], [data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"], [data-scene="kids-select"], [data-scene="kids-share"], [data-scene="kids-live"])::after {
         content: "";
         position: absolute;
         left: var(--welcome-target-x);

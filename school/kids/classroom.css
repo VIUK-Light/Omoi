@@ -76,8 +76,14 @@
     align-items: start;
     margin: var(--spacing-3) auto var(--spacing-7);
 }
-#prepare header { grid-column: 1 / -1; }
-#prepare header p { word-break: keep-all; }
+#prepare header {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+#prepare header p { flex-basis: 100%; word-break: keep-all; }
 #prepare h1 {
     margin: 0;
     font-size: clamp(1.5rem, 3vw, 2rem);

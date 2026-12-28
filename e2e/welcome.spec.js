@@ -256,3 +256,64 @@ test('teacher previews load on wide screens only and reduced motion shows the fi
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(images).toEqual(['select-dark.webp']);
 });
+
+test('School Kids shows teachers what a lesson looks like once and lets them reopen the guide', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 746 });
+  await page.goto('/school/kids/?teacher');
+  const dialog = page.getByRole('dialog', { name: '授業でできること' });
+  const frame = page.locator('#teacher-frame');
+  await expect(dialog).toBeVisible();
+  await expect(frame.getByRole('img', { name: /町のお金/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  for (const [name, alt] of [['教室に映す・配る', /QRコード/], ['Omoi Live で進める', /班に分かれる/]]) {
+    await page.getByRole('button', { name: `「${name}」の画面例` }).click();
+    await expect(frame.getByRole('img', { name: alt })).toBeVisible();
+    await expect(frame).toHaveClass(/is-ready/);
+  }
+  await page.locator('#welcome-continue').click();
+  for (const [name, alt] of [['一人で考える', /公園のルール/], ['みんなで話す', /どう考えた/], ['ふりかえる', /どう思った/]]) {
+    await page.getByRole('button', { name: `「${name}」の画面例` }).click();
+    await expect(frame.getByRole('img', { name: alt })).toBeVisible();
+    await expect(frame).toHaveClass(/is-ready/);
+  }
+  await page.locator('#welcome-continue').click();
+  await expect(page.locator('#welcome')).toBeHidden();
+  await expect(page.getByRole('heading', { name: '授業のカードを選ぶ' })).toBeFocused();
+
+  await page.reload();
+  await expect(page.locator('#prepare')).toBeVisible();
+  await expect(page.locator('#welcome')).toBeHidden();
+  await page.getByRole('button', { name: '授業ガイド', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await page.getByRole('button', { name: '授業ガイドを閉じる' }).click();
+  await expect(page.locator('#welcome')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('School Kids keeps the teacher guide away from children and lessons', async ({ page }) => {
+  for (const path of ['', '?join', '?cards=0117']) {
+    await page.goto('/school/kids/' + path);
+    await expect(page.locator('main section:visible')).toHaveCount(1);
+    await expect(page.locator('#welcome')).toBeHidden();
+    await expect(page.locator('#teacher-guide-open')).toBeHidden();
+  }
+});
+
+for (const [width, height] of [[390, 664], [320, 568], [667, 375]]) {
+  test(`School Kids guide fits ${width}x${height} without the preview`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/school/kids/?teacher');
+    await expect(page.locator('#teacher-preview')).toBeHidden();
+    for (let i = 0; i < 2; i++) {
+      const body = page.locator('.welcome-body');
+      expect(await body.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+      await expect(page.locator('#welcome-continue')).toBeInViewport({ ratio: 1 });
+      await page.locator('#welcome-continue').click();
+    }
+    await expect(page.locator('#welcome')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
