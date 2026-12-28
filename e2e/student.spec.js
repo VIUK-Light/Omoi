@@ -258,6 +258,37 @@ test('a category shows its themes and can be narrowed to one of them', async ({ 
   await expect(page.locator('#questionTopicFilter option:checked')).toContainText('経済・税・社会保障');
 });
 
+test('selected categories show real example questions that follow the settings', async ({ page }) => {
+  await openSettings(page);
+  const level = value => page.locator(`[data-student-level="${value}"]`);
+  const examples = id => page.locator(`#topic-examples-${id} > span`);
+  // 選んである例は、どれも実在して、そのテーマに入っている。
+  const source = await page.evaluate(() => fetch('/スクリプト/student-select.js').then(r => r.text()));
+  const picked = source.match(/const themeExamples = \{([\s\S]*?)\n    \};/)[1];
+  const rows = [...picked.matchAll(/(\w+): \[(.*?)\]/g)];
+  expect(rows).toHaveLength(22);
+  for (const [, theme, ids] of rows) {
+    for (const [, id] of ids.matchAll(/"(.*?)"/g)) {
+      const question = deck.find(q => q.id === id);
+      expect(question?.labels, id).toContain(theme);
+      expect(question.sensitivity, id).not.toBe(4);
+    }
+  }
+
+  await chooseTheme(page, 'economy');
+  for (const id of ['money', 'economy', 'work']) await expect(examples(id)).toHaveCount(1);
+  await page.locator('[data-topic="economy"]').click();
+  await expect(examples('economy')).toHaveCount(3);
+  await expect(examples('money')).toHaveCount(1);
+  await level(3).click();
+  const texts = await examples('economy').allInnerTexts();
+  expect(texts.every(text => light.some(q => q.question === text && q.level === 3 && q.labels.includes('economy')))).toBe(true);
+  await level(3).click();
+  await chooseTheme(page, 'values');
+  await expect(examples('values')).toHaveCount(3);
+  await expect(page.locator('div[data-topic="values"]')).toBeVisible();
+});
+
 test('individual question selection starts an exact deck and survives a reload', async ({ page }) => {
   await openSettings(page, 'teacher');
   await page.locator('#classroomStart').uncheck();
