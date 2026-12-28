@@ -351,6 +351,15 @@ test('the teacher dashboard opens a worksheet and returns to the same set', asyn
   await page.getByRole('link', { name: 'ワークシートを印刷する' }).click();
   await expect(page.getByRole('heading', { name: 'ワークシートの問いを選ぶ' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'セットを確認する' })).toBeEnabled();
+  // Live と同じ準備画面で、今の選び方と「問いを個別に選ぶ」が最初から見える。
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('.prep-default')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#studentBreakdown')).toHaveText(/^候補\d+問からおまかせ$/);
+  await expect(page.locator('#safetyNote')).toContainText('印刷する前に');
+  for (const name of ['問いを個別に選ぶ', 'セットを確認する']) {
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.locator('#classroomToggle')).toBeHidden();
   await page.locator('[data-student-count="5"]').click();
   await page.getByRole('button', { name: 'セットを確認する' }).click();
   await expect(page.locator('.student-preview-question')).toHaveCount(5);
@@ -405,10 +414,61 @@ test('worksheet labels its printable summary as the question key points', async 
   await page.goto('/画面/選択/student-preview.html?mode=student&role=teacher&purpose=worksheet&ids=ethics-008');
   await page.getByRole('button', { name: 'ワークシートを確認する' }).click();
   await expect(page.locator('.worksheet-question')).toHaveCount(1, ready);
-  const helpers = page.getByRole('checkbox', { name: '要点・ヒント・用語も載せる' });
+  const helpers = page.getByRole('checkbox', { name: '要点・ヒント・用語' });
   await helpers.check();
   await expect(page.locator('.worksheet-helper-summary .worksheet-helper-label')).toHaveText('問いの要点');
   await expect(page.locator('.worksheet-helper-summary .worksheet-helper-text')).not.toBeEmpty();
+});
+
+test('worksheet color, category names and the heavy-topic notice can be turned off', async ({ page }) => {
+  const heavy = indexedQuestions.find(question => question.sensitivity === 4);
+  const light = indexedQuestions.find(question => question.sensitivity !== 4);
+  const open = ids => page.goto('/画面/対話/worksheet.html?mode=student&role=teacher&purpose=worksheet&ids=' + ids);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open(heavy.id + ',' + light.id);
+  const categories = page.locator('.worksheet-category');
+  const note = page.locator('#worksheetNote');
+  const badge = page.locator('.worksheet-heavy');
+  await expect(categories).toHaveCount(2, ready);
+  await expect(note).toBeVisible();
+  await expect(badge).toHaveCount(1);
+
+  const colored = () => page.locator('#worksheetPage').evaluate(sheet => [sheet, ...sheet.querySelectorAll('*')].some(el => {
+    const style = getComputedStyle(el);
+    return [style.color, style.backgroundColor, style.borderLeftColor, style.borderBottomColor].some(value => {
+      const [r, g, b] = value.match(/[\d.]+/g).map(Number);
+      return r !== g || g !== b;
+    });
+  }));
+  await page.emulateMedia({ media: 'print' });
+  expect(await colored()).toBe(true);
+  await page.emulateMedia({ media: 'screen' });
+  for (const name of ['カラー', 'カテゴリー名', '重い内容の注意']) {
+    await page.getByRole('checkbox', { name }).uncheck();
+  }
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(page.locator('.worksheet-question')).toHaveCount(2, ready);
+    for (const media of ['screen', 'print']) {
+      await page.emulateMedia({ media });
+      expect(await colored()).toBe(false);
+      await expect(categories.first()).toBeHidden();
+      await expect(note).toBeHidden();
+      await expect(badge).toBeHidden();
+    }
+    await page.emulateMedia({ media: 'screen' });
+  }
+
+  for (const width of [320, 390, 768, 900, 1010]) {
+    await page.setViewportSize({ width, height: 640 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const print = await page.locator('#printButton').boundingBox();
+    const control = await page.locator('.theme-control').boundingBox();
+    expect(print.x + print.width <= control.x || print.y >= control.y + control.height, String(width)).toBe(true);
+  }
+  await open(light.id);
+  await expect(page.locator('.worksheet-question')).toHaveCount(1, ready);
+  await expect(page.locator('#heavyOption')).toBeHidden();
 });
 
 test('the teacher dashboard opens card printing through the question database', async ({ page }) => {

@@ -16,6 +16,7 @@ if (fromTeacher) {
     backLink.textContent = "← 教師向けダッシュボードへ";
 }
 const dbLevel = document.getElementById("dbLevel");
+const kidsLevel = dbLevel.querySelector("[value=kids]");
 const dbCategory = document.getElementById("dbCategory");
 const dbTheme = document.getElementById("dbTheme");
 const selectAllVisibleButton = document.getElementById("selectAllVisible");
@@ -79,8 +80,11 @@ async function loadData() {
 
 function updateCollection() {
     const collection = dbCollection.querySelector("input:checked").value;
-    const kidsOnly = collection === "kids";
-    questions = kidsOnly ? kidsQuestions : regularQuestions;
+    // 通常版だけを見ているときは、0問になるレベルを出さない。
+    if (collection === "regular") kidsLevel.remove();
+    else dbLevel.append(kidsLevel);
+    const kidsOnly = collection === "kids" || dbLevel.value === "kids";
+    questions = collection === "kids" ? kidsQuestions : regularQuestions;
     if (collection === "all") questions = [...regularQuestions, ...kidsQuestions];
 
     dbTheme.replaceChildren(new Option("すべて", "all"));
@@ -101,10 +105,13 @@ function updateCollection() {
 }
 
 function updateFilters() {
-    const kidsOnly = dbCollection.querySelector("input:checked").value === "kids" || kidsThemes.includes(dbTheme.value);
-    for (const filter of [dbLevel, dbCategory]) {
-        filter.closest("label").hidden = kidsOnly;
-        filter.disabled = kidsOnly;
+    const levelIsKids = dbLevel.value === "kids";
+    const collectionIsKids = dbCollection.querySelector("input:checked").value === "kids";
+    const kidsOnly = collectionIsKids || levelIsKids || kidsThemes.includes(dbTheme.value);
+    // レベルで Omoi Kids を選んだときは、ほかのレベルに戻せるようレベル欄を残す。
+    for (const [filter, off] of [[dbLevel, collectionIsKids || (kidsOnly && !levelIsKids)], [dbCategory, kidsOnly]]) {
+        filter.closest("label").hidden = off;
+        filter.disabled = off;
     }
     render();
 }
@@ -115,7 +122,7 @@ function filteredQuestions() {
     const category = dbCategory.disabled ? "all" : dbCategory.value;
     const theme = dbTheme.value;
     return questions.filter(q => {
-        if (level !== "all" && String(q.level) !== level) return false;
+        if (level !== "all" && (q.kids ? "kids" : String(q.level)) !== level) return false;
         if (category !== "all" && q.category !== category) return false;
         if (theme !== "all" && !q.labels.includes(theme)) return false;
         if (!term) return true;
@@ -419,7 +426,14 @@ if (clearSelectionButton) clearSelectionButton.addEventListener("click", () => {
 if (printSelectedButton) printSelectedButton.addEventListener("click", printSelected);
 dbCollection.addEventListener("change", updateCollection);
 if (dbSearch) dbSearch.addEventListener("input", render);
-if (dbLevel) dbLevel.addEventListener("change", render);
+dbLevel.addEventListener("change", () => {
+    const theme = dbTheme.value;
+    updateCollection();
+    // 通常版のレベルどうしなら、選んだテーマを残す。
+    if (dbLevel.value === "kids" || kidsThemes.includes(theme)) return;
+    dbTheme.value = theme;
+    updateFilters();
+});
 if (dbCategory) dbCategory.addEventListener("change", render);
 dbTheme.addEventListener("change", updateFilters);
 

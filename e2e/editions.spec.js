@@ -251,7 +251,7 @@ test('Kids confirms early exit and keeps the same turn on cancel or Escape', asy
 test('Kids shows what the cards are like and starts from the card a child picks', async ({ page }) => {
   await page.goto('/kids/');
   await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
-  expect(await baseText(page.locator('#today .today-question'))).toMatch(/？$/);
+  await expect(page.locator('#gallery h2')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#gallery button')).toHaveCount(18);
   for (const picture of await page.locator('#gallery img').all()) {
     await picture.scrollIntoViewIfNeeded();
@@ -283,14 +283,37 @@ test('Kids shows what the cards are like and starts from the card a child picks'
   expect(new Set(topics).size).toBe(6);
 });
 
+test('Kids brings the home in once and stays still when motion is reduced', async ({ page }) => {
+  const entering = () => page.locator('#intro').evaluate(el =>
+    el.getAnimations({ subtree: true }).filter(a => a.animationName === 'kids-enter').length);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/kids/');
+  await expect(page.locator('#gallery button')).toHaveCount(18);
+  expect(await entering()).toBe(0);
+  await page.locator('#gallery button').first().hover();
+  expect(await page.locator('#gallery img').first().evaluate(el => el.getAnimations().length)).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  await expect(page.locator('#gallery button')).toHaveCount(18);
+  const delays = await page.locator('#start, #gallery li:nth-child(6)').evaluateAll(nodes =>
+    nodes.map(el => getComputedStyle(el).animationName + ' ' + getComputedStyle(el).animationDelay));
+  expect(delays).toEqual(['kids-enter 0.16s', ...Array(3).fill('kids-enter 0.53s')]);
+  await expect.poll(entering).toBe(0);
+  await expect(page.locator('#gallery li').last()).toHaveCSS('opacity', '1');
+  await page.locator('#start').click();
+  await page.locator('#back-home').click();
+  expect(await entering()).toBe(0);
+});
+
 test('Kids drops the picked card when the theme changes or the child starts without one', async ({ page }) => {
   await page.goto('/kids/');
-  await page.locator('#today-start').click();
+  await page.locator('#gallery button').last().click();
   await expect(page.locator('#picked')).toBeVisible();
   await page.locator('#topics input[value="mix"]').check();
   await expect(page.locator('#picked')).toBeHidden();
   await page.locator('#back-home').click();
-  await expect(page.locator('#today-start')).toBeFocused();
+  await expect(page.locator('#gallery button').last()).toBeFocused();
   await page.locator('#gallery button').first().click();
   await page.locator('#back-home').click();
   await page.locator('#start').click();
