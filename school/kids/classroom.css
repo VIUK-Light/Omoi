@@ -294,7 +294,7 @@ body:has(#play:not([hidden])) .theme-control {
     line-height: 3;
 }
 #large-text[aria-pressed="true"] .plus { display: none; }
-#large-text[aria-pressed="true"], #play #read[aria-pressed="true"], #play #more[aria-expanded="true"] {
+#large-text[aria-pressed="true"], #play #more[aria-expanded="true"] {
     color: var(--omoi-ink);
     background: var(--omoi-hover);
     box-shadow: inset 0 0 0 2px currentColor;
@@ -381,8 +381,6 @@ body:has(#play:not([hidden])) .theme-control {
     background: none;
     font-size: max(1.125rem, var(--scene-size) * .84);
 }
-#play #read-error:empty { display: none; }
-#play #read-error { grid-column: 1 / -1; }
 #play.large-text #scene { font-size: calc(1.25 * var(--scene-size)); }
 #play.large-text #question { font-size: calc(1.25 * var(--question-size)); }
 #play.large-text #trial-hint { font-size: calc(1.15 * var(--scene-size)); }
@@ -514,7 +512,7 @@ body:has(#play:not([hidden])) .theme-control {
 }
 @media (forced-colors: active) {
     #stage-actions button, #fullscreen, #large-text { border: 2px solid ButtonText; }
-    #large-text[aria-pressed="true"], #play #read[aria-pressed="true"], #play #more[aria-expanded="true"] {
+    #large-text[aria-pressed="true"], #play #more[aria-expanded="true"] {
         outline: 3px double Highlight;
     }
 }
