@@ -194,7 +194,7 @@
         url.searchParams.set("mode", "student");
         window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
         selectionParams(url);
-        return url.toString();
+        return url;
     }
 
     function backUrl() {
@@ -377,7 +377,10 @@
         startButton.hidden = Boolean(purpose);
         startButton.addEventListener("click", () => {
             if (startButton.disabled || deck.length === 0) return;
-            window.location.href = buildQuestionUrl();
+            // 先生自身が始めたときだけ、設定を変えた後の戻り先を教師用にする。
+            const url = buildQuestionUrl();
+            if (role === "teacher") url.searchParams.set("role", role);
+            window.location.href = url.href;
         });
     }
 
@@ -434,7 +437,7 @@
     if (shareButton) {
         shareButton.addEventListener("click", async () => {
             if (shareButton.disabled || deck.length === 0) return;
-            const url = buildQuestionUrl();
+            const url = buildQuestionUrl().href;
             try {
                 if (navigator.clipboard?.writeText) {
                     await navigator.clipboard.writeText(url);

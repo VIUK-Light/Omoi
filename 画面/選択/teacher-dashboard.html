@@ -23,15 +23,10 @@
 <body>
     <main class="teacher-dashboard astryx-entry">
         <header class="teacher-dashboard-header">
-            <a href="student-select.html" class="back-link">
+            <a href="../../school/" class="back-link">
                 <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
                 使う人を選び直す
             </a>
-            <script>
-                if (new URLSearchParams(location.search).get("from") === "school") {
-                    document.querySelector(".teacher-dashboard-header .back-link").href = "../../school/";
-                }
-            </script>
             <button id="teacher-guide-open" type="button" aria-haspopup="dialog" aria-controls="welcome" hidden>
                 <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.1 2.3Q12 12 12 13.5M12 16.4v.1"/></svg>
                 授業ガイド
