@@ -280,6 +280,13 @@ test('School Kids shows teachers what a lesson looks like once and lets them reo
     await expect(frame).toHaveClass(/is-ready/);
   }
   await page.locator('#welcome-continue').click();
+  for (const [name, alt] of [['コードで入る', /6文字のコード/], ['画面を進める', /先生の画面と子どもの端末/],
+    ['班で意見をまとめる', /2票/], ['みんなに見せる', /1班の意見/]]) {
+    await page.getByRole('button', { name: `「${name}」の画面例` }).click();
+    await expect(frame.getByRole('img', { name: alt })).toBeVisible();
+    await expect(frame).toHaveClass(/is-ready/);
+  }
+  await page.locator('#welcome-continue').click();
   await expect(page.locator('#welcome')).toBeHidden();
   await expect(page.getByRole('heading', { name: '授業のカードを選ぶ' })).toBeFocused();
 
@@ -302,12 +309,12 @@ test('School Kids keeps the teacher guide away from children and lessons', async
   }
 });
 
-for (const [width, height] of [[390, 664], [320, 568], [667, 375]]) {
-  test(`School Kids guide fits ${width}x${height} without the preview`, async ({ page }) => {
+for (const [width, height] of [[1440, 746], [900, 560], [390, 664], [320, 568], [667, 375]]) {
+  test(`School Kids guide shows every step at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/school/kids/?teacher');
-    await expect(page.locator('#teacher-preview')).toBeHidden();
-    for (let i = 0; i < 2; i++) {
+    await expect(page.locator('#teacher-preview')).toBeVisible({ visible: width >= 900 });
+    for (let i = 0; i < 3; i++) {
       const body = page.locator('.welcome-body');
       expect(await body.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
       await expect(page.locator('#welcome-continue')).toBeInViewport({ ratio: 1 });

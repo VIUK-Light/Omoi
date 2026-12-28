@@ -226,8 +226,18 @@
         --welcome-target-x: 7%;
         --welcome-target-y: 65%;
     }
+    #teacher-frame[data-scene="kids-join"] {
+        --welcome-target: 75.3% 31.8% 14.6% 31.8%;
+        --welcome-target-x: 62%;
+        --welcome-target-y: 82%;
+    }
+    #teacher-frame[data-scene="kids-vote"] {
+        --welcome-target: 43.1% 2.7% 36.4% 2.7%;
+        --welcome-target-x: 62%;
+        --welcome-target-y: 56%;
+    }
 
-    #teacher-frame.is-ready:is([data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"], [data-scene="kids-select"], [data-scene="kids-share"], [data-scene="kids-live"])::before {
+    #teacher-frame.is-ready:is([data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"], [data-scene="kids-select"], [data-scene="kids-share"], [data-scene="kids-live"], [data-scene="kids-join"], [data-scene="kids-vote"])::before {
         content: "";
         position: absolute;
         inset: var(--welcome-target);
@@ -238,7 +248,7 @@
     }
     #teacher-frame.is-ready[data-scene="confirm"]::before { border-radius: 1.6cqw; }
 
-    #teacher-frame.is-ready:is([data-scene="select"], [data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"], [data-scene="kids-select"], [data-scene="kids-share"], [data-scene="kids-live"])::after {
+    #teacher-frame.is-ready:is([data-scene="select"], [data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"], [data-scene="kids-select"], [data-scene="kids-share"], [data-scene="kids-live"], [data-scene="kids-join"], [data-scene="kids-vote"])::after {
         content: "";
         position: absolute;
         left: var(--welcome-target-x);
