@@ -3,6 +3,7 @@ import { readingAssetKey, renderReadingText } from "./reading-text.js";
 import { createClassroomTools } from "./classroom-tools.js";
 import { createGroupDiscussion } from "./group-discussion.js";
 import { createTeacherDashboard } from "./teacher-dashboard.js";
+import { isLocalHost, safeReturnUrl } from "./return-url.js";
 import catalogSourceUrls from "./reading-assets/source-links.js";
 
 (function () {
@@ -37,10 +38,8 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     const NAME_MAX = 20;
     const MIN_LIVE_PARTICIPANTS = 2;
     const VALID_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
-    const LOCAL_HOSTNAME = /^(?:localhost|127\.0\.0\.1|(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2})$/;
-
     async function localWorkerTestMode() {
-        if (!LOCAL_HOSTNAME.test(window.location.hostname)) return false;
+        if (!isLocalHost(window.location.hostname)) return false;
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
         try {
@@ -215,31 +214,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     })();
     const joinUrl = window.location.origin + "/r/" + code + carryParams;
     // 元のページ（モード選択・警告画面など）。ルーム作成時に r= で受け取る。
-    // 外部サイトへの誘導に使われないよう、同一ホスト・許可ホスト・ローカル/LAN だけを許す
-    const returnUrl = (() => {
-        const value = new URLSearchParams(window.location.search).get("r");
-        if (!value) return null;
-        try {
-            const url = new URL(value);
-            if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-            const host = url.hostname;
-            const allowedHosts = new Set(["omoi.viuk-light.org", "viuk-light.org", "www.viuk-light.org"]);
-            // 私設IPv4は文字列の前方一致ではなく、4区切りの数値として厳密に判定する
-            // （"10.example.com" のような外部ホストを通さない）
-            const isPrivateIPv4 = (() => {
-                const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
-                if (!match) return false;
-                const [a, b] = match.slice(1).map(Number);
-                if (match.slice(1).some(part => Number(part) > 255)) return false;
-                return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
-            })();
-            const isLocal = host === "localhost" || host === "127.0.0.1" || isPrivateIPv4;
-            if (host === window.location.hostname || allowedHosts.has(host) || isLocal) {
-                return url.href;
-            }
-        } catch (error) { /* 不正な URL は戻り先にしない */ }
-        return null;
-    })();
+    const returnUrl = safeReturnUrl(new URLSearchParams(window.location.search).get("r"), window.location);
     const classroomEntryUrl = "/?mode=classroom";
     const teacherSetupUrl = returnUrl ?? "https://omoi.viuk-light.org/画面/選択/teacher-dashboard.html";
 
@@ -273,6 +248,11 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     function showJoinPassword() {
         $("joinPasswordField").hidden = false;
         $("joinPassword").disabled = false;
+    }
+
+    function showJoinAdmission() {
+        $("joinAdmissionField").hidden = false;
+        $("joinAdmissionCode").disabled = false;
     }
 
     function showJoinRosterNumber() {
@@ -315,6 +295,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
                 renderJoinPrivacy("unknown");
             }
             if (!resuming && access?.passwordRequired === true) showJoinPassword();
+            if (!resuming && access?.admissionCodeRequired === true) showJoinAdmission();
             if (!resuming && access?.rosterNumberRequired === true) showJoinRosterNumber();
         } catch (error) {
             // 入室情報を取得できなくても WebSocket で検証する。
@@ -386,6 +367,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
             };
             if (classroomHostKey) hello.hostKey = classroomHostKey;
             if (pendingPassword) hello.password = pendingPassword;
+            if (!$("joinAdmissionCode").disabled) hello.admissionCode = $("joinAdmissionCode").value.trim();
             if (pendingRosterNumber !== null) hello.rosterNumber = pendingRosterNumber;
             socket.send(JSON.stringify(hello));
         });
@@ -504,6 +486,9 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
                 pendingPassword = "";
                 pendingRosterNumber = null;
                 $("joinPassword").value = "";
+                $("joinAdmissionCode").value = "";
+                $("joinAdmissionCode").disabled = true;
+                $("joinAdmissionField").hidden = true;
                 $("joinRosterNumber").value = "";
                 hideError();
                 reconnectAttempts = 0;
@@ -580,6 +565,13 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
                         password.setAttribute("aria-invalid", "true");
                         password.focus();
                         password.select();
+                    } else if (data.code === "admission-required") {
+                        renderRoomBrand(true);
+                        showJoinAdmission();
+                        const input = $("joinAdmissionCode");
+                        input.setAttribute("aria-invalid", "true");
+                        input.focus();
+                        input.select();
                     } else if (data.code === "invalid-roster-number") {
                         renderRoomBrand(true);
                         showJoinRosterNumber();
@@ -633,6 +625,12 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
         const active = state.phase === "active";
         const teacher = isTeacher();
         const needsGroup = isClassroom() && !teacher && state.groupCount && !state.group;
+        const admissionCode = teacher && state.phase !== "ended" ? state.admissionCode : "";
+        $("teacherAdmission").hidden = !admissionCode;
+        if ($("teacherAdmissionCode").textContent !== (admissionCode || "")) {
+            $("teacherAdmission").open = false;
+            updateStatus("teacherAdmissionCode", admissionCode || "");
+        }
         const stage = active ? (teacher ? "teacher" : needsGroup ? "group-join" : state.revealed ? "revealed" : "writing") : state.phase;
         if (teacher) {
             classroomTools.render(state.phase, state.qIndex, state.question);
@@ -1163,6 +1161,7 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     });
 
     $("joinPassword").addEventListener("input", event => event.target.removeAttribute("aria-invalid"));
+    $("joinAdmissionCode").addEventListener("input", event => event.target.removeAttribute("aria-invalid"));
     $("joinRosterNumber").addEventListener("input", event => event.target.removeAttribute("aria-invalid"));
 
     function submitAnswer(text) {

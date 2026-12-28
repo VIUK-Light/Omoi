@@ -88,6 +88,12 @@
                                autocapitalize="none" spellcheck="false" aria-describedby="joinPasswordHelp" required disabled>
                         <p class="status-line" id="joinPasswordHelp">先生から受け取ったパスワードを入力してください。</p>
                     </div>
+                    <div id="joinAdmissionField" hidden>
+                        <label class="field-label" for="joinAdmissionCode">個別の入室コード</label>
+                        <input id="joinAdmissionCode" type="text" maxlength="8" autocomplete="off"
+                               autocapitalize="characters" spellcheck="false" aria-describedby="joinAdmissionHelp" required disabled>
+                        <p class="status-line" id="joinAdmissionHelp">先生から自分用の8文字のコードを受け取ってください。1回だけ使えます。</p>
+                    </div>
                     <div class="actions-row">
                         <button type="submit" class="primary" id="joinButton">入室する</button>
                     </div>
@@ -324,6 +330,11 @@
                         </details>
                     </div>
                     <p class="status-line" id="teacherModerationStatus" role="status" hidden></p>
+                    <details class="teacher-disclosure" id="teacherAdmission" hidden>
+                        <summary>個別の入室コードを確認</summary>
+                        <p>新しく入室を許可する1人だけに伝えてください。入室するたびにコードが変わります。画面共有中は開かないでください。</p>
+                        <strong id="teacherAdmissionCode"></strong>
+                    </details>
                     <div class="teacher-table-scroll">
                         <table class="teacher-table" aria-labelledby="teacherRosterHeading">
                             <thead><tr>
@@ -494,6 +505,7 @@
             </form>
             <div id="participantRemoveConfirmation" hidden>
                 <p id="participantRemoveMessage"></p>
+                <p>以後、新しく入室する人には「参加者」タブで個別の入室コードを確認し、1人ずつ伝えてください。参加済みの人は同じ端末から再接続できます。</p>
                 <div class="actions-row">
                     <button type="button" class="subtle" id="participantRemoveCancel">戻る</button>
                     <button type="button" class="subtle participant-remove" id="participantRemoveConfirm">強制退出</button>

@@ -434,3 +434,181 @@ test("classroom duplicate joins and teacher key recovery retain the original sea
     await send(student, { t: "answer", qIndex: 0, visibilityEpoch: 0, text: "" });
     assert.equal(replacement.messages.at(-1).state.spotlightId, null);
 });
+
+test("admission deadlines survive hibernation without replacing reconnection or inactivity deadlines", async t => {
+    let now = 100_000;
+    t.mock.method(Date, "now", () => now);
+    const [a, pending, later] = [socket("A"), socket(), socket()];
+    pending.serializeAttachment({ authUntil: now + 5000, checking: true });
+    later.serializeAttachment({ authUntil: now + 15000 });
+    const initial = finalQuestion();
+    initial.lastActivity = now;
+    Object.assign(initial.participants[1], { offline: true, reconnectUntil: now + 8000 });
+    initial.nextOk = {};
+    const { object, alarmAt } = harness([a, pending, later], initial);
+    now += 5000;
+    await object().alarm();
+    assert.equal(pending.readyState, WebSocket.CLOSED);
+    assert.equal(pending.messages.at(-1).code, "admission-timeout");
+    assert.equal(later.readyState, WebSocket.OPEN);
+    assert.equal(alarmAt(), initial.lastActivity + 8000);
+    now = alarmAt();
+    await object().alarm();
+    assert.equal(alarmAt(), initial.lastActivity + 15000);
+    now = alarmAt();
+    await object().alarm();
+    assert.equal(later.readyState, WebSocket.CLOSED);
+    assert.equal(a.readyState, WebSocket.OPEN);
+    assert.equal(alarmAt(), initial.lastActivity + inactivity);
+});
+
+test("the room caps both pending and total open sockets before accepting an upgrade", async () => {
+    for (const [count, pid] of [[48, null], [96, "A"]]) {
+        const sockets = Array.from({ length: count }, () => socket(pid));
+        const { object } = harness(sockets, finalQuestion());
+        const response = await object().fetch(new Request("https://room/api/rooms/ABC234/ws"));
+        assert.equal(response.status, 429);
+        assert.equal(response.headers.get("Retry-After"), "15");
+    }
+});
+
+for (const mode of ["standard", "classroom", "kids"]) {
+    test(mode + " admits only one pending verification and discards a late result", async t => {
+        let now = 1000;
+        t.mock.method(Date, "now", () => now);
+        const ws = socket();
+        ws.serializeAttachment({ authUntil: now + 15000 });
+        const room = new RoomDO({ getWebSockets: () => [ws] }, { TURNSTILE_SECRET: "test" });
+        room.room = { ...finalQuestion(), participants: [] };
+        if (mode === "kids") room.room.kids = kidsSettings({ cards: ["01"], groupCount: 0 });
+        if (mode === "classroom") room.room.classroom = { hostKey: "teacher" };
+        const deferred = Promise.withResolvers();
+        const verify = t.mock.method(globalThis, "fetch", () => deferred.promise);
+        const data = mode === "kids" ? { t: "kids-join", group: 0 } : { t: "hello", name: "生徒" };
+        const request = { ...data, turnstileToken: "test" };
+        const first = send(room, ws, request);
+        await send(room, ws, request);
+        assert.equal(verify.mock.callCount(), 1);
+        assert.ok(verify.mock.calls[0].arguments[1].signal instanceof AbortSignal);
+        now += 15000;
+        deferred.resolve(Response.json({ success: true }));
+        await first;
+        assert.equal(ws.readyState, WebSocket.CLOSED);
+        assert.deepEqual(room.room.participants, []);
+        assert.deepEqual(ws.messages.map(m => m.code), ["admission-timeout"]);
+    });
+}
+
+test("a removal during verification requires permission, and one code admits only one concurrent newcomer", async t => {
+    const [teacher, student, pending, other] = [socket("A"), socket("B"), socket(), socket()];
+    const room = new RoomDO({
+        getWebSockets: () => [teacher, student, pending, other],
+        storage: { put: async () => {}, setAlarm: async () => {} }
+    }, { TURNSTILE_SECRET: "test" });
+    room.room = { ...finalQuestion(), classroom: { hostKey: "key", visibility: "teacher", answerEpochs: {} } };
+    room.room.participants[0].role = "teacher";
+    Object.assign(room.room.participants[1], { role: "student", token: "saved" });
+    const deferred = Promise.withResolvers();
+    const verify = t.mock.method(globalThis, "fetch", () => deferred.promise);
+    const hello = { t: "hello", name: "途中参加", turnstileToken: "test" };
+    const first = send(room, pending, hello);
+    await send(room, teacher, { t: "remove-participant", participantId: "B" });
+    assert.equal(verify.mock.callCount(), 1);
+    deferred.resolve(Response.json({ success: true }));
+    await first;
+    assert.equal(pending.messages.at(-1).code, "admission-required");
+    const admissionCode = teacher.messages.find(m => m.t === "state").state.admissionCode;
+    assert.equal(admissionCode.length, 8);
+    room.env = { OMOI_LIVE_LOCAL_TEST_BYPASS: "1" };
+    const results = [pending, other];
+    await Promise.all(results.map(ws => send(room, ws, { ...hello, admissionCode })));
+    const replies = results.flatMap(ws => ws.messages);
+    assert.equal(replies.filter(m => m.t === "welcome").length, 1);
+    assert.equal(replies.filter(m => m.code === "admission-required").length, 2);
+    assert.equal(replies.some(m => m.state?.admissionCode), false);
+    assert.notEqual(room.room.classroom.admissionCode, admissionCode);
+    assert.equal(room.room.participants.length, 2);
+});
+
+test("duplicate ready, normalized answers and advance do not write, broadcast or extend inactivity", async t => {
+    let now = 100_000;
+    t.mock.method(Date, "now", () => now);
+    const [a, b] = [socket("A"), socket("B")];
+    const { state, object } = harness([a, b], finalQuestion());
+    const writes = t.mock.method(state.storage, "put");
+    const room = object();
+    const initial = await room.ensureRoom();
+    initial.lastActivity = now;
+    initial.phase = "lobby";
+    initial.participants[0].lobbyReady = true;
+    now += 500;
+    await send(room, a, { t: "ready" });
+    initial.phase = "active";
+    initial.revealed = {};
+    await send(room, a, { t: "answer", text: "  回答A  " });
+    assert.equal(a.messages.at(-1).state.myAnswer, "回答A");
+    initial.revealed[0] = true;
+    await send(room, a, { t: "advance" });
+    assert.equal(writes.mock.callCount(), 0);
+    assert.equal(b.messages.length, 0);
+    assert.equal(initial.lastActivity, 100_000);
+});
+
+test("participant edits are bounded across hibernation and throttled closure does not touch inactivity", async t => {
+    let now = 100_000;
+    t.mock.method(Date, "now", () => now);
+    const a = socket("A"), b = socket("B");
+    const { state, object } = harness([a, b], { ...finalQuestion(), answers: {}, revealed: {} });
+    const writes = t.mock.method(state.storage, "put");
+    let room = object();
+    const edit = i => send(room, a, { t: "answer", text: String(i) });
+    for (let i = 0; i < 16; i++) await edit(i);
+    room = object();
+    now += 10;
+    await edit(16);
+    assert.equal(a.messages.at(-1).code, "message-rate");
+    assert.equal(writes.mock.callCount(), 16);
+    assert.equal(b.messages.length, 16);
+    now += 250;
+    await edit(17);
+    assert.equal(room.room.answers[0].A, "17");
+    const lastActivity = room.room.lastActivity;
+    now += 10;
+    for (let i = 18; i < 21; i++) await edit(i);
+    assert.equal(a.readyState, WebSocket.CLOSED);
+    assert.equal(writes.mock.callCount(), 17);
+    await room.webSocketClose(a);
+    assert.equal(room.room.lastActivity, lastActivity);
+});
+
+test("a saturated student budget leaves the teacher in control", async t => {
+    t.mock.method(Date, "now", () => 100_000);
+    const teacher = socket("A");
+    const students = Array.from({ length: 8 }, (_, i) => socket(String(i)));
+    const { object } = harness([teacher, ...students], {
+        ...finalQuestion(), phase: "lobby", classroom: { visibility: "teacher", answerEpochs: {} },
+        participants: [{ id: "A", role: "teacher" },
+            ...students.map((_, i) => ({ id: String(i), role: "student" }))]
+    });
+    const room = object();
+    for (const ws of students) {
+        for (let i = 0; i < 12; i++) await send(room, ws, { t: "ping" });
+    }
+    await send(room, students[0], { t: "ping" });
+    assert.equal(students[0].messages.at(-1).code, "message-rate");
+    await send(room, teacher, { t: "start" });
+    assert.equal(room.room.phase, "active");
+    assert.equal(students[0].messages.at(-1).state.phase, "active");
+});
+
+test("a pending peer can disconnect cleanly without changing room activity", async t => {
+    const ws = socket();
+    ws.readyState = WebSocket.CLOSING;
+    ws.serializeAttachment({ authUntil: Date.now() + 15000 });
+    const closed = t.mock.method(ws, "close");
+    const { state, object } = harness([ws], finalQuestion());
+    const writes = t.mock.method(state.storage, "put");
+    await object().webSocketClose(ws, 1000, "done");
+    assert.deepEqual(closed.mock.calls[0].arguments, [1000, "done"]);
+    assert.equal(writes.mock.callCount(), 0);
+});

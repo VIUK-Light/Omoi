@@ -199,6 +199,21 @@ async function checkRoomCreateLimit(env, request, clientId) {
     return checkRateLimit(env, checks, ROOM_CREATE_WINDOW_MS);
 }
 
+async function checkSocketLimit(env, request, code) {
+    const windowMs = 60_000;
+    // 接続制限の記録には IP アドレスやルームコードをそのまま残さない。
+    // 配信元が付与するヘッダーを利用し、取得できない接続にも共通の制限を掛ける。
+    try {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        return checkRateLimit(env, [
+            { key: "ws-ip:" + env.RATE_LIMITER.idFromName("ws-ip:" + ip), limit: 240, windowMs },
+            { key: "ws-room:" + env.RATE_LIMITER.idFromName("ws-room:" + code), limit: 120, windowMs }
+        ], windowMs);
+    } catch {
+        return { ok: false, status: 503 };
+    }
+}
+
 async function checkReportLimit(env, request, clientId) {
     const ipKey = clientKey(request);
     const checks = validClientId(clientId)
@@ -355,9 +370,18 @@ export default {
             } });
         }
 
-        // WebSocket 接続は RoomDO へ転送
+        // 同じ学校からの一斉参加・再接続を許しつつ、RoomDO に接続を渡す前に制限する。
         const wsMatch = /^\/api\/rooms\/([A-Z0-9]{6})\/ws$/.exec(path);
         if (wsMatch && request.headers.get("Upgrade") === "websocket") {
+            const rate = await checkSocketLimit(env, request, wsMatch[1]);
+            if (!rate.ok) {
+                if (rate.status === 429) {
+                    return json({ error: "too many connections" }, 429, {
+                        "Retry-After": String(Math.ceil(rate.retryAfterMs / 1000))
+                    });
+                }
+                return json({ error: "rate limiter unavailable" }, 503);
+            }
             const id = env.ROOM.idFromName(wsMatch[1]);
             const stub = env.ROOM.get(id);
             return stub.fetch(request);

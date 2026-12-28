@@ -183,7 +183,8 @@ test('授業の参加者を名簿順に管理し、前の問いを含めた回�
                     push({ t: 'participant-moderated', action: 'rename', participantId: data.participantId });
                     break;
                 case 'remove-participant':
-                    update({ participants: state.participants.filter(entry => entry.id !== data.participantId) });
+                    update({ participants: state.participants.filter(entry => entry.id !== data.participantId),
+                        admissionCode: 'ABC23456' });
                     push({ t: 'participant-moderated', action: 'remove', participantId: data.participantId });
                     break;
                 case 'start':
@@ -410,6 +411,12 @@ test('授業の参加者を名簿順に管理し、前の問いを含めた回�
     await moderation.getByRole('button', { name: '強制退出', exact: true }).click();
     await expect(roster.getByText('佐藤 七海', { exact: true })).toBeHidden();
     expect(requests).toContainEqual({ t: 'remove-participant', participantId: 's3' });
+    const admission = page.getByRole('tabpanel', { name: '参加者' }).locator('#teacherAdmission');
+    await expect(admission).toHaveJSProperty('open', false);
+    await admission.locator('summary').click();
+    await expect(admission.locator('strong')).toBeVisible();
+    await expect(admission.locator('strong')).toHaveText('ABC23456');
+    await expect(page.locator('#joinLink')).not.toHaveAttribute('href', /ABC23456/);
     await answersTab.click();
     await expect(answerFilters).toHaveJSProperty('open', false);
     await expect(answerFilters.locator('summary')).toContainText('絞り込み（3）');
@@ -424,9 +431,50 @@ test('授業の参加者を名簿順に管理し、前の問いを含めた回�
     await expect(end).toHaveText('授業を終える');
     await end.click();
     await expect(page.getByRole('heading', { name: '授業を終えました' })).toBeVisible();
+    await expect(page.locator('#teacherAdmissionCode')).toBeEmpty();
     await page.getByRole('link', { name: '← 授業の準備へ戻る' }).click();
     await expect(page).toHaveURL(setupUrl.href);
     await expect(page.locator('.student-preview-question')).toHaveText(firstQuestion.question);
+});
+
+test('強制退出後は新しい人だけに個別の入室コードを求める', async ({ page, baseURL }) => {
+    await serveLive(page, baseURL);
+    await page.route(`**/api/rooms/${roomCode}/access`, route => route.fulfill({
+        json: { mode: 'classroom', passwordRequired: false, admissionCodeRequired: true }
+    }));
+    const me = participant('s4', '途中参加');
+    const state = classroomState('student', [me]);
+    const attempts = [];
+    await page.routeWebSocket(`**/api/rooms/${roomCode}/ws`, socket => {
+        socket.onMessage(message => {
+            const hello = JSON.parse(message);
+            if (hello.t !== 'hello') return;
+            attempts.push(hello);
+            if (!hello.token && hello.admissionCode !== 'ABC23456') {
+                socket.send(JSON.stringify({ t: 'error', code: 'admission-required', message: 'コードを確認してください。' }));
+                return;
+            }
+            socket.send(JSON.stringify({ t: 'welcome', you: { ...me, token: 'test-student-token' }, state }));
+        });
+    });
+    await page.goto(`/r/${roomCode}`);
+    const admission = page.getByLabel('個別の入室コード');
+    await page.locator('#nameInput').fill(me.name);
+    await admission.fill('OLD23456');
+    await page.locator('#joinButton').click();
+    await expect(admission).toHaveAttribute('aria-invalid', 'true');
+    await admission.fill('ABC23456');
+    await page.locator('#joinButton').click();
+    await expect(page.locator('#roomView')).toBeVisible();
+    await expect(page.locator('#joinAdmissionCode')).toHaveValue('');
+    await expect(page.locator('#teacherAdmission')).toBeHidden();
+    await page.reload();
+    await expect(page.locator('#joinButton')).toBeEnabled();
+    await expect(page.locator('#joinAdmissionCode')).toBeHidden();
+    await page.locator('#joinButton').click();
+    await expect.poll(() => attempts.length).toBe(3);
+    expect(attempts[2].token).toBe('test-student-token');
+    expect(attempts[2]).not.toHaveProperty('admissionCode');
 });
 
 test('強制退出された生徒には授業の退出画面を出す', async ({ page, baseURL }) => {

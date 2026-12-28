@@ -105,15 +105,18 @@ async function join(server, ws, data, limit) {
                 return reject("グループをえらんでね。", "invalid-group");
             }
             const check = await verifyTurnstile(server.env, data.turnstileToken, null);
-            if (server.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN || ws.deserializeAttachment()) return;
+            if (!server.canAdmit(ws, room)) return;
             if (!check.ok) return reject("入室の確認ができませんでした。もう一度お試しください。", "turnstile");
             if (participants.length >= limit) return reject("教室がいっぱいです。", "full");
             member = { id: randomToken(24) };
             assignGroup(room, member, group);
             participants.push(member);
+            ws.serializeAttachment({ kids: member.id });
             await server.save();
+            if (server.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN) return;
+        } else {
+            ws.serializeAttachment({ kids: member.id });
         }
-        ws.serializeAttachment({ kids: member.id });
         ws.send(JSON.stringify({ t: "kids-ticket", ticket: member.id }));
     }
     server.broadcast();
@@ -132,8 +135,9 @@ export async function handleKidsMessage(server, ws, data, attachment, limit) {
     const group = Number.isInteger(data.group) ? groups[data.group - 1] : null;
     const representative = group && member?.group === data.group && group.representative === member.number;
     const card = cards[Math.floor(kids.position / STEPS)];
+    const acknowledge = () => ws.send(JSON.stringify({ t: "state", state: kidsSnapshot(server, attachment) }));
     const stale = () => {
-        ws.send(JSON.stringify({ t: "state", state: kidsSnapshot(server, attachment) }));
+        acknowledge();
         server.sendError(ws, "画面が変わりました。もう一度たしかめてください。", "stale");
     };
     switch (data.t) {
@@ -144,6 +148,8 @@ export async function handleKidsMessage(server, ws, data, attachment, limit) {
             if (data.from !== target.position) return stale();
             if (!Number.isInteger(data.to) || data.to < 0 || data.to >= cards.length * STEPS ||
                 (!teacher && (kids.spotlight || Math.abs(data.to - data.from) !== 1))) return deny();
+            if (target.position === data.to && (!all || (!kids.spotlight &&
+                groups.every(item => item.position === data.to)))) return acknowledge();
             target.position = data.to;
             if (all) {
                 for (const other of groups) other.position = data.to;
@@ -155,6 +161,7 @@ export async function handleKidsMessage(server, ws, data, attachment, limit) {
             if (!teacher || !group) return deny();
             const candidate = participants.find(p => p.group === data.group && p.number === data.number);
             if (!candidate || !connectedIds(server).has(candidate.id)) return stale();
+            if (group.representative === candidate.number) return acknowledge();
             group.representative = candidate.number;
             break;
         }
@@ -186,13 +193,13 @@ export async function handleKidsMessage(server, ws, data, attachment, limit) {
             const { ideas, votes } = discussion;
             if (data.t === "kids-idea") {
                 if (typeof data.text !== "string" || !data.text.trim() || data.text.length > OPINION_MAX) return deny();
-                if (ideas[member.number] !== data.text.trim()) {
-                    ideas[member.number] = data.text.trim();
-                    // 変更前の案への票を、別の内容に引き継がない。
-                    invalidateVotes(votes, member.number);
-                }
+                if (ideas[member.number] === data.text.trim()) return acknowledge();
+                ideas[member.number] = data.text.trim();
+                // 変更前の案への票を、別の内容に引き継がない。
+                invalidateVotes(votes, member.number);
             } else {
                 if (!Number.isInteger(data.number) || !ideas[data.number] || ideas[data.number] !== data.text) return stale();
+                if (votes[member.number] === data.number) return acknowledge();
                 votes[member.number] = data.number;
             }
             break;
@@ -202,16 +209,20 @@ export async function handleKidsMessage(server, ws, data, attachment, limit) {
                 !data.text.trim() || data.text.length > OPINION_MAX) return deny();
             if (data.card !== cards[Math.floor(group.position / STEPS)]) return stale();
             // 1枚につき1班1件。送り直したときは前の文を残さない。
+            if (group.opinions[data.card] === data.text.trim()) return acknowledge();
             group.opinions[data.card] = data.text.trim();
             break;
         }
         case "kids-share":
             if (!teacher || !group) return deny();
             if (data.card !== card || !group.opinions[card] || data.text !== group.opinions[card]) return stale();
+            if (kids.spotlight?.group === data.group && kids.spotlight.card === card &&
+                kids.spotlight.text === data.text) return acknowledge();
             kids.spotlight = { group: data.group, card, text: group.opinions[card] };
             break;
         case "kids-hide":
             if (!teacher) return deny();
+            if (!kids.spotlight) return acknowledge();
             kids.spotlight = null;
             break;
         case "end":

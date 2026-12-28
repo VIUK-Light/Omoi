@@ -15,7 +15,7 @@ export async function verifyTurnstile(env, token, remoteIp) {
         body.set("secret", env.TURNSTILE_SECRET);
         body.set("response", token);
         if (remoteIp) body.set("remoteip", remoteIp);
-        const res = await fetch(SITEVERIFY_URL, { method: "POST", body });
+        const res = await fetch(SITEVERIFY_URL, { method: "POST", body, signal: AbortSignal.timeout(8000) });
         const data = await res.json();
         if (data && data.success === true) return { ok: true };
         return { ok: false, reason: (data && data["error-codes"]) || "verification-failed" };

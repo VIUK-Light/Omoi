@@ -300,8 +300,13 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   for (const token of [undefined, "WRONGTOKEN"]) {
     b.mark();
     b.send({ t: "hello", name: "Bさん", prevId: wa.you.id, token , turnstileToken: "test" });
-    const welcome = await b.next(m => m.t === "welcome");
+    await b.next(m => m.t === "error" && m.code === "already-joined");
+    const fresh = await openSocket(info.code, "別の接続");
+    const welcome = await hello(fresh, "新規参加", wa.you.id, token);
     expectOrThrow(welcome.you.id !== wa.you.id, "参加者IDだけで引き継げてしまった");
+    expectOrThrow(welcome.state.myAnswer === null, "他人の回答を引き継げてしまった");
+    fresh.send({ t: "leave" });
+    await fresh.next(m => m.t === "left");
   }
   // 正しいトークンなら復帰でき、回答も残っている
   const back = new RoomSocket(info.code, { label: "A-back" });
@@ -322,8 +327,8 @@ const flags = (state, id) => state.participants.find(p => p.id === id);
   expectOrThrow(Boolean(sup), "旧接続にsupersededが届いていない");
   console.log("superseded ok");
 
-  // Bのソケットは、ID引き継ぎ失敗でB2という新しい参加者に付いている。
-  // 元のA（再接続済み）とB2の2人がチェックを完ませば、離脱した元Bを待たずに進む
+  // 再接続した A と、元の参加者のままの B だけで進行できる。
+  expectOrThrow(flags(againWelcome.state, wb.you.id)?.connected, "Bの接続が別の参加者に変わっている");
   b.mark();
   b.send({ t: "answer", text: "" }); // 書かずに済ませる
   const revealedState = await again.next(m => m.t === "state" && m.state.revealed === true, 8000);
@@ -880,11 +885,30 @@ function nextState(socket, predicate) {
   teacher.send({ t: "remove-participant", participantId: original.id });
   await rejoining.next(m => m.t === "removed");
   await teacher.next(m => m.t === "participant-moderated" && m.action === "remove" && m.participantId === original.id);
-  await nextState(teacher, state => state.qIndex === qIndex + 1 && !flags(state, original.id));
+  const afterRemoval = await nextState(teacher, state => state.qIndex === qIndex + 1 && !flags(state, original.id));
+  const { admissionCode } = afterRemoval;
+  expectOrThrow(admissionCode?.length === 8, "先生に個別の入室コードが届かない");
 
   const retry = await openSocket(info.code, "強制退室後の再接続");
   retry.send({ t: "hello", name: renamed, prevId: original.id, token: original.token, turnstileToken: "test" });
   await retry.next(m => m.t === "removed");
+
+  const requirements = await (await fetch(`${BASE}/api/rooms/${info.code}/access`)).json();
+  expectOrThrow(requirements.admissionCodeRequired === true && !JSON.stringify(requirements).includes(admissionCode),
+    "入室コードの要否か公開範囲が不正");
+  const fresh = await openSocket(info.code, "別の名前で新規入室");
+  const denied = await joinClassroom(fresh, fresh.label, { rosterNumber: 47 });
+  expectOrThrow(denied.code === "admission-required", "強制退出後に新しい端末で無断入室できた");
+  const admitted = await joinClassroom(fresh, fresh.label, { rosterNumber: 47, admissionCode });
+  expectOrThrow(admitted.you?.role === "student", "先生が許可した新規参加者が入室できない");
+  await nextState(teacher, state => state.admissionCode && state.admissionCode !== admissionCode);
+  const replay = await openSocket(info.code, "使用済みコードでの新規入室");
+  const reused = await joinClassroom(replay, replay.label, { rosterNumber: 48, admissionCode });
+  expectOrThrow(reused.code === "admission-required", "個別の入室コードを再利用できた");
+  const unaffected = await openSocket(info.code, "別の生徒の再接続");
+  const peer = admissions[2].you;
+  const welcome = await joinClassroom(unaffected, peer.name, { prevId: peer.id, token: peer.token });
+  expectOrThrow(welcome.you?.id === peer.id, "他の生徒の再接続が制限された");
 
   teacher.send({ t: "classroom-answer-history", fromQIndex: qIndex });
   const history = await teacher.next(m => m.t === "classroom-answer-history");
@@ -897,12 +921,32 @@ function nextState(socket, predicate) {
 
   teacher.send({ t: "end" });
   await Promise.all([students[1], projection].map(socket => nextState(socket, state => state.phase === "ended")));
-  for (const socket of [...students, rejoining, retry, projection]) {
+  for (const socket of [...students, rejoining, retry, projection, fresh, replay, unaffected]) {
+    expectOrThrow(!JSON.stringify(socket.messages).includes('"admissionCode"'), "個別の入室コードが漏れた");
     expectOrThrow(!socket.messages.some(m => m.t === "classroom-answer-history") &&
       !JSON.stringify(socket.messages).includes('"rosterNumber"'), "回答履歴か名簿番号が生徒か投影画面に届いた");
   }
-  for (const socket of [teacher, ...students, rejoining, retry, projection]) socket.close();
-  console.log("roster number admission, rename, removal, reconnect and private answer history ok");
+  for (const socket of [teacher, ...students, rejoining, retry, projection, fresh, replay, unaffected]) socket.close();
+  console.log("roster number, rename, removal, single-use admission, reconnect and private answer history ok");
+}
+
+// 開いただけのソケットはメッセージが届かなくても期限が切れる。認証済みの接続は残す。
+{
+  const info = await makeRoom();
+  const member = await openSocket(info.code, "参加者");
+  await hello(member, "確認用");
+  const pending = await openSocket(info.code, "認証待ち");
+  await pending.next(m => m.t === "error" && m.code === "admission-timeout", 25000);
+  // ローカルの中継では Close 受信後も TCP 切断まで CLOSING が続く場合がある。
+  for (let i = 0; i < 20 && pending.ws.readyState === WebSocket.OPEN; i++) await sleep(50);
+  expectOrThrow(pending.ws.readyState === WebSocket.CLOSING || pending.ws.readyState === WebSocket.CLOSED,
+    "期限を過ぎた認証待ちのソケットが開いたままになっている");
+  member.send({ t: "ping" });
+  await member.next(m => m.t === "pong");
+  member.send({ t: "end" });
+  await nextState(member, state => state.phase === "ended");
+  member.close();
+  console.log("idle admission deadline and authenticated connection isolation ok");
 }
 
 console.log("ALL FLOW OK");

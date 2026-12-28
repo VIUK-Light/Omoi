@@ -18,6 +18,24 @@ const ANSWER_HISTORY_PAGE_SIZE = 10;
 const INACTIVITY_MS = 3 * 60 * 60 * 1000;
 const MIN_LIVE_PARTICIPANTS = 2;
 const RECONNECT_GRACE_MS = 20 * 1000;
+const AUTH_TIMEOUT_MS = 15_000;
+const MAX_PENDING = 48; // 教師・投影画面・40人の一斉入室を許す
+const MAX_CONNECTIONS = 96;
+const MAX_JOIN_ATTEMPTS = 8;
+const MAX_MESSAGE_LENGTH = 16 * 1024;
+
+function joined(attachment) {
+    return Boolean(attachment?.pid || attachment?.kids || attachment?.presentation);
+}
+
+function consume(bucket, now, capacity, perSecond) {
+    const elapsed = Math.max(0, now - (bucket.time ?? now));
+    bucket.time = now;
+    bucket.tokens = Math.min(capacity, (bucket.tokens ?? capacity) + elapsed * perSecond / 1000);
+    if (bucket.tokens < 1) return false;
+    bucket.tokens -= 1;
+    return true;
+}
 
 function answerHistoryKey(qIndex) {
     return `answer-history:${qIndex}`;
@@ -47,6 +65,8 @@ export class RoomDO {
         this.state = state;
         this.env = env;
         this.room = undefined; // 遅延ロード
+        this.roomBudget = {};
+        this.teacherBudget = {};
     }
 
     async ensureRoom() {
@@ -60,6 +80,11 @@ export class RoomDO {
         let next = room.lastActivity + INACTIVITY_MS;
         for (const p of room.participants) {
             if (p.offline === true && p.reconnectUntil) next = Math.min(next, p.reconnectUntil);
+        }
+        for (const ws of this.state.getWebSockets()) {
+            if (ws.readyState !== WebSocket.OPEN) continue;
+            const deadline = ws.deserializeAttachment()?.authUntil;
+            if (deadline) next = Math.min(next, deadline);
         }
         return next;
     }
@@ -83,8 +108,12 @@ export class RoomDO {
             await this.destroy();
             return;
         }
-        // 短い再接続待ちと3時間の失効は単一のアラームで管理する。
-        // 再接続待ちが切れても、無操作時間はリセットしない。
+        // 認証待ち・再接続・無操作の期限を同じアラームで管理する。期限切れは活動に含めない。
+        for (const ws of this.state.getWebSockets()) {
+            if (ws.readyState !== WebSocket.OPEN) continue;
+            const attachment = ws.deserializeAttachment();
+            if (attachment?.authUntil <= now) this.expireAdmission(ws);
+        }
         if (!room.classroom && room.participants.some(p => p.offline && p.reconnectUntil && p.reconnectUntil <= now)) {
             await this.applyAndBroadcast({ touch: false });
         } else {
@@ -250,6 +279,8 @@ export class RoomDO {
             groupCount,
             group: me.group ?? null,
             ...(teacher ? { groupCodes: classroom.groupCodes ?? [], waitForAll: Boolean(classroom.waitForAll) } : {}),
+            ...(teacher && classroom.admissionCode && snapshot.phase !== "ended"
+                ? { admissionCode: classroom.admissionCode } : {}),
             ...(teacher && discussionOpen ? { teacherGroupMessages: classroom.groupMessages ?? {} } : {}),
             ...(!teacher && discussionOpen && me.group
                 ? { groupMessages: classroom.groupMessages?.[me.group] ?? [] } : {}),
@@ -376,21 +407,30 @@ export class RoomDO {
             return Response.json({
                 passwordRequired: Boolean(room.classroom?.passwordVerifier),
                 ...(room.classroom ? { mode: "classroom" } : {}),
+                ...(room.classroom?.admissionCode ? { admissionCodeRequired: true } : {}),
                 ...(room.classroom?.rosterNumberRequired ? { rosterNumberRequired: true } : {})
             }, { headers });
         }
 
         // WebSocket（Workerからは元のパス /api/rooms/:code/ws のまま転送される）
         if (url.pathname.endsWith("/ws")) {
+            const room = await this.ensureRoom();
+            const sockets = this.state.getWebSockets().filter(ws => ws.readyState === WebSocket.OPEN);
+            if (sockets.length >= MAX_CONNECTIONS ||
+                sockets.filter(ws => !joined(ws.deserializeAttachment())).length >= MAX_PENDING) {
+                return new Response("room busy", { status: 429, headers: { "Retry-After": "15" } });
+            }
             const pair = new WebSocketPair();
             const client = pair[0];
             const server = pair[1];
 
-            const room = await this.ensureRoom();
             this.state.acceptWebSocket(server);
             if (!room || room.phase === "ended") {
-                await this.sendError(server, "ルームが見つかりません。コードを確認してください。");
+                this.sendError(server, "ルームが見つかりません。コードを確認してください。");
                 try { server.close(1008, "not found"); } catch (e) { /* ignore */ }
+            } else {
+                server.serializeAttachment({ authUntil: Date.now() + AUTH_TIMEOUT_MS });
+                await this.state.storage.setAlarm(this.nextAlarmAt());
             }
             return new Response(null, { status: 101, webSocket: client });
         }
@@ -398,28 +438,96 @@ export class RoomDO {
         return new Response("not found", { status: 404 });
     }
 
+    expireAdmission(ws) {
+        this.sendError(ws, "入室の確認が時間内に完了しませんでした。もう一度入室してください。", "admission-timeout");
+        ws.close(1008, "admission timeout");
+    }
+
+    canAdmit(ws, room) {
+        if (this.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN) return false;
+        const pending = ws.deserializeAttachment();
+        if (joined(pending)) return false;
+        if (pending?.authUntil <= Date.now()) {
+            this.expireAdmission(ws);
+            return false;
+        }
+        return true;
+    }
+
+    async admit(ws, room, data, pending) {
+        if (!this.canAdmit(ws, room) || pending?.checking) return;
+        const valid = room.kids ? data.t === "kids-join" : data.t === "hello" || data.t === "present";
+        const attempts = (pending?.attempts ?? 0) + 1;
+        if (!valid || attempts > MAX_JOIN_ATTEMPTS) {
+            ws.close(1008, "admission required");
+            return;
+        }
+        // 非同期の検証中に届いた別の参加要求で、認証処理を重複させない。
+        const ticket = { authUntil: pending?.authUntil ?? Date.now() + AUTH_TIMEOUT_MS, attempts };
+        ws.serializeAttachment({ ...ticket, checking: true });
+        try {
+            if (room.kids) return await handleKidsMessage(this, ws, data, pending, CLASSROOM_STUDENT_LIMIT);
+            if (data.t === "present") return this.handlePresentation(ws, data);
+            return await this.handleHello(ws, data);
+        } finally {
+            if (ws.readyState === WebSocket.OPEN && ws.deserializeAttachment()?.checking) {
+                ws.serializeAttachment(ticket);
+            }
+        }
+    }
+
+    allowMessage(ws, attachment, teacher, type) {
+        // 接続ごとの枠は休止後も保持。部屋全体の枠は数秒で全回復し、教師の操作枠は独立させる。
+        const now = Date.now();
+        const budget = attachment.budget ??= {};
+        const allowed = consume(budget, now, teacher ? 32 : 16, teacher ? 8 : 4) &&
+            (teacher ? consume(this.teacherBudget, now, 40, 10) : consume(this.roomBudget, now, 96, 40));
+        budget.rejected = allowed ? 0 : (budget.rejected ?? 0) + 1;
+        ws.serializeAttachment(attachment);
+        if (!allowed) {
+            // 個別の送信待ち表示がある操作は、対応するエラーで再試行できる状態に戻す。
+            const code = type === "group-message" ? "group-message-rate"
+                : type === "rename-participant" || type === "remove-participant" ? "participant-rate" : "message-rate";
+            this.sendError(ws, "少し待ってからもう一度操作してください。", code);
+            if (budget.rejected >= 3) ws.close(1008, "message rate");
+        }
+        return allowed;
+    }
+
     async webSocketMessage(ws, message) {
         const room = await this.ensureRoom();
+        if (ws.readyState !== WebSocket.OPEN) return;
         if (!room || room.phase === "ended") {
             await this.sendError(ws, "ルームは終了しました。");
             ws.close(1008, "gone");
             return;
         }
+        if (typeof message !== "string" || message.length > MAX_MESSAGE_LENGTH) {
+            ws.close(1009, "invalid message size");
+            return;
+        }
+        const attachment = ws.deserializeAttachment();
+        if (attachment?.presentation || attachment?.checking) return;
         let data;
         try {
-            data = JSON.parse(typeof message === "string" ? message : "");
+            data = JSON.parse(message);
         } catch (e) {
-            await this.sendError(ws, "不正なメッセージです。");
+            ws.close(1007, "invalid JSON");
             return;
         }
         if (!data || typeof data !== "object") return;
-        const attachment = ws.deserializeAttachment();
-        if (room.kids) return handleKidsMessage(this, ws, data, attachment, CLASSROOM_STUDENT_LIMIT);
-        if (attachment?.presentation) return;
+        if (!joined(attachment)) return this.admit(ws, room, data, attachment);
         const me = this.participantFor(attachment);
+        // 教師端末の回答履歴は、再接続時に複数ページを連続で読み取る。
+        if (me?.role === "teacher" && data.t === "classroom-answer-history") {
+            return this.handleClassroomAnswerHistory(ws, me, data);
+        }
+        const teacher = me?.role === "teacher" || attachment.kids === "teacher";
+        if (!this.allowMessage(ws, attachment, teacher, data.t)) return;
+        if (room.kids) return handleKidsMessage(this, ws, data, attachment, CLASSROOM_STUDENT_LIMIT);
         switch (data.t) {
-            case "present": return this.handlePresentation(ws, data, attachment);
-            case "hello": return await this.handleHello(ws, data, attachment);
+            case "present":
+            case "hello": return this.sendError(ws, "この接続は入室済みです。", "already-joined");
             case "ready": return await this.handleReady(ws, me);
             case "start": return await this.handleStart(ws, me);
             case "classroom-settings": return await this.handleClassroomSettings(ws, me, data);
@@ -440,8 +548,7 @@ export class RoomDO {
         }
     }
 
-    handlePresentation(ws, data, attachment) {
-        if (attachment?.pid) return;
+    handlePresentation(ws, data) {
         const key = this.room.classroom?.presentationKey;
         if (!key || data.key !== key) {
             this.sendError(ws, "投影用リンクが無効です。先生の画面から開き直してください。", "invalid-presentation-key");
@@ -452,14 +559,13 @@ export class RoomDO {
         ws.send(JSON.stringify({ t: "state", state: this.presentationSnapshot() }));
     }
 
-    async handleHello(ws, data, attachment) {
+    async handleHello(ws, data) {
         const room = this.room;
         const classroom = room.classroom;
         const hasHostKey = Boolean(classroom && data.hostKey != null);
         if (hasHostKey && data.hostKey !== classroom.hostKey) {
             return this.sendError(ws, "教師用リンクを確認してください。", "invalid-host-key");
         }
-        if (classroom && attachment?.pid) return;
         const prevId = typeof data.prevId === "string" ? data.prevId : null;
         const prevToken = typeof data.token === "string" ? data.token : null;
         const resumed = hasHostKey
@@ -468,7 +574,7 @@ export class RoomDO {
         if (classroom && !hasHostKey && !resumed && prevId?.length === 36 && prevToken?.length === 36) {
             // 強制退室時に接続していなかった生徒も、同じセッションでは復帰させない。
             const removedToken = await this.state.storage.get(removedParticipantKey(prevId));
-            if (this.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN || ws.deserializeAttachment()) return;
+            if (!this.canAdmit(ws, room)) return;
             if (removedToken === prevToken) return this.notifyRemoved(ws);
         }
         const name = resumed
@@ -494,7 +600,7 @@ export class RoomDO {
             }
             const check = await verifyTurnstile(this.env, data.turnstileToken, null);
             // 入室確認中にルームが終了したり、接続が閉じたりすることがある。
-            if (this.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN) return;
+            if (!this.canAdmit(ws, room)) return;
             if (!check.ok) {
                 const message = check.reason === "turnstile-not-configured"
                     ? "入室の確認をする設定が完了していません。管理者にお問い合わせください。"
@@ -505,33 +611,27 @@ export class RoomDO {
             }
             if (passwordVerifier) {
                 const matches = validClassroomPassword(data.password) && await verifyClassroomPassword(data.password, passwordVerifier);
-                if (this.room !== room || room.phase === "ended" || ws.readyState !== WebSocket.OPEN || ws.deserializeAttachment()) return;
+                if (!this.canAdmit(ws, room)) return;
                 if (!matches) return this.sendError(ws, "パスワードが違います。先生から受け取ったパスワードを確認してください。", "invalid-password");
             }
         }
-        if (classroom) {
-            // 検証から戻るまでに同じ接続や他の参加者の入室が完了している場合がある。
-            if (ws.readyState !== WebSocket.OPEN || ws.deserializeAttachment()) return;
-            if (!resumed && !hasHostKey &&
-                room.participants.filter(p => p.role === "student").length >= CLASSROOM_STUDENT_LIMIT) {
+        if (classroom && !resumed && !hasHostKey) {
+            // 検証中の強制退出や他の人の入室も反映し、確認から更新までの間は待機しない。
+            if (room.participants.filter(p => p.role === "student").length >= CLASSROOM_STUDENT_LIMIT) {
                 return this.sendError(ws, "この授業は生徒40名に達しました。", "room-full");
+            }
+            if (classroom.admissionCode) {
+                if (typeof data.admissionCode !== "string" ||
+                    data.admissionCode.trim().toUpperCase() !== classroom.admissionCode) {
+                    return this.sendError(ws, "先生から新しい個別の入室コードを受け取ってください。", "admission-required");
+                }
+                classroom.admissionCode = randomToken(8);
             }
         }
         const id = resumed ? resumed.id : crypto.randomUUID();
         const pid = resumed || classroom ? id : id.slice(0, 8);
         const token = resumed ? resumed.token : crypto.randomUUID();
         const role = resumed?.role ?? (hasHostKey ? "teacher" : "student");
-        // このソケットが以前つながっていた別の参加者（ID引き継ぎに失敗したときなど）
-        // はオフラインにする。ソケットが新参加者に付いたことで、古い記録が
-        // 「接続中」のまま残って進行を止めるのを防ぐ
-        const previousPid = ws.deserializeAttachment()?.pid;
-        if (previousPid && previousPid !== pid) {
-            const previous = room.participants.find(p => p.id === previousPid);
-            if (previous) {
-                previous.offline = true;
-                delete previous.reconnectUntil;
-            }
-        }
         if (resumed) {
             resumed.offline = false;
             delete resumed.reconnectUntil;
@@ -587,6 +687,11 @@ export class RoomDO {
             await this.sendError(ws, "いまは準備を受け付けられません。");
             return;
         }
+        if (me.lobbyReady) {
+            // 接続一覧だけ同期し、重複した操作では保存や全体配信をしない。
+            this.refreshConnections();
+            return;
+        }
         me.lobbyReady = true;
         await this.applyAndBroadcast();
     }
@@ -610,13 +715,15 @@ export class RoomDO {
         if (!name || name.length > NAME_MAX) {
             return this.sendError(ws, "名前は1〜20文字で入力してください。", "participant-invalid-name");
         }
-        participant.name = name;
-        for (const messages of Object.values(this.room.classroom.groupMessages ?? {})) {
-            for (const message of messages) {
-                if (message.authorId === participant.id) message.name = name;
+        if (participant.name !== name) {
+            participant.name = name;
+            for (const messages of Object.values(this.room.classroom.groupMessages ?? {})) {
+                for (const message of messages) {
+                    if (message.authorId === participant.id) message.name = name;
+                }
             }
+            await this.applyAndBroadcast();
         }
-        await this.applyAndBroadcast();
         try { ws.send(JSON.stringify({ t: "participant-moderated", action: "rename", participantId: participant.id })); } catch (e) { /* 切断済み */ }
     }
 
@@ -638,6 +745,8 @@ export class RoomDO {
             };
         }
         participants.splice(index, 1);
+        // 共有リンク・パスワードを知っていても、新しい端末からは教師の許可が必要。
+        classroom.admissionCode = randomToken(8);
         delete classroom.answerEpochs[id];
         if (classroom.spotlightId === id) classroom.spotlightId = null;
         await this.applyAndBroadcast({ entries: { [removedParticipantKey(id)]: token } });
@@ -702,6 +811,8 @@ export class RoomDO {
             (groupCount !== undefined && (phase !== "lobby" || !validGroupCount(groupCount)))) {
             return this.sendError(ws, "授業の設定を確認してください。");
         }
+        if ((groupCount === undefined || groupCount === (classroom.groupCodes?.length ?? 0)) &&
+            (waitForAll === undefined || waitForAll === Boolean(classroom.waitForAll))) return;
         if (groupCount !== undefined) {
             const codes = (classroom.groupCodes ?? []).slice(0, groupCount);
             while (codes.length < groupCount) {
@@ -807,6 +918,11 @@ export class RoomDO {
         }
         // 空文字も「書かずに済ませた」として記録する
         const answers = (room.answers[qIndex] ??= {});
+        if (answers[me.id] === text) {
+            // 再送の確認は送信者だけに返す。保存・全体配信・無操作期限の更新は不要。
+            ws.send(JSON.stringify({ t: "state", state: this.snapshotFor(ws.deserializeAttachment()) }));
+            return;
+        }
         // 後から編集しても、最初に提出したときの公開先を引き継ぐ。
         if (classroom && !Object.hasOwn(answers, me.id)) {
             classroom.answerEpochs[me.id] = classroom.visibility === "class" ? classroom.visibilityEpoch : null;
@@ -844,6 +960,7 @@ export class RoomDO {
             room.classroom.removedAuthors?.[pid])) {
             return this.sendError(ws, "拡大する回答を確認してください。");
         }
+        if (room.classroom.spotlightId === pid) return;
         room.classroom.spotlightId = pid;
         await this.applyAndBroadcast();
     }
@@ -875,6 +992,7 @@ export class RoomDO {
             await this.applyAndBroadcast({ entries: { [answerHistoryKey(qIndex)]: history } });
             return;
         }
+        if (room.nextOk[qIndex]?.[me.id]) return;
         (room.nextOk[qIndex] ??= {})[me.id] = true;
         await this.applyAndBroadcast();
     }
@@ -913,7 +1031,12 @@ export class RoomDO {
         await this.applyAndBroadcast({ excludedSocket: ws });
     }
 
-    async webSocketClose(ws) {
+    async webSocketClose(ws, code, reason) {
+        // 相手から切断を始めた場合は、未認証の接続にも Close を返す。
+        if (ws.readyState === WebSocket.CLOSING && code !== 1006) {
+            if (!code || code === 1005) ws.close();
+            else ws.close(code, reason);
+        }
         if (ws.deserializeAttachment()?.kids) {
             if ((await this.ensureRoom())?.kids) this.broadcast();
             return;
@@ -922,6 +1045,6 @@ export class RoomDO {
         const room = await this.ensureRoom();
         if (!room || room.phase === "ended") return;
         if (room.classroom) this.refreshConnections(ws);
-        await this.applyAndBroadcast({ excludedSocket: ws });
+        await this.applyAndBroadcast({ excludedSocket: ws, touch: false });
     }
 }
