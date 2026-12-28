@@ -89,6 +89,44 @@ html:has(#welcome[open]) { overflow: hidden; }
     color: inherit;
 }
 
+/* 閉じた案内をもう一度開くボタン */
+#teacher-guide-open:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    min-height: var(--spacing-11);
+    gap: var(--spacing-2);
+    color: inherit;
+    font-weight: var(--font-weight-semibold);
+    font-family: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding-inline: var(--spacing-3);
+    border-radius: var(--radius-container);
+}
+@media (hover: hover) {
+    #teacher-guide-open:hover { background: var(--color-overlay-hover); }
+}
+@media (max-width: 44rem) {
+    #teacher-guide-open:not([hidden]) { font-size: .8125rem; gap: var(--spacing-1); padding-inline: var(--spacing-1); }
+}
+@media (max-width: 23rem) {
+    #teacher-guide-open .glyph { display: none; }
+}
+
+#welcome #welcome-dismiss:not([hidden]) {
+    position: absolute;
+    right: var(--spacing-3);
+    display: grid;
+    place-items: center;
+    width: var(--welcome-control);
+    height: var(--welcome-control);
+    color: inherit;
+    background: transparent;
+}
+
 #welcome-progress { display: flex; gap: var(--spacing-1); }
 #welcome-progress span {
     width: min(var(--spacing-6), 28px);

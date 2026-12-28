@@ -1,6 +1,11 @@
 const { test, expect } = require('@playwright/test');
 
 // 実際の RoomDO を使用する。別ターミナルで npm run dev:live を起動して実行する。
+// 先生画面の初回案内は専用のテストで確かめる。ほかのテストは見終えた状態から始める。
+test.beforeEach(({ page }) => page.addInitScript(() => {
+  localStorage.setItem('omoi-kids-teacher-welcome-seen', '1');
+}));
+
 test.skip(process.env.KIDS_LIVE !== '1', 'ローカルの Omoi Live が必要です');
 test.setTimeout(120000);
 

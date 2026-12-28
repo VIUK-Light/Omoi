@@ -10,6 +10,11 @@ async function baseText(locator) {
   });
 }
 
+// 先生画面の初回案内は専用のテストで確かめる。ほかのテストは見終えた状態から始める。
+test.beforeEach(({ page }) => page.addInitScript(() => {
+  localStorage.setItem('omoi-kids-teacher-welcome-seen', '1');
+}));
+
 test('Kids asks before Back ends a round and continues the same turn after a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: /Omoi Kids/ }).click();

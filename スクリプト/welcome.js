@@ -84,7 +84,8 @@
             openGuide();
         });
     }
-    if (seen) return;
+    // 案内を開くボタンが出ていない画面（授業中や子どもの画面）では、自動で開かない。
+    if (seen || (reopen && !reopen.getClientRects().length)) return;
     if (dialog.dataset.trigger) {
         document.querySelector(dialog.dataset.trigger)?.addEventListener("click", openGuide, { once: true });
     } else {

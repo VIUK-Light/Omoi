@@ -10,7 +10,7 @@
     flex-wrap: wrap;
     margin: 0 calc(64px - clamp(16px, 5vw, 56px)) 0 calc(16px - clamp(16px, 5vw, 56px));
 }
-.teacher-dashboard :where(.back-link, #teacher-guide-open, .teacher-dashboard-action-primary, .teacher-docs) {
+.teacher-dashboard :where(.back-link, .teacher-dashboard-action-primary, .teacher-docs) {
     display: inline-flex;
     align-items: center;
     min-height: var(--spacing-11);
@@ -20,25 +20,6 @@
     font-weight: var(--font-weight-semibold);
 }
 .teacher-dashboard .back-link { font-size: 1rem; gap: var(--spacing-1); }
-#teacher-guide-open {
-    font-family: inherit;
-    font-size: .875rem;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding-inline: var(--spacing-3);
-    border-radius: var(--radius-container);
-}
-#welcome #welcome-dismiss:not([hidden]) {
-    position: absolute;
-    right: var(--spacing-3);
-    display: grid;
-    place-items: center;
-    width: var(--welcome-control);
-    height: var(--welcome-control);
-    color: inherit;
-    background: transparent;
-}
 .teacher-dashboard-actions {
     max-width: 60rem;
     margin: clamp(1rem, 4.5vh, 4rem) auto 0;
@@ -124,7 +105,7 @@
 }
 .teacher-dashboard a.teacher-docs { font-size: .875rem; color: var(--omoi-secondary); }
 @media (hover: hover) {
-    .teacher-dashboard .teacher-materials a:hover, #teacher-guide-open:hover { background: var(--color-overlay-hover); }
+    .teacher-dashboard .teacher-materials a:hover { background: var(--color-overlay-hover); }
     .teacher-dashboard .teacher-live .teacher-dashboard-action-primary:hover { background: var(--color-text-secondary); }
     .teacher-dashboard :is(.back-link, .teacher-docs):hover { text-decoration: underline; }
 }
@@ -136,13 +117,9 @@
     .teacher-materials { grid-template-columns: 1fr; }
     .teacher-dashboard-actions { max-width: 32rem; }
     .teacher-live { padding: var(--spacing-5); }
-    .teacher-dashboard .back-link, #teacher-guide-open { font-size: .8125rem; }
-    #teacher-guide-open { gap: var(--spacing-1); padding-inline: var(--spacing-1); }
+    .teacher-dashboard .back-link { font-size: .8125rem; }
     .classroom { display: none; }
     .teacher-live p { font-size: .875rem; margin-block: var(--spacing-2) var(--spacing-4); }
-}
-@media (max-width: 23rem) {
-    #teacher-guide-open .glyph { display: none; }
 }
 @media (forced-colors: active) {
     .teacher-dashboard-action-primary { border: 1px solid LinkText; }
