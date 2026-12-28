@@ -216,6 +216,15 @@
     opacity: 1;
 }
 
+/* 授業ガイド。手順が4つある Omoi Live のページも、スクロールせずに読めるようにする。 */
+#welcome #kids-live-steps {
+    gap: clamp(7px, 4vh - 15px, 20px);
+    margin-top: clamp(14px, 4.5vh - 12px, 32px);
+}
+@media (min-height: 521px) and (max-width: 899.98px), (min-height: 521px) and (max-height: 559.98px) {
+    #welcome:has(#kids-live-steps) { height: 608px; }
+}
+
 /* カード番号、QRコード、リンク */
 #share {
     width: min(100% - 2rem, 31rem);
