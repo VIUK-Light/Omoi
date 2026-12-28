@@ -1092,36 +1092,16 @@ body, .theme-control {
     .kids-page #play:not([data-step]) #count { font-size: .875rem; }
     .kids-page #question { letter-spacing: -.035em; }
 }
-/* Kids のホーム：最初の画面に「はじめる」と今日のカード、その下に全カードを置く。 */
+/* Kids のホーム：最初の画面に「はじめる」、その下に全カードを置く。 */
 .kids-page #intro { width: min(100%, 64rem); gap: clamp(2.5rem, 7svh, 4.5rem); padding-bottom: var(--spacing-8); }
 /* 下に送っても、表示設定のボタンをカードに重ねず、ふりがなの切り替えと同じ高さに保つ。 */
 .kids-page:has(#gallery) .theme-control { position: absolute; }
-.kids-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-8); align-items: center; }
-.kids-hero > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 4svh, 2.5rem); }
+.kids-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 4svh, 2.5rem); }
 .kids-page #intro :is(h2, h3) { margin: 0; line-height: 1.8; font-weight: var(--font-weight-bold); }
 .kids-page #intro h2 { font-size: var(--text-large-size); }
 .kids-page #intro h3 { font-size: var(--text-body-size); color: var(--omoi-kids); margin-top: var(--spacing-5); }
 .kids-page #intro img { display: block; width: 100%; height: auto; object-fit: contain; }
-.kids-page #today {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-3);
-    padding: clamp(1rem, 4vw, 1.75rem);
-    border: 1px solid var(--omoi-rule);
-    border-radius: var(--radius-page);
-    text-align: left;
-}
-.kids-page #today[hidden] { display: none; }
-.kids-page #intro #today-title { font-size: var(--text-body-size); color: var(--omoi-kids); }
-.kids-page #intro #today img { height: clamp(9rem, 27svh, 15rem); }
-.kids-page #today p { margin: 0; line-height: 1.85; font-size: var(--text-body-size); color: var(--omoi-secondary); }
-.kids-page #today .today-question {
-    color: var(--omoi-ink);
-    font-size: var(--text-large-size);
-    font-weight: var(--font-weight-bold);
-    word-break: auto-phrase;
-}
-.kids-page #today-start, .kids-page #gallery button {
+.kids-page #gallery button {
     border: 0;
     border-radius: var(--radius-container);
     color: var(--omoi-ink);
@@ -1130,7 +1110,7 @@ body, .theme-control {
     font-size: var(--text-body-size);
     font-weight: var(--font-weight-semibold);
 }
-.kids-page #today-start:hover, .kids-page #gallery button:hover {
+.kids-page #gallery button:hover {
     background: color-mix(in srgb, var(--omoi-kids) 16%, var(--omoi-page));
 }
 .kids-page #gallery, .kids-page #for-adults { text-align: left; }
@@ -1207,7 +1187,6 @@ body, .theme-control {
     }
 }
 @container kids (width >= 40rem) {
-    .kids-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 5rem); }
     .kids-page #gallery ul { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--spacing-3); }
     .kids-page #for-adults ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-6); }
     /* 丸印と文字を左、絵を右の決まった幅に置き、4つの選択肢で縦の線をそろえる。 */
@@ -1238,10 +1217,6 @@ body, .theme-control {
     @media (max-height: 820px) {
         .kids-page #play:not([data-step]) { gap: var(--spacing-5); }
         .kids-page #play:not([data-step]) #speaker { margin-bottom: var(--spacing-2); }
-    }
-    /* 横向きのスマホでも、「はじめる」を最初の画面に収める。 */
-    @media (max-height: 500px) {
-        .kids-hero { align-items: start; }
     }
 }
 /* 端末で文字を拡大したときは、ふりがなの設定と選択肢を行ごとに折り返す。 */

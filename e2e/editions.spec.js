@@ -251,7 +251,7 @@ test('Kids confirms early exit and keeps the same turn on cancel or Escape', asy
 test('Kids shows what the cards are like and starts from the card a child picks', async ({ page }) => {
   await page.goto('/kids/');
   await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
-  expect(await baseText(page.locator('#today .today-question'))).toMatch(/？$/);
+  await expect(page.locator('#gallery h2')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#gallery button')).toHaveCount(18);
   for (const picture of await page.locator('#gallery img').all()) {
     await picture.scrollIntoViewIfNeeded();
@@ -285,12 +285,12 @@ test('Kids shows what the cards are like and starts from the card a child picks'
 
 test('Kids drops the picked card when the theme changes or the child starts without one', async ({ page }) => {
   await page.goto('/kids/');
-  await page.locator('#today-start').click();
+  await page.locator('#gallery button').last().click();
   await expect(page.locator('#picked')).toBeVisible();
   await page.locator('#topics input[value="mix"]').check();
   await expect(page.locator('#picked')).toBeHidden();
   await page.locator('#back-home').click();
-  await expect(page.locator('#today-start')).toBeFocused();
+  await expect(page.locator('#gallery button').last()).toBeFocused();
   await page.locator('#gallery button').first().click();
   await page.locator('#back-home').click();
   await page.locator('#start').click();

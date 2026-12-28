@@ -229,20 +229,6 @@
         saveProgress(true);
     }
 
-    // 「今日のカード」は日付できめ、同じ日に開けば同じカードにする。
-    function showToday() {
-        const now = new Date();
-        const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-        const all = kidsDecks.flat();
-        const item = all[day * 7 % all.length];
-        const today = document.querySelector("#today");
-        today.querySelector("img").replaceWith(cardPicture(item));
-        setKidsText(today.querySelector(".today-scene"), item.scene);
-        setKidsText(today.querySelector(".today-question"), item.question);
-        document.querySelector("#today-start").addEventListener("click", event => openSetup(event, item));
-        today.hidden = false;
-    }
-
     function showGallery() {
         const gallery = document.querySelector("#gallery");
         ["町のくらし", "しぜんとごみ", "みんなの声"].forEach((name, index) => {
@@ -316,7 +302,6 @@
     const cardArt = document.createElement("div");
     cardArt.className = "card-picture";
     play.querySelector(".trial-card").before(cardArt);
-    showToday();
     showGallery();
     updateSetup();
     start.hidden = false;
