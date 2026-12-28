@@ -58,11 +58,11 @@ function createKidsCardView(onLeave, actions) {
         </div>
         <div class="kids-tools">
             <button type="button" id="read" aria-pressed="false" hidden>
-                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-5v16l-5-5H4ZM15 8q3 4 0 8m2-11q6 7 0 14"/></svg>
                 <span data-reading>読み上げ</span>
             </button>
             <button type="button" id="more" aria-controls="trial-hint" aria-expanded="false">
-                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg>
                 <span></span>
             </button>
         </div>

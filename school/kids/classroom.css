@@ -403,25 +403,24 @@ body:has(#play:not([hidden])) .theme-control {
     border: 0;
     padding: 0;
 }
-#stage-actions button, #play .kids-tools button {
+#play #stage-actions button {
     font-size: var(--action-size);
-    min-height: max(3rem, 2.55em);
+    min-height: max(3rem, 3em);
     font-weight: 600;
     letter-spacing: normal;
+    gap: .4em;
 }
 #stage-actions #more { margin-left: 0; }
 #stage-actions #previous:disabled { display: none; }
 #stage-actions #next, #join .start-button, #finish .start-button {
     background: var(--omoi-ink);
     color: var(--omoi-page);
-    font-weight: 700;
 }
+#join .start-button, #finish .start-button { font-weight: 700; }
 #stage-actions #next {
-    font-size: calc(var(--action-size) * 1.15);
     width: auto;
     padding: 0 .8em;
     flex: 1;
-    min-height: 3.5rem;
 }
 #stage-actions .glyph { width: 1.1em; height: 1.1em; }
 #play :is(button, label):focus-visible, .classroom #lesson-tools button:focus-visible {
@@ -487,7 +486,6 @@ body:has(#play:not([hidden])) .theme-control {
 @media (max-height: 38rem) {
     #play #scene, #play #trial-hint { line-height: 1.68; }
     #play { --action-size: 1rem; }
-    #stage-actions #next { min-height: 3rem; }
 }
 @media (max-height: 44rem) and (max-width: 47.99rem) {
     #play .trial-meta { display: flex; justify-content: center; }
@@ -498,7 +496,7 @@ body:has(#play:not([hidden])) .theme-control {
     #fullscreen span { display: none; }
     #lesson-tools #stop, #large-text { font-size: .9375rem; }
     .classroom:has(#play:not([hidden])) #lesson-tools { padding-right: 2.625rem; gap: .25rem; }
-    #play .kids-tools button, #play .trial-actions button { padding-inline: .35rem; gap: .25rem; }
+    #play #stage-actions button { padding-inline: .35rem; gap: .25rem; }
 }
 @container kids (width < 22.5rem) {
     .classroom:has(#play:not([hidden])) #lesson-tools { padding-right: 2.5rem; justify-content: space-between; }
@@ -628,7 +626,6 @@ body:has(#play:not([hidden])) .theme-control {
 #live-notice { font-size: 1rem; text-align: center; line-height: 1.6; }
 #live-role { font-size: clamp(1rem, 1.4vw, 1.75rem); font-weight: 600; }
 #lesson-tools #manage, #play #opinion { padding: .35em .65em; line-height: 1.5; }
-#play #opinion { font-size: min(1.25rem, var(--action-size)); }
 #play #stage-actions:has(#opinion:not([hidden])) { flex-wrap: wrap; }
 #play #stage-actions .trial-actions:has(#previous:disabled):has(#next[hidden]) { display: none; }
 #play #stage-actions .trial-actions:has(#next[hidden]) #previous { flex: 1; }

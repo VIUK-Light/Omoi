@@ -14,6 +14,7 @@ function measureLabels(controls) {
     const icon = control.querySelector('input, svg');
     const visibleIcon = icon?.getClientRects().length && getComputedStyle(icon).opacity !== '0';
     const anchor = visibleIcon ? icon.getBoundingClientRect() : bounds;
+    const drawing = icon?.querySelector('path')?.getBBox();
     const words = [...label.childNodes].filter(node => node.textContent.trim()).map(node => {
       if (node.nodeType === Node.TEXT_NODE) return { base: measure(node) };
       const rt = node.querySelector('rt');
@@ -24,6 +25,7 @@ function measureLabels(controls) {
       name: control.id || label.textContent,
       fontSize: parseFloat(getComputedStyle(label).fontSize),
       fontWeight: getComputedStyle(label).fontWeight,
+      iconSize: drawing ? [anchor.width, anchor.height, drawing.width, drawing.height] : null,
       top: bounds.top + scrollY,
       centerX: bounds.left + bounds.width / 2,
       center: anchor.top + anchor.height / 2 + scrollY,
@@ -92,9 +94,15 @@ for (const [width, height] of [[1470, 766], [390, 844], [320, 568]]) {
     for (const step of ['think', 'talk', 'reflect']) {
       if (step !== 'think') await next.click();
       await expect(page.locator('#play')).toHaveAttribute('data-step', step);
-      const controls = await page.locator('#large-text, #read, #more, #next').evaluateAll(measureLabels);
-      expect(controls).toHaveLength(4);
-      expectAligned(controls);
+      const buttons = await page.locator('#stage-actions button:visible').evaluateAll(measureLabels);
+      expect(buttons).toHaveLength(step === 'think' ? 3 : 4);
+      expectAligned(buttons);
+      expectAligned(await page.locator('#large-text').evaluateAll(measureLabels));
+      for (const button of buttons) {
+        expect(button.fontSize).toBe(buttons[0].fontSize);
+        expect(button.fontWeight).toBe(buttons[0].fontWeight);
+        expect(button.iconSize).toEqual(buttons[0].iconSize);
+      }
       const box = await next.boundingBox();
       expect(Math.abs(box.y - initial.y)).toBeLessThanOrEqual(1);
       expect(Math.abs(box.height - initial.height)).toBeLessThanOrEqual(1);
