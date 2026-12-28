@@ -191,7 +191,6 @@
     }
 
     function advance(passed) {
-        view.stopReading();
         if (!reflecting) {
             if (!passed) {
                 hasAnswer = true;
@@ -295,7 +294,6 @@
             return;
         }
         confirmStop.close();
-        view.stopReading();
         showScreen(intro);
     });
     for (const id of ["begin", "again", "next", "pass"]) {

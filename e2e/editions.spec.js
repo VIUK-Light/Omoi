@@ -203,14 +203,12 @@ test('Kids ignores repeated taps on the same turn control and keeps the current 
 });
 
 test('Kids confirms early exit and keeps the same turn on cancel or Escape', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
   await page.goto('/kids/');
   await page.locator('#start').click();
   for (const size of [3, 4]) {
     const choice = page.locator(`#players input[value="${size}"]`);
     await choice.check();
     await page.locator('#begin').click();
-    await expect(page.locator('#read')).toBeHidden();
     for (let n = 1; n < size; n++) {
       expect(await baseText(page.locator('#speaker'))).toBe(n + '番の人');
       expect(await baseText(page.locator('#next'))).toBe('つぎの人へ');
@@ -248,51 +246,6 @@ test('Kids confirms early exit and keeps the same turn on cancel or Escape', asy
   await expect(page.locator('#start')).toBeFocused();
   await page.getByRole('link', { name: 'Omoiにもどる' }).click();
   await expect(page.locator('.edition-links')).toBeVisible();
-});
-
-test('Kids reads the scene, question and open follow-up, and cancels on handoff', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.SpeechSynthesisUtterance = class {
-      constructor(text) { this.text = text; }
-    };
-    Object.defineProperty(window, 'speechSynthesis', { value: {
-      speak(voice) { this.current = voice; },
-      cancel() { this.current = null; }
-    } });
-  });
-  await page.goto('/kids/');
-  await page.locator('#start').click();
-  await page.locator('#begin').click();
-  await page.locator('#more').click();
-  const lines = await Promise.all(['#scene', '#question', '#trial-hint p'].map(id => baseText(page.locator(id))));
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(lines.join(''));
-  expect(await page.evaluate(() => window.speechSynthesis.current.lang)).toBe('ja-JP');
-  expect(await baseText(page.locator('#read'))).toBe('止める');
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
-  await page.locator('#read').click();
-  await page.locator('#next').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
-  expect(await baseText(page.locator('#read'))).toBe('読み上げ');
-  await page.locator('#next').click();
-  await page.locator('#more').click();
-  const reflection = await Promise.all(['#scene', '#question', '#trial-hint p'].map(id => baseText(page.locator(id))));
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(reflection.join(''));
-  await page.locator('#next').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current)).toBeNull();
-  await page.locator('#stop').click();
-  await page.locator('#leave').click();
-  await page.locator('#change').click();
-  await page.locator('#players input[value="1"]').check();
-  await page.locator('#begin').click();
-  await page.locator('#next').click();
-  await page.locator('#original summary').click();
-  const original = await Promise.all(['#original p:first-of-type', '#original p:last-of-type', '#scene', '#question']
-    .map(id => baseText(page.locator(id))));
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(original.join(''));
 });
 
 test('Kids shows what the cards are like and starts from the card a child picks', async ({ page }) => {
@@ -352,6 +305,63 @@ test('Kids leads grown-ups to printing the Kids cards and back', async ({ page }
   await expect(page.locator('.db-kids-picture')).toHaveCount(18);
   await page.getByRole('link', { name: 'Omoi Kidsへ' }).click();
   await expect(page.locator('#start')).toBeVisible();
+});
+
+test('Kids lines up the theme choices and keeps the picked card from pushing the button down', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 746 });
+  await page.goto('/kids/');
+  await page.getByRole('button', { name: 'みんなのしゃしん' }).click();
+  // 上下の選択肢で、丸印・文字の始まり・絵の位置がそろう。
+  const offsets = await page.locator('#topics label').evaluateAll(labels => labels.map(label => {
+    const { left } = label.getBoundingClientRect();
+    return ['input', 'span', '.topic-art'].map(part => Math.round(label.querySelector(part).getBoundingClientRect().left - left));
+  }));
+  for (const offset of offsets) expect(offset).toEqual(offsets[0]);
+  await expect(page.locator('.kids-note')).toBeInViewport({ ratio: 1 });
+  // いちばん長い題名でも、見出しは1行のままにする。
+  await page.locator('#back-home').click();
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.getByRole('button', { name: 'きゅうしょくのごはん' }).click();
+  expect(await page.locator('#setup h1').evaluate(h1 => h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight))).toBeLessThan(1.5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
+});
+
+test('Kids shows every card without scrolling on a laptop and keeps the top controls level', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 746 });
+  await page.goto('/kids/');
+  const names = await page.locator('#gallery button').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')));
+  for (const name of names) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await page.locator('#begin').click();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), name).toBeLessThanOrEqual(746);
+    await page.reload();
+    await page.locator('#stop').click();
+    await page.locator('#leave').click();
+    await page.locator('#back-home').click();
+  }
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('#start').click();
+  await page.locator('#begin').click();
+  const level = () => page.evaluate(() => {
+    const middle = selector => { const { top, height } = document.querySelector(selector).getBoundingClientRect(); return top + height / 2; };
+    return Math.abs(middle('#reading-setting') - middle('.theme-control > summary'));
+  });
+  const before = await level();
+  await page.evaluate(() => window.scrollTo(0, 60));
+  expect(await level()).toBeCloseTo(before, 0);
+});
+
+test('Kids keeps the next button on a short phone screen for every card', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/kids/');
+  for (let i = 0; i < 18; i++) {
+    await page.locator('#gallery button').nth(i).click();
+    await page.locator('#begin').click();
+    await expect(page.locator('.card-picture')).toBeVisible();
+    await expect(page.locator('#next'), `card ${i + 1}`).toBeInViewport({ ratio: 1 });
+    await page.evaluate(() => history.replaceState(null, ''));
+    await page.reload();
+  }
 });
 
 for (const [width, height] of [[1280, 720], [844, 390], [390, 844], [320, 568]]) {

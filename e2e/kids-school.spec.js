@@ -192,14 +192,8 @@ test('Projection keeps the lesson readable when the browser denies fullscreen', 
   await expect(page.locator('#question')).toHaveText('そのしゃしんをどうする？');
 });
 
-test('Children can enlarge the card and listen without reading the furigana twice', async ({ page }) => {
+test('Children can enlarge the card and keep the size on the next step', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'speechSynthesis', { value: {
-      speak(utterance) { window.spoken = utterance.text; }, cancel() {},
-    } });
-    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-  });
   await page.goto('/school/kids/?cards=14');
   const question = page.locator('#question');
   await expect(question).toHaveText('そのしゃしんをどうする？');
@@ -212,12 +206,8 @@ test('Children can enlarge the card and listen without reading the furigana twic
   expect(await size()).toBeGreaterThan(originalSize);
   await page.locator('#more').click();
   await expect(page.locator('#trial-hint')).toBeInViewport({ ratio: 1 });
-  await page.locator('#read').click();
-  expect(await page.evaluate(() => window.spoken)).toBe(
-    await text(page, '#scene') + await text(page, '#question') + await text(page, '#trial-hint'));
   await page.locator('#next').click();
   await expect(zoom).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#read')).toHaveAttribute('aria-pressed', 'false');
   await page.setViewportSize({ width: 320, height: 568 });
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);

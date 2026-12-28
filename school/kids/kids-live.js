@@ -1,5 +1,5 @@
 // 1つの Live ルームを先生と子どもで共有する。配布リンクにはルームコードだけを載せる。
-function createKidsLive({ teacher, cards, connecting, display, finishLesson, shareLesson, stopReading }) {
+function createKidsLive({ teacher, cards, connecting, display, finishLesson, shareLesson }) {
     const $ = id => document.getElementById(id);
     const steps = ["一人で考える", "話し合う", "ふりかえる"];
     const groupName = n => n + ([1, 3, 6, 8, 10].includes(n) ? "ぱん" : "はん");
@@ -276,7 +276,6 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         setKidsText($("spotlight-question"), cards.get(card).question);
         $("spotlight-text").textContent = text;
         if ($("spotlight").open) return;
-        stopReading();
         $("transfer-dialog").close();
         $("progress").close();
         $("share").close();
@@ -344,7 +343,6 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
     }
 
     $("manage").onclick = () => {
-        stopReading();
         $("progress-status").textContent = "";
         renderProgress(true);
         $("progress").showModal();
@@ -444,7 +442,6 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         if (text) send({ t: "kids-idea", group: state.group, card: cardAt(state.position), text });
     };
     $("opinion").onclick = () => {
-        stopReading();
         $("write-title").textContent = groupName(state.group) + "の いけん";
         const card = cardAt(state.position);
         setKidsText($("write-question"), cards.get(card).question);
