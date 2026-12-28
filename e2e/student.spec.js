@@ -351,6 +351,15 @@ test('the teacher dashboard opens a worksheet and returns to the same set', asyn
   await page.getByRole('link', { name: 'ワークシートを印刷する' }).click();
   await expect(page.getByRole('heading', { name: 'ワークシートの問いを選ぶ' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'セットを確認する' })).toBeEnabled();
+  // Live と同じ準備画面で、今の選び方と「問いを個別に選ぶ」が最初から見える。
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('.prep-default')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#studentBreakdown')).toHaveText(/^候補\d+問からおまかせ$/);
+  await expect(page.locator('#safetyNote')).toContainText('印刷する前に');
+  for (const name of ['問いを個別に選ぶ', 'セットを確認する']) {
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.locator('#classroomToggle')).toBeHidden();
   await page.locator('[data-student-count="5"]').click();
   await page.getByRole('button', { name: 'セットを確認する' }).click();
   await expect(page.locator('.student-preview-question')).toHaveCount(5);
