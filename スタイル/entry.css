@@ -1197,6 +1197,14 @@ body, .theme-control {
         .topic-art { display: flex; justify-content: center; order: -1; flex: 0 0 100%; height: 3.25rem; margin-top: .25rem; }
         #setup:has(#picked:not([hidden])) .topic-art { display: none; }
     }
+    /* ブラウザーの操作欄が出て低くなったスマホでも、絵とボタンを一緒に見せる。 */
+    @media (max-height: 740px) {
+        .card-picture { height: clamp(4rem, 100svh - 36.5rem, 7rem); margin-top: var(--spacing-1); }
+        .kids-page #play:not([data-step]) #speaker { margin-bottom: var(--spacing-1); }
+        .kids-page #play:not([data-step]) .trial-sheet { padding-block: var(--spacing-3) var(--spacing-1); }
+        .kids-page #play:not([data-step]) .trial-card { padding-block: var(--spacing-1) var(--spacing-2); }
+        .kids-page #play:not([data-step]) #scene { line-height: 1.7; }
+    }
     @media (max-height: 620px) {
         .card-picture { display: none; }
     }

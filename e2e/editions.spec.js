@@ -398,6 +398,19 @@ test('Kids shows every card without scrolling on a laptop and keeps the top cont
   expect(await level()).toBeCloseTo(before, 0);
 });
 
+test('Kids keeps the next button on a short phone screen for every card', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/kids/');
+  for (let i = 0; i < 18; i++) {
+    await page.locator('#gallery button').nth(i).click();
+    await page.locator('#begin').click();
+    await expect(page.locator('.card-picture')).toBeVisible();
+    await expect(page.locator('#next'), `card ${i + 1}`).toBeInViewport({ ratio: 1 });
+    await page.evaluate(() => history.replaceState(null, ''));
+    await page.reload();
+  }
+});
+
 for (const [width, height] of [[1280, 720], [844, 390], [390, 844], [320, 568]]) {
   test(`Kids fits its home, choices and cards at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
