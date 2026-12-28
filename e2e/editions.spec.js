@@ -295,6 +295,81 @@ test('Kids reads the scene, question and open follow-up, and cancels on handoff'
   expect(await page.evaluate(() => window.speechSynthesis.current.text)).toBe(original.join(''));
 });
 
+test('Kids shows what the cards are like and starts from the card a child picks', async ({ page }) => {
+  await page.goto('/kids/');
+  await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
+  expect(await baseText(page.locator('#today .today-question'))).toMatch(/？$/);
+  await expect(page.locator('#gallery button')).toHaveCount(18);
+  for (const picture of await page.locator('#gallery img').all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  }
+
+  const card = page.getByRole('button', { name: '公園の木', exact: true });
+  await card.click();
+  await expect(page.locator('#setup h1')).toBeFocused();
+  await expect(page.locator('#setup h1')).toBeInViewport({ ratio: 1 });
+  await page.reload();
+  expect(await baseText(page.locator('#picked span'))).toBe('公園の木');
+  await expect(page.locator('#topics input[value="1"]')).toBeChecked();
+  await page.locator('#back-home').click();
+  await expect(card).toBeVisible();
+  await card.click();
+  await page.locator('#begin').click();
+  expect(await baseText(page.locator('#topic'))).toBe('公園の木');
+  await expect(page.locator('.card-picture img')).toHaveAttribute('src', /\/09\.webp$/);
+
+  // 選んだカードは1まいめだけに出し、同じ回と次の回では繰り返さない。
+  const topics = ['公園の木'];
+  for (let i = 0; i < 6; i++) {
+    if (i === 3) await page.locator('#again').click();
+    if (i) topics.push(await baseText(page.locator('#topic')));
+    await page.locator('#pass').click();
+    await page.locator('#pass').click();
+  }
+  expect(new Set(topics).size).toBe(6);
+});
+
+test('Kids drops the picked card when the theme changes or the child starts without one', async ({ page }) => {
+  await page.goto('/kids/');
+  await page.locator('#today-start').click();
+  await expect(page.locator('#picked')).toBeVisible();
+  await page.locator('#topics input[value="mix"]').check();
+  await expect(page.locator('#picked')).toBeHidden();
+  await page.locator('#back-home').click();
+  await expect(page.locator('#today-start')).toBeFocused();
+  await page.locator('#gallery button').first().click();
+  await page.locator('#back-home').click();
+  await page.locator('#start').click();
+  await expect(page.locator('#picked')).toBeHidden();
+  await expect(page.locator('#topics input[value="mix"]')).toBeChecked();
+});
+
+test('Kids leads grown-ups to printing the Kids cards and back', async ({ page }) => {
+  await page.goto('/kids/');
+  await page.getByRole('link', { name: 'カードを印刷する' }).click();
+  await expect(page.getByRole('radio', { name: 'Omoi Kids' })).toBeChecked();
+  await expect(page.locator('.db-kids-picture')).toHaveCount(18);
+  await page.getByRole('link', { name: 'Omoi Kidsへ' }).click();
+  await expect(page.locator('#start')).toBeVisible();
+});
+
+for (const [width, height] of [[1280, 720], [844, 390], [390, 844], [320, 568]]) {
+  test(`Kids fits its home, choices and cards at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/kids/');
+    const expectNoOverflow = async () =>
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
+    await expectNoOverflow();
+    await page.locator('#gallery button').last().click();
+    await expectNoOverflow();
+    await page.locator('#begin').click();
+    await expectNoOverflow();
+    if (height > 390) await expect(page.locator('#next')).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test('the teacher dashboard always returns to School after visiting teaching tools', async ({ page }) => {
   await page.goto('/school/');
   const teacher = page.getByRole('link', { name: /先生として使う/ });
@@ -335,10 +410,10 @@ test('School leads to the student settings and teacher dashboard with a way back
 
 test('capture the entrances at phone and desktop widths', async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-  async function capture(name, width = 390, height = 844) {
+  async function capture(name, width = 390, height = 844, fits = 'main') {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('main')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(fits)).toBeInViewport({ ratio: 1 });
     await page.setViewportSize({ width, height });
     await page.mouse.move(0, 0);
     const body = await page.screenshot({ animations: 'disabled', fullPage: true });
@@ -351,7 +426,8 @@ test('capture the entrances at phone and desktop widths', async ({ page }, testI
   await capture('hub-dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.getByRole('link', { name: /Omoi Kids/ }).click();
-  await capture('kids');
+  // Kids のホームは下にカードの一覧が続くため、最初の画面に「はじめる」が収まることを確かめる。
+  await capture('kids', 390, 844, '#start');
   await page.evaluate(() => { Math.random = () => 0; });
   await page.locator('#start').click();
   await capture('kids-setup');

@@ -21,6 +21,19 @@
     let hasAnswer;
     let reflecting;
     let canReview = false;
+    // ホームで選んだカード。1まいめに出したら空に戻す。
+    let picked = null;
+    let introFocus = start;
+
+    // 絵は学校用と同じものを使う。前の絵が残らないよう、カードごとに要素を替える。
+    function cardPicture(item) {
+        const picture = document.createElement("img");
+        picture.src = `../school/kids/illustrations/${item.number}.webp`;
+        picture.alt = "";
+        picture.width = 471;
+        picture.height = 366;
+        return picture;
+    }
 
     function showScreen(screen) {
         for (const section of [intro, setup, play, finish]) {
@@ -30,8 +43,11 @@
         backHome.hidden = screen !== setup && screen !== finish;
         document.querySelector("#stop").hidden = screen !== play;
         if (screen === finish) showReview();
-        if (screen === intro) start.focus();
-        else if (screen !== play) screen.querySelector("h1").focus();
+        if (screen === intro) introFocus.focus();
+        else if (screen !== play) {
+            window.scrollTo(0, 0);
+            screen.querySelector("h1").focus();
+        }
     }
 
     // 再読み込みや「戻る」で続きに戻れるよう、進行だけをこのタブの履歴に置く。
@@ -45,7 +61,8 @@
             topic: document.querySelector("#topics :checked").value,
             remaining: remaining.map(numbers),
             round: numbers(round),
-            player, hasAnswer, reflecting, canReview
+            player, hasAnswer, reflecting, canReview,
+            picked: picked?.number
         };
         try {
             if (push) history.pushState({ kids }, "");
@@ -71,6 +88,7 @@
         card = [...round].at(-1);
         ({ player, hasAnswer, reflecting } = saved);
         canReview = !!saved.canReview;
+        picked = cards.get(saved.picked) || null;
         updateSetup();
         showScreen(screen);
         if (screen === play) showTurn();
@@ -78,6 +96,12 @@
     }
 
     function updateSetup() {
+        const preview = document.querySelector("#picked");
+        preview.hidden = !picked;
+        if (picked) {
+            preview.querySelector("img").replaceWith(cardPicture(picked));
+            setKidsText(preview.querySelector("span"), picked.topic);
+        }
         const solo = players.querySelector(":checked").value === "1";
         document.querySelector("#mix-note").hidden = !document.querySelector("#topics [value=mix]").checked;
         setKidsText(document.querySelector(".kids-note"), solo
@@ -97,6 +121,11 @@
             action = "つぎの人へ";
         }
         pass.hidden = reflecting;
+        const picture = play.querySelector(".card-picture");
+        if (picture.dataset.number !== card.number) {
+            picture.dataset.number = card.number;
+            picture.replaceChildren(cardPicture(card));
+        }
         view.show({
             title, action,
             card: reflecting ? kidsReflection(card, solo) : card,
@@ -112,8 +141,10 @@
         if (!pool.length) pool.push(...kidsDecks[index]);
         // 残りを使い切って補充したときも、同じ回で出したカードは選ばない。
         const choices = pool.filter(item => !round.has(item));
-        card = choices[Math.floor(Math.random() * choices.length)];
-        pool.splice(pool.indexOf(card), 1);
+        card = picked || choices[Math.floor(Math.random() * choices.length)];
+        picked = null;
+        // ホームで選んだカードは、前の回に出て残りにないこともある。
+        if (pool.includes(card)) pool.splice(pool.indexOf(card), 1);
         round.add(card);
         player = 1;
         hasAnswer = false;
@@ -140,7 +171,9 @@
         for (const item of round) {
             const detail = document.createElement("details");
             const title = document.createElement("summary");
-            setKidsText(title, item.topic);
+            const name = document.createElement("span");
+            setKidsText(name, item.topic);
+            title.append(cardPicture(item), name);
             detail.append(title);
             for (const line of [item.scene, item.question]) {
                 const p = document.createElement("p");
@@ -180,17 +213,71 @@
         else finishRound();
     }
 
-    start.addEventListener("click", () => {
+    function openSetup(event, item) {
+        ignoreSecondPress(event);
+        // 「もどる」で、押した場所に戻れるようにする。
+        introFocus = event.currentTarget;
+        if (item) {
+            const index = kidsDecks.findIndex(deck => deck.includes(item));
+            document.querySelector(`#topics [value="${index}"]`).checked = true;
+        } else if (picked) {
+            // カードを選んで戻ったあとの「はじめる」は、テーマも選ぶ前に戻す。
+            document.querySelector("#topics [value=mix]").checked = true;
+        }
+        picked = item || null;
+        updateSetup();
         showScreen(setup);
         saveProgress(true);
-    });
+    }
+
+    // 「今日のカード」は日付できめ、同じ日に開けば同じカードにする。
+    function showToday() {
+        const now = new Date();
+        const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+        const all = kidsDecks.flat();
+        const item = all[day * 7 % all.length];
+        const today = document.querySelector("#today");
+        today.querySelector("img").replaceWith(cardPicture(item));
+        setKidsText(today.querySelector(".today-scene"), item.scene);
+        setKidsText(today.querySelector(".today-question"), item.question);
+        document.querySelector("#today-start").addEventListener("click", event => openSetup(event, item));
+        today.hidden = false;
+    }
+
+    function showGallery() {
+        const gallery = document.querySelector("#gallery");
+        ["町のくらし", "しぜんとごみ", "みんなの声"].forEach((name, index) => {
+            const heading = document.createElement("h3");
+            setKidsText(heading, name);
+            const list = document.createElement("ul");
+            for (const item of kidsDecks[index]) {
+                const button = document.createElement("button");
+                button.type = "button";
+                const label = document.createElement("span");
+                const picture = cardPicture(item);
+                picture.loading = "lazy";
+                button.append(picture, label);
+                setKidsText(label, item.topic);
+                button.addEventListener("click", event => openSetup(event, item));
+                const entry = document.createElement("li");
+                entry.append(button);
+                list.append(entry);
+            }
+            gallery.append(heading, list);
+        });
+        gallery.hidden = false;
+    }
+
+    start.addEventListener("click", event => openSetup(event));
     backHome.addEventListener("click", event => {
         ignoreSecondPress(event);
         // 続けて押しても二つ戻らないよう、先に画面を切り替える。
         showScreen(intro);
         if (history.state?.kids) history.back();
     });
-    setup.addEventListener("change", () => {
+    setup.addEventListener("change", event => {
+        // 選んだカードとちがうテーマにしたら、カードもえらび直しにする。
+        if (event.target.name === "topic") picked = null;
         updateSetup();
         saveProgress();
     });
@@ -228,6 +315,11 @@
         play.querySelector(".trial-actions").scrollIntoView({ block: "nearest" });
         hint.scrollIntoView({ block: "nearest" });
     });
+    const cardArt = document.createElement("div");
+    cardArt.className = "card-picture";
+    play.querySelector(".trial-card").before(cardArt);
+    showToday();
+    showGallery();
     updateSetup();
     start.hidden = false;
     if (history.state?.kids) restoreProgress(history.state.kids);
