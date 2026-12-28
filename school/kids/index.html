@@ -15,6 +15,9 @@
     <link rel="stylesheet" href="../../スタイル/entry.css">
     <link rel="stylesheet" href="../../スタイル/custom-entry.css">
     <link rel="stylesheet" href="classroom.css">
+    <link rel="stylesheet" href="../../スタイル/welcome.css">
+    <link rel="stylesheet" href="../../スタイル/teacher-guide.css" id="teacher-guide-layout"
+          media="(min-width: 900px) and (min-height: 560px)">
     <script src="../../kids/cards.js" defer></script>
     <script src="../../kids/furigana.js" defer></script>
     <script src="../../kids/card-view.js" defer></script>
@@ -22,6 +25,8 @@
     <script src="../../スクリプト/live-room.js" data-lazy defer></script>
     <script src="kids-live.js" defer></script>
     <script src="classroom.js" defer></script>
+    <script src="../../スクリプト/teacher-guide.js" defer></script>
+    <script src="../../スクリプト/welcome.js" defer></script>
 </head>
 <body class="kids-page">
     <main class="question-start astryx-entry classroom">
@@ -79,6 +84,10 @@
         <section id="prepare" hidden>
             <header>
                 <h1 tabindex="-1">授業のカードを選ぶ</h1>
+                <button id="teacher-guide-open" type="button" aria-haspopup="dialog" aria-controls="welcome" hidden>
+                    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.1 2.3Q12 12 12 13.5M12 16.4v.1"/></svg>
+                    授業ガイド
+                </button>
                 <p>テーマをまたいで、<wbr>使いたい順に1〜3枚選べます。</p>
             </header>
             <div class="library">
@@ -313,5 +322,83 @@
         </dialog>
         <footer><a href="../../画面/案内/terms.html">つかうときのやくそく</a></footer>
     </main>
+
+    <dialog id="welcome" class="teacher-welcome" aria-labelledby="kids-guide-title" data-seen-key="omoi-kids-teacher-welcome-seen" data-reopen="#teacher-guide-open" data-focus="#prepare h1" closedby="none">
+        <div class="welcome-nav">
+            <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <div id="welcome-progress" role="img"></div>
+            <button type="button" id="welcome-dismiss" aria-label="授業ガイドを閉じる" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+            </button>
+        </div>
+
+        <div class="welcome-body">
+            <section data-next="授業の進め方を見る">
+                <h2 id="kids-guide-title" autofocus tabindex="-1" aria-describedby="welcome-progress kids-guide-features">授業でできること</h2>
+                <dl id="kids-guide-features" class="welcome-features">
+                    <div>
+                        <dt data-example="kids-select" data-caption="カードを選ぶ画面" data-alt="6枚のカードのうち「公園のルール」と「町のお金」にチェックを入れた画面">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                                <path d="M8 8h8M8 12h3m-3 4h2m3-1 1.5 1.5L17 13"/>
+                            </svg>
+                            カードを選ぶ
+                        </dt>
+                        <dd>18枚から、<wbr>今日使う1〜3枚を選びます。</dd>
+                    </div>
+                    <div>
+                        <dt data-example="kids-share" data-caption="「子どもに配る」の画面" data-alt="QRコードと、カードの番号「01 04」">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>
+                            </svg>
+                            教室に映す・配る
+                        </dt>
+                        <dd>大きく映しながら、<wbr>QRコードか番号で配れます。</dd>
+                    </div>
+                    <div>
+                        <dt data-example="kids-live" data-caption="「進め方」の設定" data-alt="進め方で「Omoi Live で班に分かれる」を選び、班数を5班にした画面">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 16H7l-5 3 1.4-5A7.5 7.5 0 1 1 17 8M21 18a6 6 0 1 0-3 2.5L22 22Z"/>
+                            </svg>
+                            Omoi Live で進める
+                        </dt>
+                        <dd>全員一斉に進めるか、<wbr>班に分かれて話し合えます。</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section data-next="カードを選ぶ" hidden>
+                <h2 id="kids-steps-title" tabindex="-1" aria-describedby="welcome-progress kids-steps">1枚を3つの場面で</h2>
+                <ol id="kids-steps" class="welcome-features">
+                    <li>
+                        <strong data-example="kids-think" data-caption="一人で考えよう" data-alt="「公園のルール」の絵と場面、「公園では走らない」というルールを作るかの問い">一人で考える</strong>
+                        <p>絵と場面を見て、<wbr>自分の考えを持ちます。</p>
+                    </li>
+                    <li>
+                        <strong data-example="kids-talk" data-caption="みんなで話そう" data-alt="「どう考えた？ そのわけも話してみよう。」と表示した画面">みんなで話す</strong>
+                        <p>考えとそのわけを、<wbr>となりの人や班の人と話します。</p>
+                    </li>
+                    <li>
+                        <strong data-example="kids-reflect" data-caption="ふりかえり" data-alt="「ほかの人の考えを聞いて、どう思った？」と表示した画面">ふりかえる</strong>
+                        <p>ほかの人の考えを聞いて、<wbr>どう思ったかを話します。</p>
+                    </li>
+                </ol>
+            </section>
+        </div>
+        <button type="button" id="welcome-continue"></button>
+        <figure id="teacher-preview" aria-labelledby="teacher-caption">
+            <div id="teacher-frame"></div>
+            <figcaption>
+                <span id="teacher-caption"></span>
+                <button type="button" id="teacher-replay" aria-label="操作例をもう一度再生" title="もう一度再生">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>
+                    </svg>
+                </button>
+            </figcaption>
+        </figure>
+    </dialog>
 </body>
 </html>
