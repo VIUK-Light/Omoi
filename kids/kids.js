@@ -42,6 +42,8 @@
         document.querySelector("#back").hidden = screen !== intro;
         backHome.hidden = screen !== setup && screen !== finish;
         document.querySelector("#stop").hidden = screen !== play;
+        // 登場の動きは最初だけ。ホームに戻ったときは、すぐに押せる状態で出す。
+        if (screen !== intro) intro.classList.add("is-seen");
         if (screen === finish) showReview();
         if (screen === intro) introFocus.focus();
         else if (screen !== play) {

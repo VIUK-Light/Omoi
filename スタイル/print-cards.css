@@ -60,6 +60,12 @@
 .print-card-brand { font-size: 11pt; font-weight: 700; letter-spacing: .04em; }
 .print-card-meta { color: #555; font-size: 8pt; overflow-wrap: anywhere; }
 .print-card-content { min-height: 0; flex: 1 1 auto; overflow: auto; padding: 3mm 0; }
+/* Kids の絵は、文を置いた残りの高さいっぱいに入れる。 */
+.print-card-kids { color: #216d57; }
+.print-card-content:has(.print-card-picture) { display: flex; flex-direction: column; }
+.print-card-content:has(.print-card-picture) > * { flex: none; }
+.print-card-content > .print-card-picture { flex: 1 1 0; min-height: 0; max-height: 115mm; width: 100%; margin-bottom: 2mm; object-fit: contain; }
+.print-card-content > .print-card-picture[hidden] { display: none; }
 .print-card-label { margin: 0 0 1mm; color: #555; font-size: 8pt; line-height: 1.4; }
 .print-card-scenario { margin: 0 0 3mm; padding-left: 2.5mm; border-left: 1mm solid #24566b; }
 .print-card-copy { margin: 0; font-size: 9pt; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
