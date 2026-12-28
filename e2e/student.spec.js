@@ -195,9 +195,8 @@ test('category, level, count, heavy and classroom settings reach the question UR
   await page.locator('#classroomStart').check();
 
   await expect(page.locator('#studentTotal')).toHaveText('5問');
-  await expect(page.locator('#studentBreakdown')).toContainText('1カテゴリー');
-  await expect(page.locator('#studentBreakdown')).toContainText('低');
-  await expect(page.locator('#studentBreakdown')).toContainText('重い内容を除外');
+  const candidates = light.filter(q => q.level === 2 && q.labels.some(label => ['school', 'bullying', 'friendship'].includes(label)));
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${candidates.length}問から出題`);
 
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/student-preview\.html\?mode=student/);
@@ -223,10 +222,47 @@ test('category, level, count, heavy and classroom settings reach the question UR
   expect(saved.ids).toHaveLength(5);
 });
 
+test('a category shows its themes and can be narrowed to one of them', async ({ page }) => {
+  await openSettings(page);
+  const card = page.locator('.prep-category').filter({ hasText: 'お金・経済・仕事' });
+  const topic = id => card.locator(`[data-topic="${id}"]`);
+  const total = (...ids) => light.filter(q => q.labels.some(label => ids.includes(label))).length;
+  await expect(card.locator('.label-card-hint')).toHaveText('お金、経済・税・社会保障、仕事');
+  await expect(card.locator('.prep-topics')).toBeHidden();
+
+  await chooseTheme(page, 'economy');
+  await expect(topic('')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${total('money', 'economy', 'work')}問から出題`);
+  await topic('economy').click();
+  await expect(topic('economy')).toBeFocused();
+  await expect(topic('')).toHaveAttribute('aria-pressed', 'false');
+  await expect(card.locator('.label-card-count')).toHaveText(total('economy') + '問');
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${total('economy')}問から出題`);
+  await topic('money').click();
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${total('money', 'economy')}問から出題`);
+  await topic('money').click();
+  await topic('economy').click();
+  await expect(topic('')).toHaveAttribute('aria-pressed', 'true');
+  await topic('economy').click();
+
+  await page.locator('[data-student-count="all"]').click();
+  await page.locator('#nextButton').click();
+  await expect(page.locator('.student-preview-item')).toHaveCount(total('economy'), ready);
+  const byId = new Map(deck.map(q => [q.id, q]));
+  expect(orderedIds(page.url()).every(id => byId.get(id).labels.includes('economy'))).toBe(true);
+  await page.locator('#backLink').click();
+  await expect(topic('economy')).toHaveAttribute('aria-pressed', 'true', ready);
+  await expect(topic('money')).toHaveAttribute('aria-pressed', 'false');
+
+  await page.locator('#togglePicker').click();
+  await expect(page.locator('#questionTopicFilter option:checked')).toContainText('経済・税・社会保障');
+});
+
 test('individual question selection starts an exact deck and survives a reload', async ({ page }) => {
   await openSettings(page, 'teacher');
+  await page.locator('#classroomStart').uncheck();
 
-  await expect(page.locator('.student-picker-block')).toBeVisible();
+  await expect(page.locator('#togglePicker')).toBeVisible();
   await expect(page.locator('#pickerBody')).toBeHidden();
   await page.locator('#togglePicker').click();
   await expect(page.locator('#pickerBody')).toBeVisible();
@@ -237,11 +273,12 @@ test('individual question selection starts an exact deck and survives a reload',
   const second = page.locator('#questionPicker .question-pick').nth(1);
   await first.locator('label').click();
   await second.locator('label').click();
+  await page.locator('#togglePicker').click();
 
   await expect(page.locator('#selectedQuestionsSection')).toBeVisible();
   await expect(page.locator('#selectedQuestionsStatus')).toContainText('2問');
   await expect(page.locator('#studentTotal')).toHaveText('2問');
-  await expect(page.locator('#studentBreakdown')).toContainText('個別に選んだ2問');
+  await expect(page.locator('#studentBreakdown')).toHaveText('個別に選んだ問い');
 
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/student-preview\.html\?mode=student/);
@@ -292,6 +329,8 @@ test('editing a lesson after reload returns the teacher to the dashboard and Sch
   await page.getByRole('link', { name: /先生として使う/ }).click();
   await finishTeacherGuide(page);
   await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
+  // 授業モードは設定へのリンクを隠すので、切って確かめる。
+  await page.locator('#classroomStart').uncheck();
   await chooseTheme(page, 'bullying');
   await page.locator('[data-student-count="5"]').click();
   await page.locator('#nextButton').click();
@@ -303,7 +342,7 @@ test('editing a lesson after reload returns the teacher to the dashboard and Sch
   await page.locator('#confirmOkButton').click();
   await expect(page.locator('#themeGroups input[data-topic-ids*="bullying"]')).toBeChecked(ready);
   await expect(page.locator('[data-student-count="5"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.student-picker-block')).toBeVisible();
+  await expect(page.locator('#togglePicker')).toBeVisible();
   await page.locator('#backToDashboard').click();
   await page.getByRole('link', { name: /使う人を選び直す/ }).click();
   await expect(page).toHaveURL('/school/');
@@ -323,7 +362,7 @@ test('teacher role reveals individual question selection, student role hides it'
   await openTeacherDashboard(page);
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
   await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
-  await expect(page.locator('.student-picker-block')).toBeVisible();
+  await expect(page.locator('#togglePicker')).toBeVisible();
   await expect(page.locator('#pickerBody')).toBeHidden();
   await page.locator('#togglePicker').click();
   await expect(page.locator('#pickerBody')).toBeVisible();
@@ -389,6 +428,7 @@ test('teacher picker finds a kanji phrase from the scenario when it finishes loa
 
   try {
     await openSettings(page);
+    await page.locator('#avoidHeavy').uncheck();
     await page.locator('#togglePicker').click();
     await page.locator('#questionSearch').fill('体育館');
     await expect(page.locator('#questionPickerStatus')).toContainText('読み込み中');
@@ -524,23 +564,27 @@ test('classroom quick start honors the avoid-heavy option', async ({ page }) => 
   await expect(page.locator('#questionProgress')).toHaveText('1 / ' + lightStudentCount);
 });
 
-test('teacher quick start opens a Live classroom set after switching from student settings', async ({ page }) => {
+test('teacher settings open ready for a Live classroom set after switching from student settings', async ({ page }) => {
   await page.goto('/画面/選択/student-select.html?edit=1&role=student');
   await expect(page.getByRole('heading', { name: '自分で設定する' })).toBeVisible(ready);
   await page.locator('#backToRole').click();
   await openTeacherDashboard(page);
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
   await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
-  await expect(page.getByRole('heading', { name: '教師用の設定' })).toBeVisible();
-  await expect(page.locator('#classroomStart')).not.toBeChecked();
-  await page.getByRole('button', { name: '授業用セットを確認' }).click();
+  await expect(page.getByRole('heading', { name: '授業用の問いを選ぶ' })).toBeVisible();
+  await expect(page.locator('.prep-default')).toHaveAttribute('aria-pressed', 'true', ready);
+  await expect(page.locator('#studentQuickStart')).toHaveCount(0);
+  await expect(page.locator('#avoidHeavy')).toBeChecked();
+  await expect(page.locator('#classroomStart')).toBeChecked();
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${lightStudentCount}問から出題`);
+  await page.getByRole('button', { name: 'セットを確認する' }).click();
 
   await expect(page.getByRole('heading', { name: 'セットの確認' })).toBeVisible(ready);
   const url = new URL(page.url());
   expect(url.searchParams.get('role')).toBe('teacher');
   expect(url.searchParams.get('classroom')).toBe('1');
   expect(url.searchParams.get('heavy')).toBe('1');
-  await expect(page.locator('#previewTotal')).toHaveText(lightStudentCount + '問', ready);
+  await expect(page.locator('#previewTotal')).toHaveText('10問', ready);
   await expect(page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' })).toBeEnabled();
 });
 
@@ -668,6 +712,7 @@ test('worksheet bulk selection keeps the heavy-content filter and states the ful
 
 test('all teacher-picker cards use a short HTTP request and open the complete worksheet', async ({ page }) => {
   await openSettings(page);
+  await page.locator('#avoidHeavy').uncheck();
   await page.locator('#togglePicker').click();
   await page.locator('#selectAllQuestions').click();
   await expect(page.locator('#studentTotal')).toHaveText(`${indexedQuestions.length}問`);

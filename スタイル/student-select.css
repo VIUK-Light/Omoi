@@ -190,6 +190,10 @@
     line-height: 1.4;
 }
 
+.label-card-hint span {
+    white-space: nowrap;
+}
+
 .label-card:has(input:checked) .label-card-hint {
     color: inherit;
     opacity: 0.75;

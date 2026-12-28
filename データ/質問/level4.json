@@ -5246,7 +5246,7 @@
     ],
     "labels": [
       "work",
-      "money"
+      "economy"
     ]
   },
   {
@@ -6826,7 +6826,7 @@
     ],
     "labels": [
       "work",
-      "money"
+      "economy"
     ]
   },
   {
@@ -6863,7 +6863,7 @@
     ],
     "labels": [
       "work",
-      "money"
+      "economy"
     ]
   },
   {
@@ -6884,7 +6884,7 @@
     },
     "labels": [
       "work",
-      "money"
+      "economy"
     ]
   },
   {
@@ -6915,7 +6915,7 @@
     ],
     "labels": [
       "work",
-      "money"
+      "economy"
     ]
   },
   {
@@ -6945,7 +6945,7 @@
       }
     ],
     "labels": [
-      "money",
+      "economy",
       "politics"
     ]
   },
@@ -6979,7 +6979,7 @@
       }
     ],
     "labels": [
-      "money",
+      "economy",
       "health",
       "politics"
     ]
@@ -7013,7 +7013,7 @@
       }
     ],
     "labels": [
-      "money",
+      "economy",
       "politics"
     ]
   },
@@ -7034,7 +7034,7 @@
       "text": "あなたも友人も同じ理由で収入を失い、今の収入だけでは暮らせません。残っている貯金の額によって、公的な支援を受けられる時期が変わる仕組みです。"
     },
     "labels": [
-      "money",
+      "economy",
       "politics"
     ]
   },
@@ -7055,7 +7055,7 @@
       "text": "来年度の予算で通院送迎を続けるには、一人暮らしの住民に食事を届ける回数を減らす必要があります。車やバスを使えない人と、配食を利用する人の暮らしに、予算の使い方がどう影響するかを考えます。"
     },
     "labels": [
-      "money",
+      "economy",
       "politics"
     ]
   },
@@ -7082,7 +7082,7 @@
       }
     ],
     "labels": [
-      "money",
+      "economy",
       "health",
       "politics"
     ]
@@ -7116,7 +7116,7 @@
       }
     ],
     "labels": [
-      "money",
+      "economy",
       "politics"
     ]
   },
