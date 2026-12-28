@@ -373,6 +373,31 @@ test('Kids lines up the theme choices and keeps the picked card from pushing the
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
 });
 
+test('Kids shows every card without scrolling on a laptop and keeps the top controls level', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 746 });
+  await page.goto('/kids/');
+  const names = await page.locator('#gallery button').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')));
+  for (const name of names) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await page.locator('#begin').click();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), name).toBeLessThanOrEqual(746);
+    await page.reload();
+    await page.locator('#stop').click();
+    await page.locator('#leave').click();
+    await page.locator('#back-home').click();
+  }
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('#start').click();
+  await page.locator('#begin').click();
+  const level = () => page.evaluate(() => {
+    const middle = selector => { const { top, height } = document.querySelector(selector).getBoundingClientRect(); return top + height / 2; };
+    return Math.abs(middle('#reading-setting') - middle('.theme-control > summary'));
+  });
+  const before = await level();
+  await page.evaluate(() => window.scrollTo(0, 60));
+  expect(await level()).toBeCloseTo(before, 0);
+});
+
 for (const [width, height] of [[1280, 720], [844, 390], [390, 844], [320, 568]]) {
   test(`Kids fits its home, choices and cards at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
