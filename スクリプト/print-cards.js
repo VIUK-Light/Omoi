@@ -18,6 +18,7 @@ if (new URLSearchParams(window.location.search).get("from") === "teacher") {
 
 const optQuestion = document.getElementById("optQuestion");
 const optScenario = document.getElementById("optScenario");
+const optPicture = document.getElementById("optPicture");
 const optDetail = document.getElementById("optDetail");
 const optHints = document.getElementById("optHints");
 const optTerms = document.getElementById("optTerms");
@@ -126,7 +127,13 @@ function buildCard(q) {
     header.className = "print-card-header";
     const brand = document.createElement("span");
     brand.className = "print-card-brand";
-    brand.textContent = q.kids ? "Omoi Kids" : "Omoi";
+    brand.textContent = "Omoi";
+    if (q.kids) {
+        const kids = document.createElement("span");
+        kids.className = "print-card-kids";
+        kids.textContent = "Kids";
+        brand.append(" ", kids);
+    }
     header.append(brand);
 
     const meta = document.createElement("span");
@@ -140,6 +147,14 @@ function buildCard(q) {
 
     const content = document.createElement("div");
     content.className = "print-card-content";
+
+    if (optPicture.checked && q.kids) {
+        const picture = document.createElement("img");
+        picture.className = "print-card-picture";
+        picture.alt = "";
+        picture.src = `../../school/kids/illustrations/${q.kids.number}.webp`;
+        content.append(picture);
+    }
 
     if (optScenario.checked && q.scenario) {
         const scenarioBlock = document.createElement("section");
@@ -249,6 +264,7 @@ function render() {
     const cardsPerPage = layout.cardsPerPage;
     fullOrientationOption.hidden = cardSize !== "full";
     halfOrientationOption.hidden = cardSize !== "half";
+    document.getElementById("pictureOption").hidden = !chosen.some(q => q.kids);
     largeModeOption.hidden = cardSize !== "full" && cardSize !== "half";
     printPageOrientation.textContent = `@page { size: A4 ${layout.orientation}; margin: 0; }`;
     const pageCount = Math.ceil(chosen.length / cardsPerPage);
@@ -296,6 +312,8 @@ function fitPrintCards() {
     for (const card of printSheets.querySelectorAll(".print-card[data-fit]")) {
         delete card.dataset.fit;
     }
+    const pictures = Array.from(printSheets.querySelectorAll(".print-card-picture"));
+    for (const picture of pictures) picture.hidden = false;
     if (cardSizeSelect.value === "full" && optLarge.checked) {
         // A full sheet holds one card. Recheck at the requested size before adjusting each sheet.
         for (const page of printSheets.querySelectorAll(".print-page")) {
@@ -319,6 +337,9 @@ function fitPrintCards() {
         }
         overflowing = overflowing.filter(contentOverflows);
     }
+    // 絵は文の残りの高さに入れる。小さすぎて見えないカードでは出さない。
+    const unreadable = pictures.filter(picture => picture.clientHeight < 45);
+    for (const picture of unreadable) picture.hidden = true;
     printOverflowWarning.hidden = overflowing.length === 0;
 }
 
@@ -328,7 +349,7 @@ if (typeof ResizeObserver !== "undefined") {
     window.addEventListener("resize", updatePreviewScale);
 }
 
-[optQuestion, optScenario, optHints, optTerms, optId, optLarge, cardSizeSelect, fullOrientationSelect, halfOrientationSelect].forEach(el => {
+[optQuestion, optScenario, optPicture, optHints, optTerms, optId, optLarge, cardSizeSelect, fullOrientationSelect, halfOrientationSelect].forEach(el => {
     if (el) el.addEventListener("change", render);
 });
 if (optDetail) optDetail.addEventListener("change", async () => {
@@ -343,8 +364,11 @@ if (optDetail) optDetail.addEventListener("change", async () => {
     }
     if (optDetail.checked) render();
 });
-if (printButton) printButton.addEventListener("click", () => {
-    if (!printButton.disabled) window.print();
+if (printButton) printButton.addEventListener("click", async () => {
+    if (printButton.disabled) return;
+    // 絵の読み込みが終わる前に、空白のまま印刷しない。
+    await Promise.allSettled(Array.from(printSheets.querySelectorAll("img"), picture => picture.decode()));
+    window.print();
 });
 window.addEventListener("beforeprint", fitPrintCards);
 document.fonts?.addEventListener("loadingdone", fitPrintCards);

@@ -1140,6 +1140,38 @@ body, .theme-control {
 .kids-page #for-adults p { display: flex; flex-wrap: wrap; gap: 0 var(--spacing-6); margin: 0; }
 .kids-page #for-adults a { display: inline-flex; align-items: center; min-height: var(--spacing-11); font-size: 1rem; color: var(--omoi-ink); }
 
+/* ホームの動き。見出し、「はじめる」、カードの順に出し、触れたカードの絵をゆらす。 */
+@media (prefers-reduced-motion: no-preference) {
+    #intro:not(.is-seen) :is(.kids-hero > header > *, #start, #gallery h2, #gallery h3, #gallery li, #for-adults) {
+        animation: kids-enter .5s var(--ease-entrance) backwards;
+        animation-delay: var(--omoi-enter, 0s);
+    }
+    #intro .kids-hero p { --omoi-enter: .08s; }
+    #intro #start { --omoi-enter: .16s; }
+    #intro #gallery :is(h2, h3), #intro #for-adults { --omoi-enter: .24s; }
+    #intro #gallery li { --omoi-enter: .28s; }
+    #intro #gallery li:nth-child(2) { --omoi-enter: .33s; }
+    #intro #gallery li:nth-child(3) { --omoi-enter: .38s; }
+    #intro #gallery li:nth-child(4) { --omoi-enter: .43s; }
+    #intro #gallery li:nth-child(5) { --omoi-enter: .48s; }
+    #intro #gallery li:nth-child(6) { --omoi-enter: .53s; }
+    .kids-page #gallery button { transition: scale var(--duration-fast), background-color var(--duration-fast); }
+    .kids-page #gallery button:active { scale: .95; }
+    .kids-page #gallery button:focus-visible img { animation: kids-wiggle .5s ease-in-out; }
+    .kids-page #start .glyph { transition: translate var(--duration-medium-min) var(--ease-entrance); }
+    @media (hover: hover) {
+        .kids-page #gallery button:hover img { animation: kids-wiggle .5s ease-in-out; }
+        .kids-page #start:hover .glyph { translate: 5px 0; }
+    }
+}
+@keyframes kids-enter {
+    from { opacity: 0; translate: 0 14px; }
+}
+@keyframes kids-wiggle {
+    25% { rotate: -4deg; scale: 1.06; }
+    60% { rotate: 3deg; scale: 1.06; }
+}
+
 /* ホームで選んだカードと、テーマの絵 */
 .kids-page #picked { display: flex; align-items: center; gap: var(--spacing-3); }
 .kids-page #picked[hidden] { display: none; }
