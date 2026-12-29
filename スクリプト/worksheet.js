@@ -20,6 +20,9 @@
 
     let labelMetaById = new Map();
 
+    const avoidHeavy = params.get("heavy") === "1" || params.get("heavy") === "true";
+    let safeSelectionIds = null;
+
     const selectionIds = window.OmoiShare.parseOrderedDeckIds(
         window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
     );
@@ -65,7 +68,14 @@
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
         }
-        window.OmoiShare.setOrderedDeckIds(url, selectionIds);
+        if (safeSelectionIds !== null) {
+            url.searchParams.delete("sel");
+            if (safeSelectionIds.length) window.OmoiShare.setOrderedDeckIds(url, safeSelectionIds);
+            else url.searchParams.set("ids", "");
+        } else {
+            window.OmoiShare.setOrderedDeckIds(url, selectionIds);
+            if (window.OmoiShare.readOrderedDeckValue(params, window.location.hash) === "") url.searchParams.set("ids", "");
+        }
         return url.toString();
     }
 
@@ -326,7 +336,21 @@
                     .map(label => [label.id, label])
             );
             const all = Array.isArray(doc.questions) ? doc.questions : [];
-            const selected = resolveQuestions(all);
+            const requested = resolveQuestions(all);
+            const selected = avoidHeavy ? requested.filter(q => q.sensitivity !== 4) : requested;
+            const removed = requested.length - selected.length;
+            if (removed) {
+                safeSelectionIds = selected.map(q => q.id);
+                if (backLink) backLink.href = buildBackUrl();
+                const message = `安全設定に合わせて、重い内容に分類された問いを${removed}問除外しました。`;
+                if (!selected.length) {
+                    showError(message + "設定から問いを選び直してください。");
+                    return;
+                }
+                const notice = document.getElementById("worksheetSafetyNotice");
+                notice.textContent = message + "残りのセットを確認してください。";
+                notice.hidden = false;
+            }
             if (selected.length === 0) {
                 showError("問いが見つかりませんでした。セットを選び直してください。");
                 return;

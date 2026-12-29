@@ -1095,7 +1095,9 @@
                 (Array.isArray(settings.themes) && settings.themes.length > 0) ||
                 (Array.isArray(settings.levels) && settings.levels.length > 0) ||
                 (settings.count && settings.count !== "all");
-            if (!hasCategoryMetadata) {
+            const reclassified = avoidHeavy && Array.isArray(saved.ids) &&
+                questions.some(q => q.sensitivity === 4 && saved.ids.includes(q.id));
+            if (!hasCategoryMetadata || reclassified) {
                 role = "teacher";
                 roleChosen = true;
                 const validIds = new Set(questions.map(question => question.id));
@@ -1146,7 +1148,7 @@
         }
 
         // すべて外したセットを、自動選択に戻すのは先生が問数を選び直したときだけ。
-        if (role === "teacher" && orderedDeckValue === "") countMode = "0";
+        if (orderedDeckValue === "") countMode = "0";
         const idValues = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
         if (idValues.length > 0) {
             selectedQuestionIds.clear();
@@ -1280,6 +1282,13 @@
             restoreEditSettings();
             restoreFromParams();
             restoreFromHistory();
+            // 保存・共有された固定セットにも現在の安全設定を適用する。
+            // 全て該当したときは自動抽出に戻さない。
+            const removed = avoidHeavy
+                ? questions.filter(q => q.sensitivity === 4 && selectedQuestionIds.has(q.id))
+                : [];
+            for (const question of removed) selectedQuestionIds.delete(question.id);
+            if (removed.length && !selectedQuestionIds.size) countMode = "0";
             if (purpose === "live") classroom = true;
 
             indexReady = true;
@@ -1289,6 +1298,7 @@
             if (classroomInput) classroomInput.checked = classroom;
 
             hideError();
+            if (removed.length) showError(`安全設定に合わせて、重い内容に分類された問いを${removed.length}問除外しました。セットを確認してください。`, false);
             renderAll();
             if (roleChosen) showSettingsStep();
             else showRoleStep();

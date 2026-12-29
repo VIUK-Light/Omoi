@@ -376,12 +376,18 @@
     }
 
     // 選ばれた問いid(順番どおり)からカードを作る。実データを読むので助け舟ご渡る
-    async function cardsForIds(questionIds) {
+    async function cardsForIds(questionIds, { avoidHeavy = false } = {}) {
+        if (avoidHeavy) {
+            if (!window.OmoiPublished?.refresh) throw new Error("質問の最新の分類を確認できませんでした。");
+            await window.OmoiPublished.refresh();
+        }
         const byId = await loadQuestionIndex();
-        return questionIds
-            .map(id => byId.get(id))
-            .filter(Boolean)
-            .map(toCard);
+        const selected = questionIds.map(id => byId.get(id)).filter(Boolean);
+        // 実データを読み直すため、確認画面を開いた後の分類変更もここで止める。
+        if (avoidHeavy && selected.some(question => question.sensitivity === 4)) {
+            throw new Error("重い内容に分類された問いが含まれています。セットを再読み込みして確認してください。");
+        }
+        return selected.map(toCard);
     }
 
     // ピックアップ30問からカードを作る。低→中→高の並びを保つ
