@@ -496,6 +496,7 @@ body {
     }
 
     .worksheet-toolbar,
+    #worksheetSafetyNotice,
     .theme-control,
     .page-background {
         display: none !important;
