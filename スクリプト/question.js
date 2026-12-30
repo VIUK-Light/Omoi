@@ -1019,27 +1019,21 @@ async function loadQuestions() {
                     setState("empty");
                     return;
                 }
+                // IDのない旧再開リンクでも、固定セットを条件抽出に置き換えない。
+                if (savedStudentSettings?.source === "selection") {
+                    showMessage("このセットの問いは現在利用できません。「設定を変える」から問いを選び直してください。");
+                    setState("empty");
+                    return;
+                }
                 const fallback = fallbackPoolForSavedProgress(allQuestions, savedProgress, sharedIds);
                 if (fallback.length === 0) {
                     showMessage("前回の続きを復元できませんでした。条件を選び直してください。");
                     setState("empty");
                     return;
                 }
-                const savedStudentSource = savedProgress.version === 3 &&
-                    savedProgress.mode === "student"
-                    ? savedProgress.student?.source
-                    : null;
-                const savedStudentCount = savedProgress.version === 3 &&
-                    savedProgress.mode === "student"
-                    ? savedProgress.student?.count
-                    : null;
+                const count = savedStudentSettings?.count;
                 startNewSession(fallback, {
-                    shuffle: savedStudentSource !== "selection",
-                    limit: savedStudentSource === "selection" ||
-                        savedStudentCount === null ||
-                        savedStudentCount === "all"
-                        ? undefined
-                        : savedStudentCount
+                    limit: Number.isInteger(count) ? count : undefined
                 });
             }
         } else if (mode === "student") {
