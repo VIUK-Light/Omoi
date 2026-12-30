@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const selectHTML = fs.readFileSync(new URL('../画面/選択/select.html', import.meta.url), 'utf8');
 const levelSelectCode = fs.readFileSync(new URL('../スクリプト/level-select.js', import.meta.url), 'utf8');
+const selectionTabsCode = fs.readFileSync(new URL('../スクリプト/selection-tabs.js', import.meta.url), 'utf8');
 const customSelectCode = fs.readFileSync(new URL('../スクリプト/custom-select.js', import.meta.url), 'utf8');
 const questionShareCode = fs.readFileSync(new URL('../スクリプト/question-share.js', import.meta.url), 'utf8');
 const warningCode = fs.readFileSync(new URL('../スクリプト/warning.js', import.meta.url), 'utf8');
@@ -136,6 +137,7 @@ function setupCustomSelect() {
         }
     };
     vm.runInNewContext(questionShareCode, context);
+    vm.runInNewContext(selectionTabsCode, context);
     vm.runInNewContext(customSelectCode, context);
 
     return {

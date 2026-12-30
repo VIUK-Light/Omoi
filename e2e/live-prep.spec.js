@@ -120,3 +120,34 @@ test('Live safety controls stay usable with large type and forced colors', async
   await safety.check();
   await expect(page.locator('#safetyNote')).toBeHidden();
 });
+
+test('choosing multiple categories leaves the grid in place and examples closed', async ({ page }) => {
+  await page.setViewportSize({ width: 1464, height: 760 });
+  await openPrep(page);
+  const cards = page.locator('#themeGroups .label-card');
+  const positions = () => cards.evaluateAll(items => items.map(el => {
+    const { x, y } = el.getBoundingClientRect();
+    return [x, y];
+  }));
+  const initial = await positions();
+  await cards.first().click();
+  await cards.nth(2).click();
+  await page.locator('[data-topic="school"]').click();
+  await page.locator('[data-topic="bullying"]').click();
+  expect(await positions()).toEqual(initial);
+  const groups = page.locator('.prep-topics:visible');
+  await expect(groups).toHaveCount(2);
+  expect((await groups.first().boundingBox()).y).toBeGreaterThan((await cards.last().boundingBox()).y);
+  await expect(groups.last()).toBeInViewport({ ratio: 1 });
+  const examples = page.locator('.prep-topic-examples:visible');
+  await expect(examples).toHaveCount(0);
+  await groups.first().locator('summary').click();
+  await expect(page.locator('#topic-examples-school')).toBeVisible();
+  await page.locator('[data-student-level="2"]').click();
+  await expect(page.locator('#topic-examples-school')).toBeVisible();
+  await groups.last().locator('summary').click();
+  await expect(page.locator('#topic-examples-money')).toBeVisible();
+  await expect(page.locator('#topic-examples-school')).toBeHidden();
+  await expect(page.locator('#themeGroups input:checked')).toHaveCount(2);
+  await expect(page.locator('#nextButton')).toBeEnabled();
+});

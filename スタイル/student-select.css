@@ -14,70 +14,6 @@
     font-size: 26px;
 }
 
-/* おまかせ */
-
-.student-quick-start {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-
-    margin-top: 24px;
-    padding: 18px 20px;
-
-    border: 1.5px solid var(--omoi-border, #b7b7b7);
-    border-radius: 18px;
-    background: var(--omoi-surface, #f7f7f7);
-}
-
-.student-quick-start-text {
-    min-width: 0;
-}
-
-.student-quick-start-text .student-toggle {
-    margin-top: 10px;
-    background: var(--omoi-surface, #fff);
-}
-
-.student-quick-start h2 {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.4;
-}
-
-.student-quick-start p {
-    margin: 6px 0 0;
-    color: var(--omoi-muted, #666);
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.student-quick-start-button {
-    flex: none;
-    min-height: 48px;
-    padding: 10px 18px;
-
-    border: 1px solid var(--omoi-primary, #111);
-    border-radius: 999px;
-    background: var(--omoi-primary, #111);
-    color: var(--omoi-on-primary, #fff);
-
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.4;
-    cursor: pointer;
-}
-
-.student-quick-start-button:hover {
-    background: var(--omoi-primary-hover, #333);
-}
-
-.student-quick-start-button:focus-visible {
-    outline: 2px solid var(--omoi-focus, #24566b);
-    outline-offset: 3px;
-}
-
 /* 設定全体 */
 
 .student-settings {
@@ -182,21 +118,6 @@
 
 .student-theme-group .label-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.label-card-hint {
-    color: var(--omoi-muted, #666);
-    font-size: 10px;
-    line-height: 1.4;
-}
-
-.label-card-hint span {
-    white-space: nowrap;
-}
-
-.label-card:has(input:checked) .label-card-hint {
-    color: inherit;
-    opacity: 0.75;
 }
 
 .label-card:has(input:disabled) {
@@ -380,16 +301,6 @@
 
     .student-select-header h1 {
         font-size: 22px;
-    }
-
-    .student-quick-start {
-        align-items: stretch;
-        flex-direction: column;
-        padding: 16px;
-    }
-
-    .student-quick-start-button {
-        width: 100%;
     }
 
     .student-setting-block {

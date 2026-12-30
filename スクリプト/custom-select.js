@@ -3,10 +3,6 @@ const nextButton = document.getElementById("nextButton");
 const labelList = document.getElementById("labelList");
 const labelSelectionSummary = document.getElementById("labelSelectionSummary");
 const clearLabelsButton = document.getElementById("clearLabels");
-const tabLabels = document.getElementById("tabLabels");
-const tabQuestions = document.getElementById("tabQuestions");
-const labelsPanel = document.getElementById("labelsPanel");
-const questionsPanel = document.getElementById("questionsPanel");
 const labelTabCount = document.getElementById("labelTabCount");
 const questionPicker = document.getElementById("questionPicker");
 const questionPickerStatus = document.getElementById("questionPickerStatus");
@@ -36,7 +32,6 @@ const levelNames = {
     4: "高"
 };
 const pageSize = 20;
-const tabs = [tabLabels, tabQuestions].filter(Boolean);
 const levelFilterButtons = [...document.querySelectorAll("[data-level-filter]")];
 
 let indexPromise = null;
@@ -822,58 +817,9 @@ function ensureIndex() {
     return indexPromise;
 }
 
-function setActiveTab(name) {
-    if (!tabLabels || !tabQuestions || !labelsPanel || !questionsPanel) return;
-
-    const showLabels = name === "labels";
-    labelsPanel.parentElement.scrollTop = 0;
-    tabLabels.setAttribute("aria-selected", String(showLabels));
-    tabQuestions.setAttribute("aria-selected", String(!showLabels));
-    tabLabels.tabIndex = showLabels ? 0 : -1;
-    tabQuestions.tabIndex = showLabels ? -1 : 0;
-    labelsPanel.hidden = !showLabels;
-    questionsPanel.hidden = showLabels;
-
-    if (!showLabels) {
-        renderQuestionPicker();
-    }
-}
-
-function handleTabKeydown(event) {
-    const keys = ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"];
-    if (!keys.includes(event.key) || tabs.length < 2) return;
-
-    event.preventDefault();
-    const currentIndex = tabs.indexOf(event.currentTarget);
-    let nextIndex;
-
-    if (event.key === "Home") {
-        nextIndex = 0;
-    } else if (event.key === "End") {
-        nextIndex = tabs.length - 1;
-    } else {
-        const direction = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
-        nextIndex = (currentIndex + direction + tabs.length) % tabs.length;
-    }
-
-    const nextTab = tabs[nextIndex];
-    setActiveTab(nextTab === tabQuestions ? "questions" : "labels");
-    nextTab.focus();
-}
-
-if (tabLabels) {
-    tabLabels.addEventListener("click", function () {
-        setActiveTab("labels");
-    });
-    tabLabels.addEventListener("keydown", handleTabKeydown);
-}
-
-if (tabQuestions) {
-    tabQuestions.addEventListener("click", function () {
-        setActiveTab("questions");
-    });
-    tabQuestions.addEventListener("keydown", handleTabKeydown);
-}
+setupSelectionTabs(showQuestions => {
+    if (showQuestions) renderQuestionPicker();
+});
 
 if (questionSearch) {
     questionSearch.addEventListener("focus", function () {

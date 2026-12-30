@@ -6,9 +6,8 @@
 
     const nextButton = document.getElementById("nextButton");
     const quickStartButton = document.getElementById("quickStartButton");
-    const quickStartHeading = document.getElementById("quickStartHeading");
+    const studentTabs = document.getElementById("studentTabs");
     const quickStartDescription = document.getElementById("quickStartDescription");
-    const settingsHeading = document.getElementById("settingsHeading");
     const themeGroupsElement = document.getElementById("themeGroups");
     const themeSummary = document.getElementById("themeSummary");
     const clearThemesButton = document.getElementById("clearThemes");
@@ -32,13 +31,14 @@
     const questionPickerStatus = document.getElementById("questionPickerStatus");
     const selectAllQuestionsButton = document.getElementById("selectAllQuestions");
     const showMoreQuestions = document.getElementById("showMoreQuestions");
+    const openSelectedQuestions = document.getElementById("openSelectedQuestions");
+    const selectedQuestionsDialog = document.getElementById("selectedQuestionsDialog");
     const selectedQuestionsSection = document.getElementById("selectedQuestionsSection");
     const selectedQuestionsStatus = document.getElementById("selectedQuestionsStatus");
     const selectedQuestionList = document.getElementById("selectedQuestionList");
     const clearQuestionsButton = document.getElementById("clearQuestions");
     const togglePickerButton = document.getElementById("togglePicker");
     const pickerBody = document.getElementById("pickerBody");
-    const pickerBlock = document.querySelector(".student-picker-block");
     const individualModeNotice = document.getElementById("individualModeNotice");
     const individualModeCount = document.getElementById("individualModeCount");
     const exitIndividualModeButton = document.getElementById("exitIndividualMode");
@@ -154,9 +154,11 @@
     let avoidHeavy = params.get("heavy") === "1" || params.get("heavy") === "true";
     if (avoidHeavyInput) avoidHeavyInput.checked = avoidHeavy;
     let classroom = purpose === "live";
+    let studentIndividual = false;
+    let selectStudentTab;
 
     // 先生は、Live・ワークシート・授業用の問いを同じ準備画面で選ぶ。
-    const lessonPrep = roleParam === "teacher";
+    let lessonPrep = roleParam === "teacher";
     const prepHeadings = { live: "Omoi Live schoolの問いを選ぶ", worksheet: "ワークシートの問いを選ぶ", "": "授業用の問いを選ぶ" };
     const prepIcons = {
         student: "m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7",
@@ -179,9 +181,51 @@
         return svg;
     }
 
+    function setupStudentPicker() {
+        const lead = document.getElementById("studentLead");
+        const categoryLead = lead.textContent;
+        const filterRow = pickerBody.querySelector(".question-filter-row");
+        const toggleList = classroomToggle.parentElement;
+        if (fromSchool) backToRole.querySelector("span").textContent = "Omoi School";
+        for (const toggle of [avoidHeavyToggle, classroomToggle]) {
+            toggle.classList.add("depth-live");
+            toggle.append(toggle.querySelector("input"));
+        }
+        actionBar.prepend(toggleList);
+        avoidHeavyToggle.querySelector(".student-toggle-body").append(safetyNote);
+        avoidHeavyToggle.querySelector("small").textContent = "配慮が必要な問いを除く";
+        safetyNote.textContent = "重い問いは飛ばせます";
+        classroomToggle.querySelector("strong").textContent = "授業モード";
+        classroomToggle.querySelector("small").textContent = "大きい文字と簡単な操作";
+        openSelectedQuestions.addEventListener("click", () => {
+            selectedQuestionsDialog.showModal();
+            renderSelectedQuestions();
+            selectedQuestionList.scrollTop = 0;
+        });
+        selectStudentTab = setupSelectionTabs(individual => {
+            studentIndividual = individual;
+            pickerBody.hidden = !individual;
+            nextButton.querySelector("span").textContent = individual ? "この内容で始める" : "この条件で始める";
+            if (individual) {
+                lead.textContent = selectedThemes.size
+                    ? "選んだカテゴリーから問いを探せます。"
+                    : "学校・若者向けの問いから選べます。";
+                filterRow.before(levelSettingsBlock);
+                populateTopicFilter();
+                visibleQuestionCount = pageSize;
+                renderPicker();
+            } else {
+                lead.textContent = categoryLead;
+                countSettingsBlock.before(levelSettingsBlock);
+            }
+            updateSelectionUi();
+        });
+    }
+
     function setupLessonPrep() {
         const screen = settingsStep.closest("main");
         screen.classList.add("live-prep", "astryx-entry");
+        quickStartSection.remove();
         document.title = purpose === "live" ? "授業の問いを選ぶ - Omoi Live school" : prepHeadings[purpose] + " - Omoi";
         backToDashboard.textContent = "教師向けダッシュボード";
         backToDashboard.setAttribute("aria-label", "教師向けダッシュボードへ");
@@ -192,6 +236,7 @@
         browser.querySelector(".prep-toolbar").append(togglePickerButton);
         togglePickerButton.hidden = false;
         togglePickerButton.setAttribute("aria-controls", "pickerBody");
+        themeGroupsElement.setAttribute("aria-labelledby", "prepHeading");
         themeSettingsBlock.replaceChildren(themeGroupsElement);
         browser.append(themeSettingsBlock, pickerBody, selectedQuestionsSection);
         selectedQuestionsSection.prepend(clearQuestionsButton);
@@ -233,6 +278,7 @@
         // 個別選択中も自動選択に戻ったときの問数を残し、選択した実数と区別する。
         countSettingsBlock.disabled = open || manual;
         countSettingsBlock.querySelector("legend").textContent = open || manual ? "問いの数（自動選択時）" : "問いの数";
+        individualModeNotice.hidden = !manual;
         selectedQuestionsSection.hidden = open || !manual;
         if (manual) {
             individualModeCount.textContent = "個別選択を解除すると、話の深さと安全設定を変更できます。";
@@ -274,8 +320,12 @@
         return [...selectedQuestionIds].map(id => byId.get(id)).filter(Boolean);
     }
 
+    function manualSelection() {
+        return role === "student" ? studentIndividual : selectedQuestionIds.size > 0;
+    }
+
     function deckQuestions() {
-        if (selectedQuestionIds.size > 0) {
+        if (manualSelection()) {
             return individuallySelectedQuestions();
         }
         const pool = basePool();
@@ -288,8 +338,9 @@
         const term = normalizeSearch(rawTerm);
         const topic = questionTopicFilter?.value || "all";
 
-        return questions.filter(question => {
-            if (!levelHeavyMatch(question)) return false;
+        // 生徒の個別選択でも、学校向けの範囲・カテゴリー・深さ・安全設定を守る。
+        const pool = role === "student" ? basePool() : questions.filter(levelHeavyMatch);
+        return pool.filter(question => {
             if (topic === "@selected") {
                 if (!question.labels.some(label => selectedThemes.has(label))) return false;
             } else if (topic !== "all" && !question.labels.includes(topic)) return false;
@@ -366,7 +417,7 @@
         return chosen.slice(0, limit).map(question => question.question);
     }
 
-    // 選んだカテゴリーの中のテーマを問いの例と一緒に見せ、さらにしぼれるようにする。
+    // テーマは一覧の下で絞り込み、長い例文は必要なときだけ開く。
     function renderTopics(group, container, onChange) {
         const all = group.ids.every(id => selectedThemes.has(id));
         const single = group.ids.length === 1;
@@ -376,11 +427,11 @@
             container.replaceChildren();
             return;
         }
-        const heading = document.createElement("p");
-        heading.className = "prep-topics-title";
-        const suffix = document.createElement("span");
-        suffix.textContent = "の問いの例";
-        heading.append(`「${group.title}」`, document.createElement("wbr"), suffix);
+        const content = document.getElementById("prepTopics").content.cloneNode(true);
+        content.querySelector("h3").textContent = group.title;
+        const detail = content.querySelector("details");
+        detail.open = Boolean(container.querySelector("details[open]"));
+        detail.querySelector("summary").setAttribute("aria-label", group.title + "の問いの例");
         const rows = (single ? group.ids : ["", ...group.ids]).map(id => {
             const button = document.createElement(single ? "div" : "button");
             button.dataset.topic = id;
@@ -402,21 +453,17 @@
                     example.textContent = text;
                     return example;
                 }));
-                button.append(name, examples);
+                button.append(name);
+                const title = document.createElement("strong");
+                title.textContent = labelName(id);
+                detail.append(title, examples);
             } else {
                 button.textContent = "すべてのテーマ";
             }
             if (single) return button;
             button.type = "button";
             button.setAttribute("aria-pressed", String(pressed));
-            if (id) {
-                const check = document.createElement("span");
-                check.className = "label-check";
-                check.setAttribute("aria-hidden", "true");
-                button.append(check);
-                button.setAttribute("aria-label", `${labelName(id)} ${count}問`);
-                button.setAttribute("aria-describedby", "topic-examples-" + id);
-            }
+            if (id) button.setAttribute("aria-label", `${labelName(id)} ${count}問`);
             button.disabled = Boolean(id) && count === 0 && !pressed;
             button.addEventListener("click", () => {
                 const next = new Set(id && !all ? group.ids.filter(value => selectedThemes.has(value)) : []);
@@ -434,7 +481,8 @@
             });
             return button;
         });
-        container.replaceChildren(heading, ...rows);
+        content.querySelector(".prep-topic-options").append(...rows);
+        container.replaceChildren(content);
     }
 
     function isGroupSelected(group) {
@@ -447,10 +495,13 @@
 
     function renderThemes() {
         if (!themeGroupsElement) return;
+        const expanded = themeGroupsElement.querySelector("details[open]")?.closest(".prep-topics").id;
         themeGroupsElement.replaceChildren();
 
         const grid = document.createElement("div");
         grid.className = "label-grid student-category-grid";
+        // キーボードでも一覧を順に選んでから、選択したテーマへ移動できるようにする。
+        const topicRows = document.createDocumentFragment();
 
         if (lessonPrep) {
             const reset = document.getElementById("prepDefault").content.firstElementChild.cloneNode(true);
@@ -482,10 +533,6 @@
             input.dataset.topicIds = group.ids.join(",");
             input.checked = selected;
             input.disabled = count === 0 && !selected;
-            const topics = document.createElement("div");
-            topics.className = "prep-topics";
-            topics.setAttribute("role", "group");
-            topics.setAttribute("aria-label", group.title + "のテーマと問いの例");
             input.addEventListener("change", function () {
                 if (input.checked) {
                     for (const id of group.ids) selectedThemes.add(id);
@@ -496,7 +543,7 @@
                     refreshTopics();
                     grid.querySelector(".prep-default").setAttribute("aria-pressed", String(!selectedThemes.size));
                 } else {
-                    renderThemes();
+                    populateTopicFilter();
                 }
                 updateSelectionUi();
                 renderThemeSummary();
@@ -517,24 +564,20 @@
             countElement.className = "label-card-count";
             countElement.textContent = `${count}問`;
 
-            const hint = document.createElement("small");
-            hint.className = "label-card-hint";
-            // テーマ名の途中では改行しない。
-            labels.forEach((label, index) => {
-                const topicName = document.createElement("span");
-                topicName.textContent = label.name + (index < labels.length - 1 ? "、" : "");
-                hint.append(topicName, document.createElement("wbr"));
-            });
-
-            body.append(name, countElement, hint);
-            if (lessonPrep) {
-                card.append(prepIcon(group.ids[0]));
-            }
+            body.append(name, countElement);
+            card.title = labels.map(label => label.name).join("、");
+            if (lessonPrep) card.append(prepIcon(group.ids[0]));
             card.append(input, check, body);
-            if (!lessonPrep) {
-                grid.append(card);
-                continue;
-            }
+            grid.append(card);
+            if (!lessonPrep) continue;
+
+            const topics = document.createElement("div");
+            topics.className = "prep-topics";
+            topics.id = "topics-" + group.ids[0];
+            topics.setAttribute("role", "group");
+            topics.setAttribute("aria-label", group.title + "のテーマと問いの例");
+            input.setAttribute("aria-controls", topics.id);
+            topicRows.append(topics);
             function refreshTopics() {
                 const available = groupCount(group);
                 input.disabled = available === 0 && !input.checked;
@@ -544,15 +587,11 @@
                     updateSelectionUi();
                 });
             }
-            const item = document.createElement("div");
-            item.className = "prep-category";
-            // 先頭は「学校・若者向け」。例はカードの並びを崩さず、その段の下に開く。
-            item.style.setProperty("--row", Math.floor((themeGroupDefinitions.indexOf(group) + 1) / 2));
-            item.append(card, topics);
-            grid.append(item);
             refreshTopics();
+            if (topics.id === expanded && !topics.hidden) topics.querySelector("details").open = true;
         }
 
+        grid.append(topicRows);
         themeGroupsElement.append(grid);
     }
 
@@ -562,17 +601,10 @@
             themeSummary.textContent = indexError ? "読み込めませんでした" : "読み込み中…";
             return;
         }
-        const selectedCategories = selectedCategoryCount();
-        if (selectedCategories > 0) {
-            themeSummary.textContent = `${selectedCategories}カテゴリーを選択中・${basePool().length}問（学校・若者向け以外も含む）`;
-            return;
-        }
-        const count = basePool().length;
-        if (selectedLevels.size > 0 || avoidHeavy) {
-            themeSummary.textContent = `学校・若者向けから${count}問`;
-            return;
-        }
-        themeSummary.textContent = `学校・若者向けの${count}問から選びます`;
+        const count = selectedCategoryCount();
+        themeSummary.textContent = count
+            ? `${count}カテゴリーを選択中`
+            : `全${themeGroupsElement.querySelectorAll(".label-card").length}カテゴリー（複数選択可）`;
     }
 
     function renderLevelButtons() {
@@ -614,6 +646,7 @@
                 themes: [...selectedThemes],
                 levels: [...selectedLevels],
                 ids: [...selectedQuestionIds],
+                individual: studentIndividual,
                 count: countMode,
                 heavy: avoidHeavy,
                 classroom
@@ -634,6 +667,7 @@
         refill(selectedThemes, saved.themes, id => labelsById.has(id));
         refill(selectedLevels, saved.levels, level => [2, 3, 4].includes(level));
         refill(selectedQuestionIds, saved.ids, id => questionIds.has(id));
+        studentIndividual = saved.individual === true;
         countMode = saved.count;
         avoidHeavy = saved.heavy;
         classroom = saved.classroom;
@@ -647,7 +681,14 @@
         backToSelect.hidden = roleChosen;
         backToRole.hidden = !roleChosen || teacherSettings;
         backToDashboard.hidden = !teacherSettings;
-        quickStartSection.hidden = lessonPrep;
+        const student = roleChosen && role === "student";
+        for (const link of document.querySelectorAll("link[data-layout]")) {
+            link.media = (link.dataset.layout === "student") === student ? "all" : "not all";
+        }
+        if (!lessonPrep) settingsStep.closest("main").classList.toggle("astryx-entry", student);
+        studentTabs.hidden = !student;
+        document.getElementById("studentLead").hidden = !student;
+        quickStartSection.hidden = !student;
         classroomToggle.hidden = Boolean(purpose);
         if (lessonPrep) {
             studentHeading.textContent = prepHeadings[purpose];
@@ -665,67 +706,34 @@
     function showSettingsStep() {
         if (!role) role = "student";
         roleChosen = true;
-        const isTeacher = role === "teacher";
-        quickStartHeading.textContent = isTeacher ? "おまかせで授業用セットを作る" : "おまかせで始める";
-        // 学生は「おまかせ」と条件指定で同じ除外設定を使う。
-        if (isTeacher) classroomToggle.before(avoidHeavyToggle);
-        else quickStartDescription.after(avoidHeavyToggle);
-        quickStartButton.textContent = isTeacher ? "授業用セットを確認" : "おまかせで始める";
-        settingsHeading.textContent = isTeacher ? "教師用の設定" : "自分で設定する";
         syncRoleUrl();
         renderRoleNavigation();
-        updatePickerToggle();
-        updateSelectionUi();
-        renderPicker();
-    }
-
-    function updatePickerToggle() {
-        if (lessonPrep) return;
-        if (!pickerBlock) return;
-        if (role !== 'teacher') {
-            pickerBlock.hidden = true;
-            if (togglePickerButton) togglePickerButton.hidden = true;
-            return;
-        }
-        pickerBlock.hidden = false;
-        if (togglePickerButton) {
-            togglePickerButton.hidden = false;
-            if (pickerBody && pickerBody.hidden) {
-                const n = selectedQuestionIds.size;
-                togglePickerButton.textContent = n > 0 ? `問いを選ぶ（${n}問選択中）` : '問いを選ぶ';
-            } else {
-                togglePickerButton.textContent = '閉じる';
-            }
-        }
-    }
-
-    function updateIndividualModeUi() {
-        const active = selectedQuestionIds.size > 0;
-        if (individualModeNotice) individualModeNotice.hidden = !active;
-        if (individualModeCount) {
-            individualModeCount.textContent = active
-                ? `${selectedQuestionIds.size}問を選んでいます。選んだ問いだけを出題します。${avoidHeavy ? "重い内容は除外中です。" : ""}`
-                : "";
-        }
-        if (lessonPrep) return;
-        for (const element of [
-            themeSettingsBlock,
-            levelSettingsBlock,
-            countSettingsBlock,
-            avoidHeavyToggle
-        ]) {
-            if (element) element.hidden = active;
+        if (role === "student") {
+            if (!selectStudentTab) setupStudentPicker();
+            selectStudentTab(document.getElementById(studentIndividual ? "tabQuestions" : "tabLabels"));
+        } else {
+            updateSelectionUi();
+            renderPicker();
         }
     }
 
     function updateSelectionUi() {
+        // 条件を変えて対象外になった問いを個別のセットに残さない。
+        const previousCount = selectedQuestionIds.size;
+        if (role === "student" && previousCount) {
+            const allowed = new Set(basePool().map(question => question.id));
+            for (const id of selectedQuestionIds) {
+                if (!allowed.has(id)) selectedQuestionIds.delete(id);
+            }
+        }
         renderSelectedQuestions();
         renderSummary();
+        if (studentIndividual && previousCount > selectedQuestionIds.size) {
+            studentBreakdown.textContent = `条件外の${previousCount - selectedQuestionIds.size}問を解除`;
+        }
         updateSelectAllButton();
-        updateIndividualModeUi();
         if (clearThemesButton) clearThemesButton.hidden = selectedThemes.size === 0;
         if (clearQuestionsButton) clearQuestionsButton.hidden = selectedQuestionIds.size === 0;
-        updatePickerToggle();
         if (lessonPrep) syncLessonPrep();
     }
 
@@ -742,20 +750,16 @@
             return;
         }
 
-        if (role === "teacher") {
-            quickStartDescription.textContent = "学校・若者向けの問いから、重い内容を除いてセットを作ります。";
-        } else {
+        if (role === "student") {
             const count = questions.filter(q => q.labels.includes("student") && (!avoidHeavy || q.sensitivity !== 4)).length;
-            quickStartDescription.textContent = avoidHeavy
-                ? `重い内容を除いた${count}問をシャッフルして出題します。`
-                : `学校・若者向けの${count}問をシャッフルして出題します。重い内容も含みます。`;
+            quickStartDescription.textContent = `学校・若者向けから${count}問`;
         }
         // 個別選択中は、自動選択のセットで確認画面へ進まない。
-        if (lessonPrep && !pickerBody.hidden && !selectedQuestionIds.size) {
+        if (!pickerBody.hidden && !selectedQuestionIds.size) {
             studentTotal.textContent = "0問";
             studentBreakdown.textContent = "問いを選んでください";
             nextButton.disabled = true;
-            safetyNote.hidden = !questions.some(question => levelHeavyMatch(question) && question.sensitivity === 4);
+            safetyNote.hidden = !(lessonPrep ? questions : basePool()).some(question => levelHeavyMatch(question) && question.sensitivity === 4);
             return;
         }
         const deck = deckQuestions();
@@ -769,25 +773,14 @@
             studentBreakdown.textContent = selectedQuestionIds.size
                 ? "個別に選んだ問い"
                 : `候補${basePool().length}問から${purpose === "worksheet" ? "おまかせ" : "出題"}`;
-        } else if (selectedQuestionIds.size > 0) {
-            studentBreakdown.textContent = `個別に選んだ${selectedQuestionIds.size}問で始めます`;
+        } else if (studentIndividual) {
+            studentBreakdown.textContent = "選んだ問いだけを出題";
         } else {
             const pool = basePool();
-            const countLabel = countMode === "all"
-                ? `全${pool.length}問`
-                : `${deck.length}問（${pool.length}問から）`;
-            const selectedCategories = selectedCategoryCount();
-            const themeLabel = selectedCategories > 0
-                ? `${selectedCategories}カテゴリー`
-                : "学校・若者向け";
-            const levelLabel = selectedLevels.size === 0
-                ? "すべての深さ"
-                : `${[...selectedLevels].sort().map(value => levelNames[value]).join("・")}`;
-            const heavyLabel = avoidHeavy ? "・重い内容を除外" : "";
-            studentBreakdown.textContent = `${themeLabel}・${levelLabel}・${countLabel}${heavyLabel}`;
+            studentBreakdown.textContent = `候補${pool.length}問${avoidHeavy ? "・重い内容を除外" : "から出題"}`;
         }
 
-        const candidates = selectedQuestionIds.size > 0 ? deck : basePool();
+        const candidates = manualSelection() ? deck : basePool();
         if (safetyNote) safetyNote.hidden = !candidates.some(question => question.sensitivity === 4);
         if (nextButton) nextButton.disabled = deck.length === 0;
     }
@@ -795,7 +788,13 @@
     function renderSelectedQuestions() {
         if (!selectedQuestionsSection || !selectedQuestionList) return;
 
-        if (lessonPrep && !pickerBody.hidden) {
+        if (role === "student") {
+            const count = selectedQuestionIds.size;
+            openSelectedQuestions.hidden = count === 0;
+            openSelectedQuestions.textContent = `選択中の問いを見る（${count}問）`;
+            if (!selectedQuestionsDialog.open) return;
+            if (!count) selectedQuestionsDialog.close();
+        } else if (lessonPrep && !pickerBody.hidden) {
             selectedQuestionsSection.hidden = true;
             return;
         }
@@ -900,7 +899,7 @@
     }
 
     function renderPicker() {
-        if (!questionPicker) return;
+        if (!questionPicker || pickerBody.hidden) return;
         questionPicker.replaceChildren();
 
         if (!indexReady) {
@@ -976,14 +975,6 @@
                 .join("・");
             meta.append(labels);
 
-            if (!lessonPrep && selectedQuestionIds.size === 0 && selectedThemes.size > 0 &&
-                question.labels.some(value => selectedThemes.has(value))) {
-                const included = document.createElement("span");
-                included.className = "question-pick-included";
-                included.textContent = "テーマに含む";
-                meta.append(included);
-            }
-
             const questionText = document.createElement("span");
             questionText.className = "question-pick-question";
             questionText.textContent = question.question;
@@ -1037,8 +1028,9 @@
         allOption.textContent = "すべてのテーマ";
         questionTopicFilter.append(allOption);
 
+        const pool = role === "student" ? basePool() : null;
         for (const label of topicLabels) {
-            const count = themeCount(label.id);
+            const count = pool ? pool.filter(q => q.labels.includes(label.id)).length : themeCount(label.id);
             if (count === 0) continue;
             const option = document.createElement("option");
             option.value = label.id;
@@ -1095,8 +1087,9 @@
                 (Array.isArray(settings.themes) && settings.themes.length > 0) ||
                 (Array.isArray(settings.levels) && settings.levels.length > 0) ||
                 (settings.count && settings.count !== "all");
-            if (!hasCategoryMetadata) {
-                role = "teacher";
+            if (!hasCategoryMetadata || role === "student") {
+                studentIndividual = role === "student";
+                if (!studentIndividual) role = "teacher";
                 roleChosen = true;
                 const validIds = new Set(questions.map(question => question.id));
                 for (const id of Array.isArray(saved.ids) ? saved.ids : []) {
@@ -1154,10 +1147,6 @@
             for (const id of idValues) {
                 if (validIds.has(id)) selectedQuestionIds.add(id);
             }
-            if (selectedQuestionIds.size > 0) {
-                role = "teacher";
-                roleChosen = true;
-            }
         } else if (params.has("sel") && window.OmoiShare) {
             const indices = window.OmoiShare.decodeSharePayload(params.get("sel") || "");
             if (indices.length > 0) {
@@ -1167,11 +1156,11 @@
                     const question = byIndex.get(index);
                     if (question) selectedQuestionIds.add(question.id);
                 }
-                if (selectedQuestionIds.size > 0) {
-                    role = "teacher";
-                    roleChosen = true;
-                }
             }
+        }
+        if (selectedQuestionIds.size > 0) {
+            if (role === "student") studentIndividual = true;
+            else role = "teacher";
         }
 
         if (avoidHeavyInput) avoidHeavyInput.checked = avoidHeavy;
@@ -1257,7 +1246,7 @@
             loadScenarios().then(() => {
                 scenariosPending = false;
                 if (lessonPrep && indexReady && selectedQuestionIds.size && pickerBody.hidden) renderSelectedQuestions();
-                if (!indexReady || role !== "teacher" || !pickerBody || pickerBody.hidden) return;
+                if (!indexReady || !pickerBody || pickerBody.hidden) return;
                 const active = document.activeElement;
                 const focusedId = questionPicker?.contains(active) && active.dataset.questionId;
                 renderPicker();
@@ -1280,6 +1269,11 @@
             restoreEditSettings();
             restoreFromParams();
             restoreFromHistory();
+            // 旧URLは役割を指定せず、個別の問いだけで先生の設定に戻る。
+            if (!lessonPrep && role === "teacher") {
+                lessonPrep = true;
+                setupLessonPrep();
+            }
             if (purpose === "live") classroom = true;
 
             indexReady = true;
@@ -1332,14 +1326,15 @@
             if (purpose) url.searchParams.set("purpose", purpose);
         }
 
-        if (selectedQuestionIds.size > 0) {
+        if (manualSelection()) {
             window.OmoiShare.setOrderedDeckIds(url, [...selectedQuestionIds]);
-            if (lessonPrep) {
-                if (selectedThemes.size) url.searchParams.set("themes", [...selectedThemes].join(","));
-                if (countMode !== "0") url.searchParams.set("count", countMode);
-            }
+            if (!isTeacher) url.searchParams.set("role", "student");
+            if (selectedThemes.size) url.searchParams.set("themes", [...selectedThemes].join(","));
+            if (countMode !== "0") url.searchParams.set("count", countMode);
             if (isTeacher && selectedLevels.size) {
                 url.searchParams.set("pickerLevels", [...selectedLevels].sort().join(","));
+            } else if (selectedLevels.size) {
+                url.searchParams.set("levels", [...selectedLevels].sort().join(","));
             }
         } else {
             if (selectedThemes.size > 0) {
@@ -1414,7 +1409,7 @@
             saveSettings();
             if (classroom && avoidHeavyInput && !avoidHeavyInput.checked) {
                 // 個別に選んだ問いがあるときも、選択済みの問いを外さずに済む場合は除外を有効にする。
-                if (selectedQuestionIds.size && individuallySelectedQuestions().some(q => q.sensitivity === 4)) return;
+                if (manualSelection() && individuallySelectedQuestions().some(q => q.sensitivity === 4)) return;
                 avoidHeavyInput.checked = true;
                 avoidHeavy = true;
                 renderThemes();
@@ -1476,6 +1471,7 @@
             if (selectedThemes.size === 0) return;
             selectedThemes.clear();
             renderThemes();
+            populateTopicFilter();
             renderThemeSummary();
             updateSelectionUi();
             const firstCheckbox = themeGroupsElement?.querySelector('input[type="checkbox"]');
@@ -1524,8 +1520,6 @@
                 }
                 updateSelectionUi();
                 togglePickerButton.scrollIntoView({block: "nearest"});
-            } else {
-                updatePickerToggle();
             }
         });
     }
@@ -1534,6 +1528,7 @@
         role = "student";
         if (countMode === "0") countMode = "10";
         selectedQuestionIds.clear();
+        studentIndividual = false;
         showSettingsStep();
         if (!indexReady) ensureLoad();
     });
