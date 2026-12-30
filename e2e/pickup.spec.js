@@ -20,7 +20,12 @@ test('the pickup card loads 30 questions and starts in low-to-high order', async
     await expect(page.locator('#pickupSummary')).toContainText('30問');
     await expect(page.locator('#pickupSummary')).toContainText('低10・中10・高10');
 
+    const [year, month] = pickup.month.split('-');
+    await expect(page.locator('#pickupSummary')).toContainText(`${year}年${Number(month)}月`);
     await page.locator('label[for="levelPickup"]').click();
+    const previews = page.locator('#levelPreview .preview-wheel > div');
+    await expect(previews).toHaveCount(30);
+    expect(await previews.evaluateAll(cards => cards.map(card => card.dataset.id))).toEqual(pickupIds);
     const next = page.getByRole('button', { name: '次へ' });
     await expect(next).toBeEnabled();
     await next.click();
