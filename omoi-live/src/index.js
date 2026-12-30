@@ -2,6 +2,8 @@
 // - /api/rooms         ルーム作成（本流 Omoi から呼ばれる。CORS許可）
 // - /api/rooms/:code/ws WebSocket 接続（RoomDO へ転送）
 // - /r/:code /host/:code は public/room.html を返す。それ以外は静的アセット。
+import { RELEASE_AT } from "../../tools/omoi-release.mjs";
+import { liveAssetUrl } from "./release.js";
 import { RoomDO } from "./room.js";
 import { kidsSettings } from "./kids-room.js";
 import {
@@ -42,7 +44,7 @@ const MAX_QUESTIONS_BYTES = 2 * 1024 * 1024;
 function corsHeaders() {
     return {
         "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type",
         "Access-Control-Max-Age": "86400"
     };
@@ -220,6 +222,13 @@ export default {
             return new Response(null, { status: 204, headers: corsHeaders() });
         }
 
+        // 公開時刻はリクエストや端末の時計から受け取らない。
+        const now = Date.now();
+        if (request.method === "GET" && path === "/api/release") {
+            return json({ now, releaseAt: RELEASE_AT, version: now < RELEASE_AT ? "3" : "3.1" },
+                200, { "Cache-Control": "no-store" });
+        }
+
         // ヘルスチェック（監視用。値そのものは出さない）
         if (request.method === "GET" && path === "/api/health") {
             const turnstileConfigured = Boolean(env && env.TURNSTILE_SECRET);
@@ -244,6 +253,9 @@ export default {
             }
             // レート制限（端末ごと + IP 安全網）を Bot 検証より先に掛ける
             if (!isTestMode(env)) {
+                if (body?.mode === "kids" && now < RELEASE_AT) {
+                    return json({ error: "invalid room mode" }, 400);
+                }
                 const rate = await checkRoomCreateLimit(env, request, body && body.clientId);
                 if (!rate.ok) {
                     if (rate.status === 429) {
@@ -366,17 +378,16 @@ export default {
         // 教師・生徒の画面と投影画面は別の HTML を返す。
         const roomMatch = /^\/(r|host|present)\/([A-Za-z0-9]+)$/.exec(path);
         if (roomMatch) {
-            const assetUrl = new URL(roomMatch[1] === "present" ? "/presentation.html" : "/room.html", url.origin);
-            return await serveAsset(env, new Request(assetUrl, request));
+            url.pathname = roomMatch[1] === "present" ? "/presentation.html" : "/room.html";
+            url.search = "";
+        } else if (path === "/") {
+            // html_handling: none のため / は手動で index.html へ
+            url.pathname = "/index.html";
+            url.search = "";
         }
-
-        // html_handling: none のため / は手動で index.html へ
-        if (path === "/") {
-            return await serveAsset(env, new Request(new URL("/index.html", url.origin), request));
-        }
-
-        // それ以外は静的アセット
-        return await serveAsset(env, request);
+        const asset = isTestMode(env) ? url : liveAssetUrl(url, now);
+        if (!asset) return new Response("Not Found", { status: 404 });
+        return serveAsset(env, new Request(asset, request));
     }
 };
 

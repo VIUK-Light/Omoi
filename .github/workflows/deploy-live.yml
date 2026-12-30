@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'omoi-live/**'
+      - 'tools/omoi-release.mjs'
       - 'スタイル/theme.css'
       - 'スクリプト/theme.js'
       - 'スクリプト/vendor/budoux/**'
@@ -29,6 +30,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0  # 切り替え前のLiveを固定コミットから取得する
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
