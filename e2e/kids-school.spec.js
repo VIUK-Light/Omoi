@@ -197,6 +197,55 @@ test('Projection keeps the lesson readable when the browser denies fullscreen', 
   await expect(page.locator('#question')).toHaveText('そのしゃしんをどうする？');
 });
 
+test('Fullscreen shows just the follow-up and returns to the same card without moving the controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }));
+  await page.goto('/school/kids/?teacher');
+  await page.getByRole('checkbox', { name: /図書室の本/ }).check();
+  await page.getByRole('checkbox', { name: /おまつりの音/ }).check();
+  await page.locator('#project').click();
+  const more = page.locator('#more');
+  const hint = page.locator('#trial-hint');
+  const question = page.locator('#question');
+  const fullscreen = page.locator('#fullscreen');
+  await fullscreen.click();
+  await page.evaluate(() => document.fonts.ready);
+  const picture = await page.locator('#picture').boundingBox();
+  const next = await page.locator('#next').boundingBox();
+  await more.click();
+  await expect(more).toHaveAccessibleName('もとのカードへ');
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#scene')).toBeHidden();
+  await expect(question).toBeHidden();
+  await expect(hint).toBeInViewport({ ratio: 1 });
+  expect(await text(page, '#trial-hint')).toBe('自分がずっとまっていた人なら、どう思う？');
+  await expect(page.locator('#speaker')).toHaveAttribute('aria-describedby', 'count topic trial-hint');
+  for (const [selector, before] of [['#picture', picture], ['#next', next]]) {
+    const after = await page.locator(selector).boundingBox();
+    for (const key of ['x', 'y', 'width', 'height']) {
+      expect(Math.abs(after[key] - before[key]), selector + ' ' + key).toBeLessThanOrEqual(1);
+    }
+  }
+  await page.locator('#furigana').uncheck();
+  await expect(hint.locator('rt').first()).toBeHidden();
+  await more.click();
+  await expect(more).toHaveAccessibleName('もっと考える');
+  await expect(hint).toBeHidden();
+  await expect(question).toBeVisible();
+  await expect(page.locator('#count')).toHaveText('1 / 2');
+  await more.click();
+  await fullscreen.click();
+  await expect(hint).toBeVisible();
+  await expect(question).toBeVisible();
+  await fullscreen.click();
+  await expect(question).toBeHidden();
+  await page.keyboard.press('ArrowRight');
+  await expect(hint).toBeHidden();
+  await expect(question).toBeVisible();
+  await expect(more).toHaveAccessibleName('もっと話す');
+  await expect(page.locator('#speaker')).toHaveAttribute('aria-describedby', 'count topic scene question');
+});
+
 test('Children can enlarge the card and keep the size on the next step', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/school/kids/?cards=14');

@@ -102,8 +102,9 @@ const studentHeavy = mode === "student" &&
 // 設定の変更や再読み込みを挟んでも、授業を始めた人の画面に戻す。
 const fromSchool = mode === "student" && params.get("from") === "school";
 const fromTeacher = mode === "student" && params.get("role") === "teacher";
+const fromStudent = mode === "student" && params.get("role") === "student";
 const studentSettingsHref = "../選択/student-select.html?edit=1" +
-    (fromTeacher ? "&role=teacher" : fromSchool ? "&role=student&from=school" : "");
+    (fromTeacher ? "&role=teacher" : fromSchool ? "&role=student&from=school" : fromStudent ? "&role=student" : "");
 const classroomFromUrl = params.get("classroom") === "1" ||
     params.get("classroom") === "true";
 const orderedStudentDeck = mode === "student"
@@ -1660,6 +1661,7 @@ function syncUrlWithCurrentQuestion(question) {
         }
         if (fromTeacher) url.searchParams.set("role", "teacher");
         else if (fromSchool) url.searchParams.set("from", "school");
+        else if (fromStudent) url.searchParams.set("role", "student");
     }
     try {
         window.history?.replaceState(null, "", url.href);

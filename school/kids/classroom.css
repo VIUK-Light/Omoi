@@ -400,6 +400,17 @@ body:has(#play:not([hidden])) .theme-control {
 #play.large-text #question { font-size: calc(1.25 * var(--question-size)); }
 #play.large-text #trial-hint { font-size: calc(1.15 * var(--scene-size)); }
 
+/* 全画面では、追加の問いをもとの本文と同じ位置に大きく映す。 */
+.presenter.lesson-wide #play #trial-hint {
+    grid-column: 1;
+    padding: 0;
+    border: 0;
+    font-size: var(--question-size);
+    font-weight: 700;
+}
+.presenter:not(.lesson-wide) #trial-hint [data-phrases] > span { display: inline; }
+.presenter.lesson-wide #play #more[aria-expanded="true"] { box-shadow: none; }
+
 #stage-actions {
     display: flex;
     flex-direction: column;
@@ -479,11 +490,19 @@ body:has(#play:not([hidden])) .theme-control {
     .presenter.lesson-wide #lesson-tools { font-size: clamp(1.1rem, min(1.8vw, 3.4dvh), 3rem); }
     .presenter.lesson-wide #reading-setting input { width: 2.3em; height: 1.2em; padding: .1em; }
     .presenter.lesson-wide #stage-actions #next { border-radius: .5em; }
-    .presenter #play:has(#more[aria-expanded="true"]) {
+    .presenter:not(.lesson-wide) #play:has(#more[aria-expanded="true"]) {
         --scene-size: clamp(1.25rem, min(2.85vw, 4.8dvh), 6rem);
         --question-size: clamp(1.625rem, min(3.7vw, 6.6dvh), 8rem);
     }
-    .presenter #play:has(#more[aria-expanded="true"]) .trial-card { gap: 1.5dvh; }
+    .presenter:not(.lesson-wide) #play:has(#more[aria-expanded="true"]) .trial-card { gap: 1.5dvh; }
+    .presenter.lesson-wide #play:has(#more[aria-expanded="true"]) .trial-sheet {
+        grid-template-rows: auto auto;
+    }
+    .presenter.lesson-wide #play:has(#more[aria-expanded="true"]) .stage-title { align-self: end; }
+    .presenter.lesson-wide #play #trial-hint {
+        align-self: start;
+        font-size: clamp(1.875rem, min(3.85vw, 7.25dvh), 9rem);
+    }
 }
 @media (max-aspect-ratio: 11/10), (max-width: 47.99rem) {
     #play .trial-card { width: min(100%, 22 * var(--scene-size)); justify-self: center; }

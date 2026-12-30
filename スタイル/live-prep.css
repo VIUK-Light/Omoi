@@ -22,7 +22,7 @@
     overflow-wrap: anywhere;
 }
 .live-prep .student-select-content { max-width: 64rem; }
-.live-prep .student-select-header { margin-bottom: var(--spacing-7); }
+.live-prep .student-select-header { margin-bottom: var(--spacing-5); }
 .live-prep #backToDashboard {
     margin: 0 0 clamp(24px, 10vh - 44px, 64px) calc(22px - (100vw - 100%) / 2);
     width: fit-content;
@@ -89,7 +89,7 @@
 }
 .live-prep .student-category-grid {
     --choice-color: var(--color-icon-blue);
-    gap: var(--spacing-3);
+    gap: var(--spacing-2);
 }
 .live-prep :is(.student-category-card, .prep-default) {
     display: grid;
@@ -97,8 +97,8 @@
     align-items: center;
     text-align: left;
     gap: var(--spacing-3);
-    padding: var(--spacing-4);
-    min-height: 5.25rem;
+    padding: var(--spacing-2) var(--spacing-3);
+    min-height: 4.25rem;
     font: inherit;
     background: var(--omoi-page);
     color: var(--omoi-ink);
@@ -122,68 +122,88 @@
 .live-prep .label-check { order: 1; border-color: var(--omoi-muted); }
 .live-prep .label-card-name { font-size: 1rem; }
 .live-prep .label-card-count { font-size: .8125rem; color: var(--secondary); margin-top: 3px; }
-.live-prep .label-card-hint { font-size: .75rem; line-height: 1.5; color: var(--secondary); margin-top: 2px; }
-/* 問数は名前の横に置き、中のテーマが見えてもカードを高くしない。 */
-.prep-category .label-card-body { display: block; }
-.prep-category .label-card-name { margin-right: var(--spacing-2); }
-.prep-category .label-card-count { display: inline-block; margin: 0; }
-.prep-category .label-card-hint { display: block; }
-/* 選んだ後は、下に開く例に同じテーマが並ぶ。 */
-.prep-category:has(.prep-topics:not([hidden])) .label-card-hint { display: none; }
-.prep-category { display: contents; }
-.prep-category .student-category-card { order: calc(var(--row) * 2); }
+/* カテゴリーを選んでも他のカードを動かさない。詳細は一覧の後に並べる。 */
 .prep-topics {
-    order: calc(var(--row) * 2 + 1);
     grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    position: relative;
+    padding-block: var(--spacing-3) var(--spacing-1);
+    border-top: 1px solid var(--rule);
+}
+.prep-topics-title {
+    margin: 0 6em 0 0;
+    font-size: .9375rem;
+    line-height: 1.6;
+}
+.prep-topic-options {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-2);
-    padding: var(--spacing-3);
-    border: 1px solid var(--color-icon-blue);
-    border-radius: var(--radius-container);
-    background: color-mix(in srgb, var(--color-background-blue) 15%, var(--omoi-page));
+    margin-top: var(--spacing-2);
 }
-.prep-topics[hidden] { display: none; }
-.prep-topics-title { margin: 0; font-size: .875rem; font-weight: var(--font-weight-semibold); line-height: 1.5; }
-.prep-topics-title span { white-space: nowrap; }
 .prep-topics button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-height: 2.5rem;
-    padding: 4px 12px;
+    padding: 5px 12px;
     font: inherit;
-    font-size: .8125rem;
+    font-size: .875rem;
     color: var(--omoi-ink);
     background: var(--omoi-page);
     border: 1px solid var(--rule);
     border-radius: var(--radius-container);
     cursor: pointer;
 }
-.prep-topics .prep-topic {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2px var(--spacing-3);
-    padding: 10px 12px;
-    text-align: left;
-}
-.prep-topic-name { font-size: .875rem; font-weight: var(--font-weight-semibold); line-height: 1.5; }
-.prep-topic-name small { margin-left: var(--spacing-2); font-size: .75rem; font-weight: 400; color: var(--secondary); }
-.prep-topic-examples { grid-column: 1; display: grid; gap: 6px; font-size: .8125rem; line-height: 1.6; color: var(--secondary); }
-.prep-topic .label-check { grid-column: 2; grid-row: 1 / span 2; }
+.prep-topic-name { font-size: .875rem; line-height: 1.5; }
+.prep-topic-name small { display: inline-block; margin-left: 6px; font-size: .75rem; color: var(--secondary); }
 .prep-topics button[aria-pressed="true"] {
     background: var(--selected);
     border-color: var(--color-icon-blue);
-    box-shadow: inset 0 0 0 1px var(--color-icon-blue);
+    font-weight: var(--font-weight-semibold);
 }
-.prep-topic[aria-pressed="true"] .prep-topic-examples { color: var(--omoi-ink); }
-.prep-topic[aria-pressed="true"] .label-check {
-    background: var(--color-icon-blue);
-    border-color: var(--color-icon-blue);
-    color: var(--omoi-page);
+.prep-topics button[aria-pressed="true"]::before {
+    content: "";
+    width: .55em;
+    height: .3em;
+    border: solid var(--color-icon-blue);
+    border-width: 0 0 2px 2px;
+    transform: translateY(-1px) rotate(-45deg);
 }
-.prep-topic[aria-pressed="true"] .label-check::after { opacity: 1; }
 .prep-topics button:disabled { color: var(--secondary); border-style: dashed; cursor: not-allowed; }
+.prep-topics summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    position: absolute;
+    right: 2px;
+    top: 0;
+    min-height: var(--spacing-11);
+    color: var(--color-icon-blue);
+    font-size: .875rem;
+    cursor: pointer;
+    list-style: none;
+}
+.prep-topics summary::-webkit-details-marker { display: none; }
+.prep-topics summary::after {
+    content: "";
+    width: .5em;
+    height: .5em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+.prep-topics details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.prep-topics details[open] {
+    margin-top: var(--spacing-3);
+    padding: var(--spacing-4);
+    background: var(--omoi-surface);
+    border-radius: var(--radius-container);
+    font-size: .875rem;
+    line-height: 1.65;
+}
+.prep-topic-examples { display: grid; gap: 6px; margin-top: 2px; color: var(--secondary); }
+.prep-topic-examples + strong { display: block; margin-top: var(--spacing-3); }
 /* 複数選択を解除して標準に戻すボタンは、未選択のときも区別する。 */
 .live-prep .prep-default {
     --choice-color: #216d57;
@@ -381,7 +401,7 @@
 
 @media (max-width: 65rem) {
     .live-prep { --side: 24px; }
-    .live-prep :is(.student-category-card, .prep-default) { padding: var(--spacing-3); gap: var(--spacing-2); }
+    .live-prep :is(.student-category-card, .prep-default) { gap: var(--spacing-2); }
     .live-prep .label-card-name { font-size: .9375rem; }
     .prep-settings { padding: var(--spacing-5); }
 }
@@ -461,8 +481,8 @@
 }
 @container (width < 17rem) {
     .live-prep .student-category-grid { grid-template-columns: 1fr; }
-    .prep-category > * { order: 0; }
-    .prep-category .student-category-card { order: 0; }
+    .prep-topics-title { margin: 0; }
+    .prep-topics summary { position: static; }
 }
 /* 文字を拡大してフッターの横幅が足りない場合は、問数と確認ボタンを縦に並べる。 */
 @media (max-width: 42rem) {

@@ -6,6 +6,11 @@
     const cards = new Map(kidsDecks.flat().map(card => [card.number, card]));
     const maxCards = 3;
     const view = createKidsCardView(() => live.active ? live.leave() : finishLesson(), $("stage-actions"));
+    const cardText = $("play").querySelector(".trial-card");
+    const hint = $("trial-hint");
+    const more = $("more");
+    let originalMoreLabel;
+    if (teacher) hint.querySelector("p").setAttribute("data-phrases", "");
     const screens = ["class-home", "prepare", "join", "connecting", "play", "finish"];
     let lesson = [];
     let position = 0;
@@ -245,7 +250,17 @@
     window.addEventListener("resize", fitLesson);
     document.fonts.ready.then(fitLesson);
 
+    // 投影中だけ本文と追加の問いを切り替える。授業の進み具合は変えない。
+    function focusHint(active) {
+        if (cardText.hidden === active) return;
+        cardText.hidden = active;
+        $("speaker").setAttribute("aria-describedby", active ? "count topic trial-hint" : "count topic scene question");
+        if (active) originalMoreLabel = more.getAttribute("aria-label");
+        setKidsText(more.querySelector("span"), active ? "もとのカードへ" : originalMoreLabel);
+    }
+
     function showStep() {
+        focusHint(false);
         const index = Math.floor(position / 3);
         const step = position % 3;
         const card = lesson[index];
@@ -336,9 +351,9 @@
             if (history.state?.kids) history.back();
         } else location.href = "?join";
     });
-    $("more").addEventListener("click", () => {
+    more.addEventListener("click", () => {
+        focusHint(teacher && document.body.classList.contains("lesson-wide") && !hint.hidden);
         fitLesson();
-        const hint = $("trial-hint");
         if (hint.hidden) return;
         // 画面が小さいときは追加の問いを優先して、入る範囲で操作まで見せる。
         $("stage-actions").scrollIntoView({ block: "nearest" });
@@ -354,6 +369,7 @@
     const fullscreen = $("fullscreen");
     function setWideView(wide) {
         document.body.classList.toggle("lesson-wide", wide);
+        focusHint(teacher && wide && !hint.hidden);
         const native = Boolean(document.fullscreenElement);
         const label = teacher && (wide ? native : document.fullscreenEnabled)
             ? (wide ? "全画面を終了" : "全画面")
