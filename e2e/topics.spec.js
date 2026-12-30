@@ -11,6 +11,21 @@ const promo = {
 
 test.describe('JavaScriptを使わない場合', () => {
   test.use({ javaScriptEnabled: false });
+  test('トップから使い方と授業案を通って両方の問いに進める', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+    await expect(page).toHaveTitle(/質問カード/);
+    await page.getByRole('link', { name: '使い方' }).click();
+    await page.getByRole('link', { name: '中学校の道徳で使える15分の授業案' }).click();
+    await expect(page).toHaveURL(education);
+    for (const [name, path] of [['哲学対話の問い', philosophy], ['社会問題の問い', social]]) {
+      await page.getByRole('link', { name: new RegExp(name) }).click();
+      await expect(page).toHaveURL(path);
+      await expect(page.locator('li[data-id] h3')).toHaveCount(20);
+      await page.goBack();
+    }
+  });
+
   test('問いと授業案を最後まで読める', async ({ page }) => {
     for (const path of [social, philosophy]) {
       await page.goto(path);

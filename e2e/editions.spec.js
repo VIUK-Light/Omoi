@@ -248,6 +248,21 @@ test('Kids confirms early exit and keeps the same turn on cancel or Escape', asy
   await expect(page.locator('.edition-links')).toBeVisible();
 });
 
+test('Kids loads distant gallery pictures only when approaching them', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const requests = new Set();
+  page.on('request', request => {
+    if (request.url().includes('/kids/illustrations/')) requests.add(request.url());
+  });
+  await page.goto('/kids/');
+  const pictures = page.locator('#gallery img');
+  await expect(pictures).toHaveCount(18);
+  await expect.poll(() => pictures.first().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  expect(requests.size).toBeLessThan(await pictures.count());
+  await pictures.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => pictures.last().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+});
+
 test('Kids shows what the cards are like and starts from the card a child picks', async ({ page }) => {
   await page.goto('/kids/');
   await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });

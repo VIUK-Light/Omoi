@@ -122,7 +122,12 @@ h1 {
 }
 .instructions section + section { margin-top: 18px; }
 h2 { font-size: 1.375rem; letter-spacing: -.02em; margin-bottom: 8px; }
-main details + details { border-top: 1px solid var(--rule); }
+main details + details, .lesson-link { border-top: 1px solid var(--rule); }
+.lesson-link {
+    padding-block: 14px;
+    color: var(--omoi-link);
+    font-weight: 600;
+}
 main summary {
     display: flex;
     justify-content: space-between;
@@ -187,7 +192,7 @@ dd { color: var(--secondary); font-size: .875rem; }
     }
     .instructions section + section { margin-top: 20px; }
     h2 { font-size: 1.625rem; padding-top: 8px; }
-    main details { grid-column: 2; }
+    main details, .lesson-link { grid-column: 2; }
     main summary { font-size: 1.0625rem; }
     main details p, main details ol { font-size: 1rem; }
 }

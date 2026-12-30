@@ -26,12 +26,18 @@
     let introFocus = start;
 
     // 絵は学校用と同じものを使う。前の絵が残らないよう、カードごとに要素を替える。
-    function cardPicture(item) {
+    function cardPicture(item, observer = null) {
         const picture = document.createElement("img");
-        picture.src = `../school/kids/illustrations/${item.number}.webp`;
+        const src = `../school/kids/illustrations/${item.number}.webp`;
         picture.alt = "";
         picture.width = 471;
         picture.height = 366;
+        if (observer) {
+            picture.dataset.src = src;
+            observer.observe(picture);
+        } else {
+            picture.src = src;
+        }
         return picture;
     }
 
@@ -233,6 +239,15 @@
 
     function showGallery() {
         const gallery = document.querySelector("#gallery");
+        // ブラウザの先読み範囲に全18枚が入る端末でも、画面の少し先までに絞る。
+        const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+            for (const { target, isIntersecting } of entries) {
+                if (!isIntersecting) continue;
+                target.src = target.dataset.src;
+                delete target.dataset.src;
+                observer.unobserve(target);
+            }
+        }, { rootMargin: "240px 0px" }) : null;
         ["町のくらし", "しぜんとごみ", "みんなの声"].forEach((name, index) => {
             const heading = document.createElement("h3");
             setKidsText(heading, name);
@@ -241,7 +256,7 @@
                 const button = document.createElement("button");
                 button.type = "button";
                 const label = document.createElement("span");
-                const picture = cardPicture(item);
+                const picture = cardPicture(item, observer);
                 picture.loading = "lazy";
                 button.append(picture, label);
                 setKidsText(label, item.topic);

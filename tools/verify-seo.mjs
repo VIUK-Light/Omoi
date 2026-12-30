@@ -269,6 +269,12 @@ for (const page of publicPages) {
         errors.push(`${page.file}: public page must not be noindex`);
     }
 
+    const graph = jsonLd.flatMap(value => value["@graph"] || [value]);
+    const webPage = graph.find(node => node["@type"] === "WebPage");
+    if (webPage?.name !== title || webPage?.url !== canonical) {
+        errors.push(`${page.file}: WebPage name and url must match the title and canonical`);
+    }
+
     // Kids は1ページで画面を切り替えるため、最初に隠れている画面の見出しは数えない。
     const visibleHtml = html.replace(/<section\b[^>]*\shidden>[\s\S]*?<\/section>/gi, "");
     if ((visibleHtml.match(/<h1\b/gi) || []).length !== 1) {
@@ -281,6 +287,10 @@ for (const page of publicPages) {
 
     if (metaValue(html, "property", "og:title") !== title) {
         errors.push(`${page.file}: og:title must match title`);
+    }
+
+    if (metaValue(html, "name", "twitter:title") !== title) {
+        errors.push(`${page.file}: twitter:title must match title`);
     }
 
     if (!metaValue(html, "property", "og:description")) {
