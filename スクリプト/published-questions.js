@@ -137,14 +137,28 @@
     }
 
     let pending;
-    function published() {
-        pending ??= fetch("../../データ/質問/workspace.json", {
+    let originals;
+
+    async function fetchPublication() {
+        const response = await fetch("../../データ/質問/workspace.json", {
             cache: "no-cache", signal: globalThis.AbortSignal?.timeout?.(4000)
-        }).then(async response => response.ok ? changes(await response.json()) : []).catch(() => []);
+        });
+        if (!response.ok) throw new Error("質問の最新の分類を確認できませんでした。");
+        return changes(await response.json());
+    }
+
+    function published() {
+        pending ??= fetchPublication().catch(() => []);
         return pending;
     }
 
-    let originals;
+    // 安全設定のある授業を開始する直前は、確認画面のキャッシュを使わない。
+    // 最新の分類を確認できない場合は開始元でエラーを表示する。
+    async function refresh() {
+        const patches = await fetchPublication();
+        pending = Promise.resolve(patches);
+        originals = undefined;
+    }
     async function index(doc) {
         const patches = await published();
         if (!patches.length || !Array.isArray(doc?.questions)) return doc;
@@ -158,7 +172,7 @@
         return applyIndex(doc, patches, await originals);
     }
     window.OmoiPublished = {
-        index,
+        index, refresh,
         async level(rows, level, readings) {
             return applyLevel(rows, level, await published(), readings);
         }

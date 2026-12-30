@@ -358,6 +358,31 @@ test('the settings screen restores the saved student session for editing', async
   await expect(page.locator('.student-picker-block')).toBeHidden();
 });
 
+test('teacher settings wait for filters before accepting a change to classroom mode', async ({ page }) => {
+  let releaseIndex;
+  const gate = new Promise(resolve => { releaseIndex = resolve; });
+  await page.route('**/question-filter-index.json', async route => {
+    await gate;
+    await route.continue();
+  });
+  const classroom = page.locator('#classroomStart');
+  try {
+    await page.goto('/画面/選択/student-select.html?role=teacher&heavy=1&classroom=1');
+    await expect(classroom).toBeChecked();
+    await expect(classroom).toBeDisabled();
+    await expect(page.locator('#avoidHeavy')).toBeDisabled();
+  } finally {
+    releaseIndex();
+  }
+  await expect(classroom).toBeEnabled(ready);
+  await expect(page.locator('#avoidHeavy')).toBeEnabled();
+  await classroom.uncheck();
+  await page.locator('#nextButton').click();
+  await expect(page).toHaveURL(/student-preview\.html/);
+  expect(new URL(page.url()).searchParams.has('classroom')).toBe(false);
+  expect(new URL(page.url()).searchParams.get('heavy')).toBe('1');
+});
+
 test('editing a lesson after reload returns the teacher to the dashboard and School', async ({ page }) => {
   await page.goto('/school/');
   await page.getByRole('link', { name: /先生として使う/ }).click();

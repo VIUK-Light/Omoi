@@ -205,7 +205,7 @@
         selectionParams(url);
         pickerParams(url);
         // 手で外した問いは、設定に戻ったときも候補から選び直さない。
-        if (explicitlyEmptied && role === "teacher") {
+        if (explicitlyEmptied) {
             url.searchParams.set("ids", "");
         } else if (explicitDeck && deck.length) {
             window.OmoiShare.setOrderedDeckIds(url, deck.map(question => question.id));
@@ -347,7 +347,15 @@
                 );
             }
             deck = resolveDeck();
+            const previousLength = deck.length;
+            if (heavy) deck = deck.filter(question => question.sensitivity !== 4);
+            const removed = previousLength - deck.length;
             hideError();
+            if (removed) {
+                explicitDeck = true;
+                explicitlyEmptied = deck.length === 0;
+                showError(`安全設定に合わせて、重い内容に分類された問いを${removed}問除外しました。${deck.length ? "残りのセットを確認してください。" : "設定から問いを選び直してください。"}`, false);
+            }
             if (returnToken && orderedDeckValue === null) {
                 showError("直前の授業セットを復元できませんでした。設定から選び直してください。", false);
             } else {
@@ -419,7 +427,7 @@
             if (classroomLiveStart.disabled || deck.length === 0) return;
             const password = classroomPassword.value;
             const ids = deck.map(question => question.id);
-            const cards = window.OmoiLive.cardsForIds(ids).then(loadedCards => {
+            const cards = window.OmoiLive.cardsForIds(ids, { avoidHeavy: heavy }).then(loadedCards => {
                 if (loadedCards.length !== ids.length) throw new Error("選んだ問いをすべて読み込めませんでした。");
                 return loadedCards;
             });

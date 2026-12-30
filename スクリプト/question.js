@@ -979,6 +979,27 @@ async function loadQuestions() {
             return;
         }
         const byId = new Map(allQuestions.map(question => [question.id, question]));
+        // 共有リンク・再開リンクは過去の分類のまま保存されることがある。
+        // 安全設定で除くべき問いが含まれていたら、表示も進捗の上書きもせず、
+        // 今の分類で利用できる問いだけを同じ順番で設定に戻す。
+        if (mode === "student" && sessionStudentSettings.heavy && (savedProgress || hasStudentSelection)) {
+            const requestedIds = savedProgress?.ids ?? (studentSelectionIds.length ? studentSelectionIds : sharedIds);
+            const selected = requestedIds.map(id => byId.get(id)).filter(Boolean);
+            const allowed = selected.filter(q => q.sensitivity !== 4);
+            const removed = selected.length - allowed.length;
+            if (removed) {
+                const url = new URL(studentSettingsHref, window.location.href);
+                url.searchParams.set("role", "teacher");
+                url.searchParams.set("heavy", "1");
+                if (classroomModeEnabled) url.searchParams.set("classroom", "1");
+                if (allowed.length) window.OmoiShare.setOrderedDeckIds(url, allowed.map(q => q.id));
+                else url.searchParams.set("ids", "");
+                changeCategoryLink.href = url.href;
+                showMessage(`安全設定に合わせて、重い内容に分類された問いを${removed}問除外します。「設定を変える」からセットを確認してください。`);
+                setState("empty");
+                return;
+            }
+        }
         if (isSharedQuestion) {
             const target = byId.get(sharedId);
             if (!target) {
