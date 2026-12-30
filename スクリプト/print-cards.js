@@ -12,10 +12,6 @@ const largeModeOption = document.getElementById("largeModeOption");
 const optLarge = document.getElementById("optLarge");
 const STORAGE_KEY = "omoi-print-selection";
 
-if (new URLSearchParams(window.location.search).get("from") === "teacher") {
-    document.getElementById("printCardsBackLink").href = "../データベース/database.html?from=teacher";
-}
-
 const optQuestion = document.getElementById("optQuestion");
 const optScenario = document.getElementById("optScenario");
 const optPicture = document.getElementById("optPicture");
@@ -33,6 +29,14 @@ const layouts = {
 
 let questions = [];
 const selectedIds = readSelection();
+// 戻り先にもこの印刷画面の固定セットを渡す。他のタブが保存した選択を使わない。
+// 大きなセットや空セットもHTTPリクエストに含めない。
+const backUrl = new URL("../データベース/database.html", window.location.href);
+if (new URLSearchParams(window.location.search).get("from") === "teacher") {
+    backUrl.searchParams.set("from", "teacher");
+}
+backUrl.hash = new URLSearchParams({ printIds: selectedIds.join(",") }).toString();
+document.getElementById("printCardsBackLink").href = backUrl.href;
 let questionDetails = null;
 let questionDetailsPromise = null;
 let detailFailed = false;
@@ -42,7 +46,11 @@ function readSelection() {
     if (ids !== null) {
         const snapshot = [...new Set(ids.split(",").filter(Boolean))];
         // Preserve this preview on reload without changing the normal share URL.
-        history.replaceState({ ...history.state, printIds: snapshot }, "", location.pathname + location.search);
+        try {
+            history.replaceState({ ...history.state, printIds: snapshot }, "", location.pathname + location.search);
+        } catch (e) {
+            // 履歴を保存できない場合も、URLの固定セットはそのまま使える。
+        }
         return snapshot;
     }
     if (Array.isArray(history.state?.printIds)) return history.state.printIds;
