@@ -1,4 +1,4 @@
-name: Capture Omoi v3.1 at 22 JST
+name: Capture Omoi v3.1 at 22:30 JST
 on:
   push:
     branches: [release/new-year-2027-reservation]
@@ -18,7 +18,7 @@ jobs:
           node --input-type=module <<'JS'
           import {setTimeout as wait} from "node:timers/promises";
           import {appendFileSync} from "node:fs";
-          const cutoff=Date.parse("2026-12-31T22:00:00+09:00");
+          const cutoff=Date.parse("2026-12-31T22:30:00+09:00");
           if(Math.abs(Date.now()-cutoff)>45*60000) throw new Error("Outside snapshot window");
           async function snapshot(){
             const res=await fetch("https://api.github.com/repos/VIUK-Light/Omoi/git/ref/heads/v3.1", {
@@ -36,5 +36,5 @@ jobs:
           const sha=await snapshot();
           if(Date.now()>cutoff+30000)throw new Error("Late snapshot. Preserve the existing release.");
           console.log("source="+sha);
-          appendFileSync(process.env.GITHUB_STEP_SUMMARY, "22時の本体再検査対象 "+sha+"\\n");
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, "22時30分の本体再検査対象 "+sha+"\\n");
           JS
