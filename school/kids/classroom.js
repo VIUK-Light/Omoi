@@ -2,7 +2,11 @@
 (() => {
     const $ = id => document.getElementById(id);
     const params = new URLSearchParams(location.search);
-    const teacher = params.has("teacher") && !params.has("cards");
+    const sharing = window.OmoiSharedLessons;
+    const childLink = params.has("play");
+    const teacher = (params.has("teacher") || params.has("s")) && !params.has("cards") && !childLink;
+    let sharedLesson = null;
+    let refreshCloud;
     const cards = new Map(kidsDecks.flat().map(card => [card.number, card]));
     const maxCards = 3;
     const view = createKidsCardView(() => live.active ? live.leave() : finishLesson(), $("stage-actions"));
@@ -23,24 +27,28 @@
         const kids = {
             screen: currentScreen, position, delivery: delivery(),
             groupCount: Number($("group-count").value),
-            cards: lesson.map(card => card.number).join("")
+            ...(teacher ? { ...lessonDeck(), name: $("cloudName").value } : { cards: lesson.map(card => card.number).join("") })
         };
         try {
-            if (push) history.pushState({ kids }, "");
-            else history.replaceState({ kids }, "");
+            const url = teacher ? (sharedLesson ? "?s=" + sharedLesson.id : "?teacher") : location.href;
+            if (push) history.pushState({ kids }, "", url);
+            else history.replaceState({ kids }, "", url);
         } catch {
             // 履歴を使えない環境でも、授業はそのまま進められる。
         }
     }
 
     function restoreLesson(saved) {
-        const selected = saved?.cards ? decodeLesson(saved.cards) : [];
+        const selected = teacher && saved?.ids?.length ? resolveCards(saved.ids, saved.edits)
+            : saved?.cards ? decodeLesson(saved.cards) : [];
         if (!selected || !(teacher ? ["prepare", "play", "finish"] : ["join", "play", "finish"]).includes(saved?.screen)) return false;
         if (!["prepare", "join"].includes(saved.screen) && !selected.length) return false;
         if (saved.screen === "play" && !(saved.position >= 0 && saved.position < selected.length * 3)) return false;
         lesson = selected;
         position = saved.position;
+        showScreen(saved.screen);
         if (teacher) {
+            if (saved.name) $("cloudName").value = saved.name;
             const choice = $("delivery").querySelector(`input[value="${saved.delivery}"]`);
             if (choice) choice.checked = true;
             const count = [...$("group-count").options].find(option => Number(option.value) === saved.groupCount);
@@ -48,7 +56,6 @@
             showDelivery();
             listTheme();
         }
-        showScreen(saved.screen);
         if (saved.screen === "play") showStep();
         return true;
     }
@@ -153,56 +160,147 @@
         updateLesson();
     }
 
+    function lessonDeck() {
+        return {
+            edition: "kids", heavy: false, ids: lesson.map(card => card.number),
+            edits: lesson.filter(card => card.teacherText).map(card => ({
+                id: card.number, question: card.question, scenario: card.scene
+            }))
+        };
+    }
+
+    function editedCard(number, question, scene) {
+        return {
+            number, topic: cards.get(number)?.topic || "先生のカード", question, scene,
+            teacherText: true, more: "ほかの人なら、どう考えるかな？"
+        };
+    }
+
+    // 保存済みの授業と Live で同じカードを復元する。本文が欠けた自作カードは開かない。
+    function resolveCards(ids, edits = []) {
+        if (!Array.isArray(ids) || !ids.length || ids.length > maxCards || new Set(ids).size !== ids.length) return null;
+        if (!Array.isArray(edits) || edits.length > ids.length) return null;
+        const map = new Map(cards);
+        const remaining = new Set(ids);
+        for (const edit of edits) {
+            if (!remaining.delete(edit?.id) || (!cards.has(edit.id) && !/^own-[a-f0-9]{32}$/.test(edit.id)) ||
+                typeof edit.question !== "string" || !edit.question.trim() || edit.question.length > 120 ||
+                typeof edit.scenario !== "string" || edit.scenario.length > 200) return null;
+            map.set(edit.id, editedCard(edit.id, edit.question, edit.scenario));
+        }
+        return ids.every(id => map.has(id)) ? ids.map(id => map.get(id)) : null;
+    }
+
+    let editing;
+    function openEditor(index) {
+        editing = index;
+        const card = lesson[index];
+        $("cardEditorTitle").textContent = card ? "カードを編集" : "自分でカードを作る";
+        $("kidQuestion").value = card?.question || "";
+        $("kidQuestion").setCustomValidity("");
+        $("kidScene").value = card?.scene || "";
+        $("kidReset").hidden = !card?.teacherText || !cards.has(card.number);
+        $("cardEditor").showModal();
+        $("kidQuestion").focus();
+    }
+    function applyEdit(card) {
+        lesson[editing] = card;
+        $("cardEditor").close();
+        updateLesson();
+        $("selection").children[editing].querySelector(".edit-card").focus();
+    }
+    $("newCard").onclick = () => openEditor(lesson.length);
+    $("kidCancel").onclick = () => $("cardEditor").close();
+    $("kidReset").onclick = () => applyEdit(cards.get(lesson[editing].number));
+    $("kidQuestion").oninput = () => $("kidQuestion").setCustomValidity("");
+    $("cardEditorForm").onsubmit = event => {
+        event.preventDefault();
+        const question = $("kidQuestion").value.trim();
+        if (!question) {
+            $("kidQuestion").setCustomValidity("問いを入力してください。");
+            $("kidQuestion").reportValidity();
+            return;
+        }
+        const scene = $("kidScene").value.trim();
+        const number = lesson[editing]?.number || "own-" + window.OmoiLessonCards.token();
+        const base = cards.get(number);
+        applyEdit(base && question === base.question && scene === base.scene ? base : editedCard(number, question, scene));
+    };
+
     function updateLesson() {
         for (const box of $("library-cards").querySelectorAll("input")) {
-            box.checked = lesson.includes(cards.get(box.value));
+            box.checked = lesson.some(card => card.number === box.value);
             box.disabled = !box.checked && lesson.length === maxCards;
         }
         $("selection").replaceChildren();
-        for (const card of lesson) {
+        lesson.forEach((card, index) => {
             const row = document.createElement("li");
             const details = document.createElement("details");
-            details.append(textElement("summary", card.number + "　" + card.topic),
-                textElement("p", card.scene), textElement("strong", card.question));
-            const remove = textElement("button", "×");
-            remove.type = "button";
-            remove.setAttribute("aria-label", card.topic + "を外す");
-            remove.addEventListener("click", () => {
-                const index = lesson.indexOf(card);
+            const title = !cards.has(card.number) ? "自作　" + card.question.slice(0, 16)
+                : card.number + "　" + card.topic + (card.teacherText ? "（編集済み）" : "");
+            details.append(textElement("summary", title), textElement("p", card.scene), textElement("strong", card.question));
+            row.append(details);
+            const actions = document.createElement("div");
+            actions.className = "card-actions";
+            function action(text, label, click) {
+                const button = textElement("button", text);
+                button.type = "button";
+                button.setAttribute("aria-label", label);
+                button.onclick = click;
+                actions.append(button);
+                return button;
+            }
+            const label = (index + 1) + "枚目を";
+            action("編集", label + "編集", () => openEditor(index)).className = "edit-card";
+            for (const offset of [-1, 1]) {
+                const to = index + offset;
+                if (!lesson[to]) continue;
+                action(offset < 0 ? "↑" : "↓", label + (offset < 0 ? "上" : "下") + "へ移動", () => {
+                    [lesson[index], lesson[to]] = [lesson[to], lesson[index]];
+                    updateLesson();
+                    $("selection").children[to].querySelector("summary").focus();
+                });
+            }
+            action("×", cards.has(card.number) ? card.topic + "を外す" : label + "外す", () => {
                 lesson.splice(index, 1);
                 updateLesson();
-                saveLesson();
-                const buttons = $("selection").querySelectorAll("button");
-                (buttons[index] || buttons[index - 1] || $("library-cards").querySelector("input")).focus();
+                const rows = $("selection").children;
+                ((rows[index] || rows[index - 1])?.querySelector("summary") || $("newCard")).focus();
             });
-            row.append(details, remove);
+            row.append(actions);
             $("selection").append(row);
-        }
+        });
         $("total").textContent = lesson.length + " / " + maxCards;
         $("empty").hidden = lesson.length > 0;
         $("limit").hidden = lesson.length < maxCards;
+        $("newCard").disabled = lesson.length >= maxCards;
         $("project").disabled = $("distribute").disabled = !lesson.length;
+        $("editedNote").hidden = !lesson.some(card => card.teacherText);
+        refreshCloud?.();
     }
 
     $("themes").addEventListener("change", listTheme);
     $("library-cards").addEventListener("change", event => {
         const card = cards.get(event.target.value);
         if (event.target.checked) lesson.push(card);
-        else lesson.splice(lesson.indexOf(card), 1);
+        else lesson.splice(lesson.findIndex(selected => selected.number === card.number), 1);
         updateLesson();
-        saveLesson();
     });
 
     function shareLesson() {
         const numbers = lesson.map(card => card.number);
         const link = new URL("./", location.href);
+        const edited = !live.active && lesson.some(card => card.teacherText);
+        if (edited && !sharedLesson) return;
         if (live.active) link.searchParams.set("live", live.code);
+        else if (edited) link.searchParams.set("play", sharedLesson.playId);
         else link.searchParams.set("cards", numbers.join(""));
         const local = link.protocol === "file:" || ["localhost", "0.0.0.0", "[::1]"].includes(link.hostname)
             || /^127\./.test(link.hostname);
         $("local-link-note").hidden = !local;
-        $("share-note").textContent = live.active ? "「子ども」→「ライブのコード」で入れる6文字" : "「子ども」で入れる数字";
-        $("share-code").textContent = live.active ? live.code : numbers.join(" ");
+        $("share-note").textContent = live.active ? "「子ども」→「ライブのコード」で入れる6文字"
+            : edited ? "先生が作ったカードです。QRコードかURLでひらいてね。" : "「子ども」で入れる数字";
+        $("share-code").textContent = live.active ? live.code : edited ? "" : numbers.join(" ");
         $("share-link").value = link.href;
         $("copy-state").textContent = "";
         $("qr").replaceChildren();
@@ -269,7 +367,8 @@
         // 二文の場面と前の問いを再掲するときは、句読点での改行を優先する。
         $("scene").toggleAttribute("data-phrases", step !== 0 || /。./u.test(card.scene));
         const art = "illustrations/" + card.number + ".webp";
-        if ($("picture").getAttribute("src") !== art) $("picture").src = art;
+        $("picture").hidden = !!card.teacherText;
+        if (!card.teacherText && $("picture").getAttribute("src") !== art) $("picture").src = art;
         $("count").hidden = lesson.length === 1;
         $("previous").disabled = position === 0;
         if (step === 0) {
@@ -335,7 +434,8 @@
         const mode = delivery();
         if (mode === "local") return startLesson();
         const groupCount = mode === "groups" ? Number($("group-count").value) : 0;
-        live.create(lesson.map(card => card.number), groupCount);
+        const { ids, edits } = lessonDeck();
+        live.create(ids, groupCount, edits.length ? edits : undefined);
     });
     $("again").addEventListener("click", startLesson);
     $("change").addEventListener("click", event => {
@@ -415,7 +515,7 @@
 
     setWideView(false);
     const live = createKidsLive({
-        teacher, cards, shareLesson, finishLesson,
+        teacher, cards, resolveCards, shareLesson, finishLesson,
         connecting: () => showScreen("connecting"),
         display(state) {
             const changed = $("play").hidden || position !== state.position;
@@ -449,23 +549,81 @@
             $("code").value = params.get("code").slice(0, 6);
             updateJoinMode();
         }
-        if (restoreLesson(history.state?.kids)) {
-            // 再読み込みの前と同じ場面から続ける。
-        } else if (params.has("cards")) {
-            joinLesson(params.get("cards"));
-        } else if (teacher) {
-            listTheme();
-            showScreen("prepare");
-            saveLesson();
-        } else if (params.has("join")) {
-            showScreen("join");
-            saveLesson();
+        if (teacher || childLink) {
+            prepareLesson();
+        } else if (!restoreLesson(history.state?.kids)) {
+            if (params.has("cards")) joinLesson(params.get("cards"));
+            else if (params.has("join")) {
+                showScreen("join");
+                saveLesson();
+            }
         }
         window.addEventListener("popstate", event => {
             if (!event.state?.kids) return;
             leaveWideView();
             for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
             restoreLesson(event.state.kids);
+        });
+    }
+
+    function lockPreparation(busy) {
+        for (const area of document.querySelectorAll("#prepare .library, #prepare .lesson")) area.inert = busy;
+    }
+
+    async function prepareLesson() {
+        const saved = history.state?.kids;
+        if (teacher) document.title = "授業の準備 - Omoi Kids for school";
+        const fromUrl = childLink || params.has("s");
+        if (fromUrl) {
+            showScreen(teacher ? "prepare" : "connecting");
+            lockPreparation(true);
+            if (teacher) $("lessonLoad").textContent = "授業を読み込んでいます…";
+            try {
+                const data = childLink ? await sharing.loadCards(params.get("play")) : await sharing.load(params.get("s"));
+                const selected = resolveCards(data.ids, data.edits);
+                if (!selected) throw new Error("カードが見つかりません。");
+                lesson = selected;
+                $("lessonLoad").textContent = "";
+                if (childLink) {
+                    if (saved?.screen === "finish") showScreen("finish");
+                    else if (saved?.screen === "play" && saved.position >= 0 && saved.position < lesson.length * 3) {
+                        position = saved.position;
+                        showScreen("play");
+                        showStep();
+                    } else startLesson();
+                    return;
+                }
+            } catch (error) {
+                if (teacher) {
+                    $("prepare").querySelector(".library").hidden = true;
+                    $("prepare").querySelector(".lesson").hidden = true;
+                    $("lessonLoad").textContent = error.message;
+                    $("lessonLoad").scrollIntoView({ block: "center" });
+                } else {
+                    showScreen("join");
+                    setKidsText($("code-error"), "カードがひらけないよ。先生にきいてね。");
+                }
+                return;
+            } finally { lockPreparation(false); }
+        }
+        if (fromUrl || !restoreLesson(saved)) {
+            listTheme();
+            showScreen("prepare");
+            if (fromUrl && saved?.ids && JSON.stringify(saved.ids) === JSON.stringify(lessonDeck().ids)) {
+                restoreLesson({ ...saved, ...lessonDeck() });
+            }
+        }
+        $("jumpToLesson").hidden = false;
+        refreshCloud = sharing.init(lessonDeck, {
+            lock: lockPreparation,
+            onReady(version) {
+                sharedLesson = version;
+                const unfinished = !version && lesson.some(card => card.teacherText);
+                $("distribute").disabled = !lesson.length || unfinished;
+                $("share-again").hidden = unfinished;
+                // 本文と授業名のどちらの変更でも、共有URLと下書きの履歴を一致させる。
+                saveLesson();
+            }
         });
     }
 })();

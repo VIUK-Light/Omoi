@@ -179,6 +179,7 @@ test('教師は確認済みの授業用セットを表示順のままパスワ�
   await expect(page.locator('.student-preview-question')).toHaveText(questions.map(question => question.question));
   await page.locator('.student-preview-remove').nth(1).click();
   await expect(page.locator('.student-preview-item')).toHaveCount(2);
+  await page.getByRole('radio', { name: /Omoi Live/ }).check();
   await expect(page.getByText('最大40名', { exact: false })).toBeVisible();
   const previewUrl = page.url();
 
@@ -236,7 +237,7 @@ test('教師向けダッシュボードで選んだ問いを確認してからLi
   await page.goto('/画面/選択/student-select.html');
   await openTeacherDashboard(page);
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Omoi Live schoolで授業を準備する' }).click();
+  await page.getByRole('link', { name: 'Omoi Live schoolの問いを選ぶ' }).click();
   await expect(page.getByRole('heading', { name: 'Omoi Live schoolの問いを選ぶ' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'おまかせで始める' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'セットを確認する' })).toBeEnabled();

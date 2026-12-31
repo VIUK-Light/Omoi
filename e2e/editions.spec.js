@@ -409,7 +409,7 @@ test('the teacher dashboard always returns to School after visiting teaching too
   const back = page.getByRole('link', { name: /使う人を選び直す/ });
   await teacher.click();
   await finishTeacherGuide(page);
-  for (const name of ['Omoi Live schoolで授業を準備する', '質問データベースを開く', 'ワークシートを印刷する', '授業用の問いを選ぶ']) {
+  for (const name of ['Omoi Live schoolの問いを選ぶ', '質問データベースを開く', 'ワークシートを印刷する', '授業の準備']) {
     await page.getByRole('link', { name }).click();
     await page.getByRole('link', { name: /教師向けダッシュボードへ/ }).click();
     await back.click();

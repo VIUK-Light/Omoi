@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
     <title>Omoi Kids for school</title>
     <link rel="icon" href="../../画像/omoi-icon.svg" type="image/svg+xml">
     <link rel="preload" href="../../スタイル/fonts/noto-sans-jp-entry.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,6 +24,8 @@
     <script src="../../kids/card-view.js" defer></script>
     <script src="../../omoi-live/public/qrcode.js" defer></script>
     <script src="../../スクリプト/live-room.js?v=3.1" data-lazy defer></script>
+    <script src="../../スクリプト/lesson-cards.js" defer></script>
+    <script src="../../スクリプト/shared-lessons.js" defer></script>
     <script src="kids-live.js" defer></script>
     <script src="classroom.js" defer></script>
     <script src="../../スクリプト/teacher-guide.js" defer></script>
@@ -83,12 +86,13 @@
 
         <section id="prepare" hidden>
             <header>
-                <h1 tabindex="-1">授業のカードを選ぶ</h1>
+                <h1 tabindex="-1">授業の準備</h1>
                 <button id="teacher-guide-open" type="button" aria-haspopup="dialog" aria-controls="welcome" hidden>
                     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.1 2.3Q12 12 12 13.5M12 16.4v.1"/></svg>
                     授業ガイド
                 </button>
                 <p>テーマをまたいで、<wbr>使いたい順に1〜3枚選べます。</p>
+                <button id="jumpToLesson" type="button" hidden aria-controls="cloudLesson">準備の仕上げへ</button>
             </header>
             <div class="library">
                 <fieldset id="themes" class="custom-select-tabs" aria-label="テーマ">
@@ -97,12 +101,14 @@
                     <label><input type="radio" name="theme" value="2">みんなの声</label>
                 </fieldset>
                 <fieldset id="library-cards" aria-label="質問カード"></fieldset>
+                <button type="button" id="newCard" class="secondary">＋ 自分でカードを作る</button>
             </div>
             <aside class="lesson" aria-labelledby="lesson-title">
                 <div class="lesson-preview">
                     <h2 id="lesson-title">今日のカード</h2>
                     <p id="empty">カードを選ぶと、ここで場面と問いを確認できます。</p>
                     <ol id="selection"></ol>
+                    <p id="editedNote" hidden>先生が書いた文は、授業前に内容とふりがなをご確認ください。子どもに配るときは、準備を完了して専用のQRコードを使います。</p>
                     <p id="limit" hidden>入れ替えるときは、選んだカードを1枚外してください。</p>
                     <fieldset id="delivery">
                         <legend>進め方</legend>
@@ -138,7 +144,53 @@
                     <button id="distribute" type="button" class="secondary" aria-haspopup="dialog" disabled>子どもに配る</button>
                 </div>
             </aside>
+            <section id="kidsPreparation">
+                <p id="lessonLoad" role="alert"></p>
+                <section id="cloudLesson" aria-labelledby="cloudHeading" tabindex="-1" hidden>
+                    <h2 id="cloudHeading">準備の仕上げ</h2>
+                    <label for="cloudName">授業名（任意）</label>
+                    <input id="cloudName" maxlength="60" placeholder="例：みんなのまち" autocomplete="off">
+                    <div id="cloudForm">
+                        <p id="linkScope"></p>
+                        <p>授業名、カードの順番、書き換えた文や自作の文を保存します。個人情報は入れないでください。</p>
+                        <button id="cloudCreate" type="button" class="start-button" aria-describedby="linkScope" disabled>準備を完了</button>
+                    </div>
+                    <div id="cloudResult" hidden>
+                        <p id="cloudInfo"></p>
+                        <div class="share-row">
+                            <input id="cloudLink" readonly aria-label="先生用の共有URL">
+                            <button id="copyLesson" type="button" class="start-button">URLをコピー</button>
+                        </div>
+                        <div id="cloudQR"></div>
+                        <p>ほかの先生にこのURLかQRコードを渡してください。子どもには「子どもに配る」を使います。</p>
+                        <button id="cloudDelete" class="secondary" type="button" hidden>共有セットを削除</button>
+                    </div>
+                    <p id="cloudStatus" role="status"></p>
+                </section>
+                <details id="lessonHelp" hidden>
+                    <summary>削除依頼・お問い合わせ</summary>
+                    <p>削除できないときは、理由を添えてご連絡ください。管理キーや個人情報は書かないでください。</p>
+                    <a href="mailto:contact@viuk-light.org">メールを作成（contact@viuk-light.org）</a>
+                </details>
+                <section id="kidsLessons" hidden>
+                    <h2>共有中の授業セット</h2>
+                    <ul></ul>
+                </section>
+            </section>
         </section>
+        <dialog id="cardEditor" aria-labelledby="cardEditorTitle">
+            <form id="cardEditorForm">
+                <h2 id="cardEditorTitle">カードを編集</h2>
+                <label>場面（任意）<textarea id="kidScene" rows="3" maxlength="200"></textarea></label>
+                <label>問い<textarea id="kidQuestion" required rows="2" maxlength="120"></textarea></label>
+                <p>個人情報は入れないでください。変更はこの授業にだけ反映されます。</p>
+                <div class="share-row">
+                    <button type="button" id="kidReset" class="secondary" hidden>元に戻す</button>
+                    <button type="button" id="kidCancel" class="secondary">キャンセル</button>
+                    <button type="submit" class="start-button">決定</button>
+                </div>
+            </form>
+        </dialog>
 
         <section id="join" class="start-content" hidden>
             <header>
