@@ -1,4 +1,5 @@
 name: Capture Omoi v3.1 at 22:30 JST
+# 2027年元日リリース: 22:30 JST 判定（22:00から変更）
 on:
   push:
     branches: [release/new-year-2027-reservation]
