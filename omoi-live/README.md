@@ -138,6 +138,8 @@ node omoi-live/health-check.mjs
 
 `GET /api/health` は `turnstileConfigured` / `testMode` / `rateLimiterOk` を返します。3つとも良好でなければ HTTP 503 です。`.github/workflows/live-health.yml` が10分ごとに本番を叩き、失敗すると GitHub に通知します（schedule はデフォルトブランチでだけ動くため、Beta では手動実行 `workflow_dispatch` を使ってください）。
 
+`GET /api/health/lessons` は v3.1 の公開後、授業ストレージへの到達性だけを確認します。リクエストごとに R2 の固定キー（授業データの保存先とは別）を1回 HEAD し、応答できれば HTTP 200 / `{"ok":true,"storage":true}`、バインディング未設定・通信エラーなら HTTP 503 を返します。キーや授業を事前に作る必要はありません。授業の一覧・本文は取得せず、書き込み・削除も行いません。正常応答は保存・復元の動作保証ではありません。公開エンドポイントなので、監視以外のアクセスも含めて R2 のリクエストが発生し得ます。
+
 本番の Variables and Secrets（ダッシュボード）は次を確認してください。
 
 - `TURNSTILE_SECRET` があること（`npx wrangler secret list` でも名前を確認可）
