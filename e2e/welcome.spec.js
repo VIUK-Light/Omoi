@@ -133,7 +133,7 @@ test('each first visit shows only the guide for the chosen role', async ({ page 
   await expect(dialog.getByRole('listitem')).toHaveCount(3);
   await page.reload();
   await finishTeacherGuide(page);
-  await expect(page.getByRole('link', { name: 'Omoi Live schoolで授業を準備する' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Omoi Live schoolの問いを選ぶ' })).toBeFocused();
   await page.reload();
   await expect(dialog).toBeHidden();
 
@@ -288,7 +288,7 @@ test('School Kids shows teachers what a lesson looks like once and lets them reo
   }
   await page.locator('#welcome-continue').click();
   await expect(page.locator('#welcome')).toBeHidden();
-  await expect(page.getByRole('heading', { name: '授業のカードを選ぶ' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: '授業の準備' })).toBeFocused();
 
   await page.reload();
   await expect(page.locator('#prepare')).toBeVisible();

@@ -70,3 +70,16 @@ test("wrong branch, a different tag target, premature execution and stale runs a
     await assert.rejects(run("--publish", env, api, () => at + 3600001, wait), /期間外/);
     assert.equal(posts.length, 0);
 });
+
+test("only the replacement workflow can start waiting at the 22:00 JST review", async () => {
+    const finalEnv = { ...env, GITHUB_WORKFLOW_REF: "VIUK-Light/Omoi/.github/workflows/release-v31-final.yml@refs/heads/main" };
+    const { posts, api, now, wait } = fixture(at - 120 * 60000);
+    await run("--check", finalEnv, api, now, wait);
+    assert.equal(posts.length, 0);
+    await assert.rejects(run("--publish", env, api, now, wait), /待機時間/);
+    await assert.rejects(run("--publish", finalEnv, api, () => at - 150 * 60000 - 1, wait), /待機時間/);
+    await run("--publish", finalEnv, api, now, wait);
+    assert.equal(posts.length, 1);
+    assert.equal(posts[0].time, at);
+    assert.equal(posts[0].data.target_commitish, sha);
+});

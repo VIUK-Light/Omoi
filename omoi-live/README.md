@@ -3,6 +3,34 @@
 Omoi の対話モードと授業モードのルーム同期サーバー。
 Cloudflare Workers + Durable Objects で動く。UI は `public/`、API と WebSocket は `src/`。
 
+## Omoi School の共有セット
+
+公開前に Worker と同じアカウントに非公開の R2 バケット `omoi-school-lessons` を用意します。`wrangler.jsonc` の `LESSONS` が参照します。公開ドメインやバケットへのブラウザ用アクセス権は不要です。初回の設定例は以下のとおりです。既存のバケットやルールは再作成せず、設定を確認します。
+
+```sh
+npx wrangler r2 bucket create omoi-school-lessons
+npx wrangler r2 bucket lifecycle add omoi-school-lessons expire-lessons lessons/v1/ --expire-days 365
+npx wrangler r2 bucket lifecycle list omoi-school-lessons
+```
+
+R2 の物理削除には時間差があります。Worker は作成から365日経過した版の閲覧を拒否します。削除操作では対象の内容を条件付きで空にしてから削除します。削除はリビジョンと R2 の ETag を検査し、競合時は 409 を返します。
+
+| API | 用途 |
+| --- | --- |
+| `POST /api/lessons` | 名前、順序付きの問い ID（最大2048問）、編集した本文（問い600文字、場面3000文字まで）、重い内容を避ける設定を保存。リクエスト全体は192 KiBまで。`publish: true` の場合だけ公開。管理キーはこの応答だけに含む |
+| `GET /api/lessons/:id` | 共有リンク `/school/?s=…` から参照。管理キーとハッシュは返さない |
+| `DELETE /api/lessons/:id` | 共有セットを削除。別 ID で作った複製には影響しない |
+
+Kids は `edition: "kids"` を指定し、公式の01〜18または自作の ID と、変更した場面（200文字まで）と問い（120文字まで）を1〜3枚の範囲で保存します。Kids Live も同じ検証を行い、本文をルームに渡します。先生用の `/school/kids/?s=k-…` と子ども用の `/school/kids/?play=c-…` は同じ R2 オブジェクトを参照します。保存キーは先生用 ID の SHA-256 から生成した子ども用 ID です。子ども用の取得では `ids` と `edits` だけを返し、削除操作は受け付けません。
+
+既存 ID への書き込みは作成者もできません。`PUT` は 405 で拒否します。編集・複製は常に `POST` で新しい ID と管理キーを発行し、R2 への書き込みは新規キーに限定します。新規の版は `lessons/v1/` に保存します。旧形式の `lessons/v1/public/` は既存URLによる個別の閲覧と削除のみに対応します。公開一覧はありません。
+
+書き込みには Turnstile、削除にはさらに `Authorization: Bearer` の管理キーと JSON の `revision` が必要です。R2 には管理キーの SHA-256 ハッシュだけを保存します。認証用ヘッダーや作成応答をログに出さないでください。セットはルームの3時間の無操作期限とは独立しています。
+
+削除依頼の窓口は利用規約第15条の contact@viuk-light.org です。共有 URL は公開情報であり作成者の証明には使えません。運営側で申請理由や対象の内容を確認し、削除が適切と判断した場合のみ、該当する版のオブジェクトを R2 から削除します。管理キーの提示は求めません。削除後は該当 ID の取得が 404 になることを確認します。
+
+ローカル検証はリポジトリのルートで `npm run dev:live` を起動し、別ターミナルで `OMOI_LESSON_LOCAL_R2=1 npm run test:e2e -- --project=chromium e2e/shared-lessons.spec.js` を実行します。Wrangler のローカル R2 とテストモードのみを使います。API の単体テストは `node --test tools/shared-lessons.test.mjs` です。
+
 ## 質問報告
 
 `POST /api/report-question` はレート制限と Turnstile を確認してから、質問 ID、レベル、理由、補足だけを Workspace に渡します。質問文、回答、URL、端末 ID、IP アドレス、認証トークンは渡しません。報告はルームの記録とは別に Workspace で受け付け、管理者が30日間確認できます。受け付けられない場合は HTTP 503 を返します。公開 Issue を作成する処理と、そのための GitHub トークンは不要です。

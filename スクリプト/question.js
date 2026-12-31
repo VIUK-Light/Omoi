@@ -103,8 +103,11 @@ const studentHeavy = mode === "student" &&
 const fromSchool = mode === "student" && params.get("from") === "school";
 const fromTeacher = mode === "student" && params.get("role") === "teacher";
 const fromStudent = mode === "student" && params.get("role") === "student";
-const studentSettingsHref = "../選択/student-select.html?edit=1" +
-    (fromTeacher ? "&role=teacher" : fromSchool ? "&role=student&from=school" : fromStudent ? "&role=student" : "");
+const hasDraft = fromTeacher && params.has("draft");
+const studentSettingsHref = hasDraft
+    ? "../選択/student-preview.html" + window.location.search + window.location.hash
+    : "../選択/student-select.html?edit=1" +
+        (fromTeacher ? "&role=teacher" : fromSchool ? "&role=student&from=school" : fromStudent ? "&role=student" : "");
 const classroomFromUrl = params.get("classroom") === "1" ||
     params.get("classroom") === "true";
 const orderedStudentDeck = mode === "student"
@@ -138,7 +141,7 @@ function readSavedProgress() {
     return saved;
 }
 
-const savedProgress = readSavedProgress();
+const savedProgress = hasDraft ? null : readSavedProgress();
 const savedStudentSettings = savedProgress?.version === 3 &&
     savedProgress.mode === "student" && savedProgress.student
     ? savedProgress.student
@@ -967,11 +970,20 @@ async function loadQuestions() {
             pickupEntriesPromise,
             loadSharedIds(controller.signal)
         ]);
-        const allQuestions = [];
+        let allQuestions = [];
         readingsByQuestionId = {};
         for (const dataset of datasets) {
             allQuestions.push(...dataset.questions);
             Object.assign(readingsByQuestionId, dataset.furigana);
+        }
+        if (hasDraft) {
+            try {
+                allQuestions = window.OmoiLessonCards.apply(allQuestions, window.OmoiLessonCards.read(params));
+            } catch {
+                showMessage("編集内容が見つかりません。先生用の共有リンクか保存したセットから開き直してください。");
+                setState("empty");
+                return;
+            }
         }
         if (allQuestions.length === 0) {
             showMessage("この条件の質問はまだありません。条件を選び直してください。");
@@ -1107,6 +1119,10 @@ async function loadQuestions() {
         } else {
             startNewSession(allQuestions);
         }
+        if (hasDraft) {
+            const position = Number(params.get("position"));
+            if (Number.isInteger(position) && position >= 0 && position < sessionQuestions.length) currentQuestionIndex = position;
+        }
         showQuestion();
         setState("ready");
     } catch (error) {
@@ -1165,7 +1181,7 @@ function startNewSession(questions, options = {}) {
 
 
 function saveProgress() {
-    if (isSharedQuestion || !sessionToken ||
+    if (hasDraft || isSharedQuestion || !sessionToken ||
         !window.OmoiProgress || sessionQuestions.length === 0) return;
     const data = {
         version: mode === "student" ? 3 : 2,
@@ -1440,10 +1456,10 @@ function updatePrintSheet(question) {
     const scenario = question.scenario?.trim() ?? "";
     printSheetScenario.textContent = scenario;
     printSheetScenarioBlock.hidden = scenario === "";
-    printSheetLevel.textContent = question.level
+    printSheetLevel.textContent = question.teacherText ? "先生作成・編集" : question.level
         ? `${levelNames[question.level] ?? ""}`
         : "";
-    printSheetLevelNote.textContent = levelDescriptions[question.level] ?? "";
+    printSheetLevelNote.textContent = question.teacherText ? "" : levelDescriptions[question.level] ?? "";
 }
 
 function completeSession() {
@@ -1496,7 +1512,7 @@ function showQuestion() {
     const currentQuestion =
         sessionQuestions[currentQuestionIndex];
 
-    currentFurigana = readingsByQuestionId[currentQuestion.id] ?? {};
+    currentFurigana = currentQuestion.teacherText ? {} : readingsByQuestionId[currentQuestion.id] ?? {};
     currentTextFields = new Map();
     furiganaToggle.hidden = Object.keys(currentFurigana).length === 0;
     textSizeControl.hidden = false;
@@ -1508,7 +1524,7 @@ function showQuestion() {
     furiganaToggle.setAttribute("aria-pressed", String(furiganaEnabled));
     furiganaToggle.textContent = furiganaEnabled ? "ふりがなを隠す" : "ふりがなを表示";
     renderFuriganaText(questionText, currentQuestion.question, "question");
-    if (reportButton) reportButton.hidden = false;
+    if (reportButton) reportButton.hidden = Boolean(currentQuestion.teacherText);
 
     const scenario = currentQuestion.scenario?.trim() ?? "";
     renderFuriganaText(scenarioText, scenario, "scenario");
@@ -1523,7 +1539,7 @@ function showQuestion() {
 
     // 前の質問の状態をリセット
     setQuestionSummaryOpen(false);
-    const supportsHelpers = currentQuestion.level === 3 || currentQuestion.level === 4;
+    const supportsHelpers = !currentQuestion.teacherText && (currentQuestion.level === 3 || currentQuestion.level === 4);
     currentSummary = supportsHelpers ? currentQuestion.summary ?? null : null;
     questionSummaryToggle.hidden = !currentSummary;
     hintButton.hidden = true;
@@ -1597,7 +1613,7 @@ function showQuestion() {
         }
     }
 
-    shareButton.hidden = !currentQuestion.id;
+    shareButton.hidden = !currentQuestion.id || Boolean(currentQuestion.teacherText);
     shareButton.disabled = false;
     shareStatus.textContent = "";
     if (questionLive && sessionQuestions.length > 0) {
@@ -1635,7 +1651,10 @@ function syncUrlWithCurrentQuestion(question) {
         }
         url.searchParams.set("id", question.id);
     }
-    if (!isSharedQuestion && sessionToken) {
+    if (hasDraft) {
+        url.searchParams.set("draft", params.get("draft"));
+        url.searchParams.set("position", String(currentQuestionIndex));
+    } else if (!isSharedQuestion && sessionToken) {
         url.searchParams.set("session", sessionToken);
     }
     if (!isSharedQuestion && mode === "student") {

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, follow">
+    <meta name="referrer" content="no-referrer">
     <title>セットの確認 - Omoi</title>
     <link rel="stylesheet" href="../../スタイル/select.css">
     <link rel="stylesheet" href="../../スタイル/custom-select.css">
@@ -29,6 +30,17 @@
             <section class="student-preview-summary" aria-labelledby="summaryHeading">
                 <h2 id="summaryHeading">選択内容</h2>
                 <p id="previewSummary" class="custom-section-meta">読み込み中…</p>
+                <fieldset class="lesson-mode" id="lessonMode" hidden>
+                    <legend>授業の進め方</legend>
+                    <label>
+                        <input type="radio" name="lessonMode" value="normal" checked>
+                        <span><strong>通常</strong><small>この画面で問いを順に表示</small></span>
+                    </label>
+                    <label>
+                        <input type="radio" name="lessonMode" value="live">
+                        <span><strong>Omoi Live</strong><small>生徒の端末から回答を集める</small></span>
+                    </label>
+                </fieldset>
                 <form class="student-preview-live" id="classroomLive" hidden>
                     <div class="student-preview-password">
                         <label for="classroomPassword">入室パスワード（任意）</label>
@@ -51,8 +63,6 @@
                         </label>
                         <p id="classroomRosterNumberHelp" class="custom-section-meta">生徒は1〜999の整数を入力します。名簿番号は教師の画面にのみ表示されます。</p>
                     </div>
-                    <button type="submit" id="classroomLiveStart" class="student-preview-secondary-button"
-                            aria-describedby="classroomLiveDescription" disabled>Omoi Live schoolで授業を始める</button>
                     <p id="classroomLiveDescription" class="custom-section-meta">生徒はQRコードかルームコードで参加できます（最大40名）。</p>
                 </form>
             </section>
@@ -61,9 +71,58 @@
                 <div class="student-preview-list-head">
                     <h2 id="listHeading">問いの一覧</h2>
                     <p id="previewCount" class="custom-section-meta" role="status"></p>
+                    <button id="addQuestion" type="button" class="student-preview-secondary-button" hidden>＋ 問いを追加</button>
                 </div>
+                <p id="teacherTextNote" class="custom-section-meta" hidden>先生が作成・編集した文章は「重い内容を避ける」の自動判定とふりがな・解説の対象外です。授業の前に内容をご確認ください。生徒の端末に配るときは Omoi Live を使えます。</p>
                 <ol id="previewList" class="student-preview-list"></ol>
             </section>
+
+            <section id="cloudLesson" class="save-lesson" aria-labelledby="cloudHeading" tabindex="-1" hidden>
+                <h2 id="cloudHeading">準備の仕上げ</h2>
+                <div class="lesson-name">
+                    <label for="cloudName">授業名（任意）</label>
+                    <input type="text" id="cloudName" maxlength="60" autocomplete="off" placeholder="例：道徳・友達との関係">
+                </div>
+                <div id="cloudForm">
+                    <p id="linkScope" class="custom-section-meta">完了すると、先生用の共有URLを発行します。URLを知る人は365日間、何度でも授業を開けます。</p>
+                    <p class="custom-section-meta">授業名、問いの本文と順番、安全設定を保存します。個人情報は入れないでください。入室パスワードや回答は含みません。</p>
+                    <button id="cloudCreate" aria-describedby="linkScope" class="student-preview-primary-button" type="button" disabled>準備を完了</button>
+                </div>
+                <div id="cloudResult" hidden>
+                    <p id="cloudInfo" class="custom-section-meta"></p>
+                    <div class="lesson-link">
+                        <input id="cloudLink" readonly aria-label="先生用の共有URL">
+                        <button id="copyLesson" type="button" class="student-preview-primary-button">URLをコピー</button>
+                    </div>
+                    <div class="lesson-qr">
+                        <div id="cloudQR"></div>
+                        <div>
+                            <p class="custom-section-meta">ほかの先生にこのURLかQRコードを渡してください。授業名や問いを変更しても、元のURLの内容は変わりません。</p>
+                            <button type="button" id="cloudDelete" hidden class="student-preview-secondary-button">共有セットを削除</button>
+                        </div>
+                    </div>
+                    <div id="studentDistribution"></div>
+                    <a href="teacher-dashboard.html#managedLessons">教師向けダッシュボードへ</a>
+                </div>
+                <p class="custom-section-meta" role="status" id="cloudStatus"></p>
+            </section>
+            <details id="saveLesson" class="save-lesson" hidden>
+                <summary>このブラウザだけに保存する</summary>
+                <form id="saveLessonForm">
+                    <label for="lessonName">セット名</label>
+                    <input id="lessonName" type="text" placeholder="例：道徳 1年生・友達との関係" maxlength="60" required autocomplete="off">
+                    <button class="student-preview-secondary-button" type="submit" disabled>保存する</button>
+                </form>
+                <p class="custom-section-meta">このブラウザに編集・追加した本文、問いの順番と「重い内容を避ける」の設定を保存します。入室パスワードは保存しません。</p>
+                <p class="custom-section-meta" id="lessonStatus" role="status"></p>
+                <a href="teacher-dashboard.html#savedLessons" hidden>保存した授業セットを見る</a>
+            </details>
+            <details id="lessonHelp" class="save-lesson" hidden>
+                <summary>削除依頼・お問い合わせ</summary>
+                <p class="custom-section-meta">作成したブラウザでは、教師向けダッシュボードの「共有中の授業セット」から対象の版を開き、「共有セットを削除」を押せます。</p>
+                <p class="custom-section-meta">削除できない場合や内容にお困りの場合は、下のメールに理由を添えてください。対象の共有リンクは自動で入ります。管理キーや生徒の個人情報は書かないでください。</p>
+                <a href="mailto:contact@viuk-light.org">メールを作成（contact@viuk-light.org）</a>
+            </details>
 
             <div class="custom-action-bar">
                 <div class="custom-action-inner student-preview-actions">
@@ -73,17 +132,37 @@
                     </div>
                     <div class="student-preview-action-buttons">
                         <button type="button" id="printButton" class="student-preview-secondary-button" disabled>印刷</button>
+                        <button type="button" id="jumpToLesson" class="student-preview-secondary-button" aria-controls="cloudLesson" hidden>準備の仕上げへ</button>
                         <button type="button" id="shareButton" class="student-preview-secondary-button" disabled>共有</button>
                         <button type="button" id="startButton" class="student-preview-primary-button" disabled>このセットで始める</button>
+                        <button type="submit" form="classroomLive" id="classroomLiveStart" class="student-preview-primary-button"
+                                aria-describedby="classroomLiveDescription" hidden disabled>Omoi Live schoolで授業を始める</button>
                     </div>
                     <p id="previewShareStatus" class="student-preview-share-status omoi-toast" aria-live="polite"></p>
                 </div>
             </div>
         </div>
     </main>
+    <dialog id="questionEditor" aria-labelledby="editorTitle">
+        <form id="editQuestionForm">
+            <h2 id="editorTitle">問いを編集</h2>
+            <label>場面（任意）<textarea id="editScenario" rows="3" maxlength="3000"></textarea></label>
+            <label>問い<textarea id="editQuestion" rows="4" maxlength="600" required></textarea></label>
+            <p class="custom-section-meta">この授業セットにだけ反映します。個人情報は入力しないでください。内容が生徒に適しているかご確認ください。</p>
+            <div class="editor-actions">
+                <button type="button" id="undoQuestion" class="student-preview-secondary-button">原文に戻す</button>
+                <button type="button" id="cancelQuestion" class="student-preview-secondary-button">キャンセル</button>
+                <button type="submit" class="student-preview-primary-button">反映する</button>
+            </div>
+        </form>
+    </dialog>
     <script src="../../スクリプト/question-share.js"></script>
+    <script src="../../スクリプト/lesson-cards.js"></script>
     <script src="../../スクリプト/published-questions.js"></script>
     <script src="../../スクリプト/live-room.js"></script>
+    <script src="../../スクリプト/teacher-decks.js"></script>
+    <script src="../../omoi-live/public/qrcode.js"></script>
+    <script src="../../スクリプト/shared-lessons.js"></script>
     <script src="../../スクリプト/student-preview.js"></script>
 </body>
 </html>

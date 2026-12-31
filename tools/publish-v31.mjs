@@ -63,8 +63,10 @@ export async function run(mode, env, api = github, now = Date.now, wait = sleep)
         console.log("公開前の確認が完了しました。タグとリリースは未作成です。");
         return;
     }
-    // 長い待機は GitHub Environment に任せ、ランナーでは残りの短い時間だけ待つ。
-    if (RELEASE_AT - now() > 50 * 60 * 1000) throw new Error("環境の待機時間が短すぎます。");
+    // 22時の再検査版だけは環境タイマーを使わず、独立したジョブで元日まで待つ。
+    const replacement = env.GITHUB_WORKFLOW_REF === repo + "/.github/workflows/release-v31-final.yml@refs/heads/main";
+    const maxWaitMinutes = replacement ? 150 : 50;
+    if (RELEASE_AT - now() > maxWaitMinutes * 60 * 1000) throw new Error("公開までの待機時間が長すぎます。");
     while (now() < RELEASE_AT - 5000) await wait(RELEASE_AT - 5000 - now());
     if (await state(api, sha)) return;
     while (now() < RELEASE_AT) await wait(RELEASE_AT - now());
