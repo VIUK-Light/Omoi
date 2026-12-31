@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
-export const REVIEW_BASE_COMMIT = "3eeff5a9618ba1503d2716c6fe89d47d30bd710d";
+export const REVIEW_BASE_COMMIT = "64204eadf1b07212407a8271ce91bde6bdc9bf6d";
 export const ACTIVE_LEVELS = Object.freeze([2, 3, 4]);
 const helperFields = new Set(["summary", "hints", "detail", "terms"]);
 // labels は表示・絞り込み用のメタデータで、カード本文のレビュー対象ではない。
