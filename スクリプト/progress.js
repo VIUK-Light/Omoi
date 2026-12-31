@@ -158,6 +158,40 @@
         writeStorage(storageKey, JSON.stringify(data));
     }
 
+    // 受け取ったカスタム共有URLはそのまま渡せるようにし、進捗はこの履歴項目
+    // だけに置く。「前回の続き」用の共有ストレージとは別に保持する。
+    function readSharedProgress(key) {
+        try {
+            const saved = window.history?.state?.omoiSharedProgress;
+            if (saved?.key !== key || saved.data?.mode !== "custom" || !isValid(saved.data)) return null;
+            return saved.data;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function writeSharedProgress(key, data) {
+        if (data.mode !== "custom" || !isValid(data)) return;
+        try {
+            window.history.replaceState({
+                ...window.history.state,
+                omoiSharedProgress: { key, data }
+            }, "", window.location.href);
+        } catch (error) {
+            // 履歴APIを使えない環境では「前回の続き」から再開できる。
+        }
+    }
+
+    function clearSharedProgress(key, token) {
+        try {
+            const saved = window.history?.state?.omoiSharedProgress;
+            if (!token || saved?.key !== key || saved.data?.token !== token) return;
+            const state = { ...window.history.state };
+            delete state.omoiSharedProgress;
+            window.history.replaceState(state, "", window.location.href);
+        } catch (error) {}
+    }
+
     function clear(token) {
         if (!token || read()?.token !== token) return;
         removeStorage(storageKey);
@@ -332,6 +366,9 @@
         createToken,
         read,
         write,
+        readSharedProgress,
+        writeSharedProgress,
+        clearSharedProgress,
         clear,
         writeSelection,
         readSelection,

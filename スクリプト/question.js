@@ -53,6 +53,9 @@ const sharedCustomSelection = !hasSessionToken && mode === "custom" &&
         sel: sharedSelParam || null
     }
     : null;
+const sharedCustomHistoryKey = sharedCustomSelection
+    ? window.location.search + window.location.hash
+    : "";
 
 const isRequestValid = !isModeMalformed &&
     !isPickupParameterMalformed &&
@@ -127,6 +130,9 @@ function savedProgressMode(saved) {
 }
 
 function readSavedProgress() {
+    if (sharedCustomSelection) {
+        return window.OmoiProgress?.readSharedProgress?.(sharedCustomHistoryKey) ?? null;
+    }
     if (!hasSessionToken || !window.OmoiProgress) return null;
     const saved = window.OmoiProgress.read();
     if (!saved || saved.token !== sessionTokenFromUrl) return null;
@@ -1216,6 +1222,16 @@ function saveProgress() {
         };
     }
     window.OmoiProgress.write(data);
+    if (hasSharedCustomSelection) {
+        window.OmoiProgress.writeSharedProgress?.(sharedCustomHistoryKey, data);
+    }
+}
+
+function discardProgress() {
+    window.OmoiProgress?.clear(sessionToken);
+    if (hasSharedCustomSelection) {
+        window.OmoiProgress?.clearSharedProgress?.(sharedCustomHistoryKey, sessionToken);
+    }
 }
 
 const voiceStorageKey = "omoi-speech-voice";
@@ -1468,7 +1484,7 @@ function completeSession() {
     setHintsPanelOpen(false);
     setDetailPanelOpen(false);
     setShareMenuOpen(false);
-    window.OmoiProgress?.clear(sessionToken);
+    discardProgress();
     setState("completed");
     questionScreen.classList.add("session-complete-mode");
     document.body?.classList.add("session-complete-active");
@@ -1485,7 +1501,8 @@ function completeSession() {
         const url = new URL(window.location.href);
         url.searchParams.delete("id");
         url.searchParams.delete("session");
-        window.history?.replaceState(null, "", url.href);
+        const nextState = hasSharedCustomSelection ? (window.history?.state ?? null) : null;
+        window.history?.replaceState(nextState, "", url.href);
     } catch (error) {
         // 履歴APIが使えない環境ではURLを変えない。
     }
@@ -2248,7 +2265,9 @@ function finishSession(completed = false) {
     setHintsPanelOpen(false);
     setDetailPanelOpen(false);
     setState("finished");
-    // 途中で終えたときは続きを残す。
+    // 途中で終えたときは続きを残す。別タブの共有セットが保存されていても、
+    // 今終了した共有セットを「前回の続き」の対象にする。
+    if (hasSharedCustomSelection) saveProgress();
     window.location.href = "../../index.html";
 }
 
@@ -2320,7 +2339,8 @@ changeCategoryLink.addEventListener("click", async function (event) {
     let ok;
     try { ok = await showOmoiConfirm(message); } catch (e) { ok = false; }
     if (!ok) return;
-    if (!isEditLink) window.OmoiProgress?.clear(sessionToken);
+    if (!isEditLink) discardProgress();
+    else if (hasSharedCustomSelection && state === "ready") saveProgress();
     window.location.href = href;
 });
 
@@ -2332,7 +2352,7 @@ if (completeSettingsLink) {
             : completeSettingsLink.href;
         const ok = await showOmoiConfirm("設定を変えると、現在の進捗がリセットされます。続行しますか？");
         if (!ok) return;
-        window.OmoiProgress?.clear(sessionToken);
+        discardProgress();
         window.location.href = href;
     });
 }

@@ -66,14 +66,11 @@ async function loadData() {
     const categories = [...new Set(regularQuestions.map(q => q.category))].sort();
     for (const category of categories) dbCategory.append(new Option(category, category));
 
-    // restore selection
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        if (Array.isArray(saved)) {
-            const available = new Set([...regularQuestions, ...kidsQuestions].map(q => q.id));
-            saved.filter(id => available.has(id)).forEach(id => selectedIds.add(id));
-        }
-    } catch (e) {}
+    // 印刷画面から戻った場合はその画面の選択、再読み込みではこの履歴項目の
+    // 選択を優先する。新しく開いたときだけ、最後に保存された選択を使う。
+    const available = new Set([...regularQuestions, ...kidsQuestions].map(q => q.id));
+    readSelection().filter(id => available.has(id)).forEach(id => selectedIds.add(id));
+    rememberSelection();
 
     updateCollection();
 }
@@ -399,7 +396,27 @@ function updateSelectedCount() {
     printSelectedButton.disabled = selectedIds.size === 0;
 }
 
+function readSelection() {
+    const ids = new URLSearchParams(location.hash.slice(1)).get("printIds");
+    // 空の固定セットも、指定なしとは区別する。
+    if (ids !== null) return ids.split(",").filter(Boolean);
+    if (Array.isArray(history.state?.printIds)) return history.state.printIds;
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+    } catch (e) { return []; }
+}
+
+function rememberSelection() {
+    try {
+        const url = new URL(location.href);
+        if (new URLSearchParams(url.hash.slice(1)).has("printIds")) url.hash = "";
+        history.replaceState({ ...history.state, printIds: [...selectedIds] }, "", url.href);
+    } catch (e) {}
+}
+
 function saveSelection() {
+    rememberSelection();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...selectedIds])); } catch (e) {}
 }
 
