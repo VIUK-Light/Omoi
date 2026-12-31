@@ -1,7 +1,7 @@
 // 授業セットの本文は R2、管理キーとダッシュボード用の見出しは作成元のブラウザだけに置く。
 (() => {
     const prefix = "omoi-managed-lesson:";
-    const validId = id => typeof id === "string" && /^[A-Za-z0-9_-]{22}$/.test(id);
+    const validId = id => typeof id === "string" && /^(?:p-\d{13}-)?[A-Za-z0-9_-]{22}$/.test(id);
     const el = id => document.getElementById(id);
 
     function link(id) {
@@ -22,19 +22,25 @@
         const list = el("managedLessons").querySelector("ul");
         list.replaceChildren();
         try {
+            const versions = [];
             for (const key of Object.keys(localStorage)) {
                 if (!key.startsWith(prefix)) continue;
                 const id = key.slice(prefix.length);
                 if (!validId(id)) continue;
                 const saved = management(id);
-                if (!saved) continue;
+                if (saved && saved.expiresAt > Date.now()) versions.push({ id, saved });
+            }
+            versions.sort((a, b) => b.saved.expiresAt - a.saved.expiresAt);
+            for (const { id, saved } of versions) {
                 const item = document.createElement("li");
                 const anchor = document.createElement("a");
                 anchor.href = link(id);
                 const title = document.createElement("strong");
                 title.textContent = saved.name;
                 const meta = document.createElement("small");
-                meta.textContent = saved.count + "問・" + new Date(saved.expiresAt).toLocaleDateString("ja-JP") + "まで";
+                const created = saved.createdAt ? new Date(saved.createdAt).toLocaleString("ja-JP") + "作成・" : "";
+                meta.textContent = (saved.published ? "公開・" : "リンク限定・") + saved.count + "問・" +
+                    created + new Date(saved.expiresAt).toLocaleDateString("ja-JP") + "まで";
                 anchor.append(title, meta);
                 item.append(anchor);
                 list.append(item);
@@ -55,11 +61,10 @@
     const input = el("cloudName");
     const status = el("cloudStatus");
     const create = el("cloudCreate");
-    const update = el("cloudUpdate");
+    const publish = el("cloudPublish");
     const remove = el("cloudDelete");
     let current = null;
     let busy = false;
-    let draftRevision = null;
 
     async function request(method, id, data) {
         const headers = {};
@@ -88,7 +93,8 @@
                 400: "セット名と問いを確認してください。",
                 403: "管理キーまたは認証を確認できませんでした。",
                 404: "この共有セットは削除されたか、有効期限が切れています。",
-                409: "別の画面で更新されています。最新の共有リンクを開き直すか、複製してください。",
+                409: "保存状態を確認できません。リンクを開き直してください。",
+                413: "共有できる容量を超えました。セットを分けてください。",
                 429: "操作が集中しています。しばらく待ってからお試しください。"
             };
             const error = new Error(messages[response.status] || "現在、授業セットを共有できません。時間をおいてお試しください。");
@@ -97,16 +103,29 @@
         }
         const result = await response.json();
         if (method === "DELETE" && result.deleted === true) return result;
-        if (!validId(result.id) || (id && result.id !== id) || !validId(result.revision) ||
+        if (!validId(result.id) || (id && result.id !== id) || !/^[A-Za-z0-9_-]{22}$/.test(result.revision) ||
             typeof result.name !== "string" || typeof result.heavy !== "boolean" || !Number.isFinite(result.expiresAt) ||
             !Array.isArray(result.ids) || !result.ids.length || !result.ids.every(q => typeof q === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(q))) {
             throw new Error("共有セットの内容を確認できませんでした。");
         }
+        result.edits = window.OmoiLessonCards.normalize(result.edits ?? []);
         return result;
+    }
+
+    function showContact(id) {
+        const help = el("lessonHelp");
+        help.hidden = !id;
+        if (!id) return;
+        // 閲覧用の短いリンクだけをメールの下書きに入れる。管理キーや編集中の内容は渡さない。
+        const subject = "Omoi School 授業セットの削除依頼・お問い合わせ";
+        const body = "対象の共有リンク\r\n" + link(id) + "\r\n\r\nご希望の対応と理由（管理キーや生徒の個人情報は記載しないでください）\r\n";
+        help.querySelector("a").href = "mailto:VIUK-Light@protonmail.com?subject=" + encodeURIComponent(subject) +
+            "&body=" + encodeURIComponent(body);
     }
 
     async function load(id) {
         if (!validId(id)) throw new Error("共有リンクが正しくありません。先生にリンクを確認してください。");
+        showContact(id);
         try {
             current = await request("GET", id);
             return current;
@@ -119,17 +138,18 @@
     }
 
     function showLesson() {
+        showContact(current?.id);
         const owner = current && management(current.id);
         panel.querySelector("summary").textContent = current ? "共有セット「" + current.name + "」" : "先生と共有する";
         el("cloudResult").hidden = !current;
-        update.hidden = remove.hidden = !owner;
-        create.textContent = current ? "複製して新しいリンクを作成" : "共有リンクを作成";
+        remove.hidden = !owner;
+        create.textContent = current ? "新しい共有リンクを作成" : "共有リンクを作成";
         if (!current) return;
         input.value = current.name;
         const href = link(current.id);
         el("cloudLink").value = href;
-        el("cloudInfo").textContent = new Date(current.expiresAt).toLocaleDateString("ja-JP") + "まで有効。" +
-            (owner ? "更新すると同じリンクに反映されます。" : "複製すると元のセットを残して編集できます。");
+        el("cloudInfo").textContent = (current.published ? "公開ライブラリ掲載中" : "リンク限定") + "・" +
+            new Date(current.expiresAt).toLocaleDateString("ja-JP") + "まで有効。この版の内容は変更できません。";
         if (window.qrcode) {
             const qr = window.qrcode(0, "M");
             qr.addData(href);
@@ -138,50 +158,48 @@
         }
     }
 
-    function matches({ ids, heavy }) {
-        return current && current.heavy === heavy && current.ids.length === ids.length &&
+    function matches({ ids, heavy, edits = [] }) {
+        return current && current.heavy === heavy && JSON.stringify(current.edits) === JSON.stringify(edits) && current.ids.length === ids.length &&
             ids.every((id, i) => current.ids[i] === id);
     }
 
     function addParams(url, previewDeck) {
-        if (!current) return;
+        // 編集中の下書きと共有済みの版を URL でも区別する。
+        if (!matches(previewDeck)) return;
         url.searchParams.set("lesson", current.id);
-        if (previewDeck && matches(previewDeck)) {
-            // 変更していないセットは再読み込み時に最新の内容を取得する。
-            url.searchParams.delete("ids");
-            url.hash = "";
-            return;
-        }
-        url.searchParams.set("revision", draftRevision || current.revision);
+        url.searchParams.delete("ids");
+        url.searchParams.delete("draft");
+        url.hash = "";
     }
 
-    function init(getDeck, onChange, revision) {
-        draftRevision = revision;
+    function init(getDeck, onChange) {
         panel.hidden = false;
         showLesson();
-        let conflict = Boolean(current && draftRevision && draftRevision !== current.revision);
+        // 公開停止や安全設定で一部が除かれても、開いた版の管理操作は残す。
+        const initial = getDeck();
+        const filtered = current && !matches(initial) ? { source: current, deck: JSON.stringify(initial) } : null;
         function refresh() {
             const deck = getDeck();
-            const { ids } = deck;
             const dirty = current && (input.value.trim() !== current.name || !matches(deck));
-            create.disabled = busy || !ids.length;
-            update.disabled = busy || conflict || !ids.length;
-            remove.disabled = busy || conflict;
+            create.disabled = publish.disabled = busy || !deck.ids.length;
+            remove.disabled = busy;
             input.disabled = busy;
-            if (conflict) status.textContent = "共有元が更新されています。変更した内容は複製して保存できます。";
-            else if (dirty) status.textContent = "変更はまだ共有リンクに反映されていません。";
-            else status.textContent = "";
+            el("addQuestion").disabled = busy;
+            const originalView = filtered && current === filtered.source && input.value.trim() === current.name &&
+                JSON.stringify(deck) === filtered.deck;
+            el("cloudResult").hidden = !current || (dirty && !originalView);
+            status.textContent = dirty ? "元のリンクは変更されません。編集した内容には新しいリンクを作成してください。" : "";
         }
-        async function submit(method) {
+        async function submit(method, publicly = false) {
             if (busy) return;
             const name = input.value.trim();
-            const writing = method !== "DELETE";
-            const { ids, heavy } = getDeck();
-            if (writing && (!name || !ids.length)) {
+            const writing = method === "POST";
+            const deck = getDeck();
+            if (writing && (!name || !deck.ids.length)) {
                 status.textContent = "セット名と問いを確認してください。";
                 return;
             }
-            if (method === "PUT" && !confirm("共有中の「" + current.name + "」を更新しますか？ 同じリンクを使う先生にも反映されます。")) return;
+            if (publicly && !confirm("「" + name + "」を公開ライブラリに掲載しますか？\nセット名、場面、問いの本文を誰でもすぐに閲覧・複製できます。個人情報や掲載できない内容がないか確認してください。")) return;
             if (method === "DELETE" && !confirm("「" + current.name + "」を削除しますか？ 共有リンクと QR コードが使えなくなります。")) return;
             busy = true;
             refresh();
@@ -189,17 +207,15 @@
             status.textContent = "通信中…";
             let message;
             try {
-                const creating = method === "POST";
-                if (creating) {
+                if (writing) {
                     try {
                         localStorage.setItem(prefix + "check", "1");
                         localStorage.removeItem(prefix + "check");
                     } catch { throw new Error("管理キーを保存できません。ブラウザの保存設定を確認してください。"); }
                 }
-                const result = await request(method, creating ? null : current.id, {
-                    ...(writing ? { name, ids, heavy } : {}),
-                    ...(!creating ? { revision: current.revision } : {})
-                });
+                const result = writing
+                    ? await request("POST", null, { name, ...deck, ...(publicly ? { publish: true } : {}) })
+                    : await request("DELETE", current.id, { revision: current.revision });
                 if (!writing) {
                     const oldId = current.id;
                     current = null;
@@ -208,22 +224,19 @@
                     message = "共有セットを削除しました。";
                     try { localStorage.removeItem(prefix + oldId); } catch { /* 共有はすでに解除済み */ }
                 } else {
-                    const ownerKey = creating ? result.ownerKey : management(result.id)?.ownerKey;
+                    const ownerKey = result.ownerKey;
                     delete result.ownerKey;
                     current = result;
-                    message = creating ? "先生用の共有リンクを作成しました。" : "共有セットを更新しました。";
+                    message = publicly ? "公開ライブラリに掲載しました。" : "先生用の共有リンクを作成しました。";
                     try {
-                        localStorage.setItem(prefix + result.id, JSON.stringify({ ownerKey, name, count: ids.length, expiresAt: result.expiresAt }));
+                        localStorage.setItem(prefix + result.id, JSON.stringify({ ownerKey, name, count: deck.ids.length, published: result.published, createdAt: result.updatedAt, expiresAt: result.expiresAt }));
                     } catch {
-                        message = "共有しましたが、管理情報を保存できませんでした。このブラウザで更新・削除できない場合があります。";
+                        message = "共有しましたが、管理情報を保存できませんでした。このブラウザで削除できない場合があります。";
                     }
                 }
-                conflict = false;
-                draftRevision = null;
                 showLesson();
                 onChange();
             } catch (error) {
-                if (error.status === 409) conflict = true;
                 message = error.message;
             } finally {
                 busy = false;
@@ -234,7 +247,7 @@
         }
         form.addEventListener("submit", event => {
             event.preventDefault();
-            submit(event.submitter === update ? "PUT" : "POST");
+            submit("POST", event.submitter === publish);
         });
         remove.addEventListener("click", () => submit("DELETE"));
         input.addEventListener("input", refresh);

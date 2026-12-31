@@ -13,16 +13,20 @@ npx wrangler r2 bucket lifecycle add omoi-school-lessons expire-lessons lessons/
 npx wrangler r2 bucket lifecycle list omoi-school-lessons
 ```
 
-R2 の物理削除には時間差があります。Worker は最終更新から365日経過した時点で閲覧・更新を拒否します。削除操作では対象の内容を条件付きで空にしてから削除します。更新と削除はリビジョンと R2 の ETag を検査し、競合時は 409 を返します。
+R2 の物理削除には時間差があります。Worker は作成から365日経過した版を一覧から除き、閲覧を拒否します。削除操作では対象の内容を条件付きで空にしてから削除します。削除はリビジョンと R2 の ETag を検査し、競合時は 409 を返します。
 
 | API | 用途 |
 | --- | --- |
-| `POST /api/lessons` | 名前、順序付きの問い ID（最大2048問）、重い内容を避ける設定を保存。複製も新規作成と同じ。管理キーはこの応答だけに含む |
+| `POST /api/lessons` | 名前、順序付きの問い ID（最大2048問）、編集した本文（問い600文字、場面3000文字まで）、重い内容を避ける設定を保存。リクエスト全体は192 KiBまで。`publish: true` の場合だけ公開。管理キーはこの応答だけに含む |
 | `GET /api/lessons/:id` | 共有リンク `/school/?s=…` から参照。管理キーとハッシュは返さない |
-| `PUT /api/lessons/:id` | 同じ ID で差し替え、期限を延長 |
+| `GET /api/lessons/public?cursor=…` | 公開版だけを新しい順に最大24件返す。初回はカーソルを省略 |
 | `DELETE /api/lessons/:id` | 共有セットを削除。別 ID で作った複製には影響しない |
 
-書き込みには Turnstile、更新と削除にはさらに `Authorization: Bearer` の管理キーと JSON の `revision` が必要です。R2 には管理キーの SHA-256 ハッシュだけを保存します。認証用ヘッダーや作成応答をログに出さないでください。セットはルームの3時間の無操作期限とは独立しています。
+既存 ID への書き込みは作成者もできません。`PUT` は 405 で拒否します。編集・複製は常に `POST` で新しい ID と管理キーを発行し、R2 への書き込みは新規キーに限定します。既存のリンク限定版は `lessons/v1/`、公開版は `lessons/v1/public/` に置き、一覧は公開版のメタデータのみ参照します。公開操作は即時反映され、教員の本人確認や事前審査はありません。
+
+書き込みには Turnstile、削除にはさらに `Authorization: Bearer` の管理キーと JSON の `revision` が必要です。R2 には管理キーの SHA-256 ハッシュだけを保存します。認証用ヘッダーや作成応答をログに出さないでください。セットはルームの3時間の無操作期限とは独立しています。
+
+削除依頼の窓口は利用規約第15条の VIUK-Light@protonmail.com です。共有 URL は公開情報であり作成者の証明には使えません。運営側で申請理由や対象の内容を確認し、削除が適切と判断した場合のみ、該当する版のオブジェクトを R2 から削除します。管理キーの提示は求めません。削除後は該当 ID の取得が 404 になり、公開一覧にも表示されないことを確認します。
 
 ローカル検証はリポジトリのルートで `npm run dev:live` を起動し、別ターミナルで `OMOI_LESSON_LOCAL_R2=1 npm run test:e2e -- --project=chromium e2e/shared-lessons.spec.js` を実行します。Wrangler のローカル R2 とテストモードのみを使います。API の単体テストは `node --test tools/shared-lessons.test.mjs` です。
 

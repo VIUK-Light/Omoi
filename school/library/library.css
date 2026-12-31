@@ -1,0 +1,47 @@
+main {
+    box-sizing: border-box;
+    max-width: 64rem;
+    margin: auto;
+    padding: 12px clamp(16px, 4vw, 48px) 72px;
+    overflow-wrap: anywhere;
+}
+main a { color: inherit; text-decoration: none; }
+main .back { display: inline-flex; align-items: center; min-height: 44px; margin-right: 44px; font-weight: 600; }
+header, section { margin-top: 32px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.25rem); letter-spacing: -.04em; }
+h2 { font-size: 1.2rem; }
+main p, .grid small { color: var(--omoi-secondary); line-height: 1.75; }
+main p { margin-top: 8px; font-size: .94rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 14px; margin-top: 16px; }
+.grid a {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid var(--color-border);
+    background: var(--omoi-page);
+}
+#templates a { background: color-mix(in srgb, var(--color-background-blue) 24%, var(--omoi-page)); }
+.grid a:hover, #templates a:hover { border-color: var(--omoi-link); }
+.grid small { font-size: .85rem; }
+.grid small::after { content: "→"; float: right; }
+.grid strong { font-size: 1.08rem; }
+.grid p { margin: 0; font-size: .875rem; }
+#public { border-top: 1px solid var(--omoi-rule); padding-top: 28px; }
+input, button {
+    background: var(--omoi-page);
+    border: 1px solid var(--omoi-border);
+    border-radius: 10px;
+    color: inherit;
+    margin-top: 16px;
+    font: inherit;
+    padding: 10px 14px;
+    min-height: 44px;
+}
+input { width: min(100%, 26rem); box-sizing: border-box; }
+button { cursor: pointer; }
+.grid a[hidden] { display: none; }
+.contact { margin-top: 24px; font-size: .875rem; }
+.contact a { color: var(--omoi-link); text-decoration: underline; }

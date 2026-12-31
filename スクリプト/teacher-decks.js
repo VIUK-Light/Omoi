@@ -14,15 +14,21 @@
         return decks;
     }
 
-    function save({ name, ids, heavy }) {
+    function save({ name, ids, heavy, edits }) {
         const decks = readDecks();
         if (decks.some(deck => deck.name === name) && !confirm(`「${name}」を上書きしますか？`)) return false;
         const others = decks.filter(deck => deck.name !== name);
-        localStorage.setItem(key, JSON.stringify([{ name, ids, heavy }, ...others]));
+        const saved = { name, ids, heavy };
+        if (edits?.length) Object.assign(saved, { edits, localId: window.OmoiLessonCards.token() });
+        localStorage.setItem(key, JSON.stringify([saved, ...others]));
         return true;
     }
 
-    window.OmoiTeacherDecks = { save };
+    function localEdits(id) {
+        const lesson = readDecks().find(deck => deck.localId === id);
+        return window.OmoiLessonCards.normalize(lesson?.edits);
+    }
+    window.OmoiTeacherDecks = { save, localEdits };
 
     const section = document.getElementById("savedLessons");
     if (!section) return;
@@ -41,12 +47,13 @@
         }
         section.hidden = !decks.length;
         status.textContent = "セットを開くと、通常と Omoi Live のどちらで始めるか選べます。";
-        for (const { name, ids, heavy } of decks) {
+        for (const { name, ids, heavy, localId } of decks) {
             const item = document.createElement("li");
             const link = document.createElement("a");
             // 保存した名前は端末の外に送らず、確認画面で最新の公開状況と安全設定を適用する。
             const url = new URL("student-preview.html?role=teacher&classroom=1", location.href);
             if (heavy) url.searchParams.set("heavy", "1");
+            if (localId) url.searchParams.set("localLesson", localId);
             window.OmoiShare.setOrderedDeckIds(url, ids);
             link.href = url.href;
             const title = document.createElement("strong");

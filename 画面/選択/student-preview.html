@@ -32,12 +32,12 @@
                 <p id="previewSummary" class="custom-section-meta">読み込み中…</p>
                 <details id="cloudLesson" class="save-lesson" hidden>
                     <summary>先生と共有する</summary>
-                    <p class="custom-section-meta">セット名、問いの順番と安全設定をオンラインで365日間保存します。リンクを知る人は誰でも閲覧・複製できます。個人情報を入力しないでください。</p>
+                    <p class="custom-section-meta">セット名、問いの順番、編集・追加した本文と安全設定を365日間保存します。リンクを知る人は何度でも閲覧・複製できます。配布後の差し替えを防ぐため、編集後は新しいリンクを発行します。元のリンクには元の版が残ります。個人情報は入力しないでください。</p>
                     <form id="cloudForm">
                         <label for="cloudName">共有用の名前</label>
                         <input type="text" id="cloudName" maxlength="60" required autocomplete="off" placeholder="例：道徳・友達との関係">
                         <button id="cloudCreate" class="student-preview-secondary-button" type="submit" disabled>共有リンクを作成</button>
-                        <button id="cloudUpdate" class="student-preview-secondary-button" type="submit" hidden>共有内容を更新</button>
+                        <button id="cloudPublish" class="student-preview-secondary-button" type="submit" disabled>公開ライブラリに掲載</button>
                     </form>
                     <p class="custom-section-meta" role="status" id="cloudStatus"></p>
                     <div id="cloudResult" hidden>
@@ -53,7 +53,7 @@
                             </div>
                         </div>
                     </div>
-                    <p class="custom-section-meta">更新・削除には作成したブラウザの管理キーが必要です。サイトデータを消すと管理できなくなります。入室パスワードや回答は共有されません。</p>
+                    <p class="custom-section-meta">公開ライブラリに掲載すると、誰でも一覧から開けます。削除には作成したブラウザの管理キーが必要です。サイトデータを消すと管理できなくなります。入室パスワードや回答は共有されません。</p>
                     <a href="teacher-dashboard.html#managedLessons">教師向けダッシュボードへ</a>
                 </details>
                 <details id="saveLesson" class="save-lesson" hidden>
@@ -63,10 +63,15 @@
                         <input id="lessonName" type="text" placeholder="例：道徳 1年生・友達との関係" maxlength="60" required autocomplete="off">
                         <button class="student-preview-secondary-button" type="submit" disabled>保存する</button>
                     </form>
-                    <p class="custom-section-meta">このブラウザに問いの順番と「重い内容を避ける」の設定を保存します。入室パスワードは保存しません。</p>
+                    <p class="custom-section-meta">このブラウザに編集・追加した本文、問いの順番と「重い内容を避ける」の設定を保存します。入室パスワードは保存しません。</p>
                     <p class="custom-section-meta" id="lessonStatus" role="status"></p>
                     <a href="teacher-dashboard.html#savedLessons" hidden>保存した授業セットを見る</a>
                 </details>
+                <p id="lessonHelp" class="custom-section-meta" hidden>
+                    削除できないときや内容にお困りのときは、対象の共有リンクと理由を
+                    <a href="mailto:VIUK-Light@protonmail.com">VIUK-Light@protonmail.com</a> へお送りください。
+                    管理キーや生徒の個人情報は書かないでください。
+                </p>
                 <fieldset class="lesson-mode" id="lessonMode" hidden>
                     <legend>授業の進め方</legend>
                     <label>
@@ -108,7 +113,9 @@
                 <div class="student-preview-list-head">
                     <h2 id="listHeading">問いの一覧</h2>
                     <p id="previewCount" class="custom-section-meta" role="status"></p>
+                    <button id="addQuestion" type="button" class="student-preview-secondary-button" hidden>＋ 問いを追加</button>
                 </div>
+                <p id="teacherTextNote" class="custom-section-meta" hidden>先生が作成・編集した文章は「重い内容を避ける」の自動判定とふりがな・解説の対象外です。授業の前に内容をご確認ください。生徒の端末に配るときは Omoi Live を使えます。</p>
                 <ol id="previewList" class="student-preview-list"></ol>
             </section>
 
@@ -130,7 +137,21 @@
             </div>
         </div>
     </main>
+    <dialog id="questionEditor" aria-labelledby="editorTitle">
+        <form id="editQuestionForm">
+            <h2 id="editorTitle">問いを編集</h2>
+            <label>場面（任意）<textarea id="editScenario" rows="3" maxlength="3000"></textarea></label>
+            <label>問い<textarea id="editQuestion" rows="4" maxlength="600" required></textarea></label>
+            <p class="custom-section-meta">この授業セットにだけ反映します。個人情報は入力しないでください。内容が生徒に適しているかご確認ください。</p>
+            <div class="editor-actions">
+                <button type="button" id="undoQuestion" class="student-preview-secondary-button">原文に戻す</button>
+                <button type="button" id="cancelQuestion" class="student-preview-secondary-button">キャンセル</button>
+                <button type="submit" class="student-preview-primary-button">反映する</button>
+            </div>
+        </form>
+    </dialog>
     <script src="../../スクリプト/question-share.js"></script>
+    <script src="../../スクリプト/lesson-cards.js"></script>
     <script src="../../スクリプト/published-questions.js"></script>
     <script src="../../スクリプト/live-room.js"></script>
     <script src="../../スクリプト/teacher-decks.js"></script>

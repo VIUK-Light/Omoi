@@ -376,12 +376,16 @@
     }
 
     // 選ばれた問いid(順番どおり)からカードを作る。実データを読むので助け舟ご渡る
-    async function cardsForIds(questionIds, { avoidHeavy = false } = {}) {
+    async function cardsForIds(questionIds, { avoidHeavy = false, edits = [] } = {}) {
         if (avoidHeavy) {
             if (!window.OmoiPublished?.refresh) throw new Error("質問の最新の分類を確認できませんでした。");
             await window.OmoiPublished.refresh();
         }
-        const byId = await loadQuestionIndex();
+        let byId = await loadQuestionIndex();
+        if (edits.length) {
+            const cards = window.OmoiLessonCards.apply([...byId.values()], edits);
+            byId = new Map(cards.map(q => [q.id, q]));
+        }
         const selected = questionIds.map(id => byId.get(id)).filter(Boolean);
         // 実データを読み直すため、確認画面を開いた後の分類変更もここで止める。
         if (avoidHeavy && selected.some(question => question.sensitivity === 4)) {
