@@ -245,9 +245,23 @@ export default {
         }
 
         const lesson = /^\/api\/lessons(?:\/([^/]+))?$/.exec(path);
-        if (lesson) {
+        const lessonHealth = path === "/api/health/lessons";
+        if (lesson || lessonHealth) {
             if (now < RELEASE_AT && !isTestMode(env)) {
                 return json({ error: "not found" }, 404, { "Cache-Control": "no-store" });
+            }
+            if (lessonHealth) {
+                const headers = { "Cache-Control": "no-store" };
+                if (request.method !== "GET") {
+                    return json({ error: "method not allowed" }, 405, { ...headers, Allow: "GET, OPTIONS" });
+                }
+                try {
+                    // 固定の監視用キーだけをHEADする。未作成（null）でもR2が応答できれば正常。
+                    await env.LESSONS.head("health/lesson-storage");
+                    return json({ ok: true, storage: true }, 200, headers);
+                } catch {
+                    return json({ ok: false, storage: false }, 503, headers);
+                }
             }
             return lessonRequest(request, env.LESSONS, lesson[1] ?? null, async body => {
                 if (isTestMode(env)) return null;
