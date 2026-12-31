@@ -6,97 +6,119 @@
     <meta name="robots" content="noindex, follow">
 
     <title>話の深さを選ぶ - Omoi</title>
+    <link rel="preload" href="../../スタイル/fonts/noto-sans-jp-entry.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../スタイル/fonts/noto-sans-jp-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../スタイル/select.css">
     <script src="../../スクリプト/theme.js"></script>
     <link rel="stylesheet" href="../../スタイル/theme.css">
     <link rel="stylesheet" href="../../スタイル/welcome-theme.css">
     <link rel="stylesheet" href="../../スタイル/welcome-screen.css">
     <script src="../../スクリプト/welcome.js" defer></script>
+    <link rel="stylesheet" href="../../スタイル/entry.css">
 </head>
 
 <body>
-    <main class="select-screen">
-        <div class="select-content">
+    <main class="question-start select-screen astryx-entry">
+        <a class="start-back" href="select.html" aria-label="問いを選ぶ画面に戻る">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>問いを選ぶ
+        </a>
 
-            <h1 id="levelHeading">話の深さを選ぶ</h1>
+        <div class="start-content depth-picker">
+            <header>
+                <h1 id="levelHeading">話の深さを選ぶ</h1>
+                <p>話しにくい問いは、理由を言わずにパスできます。</p>
+            </header>
 
             <div class="level-list" role="radiogroup" aria-labelledby="levelHeading">
-
-                <input type="radio" name="level" id="levelPickup" value="pickup" disabled>
-                <label for="levelPickup" class="level-card level-card-pickup">
-                    <div>
-                        <strong>今月のピックアップ質問 30</strong>
-                        <small>新着・おすすめの30問を、低→中→高の順に話します</small>
-                        <span id="pickupSummary" class="pickup-summary" role="status">読み込み中…</span>
-                    </div>
-                    <span class="radio-mark"></span>
+                <label for="level2" class="depth-option">
+                    <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 6 2 12l10 6 10-6Z"/>
+                    </svg>
+                    <span>
+                        <strong><span>低</span>身近な話</strong>
+                        <small>友達との関係や日々の判断</small>
+                    </span>
+                    <input type="radio" name="level" id="level2" value="2">
                 </label>
 
-                <input type="radio" name="level" id="level2" value="2">
-                <label for="level2" class="level-card">
-                    <div>
-                        <span class="level-name">低</span>
-                        <strong>意見が分かれる身近な話</strong>
-                        <small>学校・人間関係・日常の判断について</small>
-                        <span class="level-example">例「友達と意見が違ったら、どうする？」</span>
-                    </div>
-                    <span class="radio-mark"></span>
+                <label for="level3" class="depth-option">
+                    <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 4 2 9.5 12 15l10-5.5ZM2 14.5 12 20l10-5.5"/>
+                    </svg>
+                    <span>
+                        <strong><span>中</span>社会と価値観</strong>
+                        <small>公平さや人権、社会のルール</small>
+                    </span>
+                    <input type="radio" name="level" id="level3" value="3">
                 </label>
 
-                <input type="radio" name="level" id="level3" value="3">
-                <label for="level3" class="level-card">
-                    <div>
-                        <span class="level-name">中</span>
-                        <strong>社会や価値観について</strong>
-                        <small>社会制度・人権・倫理などについて</small>
-                        <span class="level-example">例「公平であることと、平等であることは同じ？」</span>
-                    </div>
-                    <span class="radio-mark"></span>
+                <label for="level4" class="depth-option">
+                    <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>
+                    </svg>
+                    <span>
+                        <strong><span>高</span>人生の選択</strong>
+                        <small>家族や生と死をめぐる重い話題</small>
+                    </span>
+                    <input type="radio" name="level" id="level4" value="4">
                 </label>
 
-                <input type="radio" name="level" id="level4" value="4">
-                <label for="level4" class="level-card">
-                    <div>
-                        <span class="level-name">高</span>
-                        <strong>人生に関わる難しい選択</strong>
-                        <small>自分が当事者だったらどう判断するか</small>
-                        <span class="level-example">例「大切な人との信頼が揺らいだら、何を優先する？」</span>
-                    </div>
-                    <span class="radio-mark"></span>
-                </label>
-
-            </div>
-
-            <div class="live-toggle">
-                <input type="checkbox" id="liveMode" name="liveMode">
-                <label for="liveMode">
-                    <strong>対話モード（Omoi Live）</strong>
-                    <small>各自のスマホで意見を書いて、全員の意見を一斉に見るルームを開きます</small>
+                <label for="levelPickup" class="depth-option">
+                    <svg class="glyph depth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/>
+                    </svg>
+                    <span>
+                        <strong>今月のピックアップ</strong>
+                        <small id="pickupSummary" role="status">読み込み中…</small>
+                    </span>
+                    <input type="radio" name="level" id="levelPickup" value="pickup" disabled>
                 </label>
             </div>
 
-            <div class="select-actions">
-                <a href="select.html" class="back-link">
-                    ← 戻る
-                </a>
+            <section id="levelPreview" aria-labelledby="previewHeading" tabindex="0" hidden
+                     aria-description="フォーカス中は自動送りが止まります。矢印キーで前後の例に移動できます。">
+                <div class="preview-header">
+                    <h2 id="previewHeading">こんな問いが出ます</h2>
+                    <span id="previewPosition"></span>
+                </div>
+                <p class="live-steps">QRで参加 <span>→</span> スマホで回答 <span>→</span> 一斉に公開</p>
+                <div class="preview-wheel" aria-atomic="true"></div>
+            </section>
 
-                <button type="button" id="nextButton" disabled>
-                    次へ
-                </button>
-            </div>
+            <label class="depth-live" for="liveMode">
+                <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="2"/>
+                    <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>
+                </svg>
+                <span>
+                    <strong>スマホで参加（Omoi Live）</strong>
+                    <small>それぞれの答えを一斉に表示</small>
+                </span>
+                <input type="checkbox" id="liveMode" name="liveMode" role="switch">
+            </label>
 
+            <button type="button" id="nextButton" disabled>
+                次へ <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
         </div>
     </main>
 
-    <dialog id="welcome" aria-labelledby="welcome-title" closedby="none"
+    <dialog id="welcome" class="depth-guide" aria-labelledby="welcome-title" closedby="none"
             data-seen-key="omoi-level-welcome-seen" data-focus=".level-list input:enabled">
         <div class="welcome-body">
-            <section data-next="レベルを選ぶ">
-                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-levels welcome-features">レベルの選び方</h2>
+            <section data-next="深さを選ぶ">
+                <h2 id="welcome-title" autofocus tabindex="-1" aria-describedby="welcome-levels welcome-features">話の深さについて</h2>
                 <dl id="welcome-levels">
-                    <div><dt>低</dt><dd>身近な話</dd></div>
-                    <div><dt>中</dt><dd>社会や倫理</dd></div>
-                    <div><dt>高</dt><dd>人生の選択</dd></div>
+                    <div>
+                        <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 2 12l10 6 10-6Z"/></svg>低</dt><dd>身近な話</dd>
+                    </div>
+                    <div>
+                        <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2 9.5 12 15l10-5.5ZM2 14.5 12 20l10-5.5"/></svg>中</dt><dd>社会と価値観</dd>
+                    </div>
+                    <div>
+                        <dt><svg class="depth-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>高</dt><dd>人生の選択</dd>
+                    </div>
                 </dl>
                 <dl class="welcome-features" id="welcome-features">
                     <div>
@@ -107,7 +129,7 @@
                             </svg>
                             今月のピックアップ
                         </dt>
-                        <dd>低・中・高の順に10問ずつ、<wbr>計30問のセットです。</dd>
+                        <dd>低・中・高の順に各10問、計30問。</dd>
                     </div>
                     <div>
                         <dt>
@@ -115,9 +137,9 @@
                                 <circle cx="12" cy="12" r="2"/>
                                 <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>
                             </svg>
-                            対話モード（Omoi Live）
+                            スマホで参加（Omoi Live）
                         </dt>
-                        <dd>各自のスマホで答え、<wbr>全員の意見を一斉に見られます。</dd>
+                        <dd>QRコードで参加。各自のスマホで答え、<wbr>全員の意見を一斉に表示します。</dd>
                     </div>
                 </dl>
             </section>
@@ -127,6 +149,8 @@
 
     <script src="../../スクリプト/published-questions.js"></script>
     <script src="../../スクリプト/live-room.js"></script>
+    <script src="../../スクリプト/selection-preview.js"></script>
+    <script src="../../スクリプト/level-preview.js"></script>
     <script src="../../スクリプト/level-select.js"></script>
 </body>
 </html>

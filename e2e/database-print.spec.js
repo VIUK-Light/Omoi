@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./welcome-guide');
 const level4Questions = require('../データ/質問/level4.json');
 
 test.setTimeout(90_000);
@@ -12,7 +11,6 @@ function pdfPageCount(pdf) {
 test('homepage navigation places the database link at the left edge', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  await finishWelcome(page);
   const nav = page.locator('.home-nav');
   const database = nav.getByRole('link', { name: '質問データベース' });
   const guide = nav.getByRole('link', { name: '使い方' });
@@ -28,6 +26,129 @@ test('question picker loads the current question index', async ({ page }) => {
   await page.goto('/画面/選択/custom-select.html');
   await expect(page.locator('#customError')).toBeHidden();
   await expect(page.locator('#labelSelectionSummary')).toContainText('カテゴリー');
+});
+
+test('Omoi Kids is one of the database levels', async ({ page }) => {
+  await page.goto('/画面/データベース/database.html');
+  const cards = page.locator('.db-card');
+  const level = page.locator('#dbLevel');
+  const theme = page.locator('#dbTheme');
+  await expect(cards.first()).toBeVisible({ timeout: 20000 });
+  await expect(level.locator('option')).toHaveText(['すべて', '低', '中', '高', 'Omoi Kids']);
+  await level.selectOption({ label: 'Omoi Kids' });
+  await expect(cards).toHaveCount(18);
+  await expect(page.locator('.db-level-badge')).toHaveText(Array(18).fill('Omoi Kids'));
+  await expect(page.locator('#dbCategory')).toBeHidden();
+  await expect(theme.locator('option')).toHaveText(['すべて', '町のくらし', 'しぜんとごみ', 'みんなの声']);
+  await theme.selectOption('みんなの声');
+  await expect(cards).toHaveCount(6);
+  await expect(level).toBeVisible();
+
+  await level.selectOption({ label: '中' });
+  await expect(theme).toHaveValue('all');
+  await expect(page.locator('.db-level-badge').first()).toHaveText('中');
+  await expect(page.locator('#dbCategory')).toBeVisible();
+  const regularTheme = await theme.locator('option').nth(1).getAttribute('value');
+  await theme.selectOption(regularTheme);
+  await level.selectOption({ label: '低' });
+  await expect(theme).toHaveValue(regularTheme);
+
+  // 通常版にはKidsのレベルがないので、選んでいたらすべてに戻す。
+  await level.selectOption({ label: 'Omoi Kids' });
+  await page.getByRole('radio', { name: '通常版' }).check();
+  await expect(level.locator('option')).toHaveCount(4);
+  await expect(level).toHaveValue('all');
+  await expect(page.locator('.db-level-badge').first()).toHaveText('低');
+});
+
+test('Printed Omoi Kids cards show their picture at every size without cutting the text', async ({ page }) => {
+  const ids = Array.from({ length: 18 }, (_, i) => 'kids-' + String(i + 1).padStart(2, '0'));
+  await page.goto('/画面/印刷/print-cards.html#printIds=' + ids.join(',') + ',relationship-290');
+  const pictures = page.locator('.print-card-picture');
+  await expect(page.locator('.print-card')).toHaveCount(19);
+  await expect(page.locator('.print-card-kids')).toHaveText(Array(18).fill('Kids'));
+  await page.locator('#optHints').check();
+  for (const size of ['compact', 'half', 'full']) {
+    await page.locator('#cardSize').selectOption(size);
+    await expect(pictures).toHaveCount(18);
+    const state = await pictures.evaluateAll(async images => {
+      await Promise.all(images.map(img => img.decode()));
+      return images.map(img => ({ shown: img.clientHeight >= 45,
+        fits: img.parentElement.scrollHeight <= img.parentElement.clientHeight }));
+    });
+    expect(state.every(({ shown, fits }) => shown && fits), size).toBe(true);
+    await expect(page.locator('#printOverflowWarning')).toBeHidden();
+  }
+  await page.getByRole('checkbox', { name: '絵', exact: true }).uncheck();
+  await expect(pictures).toHaveCount(0);
+  await page.goto('/画面/印刷/print-cards.html?regular#printIds=relationship-290');
+  await expect(page.locator('.print-card')).toHaveCount(1);
+  await expect(page.locator('#pictureOption')).toBeHidden();
+});
+
+test('Omoi Kids can be searched by theme, reading and number and printed alongside regular cards', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/画面/データベース/database.html?from=teacher');
+  const cards = page.locator('.db-card');
+  const kids = page.getByRole('radio', { name: 'Omoi Kids' });
+  const search = page.locator('#dbSearch');
+  const theme = page.locator('#dbTheme');
+  await expect(cards.first()).toBeVisible({ timeout: 20000 });
+  const total = await cards.count();
+  await page.getByRole('radio', { name: '通常版' }).check();
+  await expect(cards).toHaveCount(total - 18);
+  await page.locator('#dbLevel').selectOption('3');
+  await cards.first().getByRole('checkbox').check();
+  await kids.check();
+  await expect(page.locator('#dbLevel')).toBeHidden();
+  await expect(page.locator('#dbCategory')).toBeHidden();
+  await expect(cards).toHaveCount(18);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  for (const name of ['町のくらし', 'しぜんとごみ', 'みんなの声']) {
+    await theme.selectOption({ label: name });
+    await expect(cards).toHaveCount(6);
+    await expect(cards.first().locator('.db-card-meta')).toHaveText(name);
+  }
+  await theme.selectOption('all');
+  for (const term of ['０４', 'まちのおかね', '今は公園に来ていない人', 'どちらがほしいか聞いてみたい']) {
+    await search.fill(term);
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toHaveAttribute('data-id', 'kids-04');
+  }
+  await expect(cards.locator('.db-kids-topic')).toContainText('町のお金');
+  await cards.locator('img').evaluate(img => img.decode());
+  await cards.locator('summary').click();
+  await expect(cards.locator('details')).toContainText('もっと考える');
+  await expect(cards.locator('details')).toContainText('意見の例');
+  await page.locator('#selectAllVisible').click();
+  await expect(page.locator('#selectedCount')).toHaveText('2問を選択中');
+  await page.getByRole('radio', { name: 'すべて' }).check();
+  await expect(page.locator('#dbLevel')).toHaveValue('3');
+  await theme.selectOption({ label: '町のくらし' });
+  await expect(cards).toHaveAttribute('data-id', 'kids-04');
+  await expect(cards.getByRole('checkbox')).toBeChecked();
+  await page.locator('#printSelected').click();
+  await expect(page.locator('.print-card-brand')).toHaveText(['Omoi', 'Omoi Kids']);
+  const printed = page.locator('.print-card').last();
+  await expect(printed.locator('.print-card-meta rt')).toHaveText(['まち', 'かね']);
+  await expect(printed.locator('.print-card-question rt')).toHaveText('つく');
+  await expect(printed.locator('.print-card-scenario')).toContainText('ベンチ');
+  await expect(printed.locator('.print-card-hints')).toHaveCount(0);
+  await page.locator('#optHints').check();
+  await expect(printed.locator('.print-card-hints .print-card-copy')).toHaveCount(2);
+  await expect(page.locator('#printOverflowWarning')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('.print-card-brand')).toHaveText(['Omoi', 'Omoi Kids']);
+  await page.locator('#printCardsBackLink').click();
+  await expect(page.locator('#selectedCount')).toHaveText('2問を選択中');
+  await kids.check();
+  await expect(page.locator('[data-id="kids-04"] input')).toBeChecked();
+  await page.locator('#clearSelection').click();
+  await page.locator('#selectAllVisible').click();
+  await page.locator('#printSelected').click();
+  await expect(page.locator('.print-card')).toHaveCount(18);
+  await page.locator('#optHints').check();
+  await expect(page.locator('#printOverflowWarning')).toBeHidden();
 });
 
 test('database selection supports three fixed card sizes and matching paper orientations', async ({ page }) => {

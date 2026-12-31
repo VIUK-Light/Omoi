@@ -94,3 +94,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+5. Noto Sans JP
+
+The WOFF2 files in スタイル/fonts are from @fontsource-variable/noto-sans-jp
+6.0.0. The Japanese file is a subset for the home and selection screens.
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+These fonts are distributed under the SIL Open Font License 1.1, included
+in スタイル/fonts/OFL.txt.

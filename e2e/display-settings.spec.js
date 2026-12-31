@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome } = require('./welcome-guide');
 
 test.describe.configure({ timeout: 60000 });
 
@@ -60,14 +59,15 @@ test('display settings extend the theme and stay on the device', async ({ page }
     await expect(page.locator('.theme-control')).toBeAttached(ready);
 
     const root = page.locator('html');
-    await expect(root).toHaveAttribute('data-background', 'star', ready);
+    await expect(root).toHaveAttribute('data-background', 'none', ready);
     await page.locator('.theme-control > summary').click();
 
     await expect(page.getByRole('button', { name: 'セピア' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'ナイト' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'VIUK-Light', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'クリスマス' })).toBeVisible();
-    await expect(page.getByRole('button', { name: '星空' })).toHaveAttribute('aria-pressed', 'true', ready);
+    await expect(page.locator('[data-theme-background="none"]')).toHaveAttribute('aria-pressed', 'true', ready);
+    await expect(page.locator('#themeScrimControl')).toBeHidden();
 
     await page.getByRole('button', { name: 'セピア' }).click();
     await expect(root).toHaveAttribute('data-theme', 'sepia', ready);
@@ -85,14 +85,17 @@ test('display settings extend the theme and stay on the device', async ({ page }
 test('the chosen theme and background follow across every page', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await finishWelcome(page);
+    await expect(page.locator('html')).toHaveAttribute('data-background', 'none', ready);
     await expect(page.locator('.theme-control')).toBeAttached(ready);
 
     await page.locator('.theme-control > summary').click();
     await page.getByRole('button', { name: 'ナイト' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night', ready);
 
+    await page.getByRole('button', { name: '星空' }).click();
+    await expect(page.locator('#themeScrimControl')).toBeVisible();
     await page.goto('/画面/選択/select.html');
+    await expect(page.locator('html')).toHaveAttribute('data-background', 'star', ready);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night', ready);
     await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(16, 21, 31)', ready);
 
@@ -103,7 +106,6 @@ test('the chosen theme and background follow across every page', async ({ page }
 
 test('every page offers the same display settings', async ({ page }) => {
     await page.goto('/');
-    await finishWelcome(page);
     await expect(page.locator('.theme-control')).toBeAttached(ready);
     await page.locator('.theme-control > summary').click();
 
@@ -149,13 +151,12 @@ test('reset restores the default display settings', async ({ page }) => {
 
     await page.getByRole('button', { name: '表示設定を初期化' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', ready);
-    await expect(page.locator('html')).toHaveAttribute('data-background', 'star', ready);
+    await expect(page.locator('html')).toHaveAttribute('data-background', 'none', ready);
 });
 
 test('the setting kept under the old key is carried over', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await finishWelcome(page);
     await page.evaluate(() => window.localStorage.setItem('omoi-theme', 'dark'));
     await page.reload();
 
@@ -214,7 +215,6 @@ test('backgrounds stay readable in every theme even at full strength', async ({ 
 
 test('the display settings offer every theme and background', async ({ page }) => {
     await page.goto('/');
-    await finishWelcome(page);
     await expect(page.locator('.theme-control')).toBeAttached(ready);
     await page.locator('.theme-control > summary').click();
 
@@ -232,4 +232,33 @@ test('the display settings offer every theme and background', async ({ page }) =
     await expect(page.getByRole('button', { name: '紅葉' })).toBeVisible();
     await expect(page.getByRole('button', { name: '花火' })).toBeVisible();
     await expect(page.getByRole('button', { name: '星空' })).toBeVisible();
+});
+
+test('backgrounds are optional, follow the strength slider and respect reduced motion', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.goto('/');
+    const root = page.locator('html');
+    const layer = page.locator('.page-background');
+    await expect(root).toHaveAttribute('data-background', 'none');
+    await expect(layer).toHaveCount(0);
+    await page.locator('.theme-control > summary').click();
+    const slider = page.locator('#themeScrimRange');
+    for (const id of ['star', 'christmas', 'sakura', 'momiji', 'hanabi']) {
+        await page.locator(`[data-theme-background="${id}"]`).click();
+        await expect(layer).toHaveCount(1);
+        await expect(layer).not.toHaveCSS('background-image', 'none');
+        await expect(layer.locator('svg')).toHaveCount(id === 'star' ? 0 : 2);
+        expect(await layer.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+        await slider.press('Home');
+        await expect(layer).toHaveCSS('opacity', '0');
+        await slider.press('End');
+        await expect(layer).toHaveCSS('opacity', '1');
+    }
+    await page.locator('[data-theme-background="star"]').click();
+    await page.locator('[data-theme-reset]').click();
+    await expect(layer).toHaveCount(0);
+    await page.reload();
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(root).toHaveAttribute('data-background', 'none');
+    await expect(layer).toHaveCount(0);
 });

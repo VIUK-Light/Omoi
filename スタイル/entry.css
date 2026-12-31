@@ -1,0 +1,1327 @@
+/* ホーム・選択画面用の Noto Sans JP。収録外の文字は端末のゴシック体で表示する。 */
+/* 表示した後に字体が差し替わると、文字の大きさが変わって見える。
+   各画面で先読みし、間に合わなければその画面では端末のフォントのまま読む。 */
+@font-face {
+    font-family: "Omoi Noto Sans JP";
+    src: url("fonts/noto-sans-jp-entry.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: optional;
+}
+
+@font-face {
+    font-family: "Omoi Noto Sans JP";
+    src: url("fonts/noto-sans-jp-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: optional;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+2026;
+}
+
+body, .theme-control {
+    font-family: "Omoi Noto Sans JP", "Hiragino Sans", "Yu Gothic Medium",
+        "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+    font-weight: 400;
+}
+
+/* v3 の星空を残し、文字と操作部には Astryx Neutral の色と寸法を使う。 */
+.astryx-entry:not(dialog) { min-height: 100svh; }
+.astryx-entry {
+    --omoi-secondary: color-mix(in srgb, var(--omoi-ink) 18%, var(--color-text-secondary));
+    --omoi-rule: color-mix(in srgb, var(--omoi-ink) 19%, transparent);
+    color: var(--omoi-ink);
+}
+.astryx-entry :is(a, button):focus-visible,
+.astryx-entry input[type="radio"]:focus-visible + label {
+    outline: var(--focus-outline-width) solid var(--omoi-focus);
+    outline-offset: var(--focus-outline-offset);
+}
+.glyph {
+    width: 1.25em;
+    height: 1.25em;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+    flex: none;
+}
+
+.home .home-nav a, .home .site-footer a,
+.select-actions > * {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+}
+.home .home-nav a, .home .site-footer a {
+    min-height: var(--spacing-11);
+    font-weight: 400;
+    color: var(--omoi-secondary);
+}
+.home .home-nav a { font-size: var(--text-label-size); }
+.home .site-footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-top: 0;
+    padding-block: var(--spacing-3);
+}
+.home .brand { justify-self: start; }
+.home .site-footer .github-link {
+    justify-self: end;
+    position: static;
+    width: var(--spacing-11);
+    margin-right: calc(-1 * var(--spacing-3));
+    grid-column: 3;
+}
+.home button {
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+.home .about-link { font-size: .8125rem; text-decoration: none; }
+.home [hidden] { display: none; }
+.home .home-nav a:hover, .home .site-footer a:hover { color: var(--omoi-ink); }
+/* ホームのロゴと見出し */
+.home .hero {
+    width: min(100%, 30rem);
+    padding: var(--spacing-6) clamp(16px, 6vw, 24px);
+}
+.home h1 {
+    margin: 0;
+    line-height: 1.15;
+    font-size: clamp(3.5rem, 8svh, 4.5rem);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -.055em;
+}
+.home .version-badge {
+    position: absolute;
+    margin: .9em 0 0 .75em;
+    font-size: .7rem;
+    font-weight: var(--text-label-weight);
+    letter-spacing: .04em;
+    color: var(--omoi-secondary);
+    opacity: 1;
+}
+.home .catchcopy {
+    margin-top: var(--spacing-7);
+    font-size: var(--text-heading-2-size);
+    font-weight: var(--text-label-weight);
+    letter-spacing: .04em;
+}
+.home .description {
+    margin: var(--spacing-2) 0 0;
+    color: var(--omoi-secondary);
+    font-size: clamp(.8rem, 3.65vw, .94rem);
+    letter-spacing: .03em;
+}
+.home .entry-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.home .hero-intro { padding-bottom: clamp(2rem, 6svh, 4rem); }
+.home.edition .entry-actions { margin-top: clamp(2rem, 6svh, 4rem); }
+:root .home .start-button, :root .kids-page .start-button, :root .select-screen #nextButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: var(--spacing-3) var(--spacing-7);
+    min-height: var(--spacing-12);
+    border: 0;
+    border-radius: var(--radius-container);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font: inherit;
+    font-weight: var(--text-label-weight);
+    letter-spacing: .06em;
+    transition: background var(--duration-fast) ease;
+}
+.home .start-button { width: min(12rem, 100%); }
+:root .home .start-button:hover, :root .kids-page .start-button:hover,
+:root .select-screen #nextButton:hover:not(:disabled) {
+    background: var(--color-text-secondary);
+}
+.home .Kiyaku {
+    color: var(--omoi-secondary);
+    margin: var(--spacing-6) 0 0;
+    font-size: .75rem;
+}
+@media (max-height: 590px) {
+    .home .hero { padding-block: var(--spacing-2); }
+    .home h1 { font-size: var(--text-display-1-size); }
+    .home .catchcopy { margin-top: var(--spacing-2); }
+    .home.edition .entry-actions { margin-top: var(--spacing-6); }
+    .home .site-footer { padding-block: 0; }
+}
+@media (max-width: 359px) {
+    .home .home-nav { left: var(--spacing-4); right: 60px; }
+    .home .home-nav a { font-size: .8125rem; }
+}
+/* 問いの選択 */
+.question-start {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: calc(4.5rem + env(safe-area-inset-top, 0px)) clamp(16px, 5.2vw, 40px)
+        calc(var(--spacing-8) + env(safe-area-inset-bottom, 0px));
+}
+.start-back {
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: var(--spacing-4);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    min-height: var(--spacing-11);
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    color: inherit;
+}
+.start-content {
+    width: min(100%, 30rem);
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 4.5svh, 48px);
+    align-items: start;
+}
+.start-content .resume-notice-close { width: var(--spacing-11); height: var(--spacing-11); }
+.start-content .resume-notice {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+}
+.start-content h1 {
+    font-size: var(--text-display-3-size);
+    letter-spacing: -.035em;
+    font-weight: var(--font-weight-bold);
+    margin: 0 0 var(--spacing-4);
+    line-height: 1.4;
+}
+.trial-sheet {
+    --omoi-paper: color-mix(in srgb, var(--omoi-page) 72%, var(--color-background-card));
+    padding: clamp(16px, 5.1vw, 28px);
+    border-radius: var(--radius-page);
+    border: 1px solid var(--color-border);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--omoi-paper) 76%, var(--color-background-blue)), var(--omoi-paper) 78%);
+    box-shadow: var(--shadow-low);
+}
+.trial-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    line-height: 1.5;
+    font-size: var(--text-body-size);
+    color: var(--omoi-school);
+    font-weight: var(--font-weight-semibold);
+}
+.trial-meta .glyph { width: 1.4em; height: 1.4em; }
+.kids-page #count {
+    margin-left: auto;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--omoi-secondary);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .06em;
+}
+.trial-card {
+    display: grid;
+    place-items: center;
+    min-height: clamp(9.75rem, 21svh, 12rem);
+    padding-block: var(--spacing-2);
+    text-align: center;
+    font-size: clamp(1rem, 5vw, 1.375rem);
+    line-height: 1.85;
+    font-weight: var(--font-weight-semibold);
+}
+.trial-card p { margin: 0; }
+.trial-card span { display: block; }
+.trial-card p:has(:nth-child(4)) {
+    font-size: .85em;
+    line-height: 1.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .trial-card p:not([hidden]) {
+        animation: show-question var(--duration-medium-min) var(--ease-entrance);
+    }
+    @keyframes show-question {
+        from { opacity: 0; transform: translateY(3px); }
+    }
+}
+.trial-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: var(--spacing-3);
+}
+.trial-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-2);
+    min-height: var(--spacing-12);
+    border: none;
+    border-radius: var(--radius-container);
+    font: inherit;
+    font-size: var(--text-body-size);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: background var(--duration-fast);
+}
+.trial-pass { background: color-mix(in srgb, var(--color-background-muted), var(--omoi-ink) 7%); color: var(--omoi-ink); }
+.trial-deepen { background: var(--color-accent); color: var(--color-on-accent); }
+.trial-deepen[aria-expanded="true"] .glyph { transform: rotate(45deg); }
+.trial-pass:hover { background: var(--color-border-emphasized); }
+.trial-deepen:hover { background: var(--omoi-primary-hover); }
+#trial-hint {
+    margin-top: var(--spacing-4);
+    padding-top: var(--spacing-4);
+    border-top: 1px solid var(--omoi-rule);
+    font-size: var(--text-body-size);
+    line-height: 1.8;
+}
+#trial-hint p { margin: 0; text-wrap: balance; }
+#modeHeading { margin-bottom: var(--spacing-7); }
+#modeTrial {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+    background: color-mix(in srgb, var(--omoi-page) 70%, var(--color-background-blue));
+    margin-bottom: var(--spacing-3);
+}
+#modeTrial:hover { background: color-mix(in srgb, var(--omoi-page) 54%, var(--color-background-blue)); }
+#modeTrial .glyph:first-child { background: var(--omoi-page); color: var(--omoi-school); }
+#modeTrial .glyph:last-child { color: inherit; }
+#modeTrial + .mode-link { border-top: 0; }
+.mode-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--spacing-4);
+    align-items: center;
+    padding: var(--spacing-5) var(--spacing-4);
+    color: inherit;
+    text-decoration: none;
+    line-height: 1.5;
+    transition: background var(--duration-fast);
+}
+.mode-link + .mode-link { border-top: 1px solid var(--omoi-rule); }
+.mode-link .glyph:first-child {
+    background: var(--color-overlay-hover);
+    padding: var(--spacing-3);
+    border-radius: var(--radius-full);
+}
+.mode-link .glyph:last-child { color: var(--omoi-secondary); }
+.mode-link strong {
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-semibold);
+}
+.mode-link small {
+    display: block;
+    font-size: .8125rem;
+    color: var(--omoi-secondary);
+    margin-top: var(--spacing-1);
+}
+:root .question-start a:is(.mode-link, .start-back) { color: var(--omoi-ink); }
+.mode-link:hover { background: var(--color-overlay-hover); }
+@media (max-width: 410px) {
+    .mode-link { gap: var(--spacing-3); padding-inline: var(--spacing-3); }
+}
+@media (max-width: 374px) {
+    .mode-link { gap: var(--spacing-2); padding-inline: var(--spacing-2); }
+    .mode-link small { font-size: .75rem; }
+    .trial-actions { gap: var(--spacing-2); }
+    .trial-actions button { font-size: .8125rem; }
+}
+@media (max-height: 620px) {
+    .question-start { padding-block: calc(60px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .start-content { gap: var(--spacing-5); }
+    .start-content h1 { font-size: var(--text-heading-1-size); margin-bottom: var(--spacing-3); }
+    .trial-sheet { padding: var(--spacing-4); }
+    .trial-card { min-height: 6.5em; padding-block: var(--spacing-1); }
+}
+@media (min-width: 920px) {
+    .start-content h1 { margin-bottom: var(--spacing-6); }
+    .mode-link { padding: var(--spacing-6) var(--spacing-5); }
+    .mode-link small { font-size: var(--text-body-size); }
+    .trial-card { min-height: 12rem; }
+}
+
+/* 「すべてから選ぶ」では、深さと対話モードを別々に選ぶ。 */
+.depth-picker {
+    container-type: inline-size;
+    gap: var(--spacing-6);
+    --omoi-row-pad: var(--spacing-3);
+    --omoi-row-gap: var(--spacing-3);
+}
+.depth-picker h1 { margin-bottom: var(--spacing-2); }
+.depth-picker header p,
+.depth-picker small {
+    margin: 0;
+    font-size: .8125rem;
+    line-height: 1.6;
+    color: var(--omoi-secondary);
+}
+.depth-picker small { display: block; margin-top: var(--spacing-1); }
+.depth-picker #pickupSummary {
+    font-size: .75rem;
+    text-wrap: balance;
+}
+.depth-picker strong {
+    display: block;
+    font-size: var(--text-large-size);
+    line-height: 1.5;
+    font-weight: var(--font-weight-semibold);
+}
+.depth-picker strong span {
+    border-right: 1px solid var(--omoi-rule);
+    padding-right: var(--spacing-3);
+    margin-right: var(--spacing-3);
+}
+.depth-icon {
+    display: block;
+    box-sizing: border-box;
+    width: var(--spacing-11);
+    height: var(--spacing-11);
+    padding: .6875rem;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--omoi-ink) 7%, var(--omoi-page));
+    color: var(--omoi-ink);
+}
+.level-list { display: grid; gap: var(--spacing-2); }
+.depth-option, .depth-live {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--omoi-row-gap);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.depth-option {
+    border: 1px solid var(--omoi-rule);
+    border-radius: var(--radius-container);
+    padding: var(--omoi-row-pad);
+    background: color-mix(in srgb, var(--omoi-page) 55%, transparent);
+    transition: background-color var(--duration-fast), border-color var(--duration-fast);
+}
+.depth-option:has(:disabled) { cursor: default; color: var(--omoi-secondary); }
+@media (hover: hover) {
+    .depth-option:has(:enabled):hover { background: var(--color-overlay-hover); }
+}
+.depth-option:has(:checked) {
+    border-color: var(--color-icon-blue);
+    box-shadow: inset 0 0 0 1px var(--color-icon-blue);
+    background: color-mix(in srgb, var(--color-background-blue) 24%, var(--omoi-page));
+}
+.depth-option:has(:checked) .depth-icon {
+    background: color-mix(in srgb, var(--color-background-blue) 58%, var(--omoi-page));
+    color: var(--color-icon-blue);
+}
+:is(.depth-picker, .depth-live, .kids-choices) input {
+    cursor: inherit;
+    margin: 0;
+    box-sizing: border-box;
+    width: var(--spacing-5);
+    height: var(--spacing-5);
+}
+:is(.depth-picker label, .depth-live):has(:focus-visible) {
+    outline: var(--focus-outline-width) solid var(--omoi-focus);
+    outline-offset: var(--focus-outline-offset);
+}
+.depth-live {
+    padding: var(--spacing-5) var(--spacing-1) 0;
+    border-top: 1px solid var(--omoi-rule);
+}
+.depth-live .glyph { width: var(--spacing-6); height: var(--spacing-6); }
+.depth-live strong { font-size: 1rem; }
+@media (forced-colors: none) {
+    :is(.depth-picker, .depth-live, .kids-choices) input {
+        appearance: none;
+        border-radius: var(--radius-full);
+        outline: none;
+    }
+    .depth-option input { border: 1.5px solid var(--omoi-secondary); }
+    .depth-option input:checked {
+        border: 2px solid var(--color-icon-blue);
+        padding: 3px;
+        background: var(--color-icon-blue) content-box;
+    }
+    .depth-live input {
+        width: var(--spacing-11);
+        height: var(--spacing-6);
+        padding: 3px;
+        background: var(--omoi-secondary);
+    }
+    .depth-live input::before {
+        display: block;
+        content: "";
+        width: 50%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--omoi-page);
+    }
+    .depth-live input:checked { background: var(--color-icon-blue); }
+    .depth-live input:checked::before { transform: translateX(100%); }
+}
+:root .depth-picker #nextButton { min-height: 3.5rem; }
+:root .depth-picker #nextButton:disabled {
+    background: color-mix(in srgb, var(--omoi-ink) 10%, var(--omoi-page));
+    color: var(--omoi-secondary);
+    opacity: 1;
+}
+#welcome.depth-guide { height: fit-content; }
+#welcome.depth-guide .depth-icon {
+    width: var(--spacing-11);
+    height: var(--spacing-11);
+    margin: 0 auto var(--spacing-2);
+}
+#welcome.depth-guide #welcome-continue { border-radius: var(--radius-container); }
+@media (max-height: 520px), (max-width: 359px) {
+    #welcome.depth-guide .depth-icon { display: none; }
+}
+@media (max-width: 379px), (max-height: 760px) {
+    .depth-picker {
+        --omoi-row-gap: var(--spacing-2);
+        gap: var(--spacing-4);
+    }
+    .depth-picker .depth-icon { width: 2.25rem; height: 2.25rem; padding: var(--spacing-2); }
+    .depth-picker small, .depth-picker header p { font-size: .75rem; }
+    .depth-picker strong { font-size: 1rem; }
+    .depth-live { padding-top: var(--spacing-3); }
+    :root .depth-picker #nextButton { min-height: var(--spacing-12); }
+}
+
+@media (max-height: 780px) {
+    .depth-picker { gap: var(--spacing-4); }
+    .question-start.select-screen {
+        padding-block: calc(60px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+}
+@media (max-height: 700px) {
+    .depth-picker { --omoi-row-pad: var(--spacing-2); gap: var(--spacing-3); }
+    .depth-picker h1 { font-size: var(--text-heading-1-size); }
+    .depth-picker small { margin-top: 0; line-height: 1.45; }
+}
+@media (max-height: 600px) {
+    .depth-picker { gap: var(--spacing-2); }
+    .depth-picker .level-list { gap: var(--spacing-1); }
+    .depth-picker .depth-option { padding-block: .4375rem; }
+    .depth-picker h1 { margin-bottom: var(--spacing-1); }
+    .depth-picker .depth-live { padding-top: var(--spacing-2); }
+    .depth-live .glyph { display: none; }
+    .depth-live { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Live は実際には入室せず、同じ問いに寄せられた二人分の回答例を見せる。 */
+.depth-live {
+    column-gap: var(--spacing-3);
+    min-height: var(--spacing-11);
+}
+.depth-live strong, .depth-live small { display: block; }
+.depth-live small { font-size: .8125rem; margin-top: var(--spacing-1); color: var(--omoi-secondary); }
+.depth-live input { flex: none; box-sizing: border-box; }
+.live-steps { display: none; }
+#levelPreview[data-preview="live"] { grid-template-rows: auto auto 1fr; }
+#levelPreview[data-preview="live"] .live-steps {
+    display: block;
+    margin: 0 0 var(--spacing-2);
+    font-size: .8125rem;
+    font-weight: var(--font-weight-semibold);
+    text-wrap: balance;
+}
+.live-steps span { padding: 0 .15em; color: var(--omoi-secondary); }
+#levelPreview[data-preview="live"] .preview-wheel p {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-2);
+    line-height: 1.45;
+}
+.preview-wheel b {
+    flex: none;
+    color: var(--omoi-secondary);
+    font-size: .85em;
+    font-weight: var(--font-weight-semibold);
+    border-right: 1px solid var(--omoi-rule);
+    padding-right: var(--spacing-2);
+}
+
+/* 場面と問いを一組ずつ下から送る。 */
+.depth-picker:has(#levelPreview:not([hidden])) {
+    gap: var(--spacing-3);
+    --omoi-row-pad: var(--spacing-2);
+}
+#levelPreview {
+    padding: var(--spacing-4);
+    background: color-mix(in srgb, var(--omoi-ink) 4%, var(--omoi-page));
+    border-radius: var(--radius-container);
+    border: 1px solid var(--omoi-rule);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+#levelPreview:focus-visible {
+    outline: var(--focus-outline-width) solid var(--omoi-focus);
+    outline-offset: var(--focus-outline-offset);
+}
+.preview-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    color: var(--omoi-secondary);
+    font-size: .8125rem;
+    margin-bottom: var(--spacing-3);
+}
+.preview-header h2 {
+    font-size: inherit;
+    font-weight: var(--font-weight-semibold);
+    margin: 0;
+}
+#previewPosition { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.preview-wheel {
+    display: grid;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.preview-wheel > div {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: center;
+    gap: var(--spacing-2);
+}
+.preview-wheel [aria-hidden] { visibility: hidden; }
+.preview-wheel p {
+    font-size: var(--text-body-size);
+    line-height: 1.75;
+    margin: 0;
+    line-break: strict;
+}
+.preview-wheel strong {
+    font-weight: var(--font-weight-bold);
+    text-wrap: balance;
+}
+.depth-picker:has(#levelPreview:not([hidden])) .depth-live {
+    border-top: none;
+    padding-block: var(--spacing-1);
+}
+@media (max-height: 780px) {
+    .depth-picker:has(#levelPreview:not([hidden])) .level-list { gap: var(--spacing-1); }
+    .depth-picker:has(#levelPreview:not([hidden])) h1 { font-size: var(--text-heading-1-size); }
+}
+@media (max-height: 700px) {
+    .depth-picker:has(#levelPreview:not([hidden])) {
+        gap: var(--spacing-2);
+        --omoi-row-pad: var(--spacing-1);
+    }
+    #levelPreview { padding: var(--spacing-3); }
+    .preview-wheel p { font-size: .8125rem; line-height: 1.55; }
+    .preview-header { margin-bottom: var(--spacing-2); }
+    .depth-picker:has(#levelPreview:not([hidden])) .depth-option { padding-inline: var(--spacing-2); }
+    .depth-picker:has(#levelPreview:not([hidden])) .depth-live { padding-block: 0; }
+}
+@media (max-height: 610px) {
+    .depth-picker:has(#levelPreview:not([hidden])) { gap: var(--spacing-1); }
+    #levelPreview[data-preview="live"] .live-steps { font-size: .75rem; margin-bottom: var(--spacing-1); }
+    .depth-picker:has(#levelPreview:not([hidden])) .depth-option { padding-block: 2px; }
+    .depth-picker:has(#levelPreview:not([hidden])) strong { font-size: var(--text-body-size); }
+    #levelPreview { padding: var(--spacing-2); }
+    .preview-header { font-size: .75rem; margin-bottom: var(--spacing-1); }
+    .preview-wheel p { font-size: .75rem; }
+    .preview-wheel > div { gap: var(--spacing-1); }
+}
+
+/* 文字を拡大しても、選択肢の本文と操作ボタンに幅を確保する。 */
+@container (max-width: 17rem) {
+    .depth-picker h1 { font-size: var(--text-heading-1-size); text-wrap: balance; }
+    .depth-picker :is(.depth-option, .depth-live) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--spacing-2);
+    }
+    .depth-picker :is(.depth-icon, .depth-live .glyph) { display: none; }
+    .preview-header { flex-wrap: wrap; }
+}
+
+/* 広い画面では選択肢とプレビューの上端・下端を揃える。 */
+@media (min-width: 60rem) {
+    #levelPreview[data-preview="live"] .live-steps {
+        margin: var(--spacing-4) 0 0;
+        font-size: var(--text-body-size);
+    }
+    .depth-picker:has(#levelPreview:not([hidden])) {
+        width: min(100%, 61.5rem);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-6);
+        --omoi-row-pad: var(--spacing-4);
+        --omoi-row-gap: var(--spacing-3);
+        align-items: center;
+    }
+    .depth-picker:has(#levelPreview:not([hidden])) header { grid-column: 1 / -1; }
+    .depth-picker:has(#levelPreview:not([hidden])) h1 { font-size: var(--text-display-3-size); }
+    .depth-picker:has(#levelPreview:not([hidden])) .level-list {
+        gap: var(--spacing-2);
+        align-self: stretch;
+    }
+    .depth-picker:has(#levelPreview:not([hidden])) small { font-size: var(--text-body-size); }
+    .depth-picker #levelPreview {
+        grid-column: 2;
+        grid-row: 2;
+    }
+    #levelPreview {
+        align-self: stretch;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        padding: var(--spacing-6);
+    }
+    .preview-header {
+        margin: 0;
+        padding-bottom: var(--spacing-4);
+        font-size: var(--text-body-size);
+        border-bottom: 1px solid var(--omoi-rule);
+    }
+    .preview-wheel > div {
+        padding: var(--spacing-5) var(--spacing-2);
+        gap: var(--spacing-6);
+    }
+    .preview-wheel p { font-size: var(--text-large-size); line-height: 1.9; }
+    .preview-wheel strong { font-size: var(--text-heading-2-size); line-height: 1.6; }
+}
+@media (min-width: 60rem) and (max-height: 700px) {
+    .depth-picker:has(#levelPreview:not([hidden])) {
+        gap: var(--spacing-3) var(--spacing-5);
+        --omoi-row-pad: var(--spacing-2);
+    }
+}
+@media (forced-colors: active) {
+    .depth-option:has(:checked) { outline: 2px solid Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .depth-option, .depth-picker #nextButton { transition: none; }
+}
+
+/* 同じホームから入れる Kids / School。 */
+.astryx-entry {
+    --omoi-kids: #216d57;
+    --omoi-school: #405892;
+}
+:root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .astryx-entry {
+    --omoi-kids: #92dfc3;
+    --omoi-school: #b1c7ff;
+}
+.kids-name { color: var(--omoi-kids); }
+.school-name { color: var(--omoi-school); }
+
+.main-home .hero {
+    display: grid;
+    justify-items: center;
+}
+.main-home .entry-actions { width: 100%; }
+
+@media (max-width: 767px) {
+    :root .main-home .start-button {
+        width: min(16rem, 100%);
+        min-height: 3.5rem;
+        font-size: var(--text-large-size);
+    }
+}
+@media (max-height: 700px) {
+    .main-home .site-footer { padding-block: 0; }
+}
+@media (max-height: 620px) {
+    .main-home .catchcopy { margin-top: var(--spacing-2); }
+}
+
+/* スマホは下の余白にゆとりがあるときだけ、ロゴから各入口までを少し下げる。 */
+@media (max-width: 959px) and (min-height: 681px) {
+    .main-home .hero {
+        padding-top: calc(var(--spacing-6) + clamp(0px, 37.5svh - 16rem, 3.5rem));
+    }
+}
+
+/* PCでは「はじめる」が中央の少し下に来るように、上下の余白に差をつける。 */
+@media (min-width: 960px) {
+    .main-home {
+        display: grid;
+        grid-template-rows: 1fr auto 1fr;
+        grid-template-columns: 100%;
+        justify-items: center;
+        padding-top: min(7svh, 4rem);
+    }
+    .main-home .hero {
+        grid-row: 2;
+        grid-template-rows: 1fr auto 1fr;
+        padding-block: 0;
+        margin-block: 0;
+    }
+    .home .hero-intro { align-self: end; }
+    .main-home .site-footer {
+        grid-row: 3;
+        align-self: end;
+    }
+}
+
+.edition-links {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 22rem;
+    margin: clamp(2rem, 8svh, 5rem) auto 0;
+    padding-top: var(--spacing-5);
+    border-top: 1px solid var(--omoi-rule);
+}
+.home .edition-links a,
+.home .role-links a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--omoi-ink);
+    text-decoration: none;
+    transition: background var(--duration-fast) ease;
+}
+.edition-links a {
+    flex-direction: column;
+    min-height: var(--spacing-12);
+}
+.edition-links a + a { border-left: 1px solid var(--omoi-rule); }
+.edition-links strong {
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -.035em;
+}
+.edition-links small, .role-links small {
+    display: block;
+    margin-top: var(--spacing-1);
+    font-size: .8125rem;
+    color: var(--omoi-secondary);
+}
+.home :is(.edition-links, .role-links) a:hover { background: var(--color-overlay-hover); }
+
+:root[data-background="star"] .kids-page .page-background { filter: hue-rotate(-60deg); }
+.home.edition h1 {
+    font-size: clamp(2.3rem, 11.75vw, 3.75rem);
+    letter-spacing: -.045em;
+}
+.home.edition h2 {
+    margin: var(--spacing-8) 0 0;
+    font-size: var(--text-heading-2-size);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .035em;
+}
+.home.edition .site-footer a { grid-column: 2; font-size: .75rem; }
+.home.edition .description { font-size: clamp(.875rem, 3.9vw, 1rem); line-height: 2; }
+
+/* Kids のホーム、選択、質問 */
+.kids-page .question-start {
+    container: kids / inline-size;
+    --text-body-size: 1rem;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.kids-page .start-content {
+    --text-body-size: 1.125rem;
+    --text-large-size: 1.375rem;
+    width: min(100%, 36rem);
+    font-size: var(--text-heading-2-size);
+}
+.kids-page .start-content h1 { font-size: clamp(1.75rem, 8.5vw, 2.25rem); }
+.kids-page main button { cursor: pointer; }
+.kids-page #back-home {
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+}
+.kids-page #reading-setting {
+    --color-icon-blue: var(--omoi-kids);
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(60px + env(safe-area-inset-right, 0px));
+    display: flex;
+    gap: var(--spacing-2);
+    padding: 0;
+    border: 0;
+    font-size: var(--text-body-size);
+}
+.kids-page rt { font-size: .52em; font-weight: 400; }
+/* 読みの方が長くても「3 人」のように字の間を広げない。 */
+.kids-page ruby { ruby-align: center; }
+.kids-page main:has(#furigana:not(:checked)) rt { visibility: hidden; }
+/* WebKit でもルビの配置はブラウザーに任せ、本文の上下に同じ空きを取ってアイコンとそろえる。 */
+.kids-page .start-content :is(.depth-option, button, .trial-meta) > span { line-height: 3; }
+.kids-page #intro { text-align: center; }
+.kids-page #intro h1 { font-size: clamp(2.375rem, 12vw, 3.75rem); }
+.kids-page #intro .start-button { width: min(16rem, 100%); justify-self: center; }
+.kids-page :where(header p, .kids-note) {
+    color: var(--omoi-secondary);
+    margin: 0;
+    line-height: 2;
+    text-wrap: balance;
+}
+.kids-page #setup h1 { margin: 0; }
+.kids-page #setup { container: choices / inline-size; }
+.kids-page fieldset { min-width: 0; padding: 0; margin: 0; border: none; }
+.kids-page legend {
+    padding: 0;
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-semibold);
+}
+.kids-choices {
+    --color-icon-blue: var(--omoi-kids);
+    --color-background-blue: color-mix(in srgb, var(--omoi-kids) 30%, var(--omoi-page));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-3);
+}
+.kids-page #topics .kids-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kids-page #mix-note {
+    margin: .5rem 0 0;
+    color: var(--omoi-secondary);
+    font-size: var(--text-body-size);
+    text-align: center;
+}
+.kids-choices .depth-option {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    padding-block: var(--spacing-1);
+    font-weight: var(--font-weight-semibold);
+}
+.kids-choices input { flex: none; }
+.kids-choices label:has(:focus-visible) {
+    outline: var(--focus-outline-width) solid var(--omoi-focus);
+    outline-offset: var(--focus-outline-offset);
+}
+.kids-page .kids-note {
+    margin-top: var(--spacing-3);
+    text-align: center;
+    font-size: var(--text-body-size);
+    line-height: 1.5;
+}
+.kids-page [data-phrases] > span {
+    display: inline-block;
+    max-width: 100%;
+}
+:root .kids-page .start-button {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: var(--spacing-1) var(--spacing-3);
+    font-size: var(--text-large-size);
+    gap: var(--spacing-2);
+}
+.kids-page main :where(#stop, #change, .kids-tools button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    min-height: var(--spacing-11);
+    padding: 0 var(--spacing-2);
+    border: none;
+    border-radius: var(--radius-container);
+    color: var(--omoi-ink);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-body-size);
+    font-weight: var(--font-weight-semibold);
+}
+.kids-page :is(#stop, #change, .kids-tools button):hover { background: var(--color-overlay-hover); }
+.kids-page #stop {
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
+}
+.kids-page h1:focus { outline: none; }
+.kids-page :is(#confirm-stop, #kids-rules) {
+    box-sizing: border-box;
+    width: min(24rem, 100% - 2rem);
+    padding: var(--spacing-6);
+    color: var(--omoi-ink);
+    background: var(--omoi-page);
+    border: 1px solid var(--omoi-rule);
+    border-radius: var(--radius-page);
+    box-shadow: var(--shadow-high);
+}
+.kids-page :is(#confirm-stop, #kids-rules)::backdrop { background: var(--color-overlay); }
+.kids-page :is(#stop-title, #rules-title) { margin: 0; font-size: var(--text-heading-2-size); }
+.kids-page #kids-rules p { margin-block: 1rem; line-height: 2; font-size: 1.125rem; }
+.kids-page #kids-rules a { display: inline-block; margin-bottom: 1rem; color: inherit; }
+.kids-page #stop-note {
+    margin: var(--spacing-4) 0 var(--spacing-6);
+    line-height: 1.8;
+    color: var(--omoi-secondary);
+}
+.kids-page .trial-sheet {
+    background: var(--omoi-page);
+    border-color: var(--omoi-rule);
+    padding-bottom: var(--spacing-3);
+}
+.kids-page .trial-meta {
+    color: var(--omoi-secondary);
+    /* 行高を 1.5 から 3 に広げた分はカードの余白に収める。 */
+    margin-block: -.75em;
+}
+.kids-page .trial-actions button { font-size: var(--text-body-size); }
+.kids-page #pass[hidden] + #next { grid-column: 1 / -1; }
+.kids-page .trial-card {
+    align-content: center;
+    justify-items: start;
+    gap: var(--spacing-4);
+    padding-block: clamp(1.5rem, 4.5svh, 3rem);
+    text-align: left;
+    line-height: 1.65;
+}
+.kids-page .trial-sheet p {
+    line-break: strict;
+    overflow-wrap: anywhere;
+}
+.kids-page #scene {
+    color: var(--omoi-secondary);
+    font-weight: 400;
+    font-size: clamp(1.125rem, 5vw, 1.375rem);
+    line-height: 1.85;
+}
+.kids-page #question {
+    font-size: clamp(1.375rem, 6vw, 1.75rem);
+    font-weight: var(--font-weight-bold);
+    text-wrap: balance;
+}
+.kids-tools {
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--omoi-rule);
+    padding-top: var(--spacing-2);
+}
+.kids-page .kids-tools button { padding-block: var(--spacing-1); }
+.kids-page #more[aria-expanded="true"] .glyph { transform: rotate(45deg); }
+.kids-tools #more[aria-expanded="true"] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+.kids-page #trial-hint {
+    margin-top: var(--spacing-3);
+    padding: var(--spacing-4);
+    background: var(--omoi-surface);
+    border: none;
+    border-radius: var(--radius-container);
+    font-size: var(--text-body-size);
+}
+.kids-page #change { width: 100%; margin-top: var(--spacing-2); }
+.kids-page #play:has(#original:not([hidden])) #speaker { font-size: clamp(1.5rem, 7.5vw, 2.25rem); }
+.kids-page #play:not([data-step]) .trial-meta { flex-wrap: wrap; row-gap: 0; }
+.kids-page #play:not([data-step]) #count { letter-spacing: 0; }
+.kids-page #play:not([data-step]) #question { word-break: auto-phrase; }
+.kids-page #play .trial-actions { scroll-margin-bottom: .75rem; }
+.kids-page #original, .kids-page #review {
+    width: 100%;
+    text-align: left;
+    font-size: var(--text-body-size);
+    line-height: 1.9;
+}
+.kids-page :is(#original, #review details) {
+    box-sizing: border-box;
+    padding-inline: .75rem;
+    background: var(--omoi-surface);
+    border-radius: var(--radius-container);
+}
+.kids-page #review details + details { margin-top: .5rem; }
+.kids-page :is(#original, #review) summary {
+    cursor: pointer;
+    padding-block: .75rem;
+    font-weight: var(--font-weight-semibold);
+}
+.kids-page :is(#original, #review) p {
+    padding-bottom: .75rem;
+    margin: 0;
+    font-weight: 400;
+}
+.kids-page :is(#original, #review) p:last-child { font-weight: var(--font-weight-bold); }
+.kids-page footer { text-align: center; }
+.kids-page footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--spacing-11);
+    color: var(--omoi-secondary);
+    font-size: .875rem;
+}
+@media (max-width: 419px) {
+    .kids-page .start-content {
+        --text-body-size: 1rem;
+        --text-large-size: 1.25rem;
+        font-size: 1.125rem;
+    }
+}
+@media (max-height: 700px) {
+    .kids-page :is(#setup, #play) { gap: var(--spacing-3); }
+    .kids-choices, .kids-page .kids-note { margin-top: var(--spacing-2); }
+    .kids-choices .depth-option { padding-block: 2px; }
+    .kids-page .trial-card { gap: var(--spacing-2); padding-block: var(--spacing-3); }
+}
+@media (max-height: 620px) {
+    .kids-page .question-start { padding-top: calc(3.75rem + env(safe-area-inset-top, 0px)); }
+    .kids-page #setup { gap: var(--spacing-1); }
+    .kids-page #mix-note { margin-top: .25rem; }
+    /* 短い画面でも、場面の下に問いと次の操作を一緒に収める。 */
+    .kids-page #play:not([data-step]) #speaker { margin-bottom: .375rem; }
+    .kids-page #play:not([data-step]) .trial-sheet { padding-block: .65rem .4rem; }
+    .kids-page #play:not([data-step]) #scene { line-height: 1.65; }
+    .kids-page #play:not([data-step]) #question { text-wrap: wrap; }
+    .kids-page #play:not([data-step]) #question > span { display: inline; }
+    .kids-page #play:not([data-step]) .kids-tools { padding-top: .25rem; }
+    .kids-page #play:not([data-step]) .kids-tools button { padding-block: 0; }
+    .kids-page #play:has(#original:not([hidden])) #question { font-size: 1.25rem; }
+    .kids-page #original { line-height: 1.8; }
+    .kids-page #original summary { padding-block: .2rem; min-height: 2.4rem; align-content: center; }
+    .kids-page #pass[hidden] + #next span { line-height: 2.4; }
+    .kids-page .trial-card { padding-block: var(--spacing-2); }
+    .kids-page #scene { line-height: 1.75; }
+    :root .kids-page .start-button { min-height: var(--spacing-12); }
+}
+@media (max-width: 359px) {
+    .kids-page .question-start { padding-inline: .625rem; }
+    .kids-page .start-content { --text-large-size: 1.125rem; }
+    .kids-page #setup { font-size: var(--text-body-size); }
+    .kids-choices .depth-option { gap: var(--spacing-1); }
+    :root .kids-page .trial-actions .start-button { padding-inline: var(--spacing-2); }
+    .kids-page .kids-tools button { gap: var(--spacing-1); padding-inline: var(--spacing-1); }
+    .kids-page .trial-sheet { padding-inline: .625rem; }
+    .kids-page #play:not([data-step]) .trial-meta { column-gap: .25rem; font-size: .9375rem; }
+    .kids-page #play:not([data-step]) .trial-meta .glyph { width: 1.25em; height: 1.25em; }
+    .kids-page #play:not([data-step]) #count { font-size: .875rem; }
+    .kids-page #question { letter-spacing: -.035em; }
+}
+/* Kids のホーム：最初の画面に「はじめる」、その下に全カードを置く。 */
+.kids-page #intro { width: min(100%, 64rem); gap: clamp(2.5rem, 7svh, 4.5rem); padding-bottom: var(--spacing-8); }
+/* 下に送っても、表示設定のボタンをカードに重ねず、ふりがなの切り替えと同じ高さに保つ。 */
+.kids-page:has(#gallery) .theme-control { position: absolute; }
+.kids-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 4svh, 2.5rem); }
+.kids-page #intro :is(h2, h3) { margin: 0; line-height: 1.8; font-weight: var(--font-weight-bold); }
+.kids-page #intro h2 { font-size: var(--text-large-size); }
+.kids-page #intro h3 { font-size: var(--text-body-size); color: var(--omoi-kids); margin-top: var(--spacing-5); }
+.kids-page #intro img { display: block; width: 100%; height: auto; object-fit: contain; }
+.kids-page #gallery button {
+    border: 0;
+    border-radius: var(--radius-container);
+    color: var(--omoi-ink);
+    background: var(--omoi-surface);
+    font: inherit;
+    font-size: var(--text-body-size);
+    font-weight: var(--font-weight-semibold);
+}
+.kids-page #gallery button:hover {
+    background: color-mix(in srgb, var(--omoi-kids) 16%, var(--omoi-page));
+}
+.kids-page #gallery, .kids-page #for-adults { text-align: left; }
+.kids-page #gallery ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-2);
+    margin: var(--spacing-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+.kids-page #gallery li { display: grid; }
+.kids-page #gallery button {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-2);
+    font-size: .875rem;
+}
+.kids-page #gallery img { aspect-ratio: 4 / 3; }
+.kids-page #intro #gallery button > span { line-height: 1.9; word-break: auto-phrase; text-wrap: balance; }
+.kids-page #for-adults { border-top: 1px solid var(--omoi-rule); padding-top: var(--spacing-6); }
+.kids-page #for-adults ul { display: grid; gap: var(--spacing-5); margin: var(--spacing-4) 0; padding: 0; list-style: none; }
+.kids-page #for-adults li { font-size: .9375rem; line-height: 1.8; color: var(--omoi-secondary); }
+.kids-page #for-adults strong { display: block; font-size: 1rem; color: var(--omoi-ink); }
+.kids-page #for-adults p { display: flex; flex-wrap: wrap; gap: 0 var(--spacing-6); margin: 0; }
+.kids-page #for-adults a { display: inline-flex; align-items: center; min-height: var(--spacing-11); font-size: 1rem; color: var(--omoi-ink); }
+
+/* ホームの動き。見出し、「はじめる」、カードの順に出し、触れたカードの絵をゆらす。 */
+@media (prefers-reduced-motion: no-preference) {
+    #intro:not(.is-seen) :is(.kids-hero > header > *, #start, #gallery h2, #gallery h3, #gallery li, #for-adults) {
+        animation: kids-enter .5s var(--ease-entrance) backwards;
+        animation-delay: var(--omoi-enter, 0s);
+    }
+    #intro .kids-hero p { --omoi-enter: .08s; }
+    #intro #start { --omoi-enter: .16s; }
+    #intro #gallery :is(h2, h3), #intro #for-adults { --omoi-enter: .24s; }
+    #intro #gallery li { --omoi-enter: .28s; }
+    #intro #gallery li:nth-child(2) { --omoi-enter: .33s; }
+    #intro #gallery li:nth-child(3) { --omoi-enter: .38s; }
+    #intro #gallery li:nth-child(4) { --omoi-enter: .43s; }
+    #intro #gallery li:nth-child(5) { --omoi-enter: .48s; }
+    #intro #gallery li:nth-child(6) { --omoi-enter: .53s; }
+    .kids-page #gallery button { transition: scale var(--duration-fast), background-color var(--duration-fast); }
+    .kids-page #gallery button:active { scale: .95; }
+    .kids-page #gallery button:focus-visible img { animation: kids-wiggle .5s ease-in-out; }
+    .kids-page #start .glyph { transition: translate var(--duration-medium-min) var(--ease-entrance); }
+    @media (hover: hover) {
+        .kids-page #gallery button:hover img { animation: kids-wiggle .5s ease-in-out; }
+        .kids-page #start:hover .glyph { translate: 5px 0; }
+    }
+}
+@keyframes kids-enter {
+    from { opacity: 0; translate: 0 14px; }
+}
+@keyframes kids-wiggle {
+    25% { rotate: -4deg; scale: 1.06; }
+    60% { rotate: 3deg; scale: 1.06; }
+}
+
+/* ホームで選んだカードと、テーマの絵 */
+.kids-page #picked { display: flex; align-items: center; gap: var(--spacing-3); }
+.kids-page #picked[hidden] { display: none; }
+.kids-page #picked img { width: 5.5rem; height: auto; }
+.kids-page #picked p { margin: 0; font-weight: var(--font-weight-bold); line-height: 1.8; }
+.kids-page #picked small { display: block; font-size: .875rem; font-weight: 400; color: var(--omoi-secondary); }
+.topic-art { display: none; }
+.topic-art .glyph { height: 100%; width: auto; color: var(--omoi-kids); stroke-width: 1.2; }
+.topic-art img { display: block; width: auto; height: 100%; min-width: 0; object-fit: contain; }
+
+/* カードの絵 */
+.card-picture { height: clamp(6rem, 15svh, 12rem); margin-top: var(--spacing-3); }
+.card-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.kids-page #play:not([data-step]) .trial-card { min-height: 0; padding-block: var(--spacing-3) var(--spacing-5); }
+.kids-page #review summary { display: flex; align-items: center; gap: var(--spacing-3); list-style: none; padding-block: var(--spacing-2); }
+.kids-page #review summary::-webkit-details-marker { display: none; }
+.kids-page #review summary img { width: 4.5rem; height: 3.5rem; object-fit: contain; }
+.kids-page #review summary::after {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    margin: 0 .25rem 0 auto;
+    border: solid var(--omoi-secondary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.kids-page #review details[open] summary::after { transform: rotate(-135deg); }
+
+@container kids (width < 40rem) {
+    /* 縦に余裕があるスマホでは、テーマの絵を文字の上に置く。 */
+    @media (min-height: 780px) {
+        .topic-art { display: flex; justify-content: center; order: -1; flex: 0 0 100%; height: 3.25rem; margin-top: .25rem; }
+        #setup:has(#picked:not([hidden])) .topic-art { display: none; }
+    }
+    /* ブラウザーの操作欄が出て低くなったスマホでも、絵とボタンを一緒に見せる。 */
+    @media (max-height: 740px) {
+        .card-picture { height: clamp(4rem, 100svh - 36.5rem, 7rem); margin-top: var(--spacing-1); }
+        .kids-page #play:not([data-step]) #speaker { margin-bottom: var(--spacing-1); }
+        .kids-page #play:not([data-step]) .trial-sheet { padding-block: var(--spacing-3) var(--spacing-1); }
+        .kids-page #play:not([data-step]) .trial-card { padding-block: var(--spacing-1) var(--spacing-2); }
+        .kids-page #play:not([data-step]) #scene { line-height: 1.7; }
+    }
+    @media (max-height: 620px) {
+        .card-picture { display: none; }
+    }
+}
+@container kids (width >= 40rem) {
+    .kids-page #gallery ul { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--spacing-3); }
+    .kids-page #for-adults ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-6); }
+    /* 丸印と文字を左、絵を右の決まった幅に置き、4つの選択肢で縦の線をそろえる。 */
+    .kids-page #topics .depth-option {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) 4.5rem;
+        justify-content: stretch;
+        padding-inline: var(--spacing-4) var(--spacing-3);
+    }
+    .topic-art { display: flex; justify-content: center; height: 3rem; }
+    /* 選んだカードは見出しの右に置き、選択肢とボタンを下に押し出さない。 */
+    .kids-page #setup:has(#picked:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--spacing-4); align-items: center; }
+    .kids-page #setup h1 { white-space: nowrap; }
+    .kids-page #setup > :not(h1, #picked) { grid-column: 1 / -1; }
+    .kids-page #picked { margin-block: -.75rem; justify-self: end; }
+    .kids-page #picked p { font-size: 1.125rem; word-break: auto-phrase; }
+    .kids-page #picked img { width: 4.5rem; }
+    .kids-page #play:not([data-step]) { width: min(100%, 58rem); }
+    .kids-page #play:not([data-step]) .trial-sheet {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: clamp(1rem, 3vw, 2.5rem);
+    }
+    .kids-page #play:not([data-step]) .trial-sheet > :not(.card-picture, .trial-card) { grid-column: 1 / -1; }
+    .card-picture { height: auto; min-height: clamp(9rem, 30svh, 20rem); margin-block: var(--spacing-5) var(--spacing-4); position: relative; }
+    .card-picture img { position: absolute; inset: 0; }
+    /* ノートパソコンの高さでも、見出しからボタンまでを1画面に収める。 */
+    @media (max-height: 820px) {
+        .kids-page #play:not([data-step]) { gap: var(--spacing-5); }
+        .kids-page #play:not([data-step]) #speaker { margin-bottom: var(--spacing-2); }
+    }
+}
+/* 端末で文字を拡大したときは、ふりがなの設定と選択肢を行ごとに折り返す。 */
+@container kids (width < 17.75rem) {
+    .kids-page #reading-setting {
+        position: static;
+        align-self: flex-end;
+        margin-bottom: var(--spacing-2);
+    }
+    .kids-page .trial-actions { grid-template-columns: 1fr; }
+}
+@container choices (width < 17em) {
+    .kids-choices { grid-template-columns: 1fr 1fr; }
+    .kids-page #topics .kids-choices { grid-template-columns: 1fr; }
+}
+@container kids (width < 14rem) {
+    .kids-page .start-button .glyph { display: none; }
+    .kids-page .start-content .start-button > span { line-height: 2; }
+    .kids-page .trial-meta { flex-wrap: wrap; }
+}
+
+.role-links {
+    max-width: 23rem;
+    margin: clamp(2rem, 8svh, 5rem) auto 0;
+    border-top: 1px solid var(--omoi-rule);
+    text-align: left;
+}
+.home .role-links a {
+    padding: var(--spacing-5) var(--spacing-3);
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    border-bottom: 1px solid var(--omoi-rule);
+}
+.role-links strong {
+    font-size: var(--text-large-size);
+    font-weight: var(--font-weight-semibold);
+}
+.role-links .glyph { color: var(--omoi-school); }
+.role-links .kids-school-link .glyph { color: var(--omoi-kids); }
+.school-devices {
+    color: var(--omoi-secondary);
+    font-size: clamp(.75rem, 3.35vw, .875rem);
+    margin: var(--spacing-6) 0 0;
+    line-height: 1.7;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+    .school-page .hero { width: min(84%, 48rem); }
+    .school-page .role-links {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        max-width: none;
+        border-bottom: 1px solid var(--omoi-rule);
+    }
+    .school-page .role-links a {
+        border-bottom: none;
+        padding: var(--spacing-7) var(--spacing-5);
+    }
+    .school-page .role-links a + a { border-left: 1px solid var(--omoi-rule); }
+    .school-page .role-links a.kids-school-link {
+        grid-column: 1 / -1;
+        border-left: none;
+        border-top: 1px solid var(--omoi-rule);
+    }
+    .school-page .role-links strong { font-size: var(--text-heading-2-size); }
+    .school-page .role-links small { font-size: var(--text-body-size); }
+}
+@media (max-height: 680px) {
+    .home .hero-intro { padding-bottom: var(--spacing-6); }
+    .home .Kiyaku { margin-top: var(--spacing-3); }
+    .edition-links { margin-top: var(--spacing-5); padding-top: var(--spacing-3); }
+    .school-page .hero { padding-block: var(--spacing-2); }
+    .school-page .hero h2, .school-page .role-links, .school-page .school-devices { margin-top: var(--spacing-3); }
+    .school-page .role-links a { padding-block: var(--spacing-3); }
+}

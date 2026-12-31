@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishWelcome, finishCategoryGuide } = require('./welcome-guide');
+const { finishCategoryGuide } = require('./welcome-guide');
 
 test.describe.configure({ timeout: 60000 });
 
@@ -67,7 +67,6 @@ test('ending mid-way leaves a resume notice on the level screen, not the home sc
     await page.locator('#finishButton').click();
     await page.locator('#confirmFinishButton').click();
     await page.waitForURL('**/index.html');
-    await finishWelcome(page);
 
     await expect(page.locator('#resumeNotice')).toHaveCount(0);
 
@@ -98,6 +97,7 @@ test('a shared link still opens as a single shared question', async ({ page }) =
 
     await page.goto(`/画面/対話/question.html?level=2&id=${encodeURIComponent(id)}`);
     await expect(page.locator('#sharedQuestionNotice')).toBeVisible(ready);
+    await expect(page.locator('#dialogueCard')).toBeHidden();
     await expect(page.locator('#nextQuestionButton')).toBeHidden();
     await expect(page.locator('#finishButton')).toBeHidden();
 });
@@ -127,7 +127,7 @@ test('the resume notice can be dismissed with the close button', async ({ page }
     await expect(notice).toBeVisible();
     await page.locator('#resumeNoticeClose').click();
     await expect(notice).toBeHidden();
-    await expect(page.locator('#modeStudent')).toBeFocused();
+    await expect(page.locator('#modeTrial')).toBeFocused();
 
     await page.reload();
     await expect(page.locator('#resumeNotice')).toBeHidden();

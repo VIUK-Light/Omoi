@@ -3,6 +3,12 @@
     const backLink = document.getElementById("backLink");
     const printButton = document.getElementById("printButton");
     const includeHelpers = document.getElementById("includeHelpers");
+    const worksheetPage = document.getElementById("worksheetPage");
+    const worksheetOptions = document.getElementById("worksheetOptions");
+    const useColor = document.getElementById("useColor");
+    const showCategory = document.getElementById("showCategory");
+    const showHeavy = document.getElementById("showHeavy");
+    const heavyOption = document.getElementById("heavyOption");
     const helpersOption = document.getElementById("helpersOption");
     const worksheetMeta = document.getElementById("worksheetMeta");
     const worksheetNote = document.getElementById("worksheetNote");
@@ -14,6 +20,9 @@
 
     let labelMetaById = new Map();
 
+    const avoidHeavy = params.get("heavy") === "1" || params.get("heavy") === "true";
+    let safeSelectionIds = null;
+
     const selectionIds = window.OmoiShare.parseOrderedDeckIds(
         window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
     );
@@ -24,7 +33,27 @@
             worksheetError.textContent = message;
         }
         if (printButton) printButton.disabled = true;
-        if (helpersOption) helpersOption.hidden = true;
+        worksheetOptions.hidden = true;
+    }
+
+    // 確認画面との行き来や再読み込みでは設定を残し、別の機会には注意を付けた状態から始める。
+    const OPTIONS_KEY = "omoi-worksheet-options";
+    const savedOptions = [useColor, showCategory, showHeavy];
+
+    function restoreOptions() {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(OPTIONS_KEY)) ?? {};
+            for (const input of savedOptions) {
+                if (typeof saved[input.id] === "boolean") input.checked = saved[input.id];
+            }
+        } catch (error) {}
+    }
+
+    function applyOptions() {
+        worksheetPage.classList.toggle("is-mono", !useColor.checked);
+        worksheetPage.classList.toggle("hide-category", !showCategory.checked);
+        worksheetPage.classList.toggle("hide-heavy", !showHeavy.checked);
+        worksheetList?.classList.toggle("show-helpers", includeHelpers.checked);
     }
 
     function buildBackUrl() {
@@ -39,7 +68,14 @@
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
         }
-        window.OmoiShare.setOrderedDeckIds(url, selectionIds);
+        if (safeSelectionIds !== null) {
+            url.searchParams.delete("sel");
+            if (safeSelectionIds.length) window.OmoiShare.setOrderedDeckIds(url, safeSelectionIds);
+            else url.searchParams.set("ids", "");
+        } else {
+            window.OmoiShare.setOrderedDeckIds(url, selectionIds);
+            if (window.OmoiShare.readOrderedDeckValue(params, window.location.hash) === "") url.searchParams.set("ids", "");
+        }
         return url.toString();
     }
 
@@ -187,6 +223,7 @@
                 : `${questions.length}問`;
         }
         const hasHeavy = questions.some(q => q.sensitivity === 4);
+        heavyOption.hidden = !hasHeavy;
         if (worksheetNote) {
             worksheetNote.hidden = !hasHeavy;
             worksheetNote.textContent = hasHeavy
@@ -279,10 +316,6 @@
         if (!hasAnyHelpers && helpersOption) {
             helpersOption.hidden = true;
         }
-        if (includeHelpers) {
-            worksheetList?.classList.toggle("show-helpers", includeHelpers.checked);
-        }
-
         if (printButton) printButton.disabled = questions.length === 0;
     }
 
@@ -303,7 +336,21 @@
                     .map(label => [label.id, label])
             );
             const all = Array.isArray(doc.questions) ? doc.questions : [];
-            const selected = resolveQuestions(all);
+            const requested = resolveQuestions(all);
+            const selected = avoidHeavy ? requested.filter(q => q.sensitivity !== 4) : requested;
+            const removed = requested.length - selected.length;
+            if (removed) {
+                safeSelectionIds = selected.map(q => q.id);
+                if (backLink) backLink.href = buildBackUrl();
+                const message = `安全設定に合わせて、重い内容に分類された問いを${removed}問除外しました。`;
+                if (!selected.length) {
+                    showError(message + "設定から問いを選び直してください。");
+                    return;
+                }
+                const notice = document.getElementById("worksheetSafetyNotice");
+                notice.textContent = message + "残りのセットを確認してください。";
+                notice.hidden = false;
+            }
             if (selected.length === 0) {
                 showError("問いが見つかりませんでした。セットを選び直してください。");
                 return;
@@ -322,11 +369,15 @@
         });
     }
 
-    if (includeHelpers) {
-        includeHelpers.addEventListener("change", () => {
-            worksheetList?.classList.toggle("show-helpers", includeHelpers.checked);
-        });
-    }
+    worksheetOptions.addEventListener("change", () => {
+        applyOptions();
+        try {
+            sessionStorage.setItem(OPTIONS_KEY,
+                JSON.stringify(Object.fromEntries(savedOptions.map(input => [input.id, input.checked]))));
+        } catch (error) {}
+    });
+    restoreOptions();
+    applyOptions();
 
     load();
 })();

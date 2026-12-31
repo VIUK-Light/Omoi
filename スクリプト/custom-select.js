@@ -1,11 +1,8 @@
+const liveMode = document.getElementById("liveMode");
 const nextButton = document.getElementById("nextButton");
 const labelList = document.getElementById("labelList");
 const labelSelectionSummary = document.getElementById("labelSelectionSummary");
 const clearLabelsButton = document.getElementById("clearLabels");
-const tabLabels = document.getElementById("tabLabels");
-const tabQuestions = document.getElementById("tabQuestions");
-const labelsPanel = document.getElementById("labelsPanel");
-const questionsPanel = document.getElementById("questionsPanel");
 const labelTabCount = document.getElementById("labelTabCount");
 const questionPicker = document.getElementById("questionPicker");
 const questionPickerStatus = document.getElementById("questionPickerStatus");
@@ -35,7 +32,6 @@ const levelNames = {
     4: "高"
 };
 const pageSize = 20;
-const tabs = [tabLabels, tabQuestions].filter(Boolean);
 const levelFilterButtons = [...document.querySelectorAll("[data-level-filter]")];
 
 let indexPromise = null;
@@ -197,8 +193,6 @@ function updateCustomSummary() {
         return;
     }
 
-    const categoryIncluded = questions.filter(question =>
-        questionMatchesLabels(question) && !excludedQuestionIds.has(question.id));
     const excludedFromCategory = questions.filter(question =>
         questionMatchesLabels(question) && excludedQuestionIds.has(question.id)).length;
     const individualOnly = questions.filter(question =>
@@ -208,17 +202,17 @@ function updateCustomSummary() {
     customTotal.textContent = `${total}問`;
 
     if (total === 0) {
-        customBreakdown.textContent = "カテゴリーか問いを選んでください";
+        customBreakdown.textContent = "選択してください";
         return;
     }
 
     const parts = [];
     if (selectedLabels.size > 0) {
-        let categoryPart = `カテゴリー${selectedLabels.size}件（${categoryIncluded.length}問`;
+        let categoryPart = `カテゴリー${selectedLabels.size}件`;
         if (excludedFromCategory > 0) {
             categoryPart += `・除外${excludedFromCategory}問`;
         }
-        parts.push(`${categoryPart}）`);
+        parts.push(categoryPart);
     }
     if (individualOnly > 0) {
         parts.push(`個別${individualOnly}問`);
@@ -262,7 +256,7 @@ function renderSelectedQuestions() {
     }
     if (openSelectedQuestionsButton) {
         openSelectedQuestionsButton.hidden = selected.length === 0;
-        openSelectedQuestionsButton.textContent = `選択中の問いを見る（${selected.length}問）`;
+        openSelectedQuestionsButton.textContent = `選択中の${selected.length}問を見る`;
     }
 
     selectedQuestionList.replaceChildren();
@@ -343,8 +337,8 @@ function updateSelectAllButton() {
     selectAllQuestionsButton.hidden = false;
     const allSelected = filtered.every(isQuestionIncluded);
     selectAllQuestionsButton.textContent = allSelected
-        ? "表示中の選択をすべて解除"
-        : "表示中の問いをすべて選択";
+        ? "検索結果を全解除"
+        : "検索結果を全選択";
 }
 
 function updateCustomUi() {
@@ -469,11 +463,8 @@ function renderQuestionPicker() {
             item.dataset.selected = checkbox.checked ? "true" : "false";
             syncCategoryBadge();
             updateCustomUi();
+            label.scrollIntoView?.({ block: "nearest" });
         });
-
-        const check = document.createElement("span");
-        check.className = "question-pick-check";
-        check.setAttribute("aria-hidden", "true");
 
         const text = document.createElement("span");
         text.className = "question-pick-text";
@@ -512,7 +503,7 @@ function renderQuestionPicker() {
         questionText.textContent = question.question;
 
         text.append(meta, questionText);
-        label.append(checkbox, check, text);
+        label.append(checkbox, text);
 
         const hasDetail = Boolean(question.scenario) ||
             (question.summary && question.summary !== question.question) ||
@@ -600,7 +591,7 @@ function populateCategoryFilter() {
 
     const allOption = document.createElement("option");
     allOption.value = "all";
-    allOption.textContent = "すべてのカテゴリー";
+    allOption.textContent = "全カテゴリー";
     questionCategoryFilter.append(allOption);
 
     for (const label of topicLabels) {
@@ -641,11 +632,8 @@ function populateLabels() {
             retainRelevantExclusions();
             updateCustomUi();
             renderQuestionPicker();
+            option.scrollIntoView?.({ block: "nearest" });
         });
-
-        const check = document.createElement("span");
-        check.className = "label-check";
-        check.setAttribute("aria-hidden", "true");
 
         const body = document.createElement("span");
         body.className = "label-card-body";
@@ -659,7 +647,7 @@ function populateLabels() {
         countElement.textContent = `${count}問`;
 
         body.append(name, countElement);
-        option.append(checkbox, check, body);
+        option.append(checkbox, body);
         labelList.append(option);
     }
 }
@@ -763,6 +751,7 @@ async function loadIndex() {
                     selectedLabels = new Set(Array.isArray(pending.labels) ? pending.labels : []);
                     selectedQuestionIds = new Set(Array.isArray(pending.ids) ? pending.ids : []);
                     excludedQuestionIds = new Set(Array.isArray(pending.excludedIds) ? pending.excludedIds : []);
+                    liveMode.checked = pending.live === true;
                     restored = true;
                 }
             }
@@ -828,57 +817,9 @@ function ensureIndex() {
     return indexPromise;
 }
 
-function setActiveTab(name) {
-    if (!tabLabels || !tabQuestions || !labelsPanel || !questionsPanel) return;
-
-    const showLabels = name === "labels";
-    tabLabels.setAttribute("aria-selected", String(showLabels));
-    tabQuestions.setAttribute("aria-selected", String(!showLabels));
-    tabLabels.tabIndex = showLabels ? 0 : -1;
-    tabQuestions.tabIndex = showLabels ? -1 : 0;
-    labelsPanel.hidden = !showLabels;
-    questionsPanel.hidden = showLabels;
-
-    if (!showLabels) {
-        renderQuestionPicker();
-    }
-}
-
-function handleTabKeydown(event) {
-    const keys = ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"];
-    if (!keys.includes(event.key) || tabs.length < 2) return;
-
-    event.preventDefault();
-    const currentIndex = tabs.indexOf(event.currentTarget);
-    let nextIndex;
-
-    if (event.key === "Home") {
-        nextIndex = 0;
-    } else if (event.key === "End") {
-        nextIndex = tabs.length - 1;
-    } else {
-        const direction = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
-        nextIndex = (currentIndex + direction + tabs.length) % tabs.length;
-    }
-
-    const nextTab = tabs[nextIndex];
-    setActiveTab(nextTab === tabQuestions ? "questions" : "labels");
-    nextTab.focus();
-}
-
-if (tabLabels) {
-    tabLabels.addEventListener("click", function () {
-        setActiveTab("labels");
-    });
-    tabLabels.addEventListener("keydown", handleTabKeydown);
-}
-
-if (tabQuestions) {
-    tabQuestions.addEventListener("click", function () {
-        setActiveTab("questions");
-    });
-    tabQuestions.addEventListener("keydown", handleTabKeydown);
-}
+setupSelectionTabs(showQuestions => {
+    if (showQuestions) renderQuestionPicker();
+});
 
 if (questionSearch) {
     questionSearch.addEventListener("focus", function () {
@@ -993,6 +934,7 @@ nextButton.addEventListener("click", function () {
         version: 1,
         token,
         mode: "custom",
+        live: liveMode?.checked === true,
         labels: selectedTopicLabels(),
         ids: [...selectedQuestionIds].filter(id => !excludedQuestionIds.has(id)),
         excludedIds: [...excludedQuestionIds],

@@ -1,4 +1,4 @@
-// 途中までの質問の進み具合を端末に保存し、ホームで「前回の続き」を案内する。
+// 途中までの質問の進み具合を端末に保存し、選択画面で「前回の続き」を案内する。
 (() => {
     const storageKey = "omoi-progress";
     const selectionKey = "omoi-selection";
@@ -228,19 +228,21 @@
         }
         if (mode === "student" && data.version === 3 && data.student) {
             const settings = data.student;
-            if (settings.source !== "selection") {
-                if (settings.themes.length > 0) {
-                    url.searchParams.set("themes", settings.themes.join(","));
-                }
-                if (settings.levels.length > 0) {
-                    url.searchParams.set("levels", settings.levels.join(","));
-                }
-                if (settings.count !== "all") {
-                    url.searchParams.set("count", String(settings.count));
-                }
-                if (settings.heavy) {
-                    url.searchParams.set("heavy", "1");
-                }
+            if (settings.source === "selection") {
+                // 別タブで進捗が変わっても、再開リンクはこのセットを指し続ける。
+                window.OmoiShare.setOrderedDeckIds(url, data.ids);
+            }
+            if (settings.themes.length > 0) {
+                url.searchParams.set("themes", settings.themes.join(","));
+            }
+            if (settings.levels.length > 0) {
+                url.searchParams.set("levels", settings.levels.join(","));
+            }
+            if (settings.count !== "all") {
+                url.searchParams.set("count", String(settings.count));
+            }
+            if (settings.heavy) {
+                url.searchParams.set("heavy", "1");
             }
             if (data.classroom === true || settings.classroom) {
                 url.searchParams.set("classroom", "1");
@@ -315,7 +317,7 @@
             close.addEventListener("click", function () {
                 writeStorage(dismissedKey, data.token);
                 notice.hidden = true;
-                const firstMode = document.querySelector('input[name="mode"]');
+                const firstMode = document.querySelector(".mode-link");
                 const firstLevel = document.querySelector('input[name="level"]');
                 const target = firstMode ?? firstLevel;
                 if (target && typeof target.focus === "function") {

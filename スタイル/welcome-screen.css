@@ -1,4 +1,4 @@
-/* Omoi forの中央シート。教師向けの操作例は専用のスタイルを使う。 */
+/* Omoiの初回案内。教師向けの操作例は専用のスタイルを使う。 */
 html:has(#welcome[open]) { overflow: hidden; }
 
 #welcome {
@@ -67,9 +67,6 @@ html:has(#welcome[open]) { overflow: hidden; }
     letter-spacing: -.025em;
     outline: none;
 }
-.welcome-greeting span { margin-right: .12em; letter-spacing: -.04em; }
-.welcome-body section:has(#welcome-intro) { padding-block: var(--spacing-6); }
-#welcome-intro { margin-top: var(--spacing-4); line-height: 1.85; color: var(--omoi-muted); }
 .welcome-features {
     display: grid;
     width: fit-content;
@@ -139,7 +136,6 @@ html:has(#welcome[open]) { overflow: hidden; }
     .welcome-nav { margin: var(--spacing-4) var(--spacing-6) 0; }
     .welcome-body { margin-top: 56px; font-size: 1.0625rem; line-height: 1.5; }
     .welcome-body h2 { font-size: 2.25rem; }
-    #welcome-intro { margin-top: var(--spacing-6); font-size: 1.25rem; }
     .welcome-features { gap: var(--spacing-4); }
     .welcome-features div { padding-inline-start: var(--spacing-9); }
     .welcome-features dt { font-size: 1.1875rem; }
@@ -165,10 +161,15 @@ html:has(#welcome[open]) { overflow: hidden; }
     .welcome-nav { margin-top: 0; height: 34px; }
     .welcome-body { margin-top: 12px; line-height: 1.3; }
     .welcome-nav:has(#welcome-back:not([hidden])) + .welcome-body { margin-top: 2px; }
-    .welcome-body section:has(#welcome-intro) { padding-block: var(--spacing-2); }
     .welcome-features { gap: var(--spacing-2); }
     .welcome-features dt { font-size: .9375rem; }
     #welcome #welcome-continue { margin-bottom: 10px; }
+}
+
+@media (max-height: 360px) {
+    #welcome:has(#welcome-levels) { --welcome-gap: var(--spacing-1); }
+    #welcome:has(#welcome-levels) .welcome-body { margin-top: var(--spacing-2); }
+    #welcome-levels dd { word-break: normal; }
 }
 
 @media (hover: hover) {
@@ -178,7 +179,8 @@ html:has(#welcome[open]) { overflow: hidden; }
 @media (forced-colors: active) {
     #welcome, #welcome button { border: 1px solid ButtonText; }
 }
-@media (prefers-reduced-motion: no-preference) {
+/* 高さが限られる画面では、表示中の縦移動でスクロール領域を広げない。 */
+@media (prefers-reduced-motion: no-preference) and (min-height: 361px) {
     @keyframes welcome-enter { from { opacity: 0; transform: translateY(6px); } }
     .welcome-body section { animation: welcome-enter var(--duration-medium-min) var(--ease-entrance); }
 }

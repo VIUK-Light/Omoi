@@ -18,6 +18,7 @@ if (new URLSearchParams(window.location.search).get("from") === "teacher") {
 
 const optQuestion = document.getElementById("optQuestion");
 const optScenario = document.getElementById("optScenario");
+const optPicture = document.getElementById("optPicture");
 const optDetail = document.getElementById("optDetail");
 const optHints = document.getElementById("optHints");
 const optTerms = document.getElementById("optTerms");
@@ -53,7 +54,7 @@ function readSelection() {
 
 async function loadData() {
     const indexDoc = await fetch("../../データ/索引/questions-index.json").then(r => r.json()).then(window.OmoiPublished?.index);
-    questions = indexDoc.questions ?? [];
+    questions = [...(indexDoc.questions ?? []), ...kidsQuestions];
     render();
 }
 
@@ -117,33 +118,51 @@ function getActiveLayout() {
 function buildCard(q) {
     const card = document.createElement("article");
     card.className = "print-card";
+    function setCopy(element, text) {
+        if (q.kids) appendKidsText(element, text);
+        else element.textContent = text;
+    }
 
     const header = document.createElement("header");
     header.className = "print-card-header";
     const brand = document.createElement("span");
     brand.className = "print-card-brand";
     brand.textContent = "Omoi";
+    if (q.kids) {
+        const kids = document.createElement("span");
+        kids.className = "print-card-kids";
+        kids.textContent = "Kids";
+        brand.append(" ", kids);
+    }
     header.append(brand);
 
     const meta = document.createElement("span");
     meta.className = "print-card-meta";
-    meta.textContent = [
-        q.level ? `${levelNames[q.level] ?? q.level}` : "",
+    setCopy(meta, [
+        q.kids ? `${q.kids.number}　${q.kids.topic}` : levelNames[q.level] ?? q.level,
         optId.checked ? q.id : ""
-    ].filter(Boolean).join(" ・ ");
+    ].filter(Boolean).join(" ・ "));
     header.append(meta);
     card.append(header);
 
     const content = document.createElement("div");
     content.className = "print-card-content";
 
+    if (optPicture.checked && q.kids) {
+        const picture = document.createElement("img");
+        picture.className = "print-card-picture";
+        picture.alt = "";
+        picture.src = `../../school/kids/illustrations/${q.kids.number}.webp`;
+        content.append(picture);
+    }
+
     if (optScenario.checked && q.scenario) {
         const scenarioBlock = document.createElement("section");
         scenarioBlock.className = "print-card-scenario";
-        appendLabel(scenarioBlock, "こんな場面を想像してください");
+        appendLabel(scenarioBlock, q.kids ? "ばめん" : "こんな場面を想像してください");
         const scenarioText = document.createElement("p");
         scenarioText.className = "print-card-copy";
-        scenarioText.textContent = q.scenario;
+        setCopy(scenarioText, q.scenario);
         scenarioBlock.append(scenarioText);
         content.append(scenarioBlock);
     }
@@ -151,7 +170,7 @@ function buildCard(q) {
     if (optQuestion.checked) {
         const question = document.createElement("p");
         question.className = "print-card-question";
-        question.textContent = q.question || "";
+        setCopy(question, q.question || "");
         content.append(question);
     }
 
@@ -167,7 +186,20 @@ function buildCard(q) {
         content.append(detail);
     }
 
-    if (optHints.checked && Array.isArray(q.hints) && q.hints.length > 0) {
+    if (optHints.checked && q.kids) {
+        for (const [title, text] of q.kidsDetails) {
+            const section = document.createElement("section");
+            section.className = "print-card-extra print-card-hints";
+            const heading = document.createElement("p");
+            heading.className = "print-card-label";
+            appendKidsText(heading, title);
+            const copy = document.createElement("p");
+            copy.className = "print-card-copy";
+            appendKidsText(copy, text);
+            section.append(heading, copy);
+            content.append(section);
+        }
+    } else if (optHints.checked && Array.isArray(q.hints) && q.hints.length > 0) {
         const hints = document.createElement("section");
         hints.className = "print-card-extra print-card-hints";
         appendLabel(hints, "会話のヒント");
@@ -232,6 +264,7 @@ function render() {
     const cardsPerPage = layout.cardsPerPage;
     fullOrientationOption.hidden = cardSize !== "full";
     halfOrientationOption.hidden = cardSize !== "half";
+    document.getElementById("pictureOption").hidden = !chosen.some(q => q.kids);
     largeModeOption.hidden = cardSize !== "full" && cardSize !== "half";
     printPageOrientation.textContent = `@page { size: A4 ${layout.orientation}; margin: 0; }`;
     const pageCount = Math.ceil(chosen.length / cardsPerPage);
@@ -279,6 +312,8 @@ function fitPrintCards() {
     for (const card of printSheets.querySelectorAll(".print-card[data-fit]")) {
         delete card.dataset.fit;
     }
+    const pictures = Array.from(printSheets.querySelectorAll(".print-card-picture"));
+    for (const picture of pictures) picture.hidden = false;
     if (cardSizeSelect.value === "full" && optLarge.checked) {
         // A full sheet holds one card. Recheck at the requested size before adjusting each sheet.
         for (const page of printSheets.querySelectorAll(".print-page")) {
@@ -302,6 +337,9 @@ function fitPrintCards() {
         }
         overflowing = overflowing.filter(contentOverflows);
     }
+    // 絵は文の残りの高さに入れる。小さすぎて見えないカードでは出さない。
+    const unreadable = pictures.filter(picture => picture.clientHeight < 45);
+    for (const picture of unreadable) picture.hidden = true;
     printOverflowWarning.hidden = overflowing.length === 0;
 }
 
@@ -311,7 +349,7 @@ if (typeof ResizeObserver !== "undefined") {
     window.addEventListener("resize", updatePreviewScale);
 }
 
-[optQuestion, optScenario, optHints, optTerms, optId, optLarge, cardSizeSelect, fullOrientationSelect, halfOrientationSelect].forEach(el => {
+[optQuestion, optScenario, optPicture, optHints, optTerms, optId, optLarge, cardSizeSelect, fullOrientationSelect, halfOrientationSelect].forEach(el => {
     if (el) el.addEventListener("change", render);
 });
 if (optDetail) optDetail.addEventListener("change", async () => {
@@ -326,8 +364,11 @@ if (optDetail) optDetail.addEventListener("change", async () => {
     }
     if (optDetail.checked) render();
 });
-if (printButton) printButton.addEventListener("click", () => {
-    if (!printButton.disabled) window.print();
+if (printButton) printButton.addEventListener("click", async () => {
+    if (printButton.disabled) return;
+    // 絵の読み込みが終わる前に、空白のまま印刷しない。
+    await Promise.allSettled(Array.from(printSheets.querySelectorAll("img"), picture => picture.decode()));
+    window.print();
 });
 window.addEventListener("beforeprint", fitPrintCards);
 document.fonts?.addEventListener("loadingdone", fitPrintCards);

@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <title>社会問題や価値観を考える質問カード1,020問｜Omoi</title>
+    <title>1,000を超える質問で社会問題や価値観を考える｜Omoi</title>
 
     <meta
         name="description"
-        content="身近な出来事から社会や倫理まで、正解のない問いを選んで話せる無料の質問カードです。Omoi Liveで意見を一斉に開いたり、授業でグループごとに話し合ったりできます。"
+        content="身近な悩みから、生と死や社会のあり方をめぐる重い話題まで、互いの価値観を語り合える無料の質問カードです。Omoi Liveで意見を一斉に開いたり、授業でグループごとに話し合ったりできます。"
     >
 
     <link rel="canonical" href="https://omoi.viuk-light.org/">
@@ -17,10 +17,10 @@
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Omoi">
-    <meta property="og:title" content="社会問題や価値観を考える質問カード1,020問｜Omoi">
+    <meta property="og:title" content="1,000を超える質問で社会問題や価値観を考える｜Omoi">
     <meta
         property="og:description"
-        content="身近な出来事から社会や倫理まで、正解のない問いを選んで話せる無料の質問カードです。Omoi Liveで意見を一斉に開いたり、授業でグループごとに話し合ったりできます。"
+        content="身近な悩みから、生と死や社会のあり方をめぐる重い話題まで、互いの価値観を語り合える無料の質問カードです。Omoi Liveで意見を一斉に開いたり、授業でグループごとに話し合ったりできます。"
     >
     <meta property="og:url" content="https://omoi.viuk-light.org/">
     <meta property="og:locale" content="ja_JP">
@@ -30,14 +30,16 @@
     <meta property="og:image:alt" content="向かい合う吹き出しと「『omoi』をつたえあおう」の文字">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="社会問題や価値観を考える質問カード1,020問｜Omoi">
+    <meta name="twitter:title" content="1,000を超える質問で社会問題や価値観を考える｜Omoi">
     <meta
         name="twitter:description"
-        content="身近な出来事から社会や倫理まで、正解のない問いを選んで話せる無料の質問カードです。Omoi Liveで意見を一斉に開いたり、授業でグループごとに話し合ったりできます。"
+        content="身近な悩みから、生と死や社会のあり方をめぐる重い話題まで、互いの価値観を語り合える無料の質問カードです。Omoi Liveで意見を一斉に開いたり、授業でグループごとに話し合ったりできます。"
     >
     <meta name="twitter:image" content="https://omoi.viuk-light.org/%E7%94%BB%E5%83%8F/og-image-v2.png">
     <meta name="twitter:image:alt" content="向かい合う吹き出しと「『omoi』をつたえあおう」の文字">
 
+    <link rel="preload" href="スタイル/fonts/noto-sans-jp-entry.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="スタイル/fonts/noto-sans-jp-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="スタイル/style.css">
 
     <script type="application/ld+json">
@@ -57,7 +59,7 @@
                 "@id": "https://omoi.viuk-light.org/#application",
                 "name": "Omoi",
                 "url": "https://omoi.viuk-light.org/",
-                "description": "日常から社会や倫理、人生の選択まで、3段階の深さから話題を選べる無料の質問カード。",
+                "description": "身近な悩みから生と死をめぐる重い話題まで、3段階の深さを選んで話せる無料の質問カード。",
                 "applicationCategory": "LifestyleApplication",
                 "operatingSystem": "Web browser",
                 "inLanguage": "ja",
@@ -72,8 +74,8 @@
                 "@type": "WebPage",
                 "@id": "https://omoi.viuk-light.org/#webpage",
                 "url": "https://omoi.viuk-light.org/",
-                "name": "社会問題や価値観を考える質問カード1,020問｜Omoi",
-                "description": "Omoiは、日常から社会や倫理、人生の選択まで、3段階の深さから話題を選べる無料の質問カードです。",
+                "name": "1,000を超える質問で社会問題や価値観を考える｜Omoi",
+                "description": "Omoiは、身近な悩みから生と死をめぐる重い話題まで、3段階の深さを選んで話せる無料の質問カードです。",
                 "isPartOf": {
                     "@id": "https://omoi.viuk-light.org/#website"
                 },
@@ -86,15 +88,14 @@
     }
     </script>
     <script src="スクリプト/theme.js"></script>
-    <script src="スクリプト/welcome.js" defer></script>
     <script src="スクリプト/home-catchcopy.js" defer></script>
     <link rel="stylesheet" href="スタイル/theme.css">
     <link rel="stylesheet" href="スタイル/welcome-theme.css">
-    <link rel="stylesheet" href="スタイル/welcome-screen.css">
+    <link rel="stylesheet" href="スタイル/entry.css">
 </head>
 
 <body>
-    <main class="home">
+    <main class="home main-home astryx-entry">
         <nav class="home-nav" aria-label="主要メニュー">
             <a href="画面/データベース/database.html">
                 質問データベース
@@ -105,24 +106,36 @@
         </nav>
 
         <section class="hero">
-            <h1>Omoi <span class="version-badge">v3</span></h1>
+            <div class="hero-intro">
+                <h1>Omoi <span class="version-badge">v3.1</span></h1>
 
-            <p class="catchcopy">
-                <span class="catchcopy__quote">『</span><span class="catchcopy__word">
-                    <span class="catchcopy__word-sizer" aria-hidden="true">Omoi</span>
-                    <span class="catchcopy__word-current" data-catchcopy-word>Omoi</span>
-                    <span class="catchcopy__word-next" aria-hidden="true"></span>
-                </span><span class="catchcopy__quote">』</span><span class="catchcopy__suffix">を伝え合おう</span>
-            </p>
+                <p class="catchcopy">
+                    <span class="catchcopy__quote">『</span><span class="catchcopy__word">
+                        <span class="catchcopy__word-sizer" aria-hidden="true">Omoi</span>
+                        <span class="catchcopy__word-current" data-catchcopy-word>Omoi</span>
+                        <span class="catchcopy__word-next" aria-hidden="true"></span>
+                    </span><span class="catchcopy__quote">』</span><span class="catchcopy__suffix">を伝え合おう</span>
+                </p>
 
-            <p class="description">
-                <span class="description__lead">人間関係から社会問題、倫理、人生の選択まで。</span><br/>正解のない問いをきっかけに、相手の考えと自分の考えを深める無償の質問カード。
-            </p>
+                <p class="description">身近な悩みも、生と死をめぐる重い話題も。<br>1,000を超える質問で、価値観を語り合う。</p>
+            </div>
 
-            <a href="画面/選択/select.html" class="start-button">
-                はじめる
-            </a>
-             <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
+            <a href="画面/選択/select.html" class="start-button">はじめる <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+
+            <div class="entry-actions">
+                <p class="Kiyaku"><a href="画面/案内/terms.html">利用規約</a>が適用されます</p>
+
+                <nav class="edition-links" aria-label="Omoiの入り口">
+                    <a href="kids/index.html">
+                        <strong>Omoi <span class="kids-name">Kids</span></strong>
+                        <small>子どもと話す社会問題</small>
+                    </a>
+                    <a href="school/index.html">
+                        <strong>Omoi <span class="school-name">School</span></strong>
+                        <small>学校の授業で</small>
+                    </a>
+                </nav>
+            </div>
         </section>
 
         <footer class="site-footer">
@@ -140,6 +153,7 @@
                 >
                 <span>VIUK-Light</span>
             </a>
+            <a class="about-link" href="https://viuk-light.org/omoi.html">Omoiとは</a>
             <a href="https://github.com/VIUK-Light/Omoi" class="github-link footer-github" target="_blank" rel="noopener noreferrer" aria-label="GitHubリポジトリ">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
                     <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
@@ -147,57 +161,5 @@
             </a>
         </footer>
     </main>
-
-    <dialog id="welcome" aria-labelledby="welcome-title" data-seen-key="omoi-welcome-seen" data-focus=".start-button" closedby="none">
-        <div class="welcome-nav">
-            <button type="button" id="welcome-back" aria-label="前に戻る" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
-            </button>
-            <div id="welcome-progress" role="img" hidden></div>
-        </div>
-        <div class="welcome-body">
-            <section data-next="次へ">
-                <h2 id="welcome-title" class="welcome-greeting" autofocus tabindex="-1" aria-describedby="welcome-progress welcome-intro"><span>Omoi</span>へようこそ</h2>
-                <p id="welcome-intro">人間関係、社会問題、人生の選択。<br>正解のない問いから、<wbr>対話を始めましょう。</p>
-            </section>
-
-            <section data-next="ホームへ進む" hidden>
-                <h2 id="welcome-features-title" tabindex="-1" aria-describedby="welcome-progress welcome-features">Omoiでできること</h2>
-                <dl id="welcome-features" class="welcome-features">
-                    <div>
-                        <dt>
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
-                            </svg>
-                            問いを選ぶ
-                        </dt>
-                        <dd>カテゴリーや深さで<wbr>探せます。</dd>
-                    </div>
-                    <div>
-                        <dt>
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M8 16H7l-5 3 1.4-5A7.5 7.5 0 1 1 17 8"/>
-                                <path d="M21 18a6 6 0 1 0-3 2.5L22 22Z"/>
-                            </svg>
-                            対話を深める
-                        </dt>
-                        <dd>ヒントで視点を<wbr>広げられます。</dd>
-                    </div>
-                    <div>
-                        <dt>
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="12" cy="12" r="2"/>
-                                <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>
-                            </svg>
-                            Omoi Liveで意見を共有
-                        </dt>
-                        <dd>各自のスマホで答え、<wbr>全員の意見を一斉に見られます。</dd>
-                    </div>
-                </dl>
-            </section>
-        </div>
-
-        <button type="button" id="welcome-continue"></button>
-    </dialog>
 </body>
 </html>

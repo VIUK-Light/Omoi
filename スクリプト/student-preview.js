@@ -194,7 +194,7 @@
         url.searchParams.set("mode", "student");
         window.OmoiShare.setOrderedDeckIds(url, deck.map(q => q.id));
         selectionParams(url);
-        return url.toString();
+        return url;
     }
 
     function backUrl() {
@@ -205,7 +205,7 @@
         selectionParams(url);
         pickerParams(url);
         // 手で外した問いは、設定に戻ったときも候補から選び直さない。
-        if (explicitlyEmptied && role === "teacher") {
+        if (explicitlyEmptied) {
             url.searchParams.set("ids", "");
         } else if (explicitDeck && deck.length) {
             window.OmoiShare.setOrderedDeckIds(url, deck.map(question => question.id));
@@ -347,7 +347,15 @@
                 );
             }
             deck = resolveDeck();
+            const previousLength = deck.length;
+            if (heavy) deck = deck.filter(question => question.sensitivity !== 4);
+            const removed = previousLength - deck.length;
             hideError();
+            if (removed) {
+                explicitDeck = true;
+                explicitlyEmptied = deck.length === 0;
+                showError(`安全設定に合わせて、重い内容に分類された問いを${removed}問除外しました。${deck.length ? "残りのセットを確認してください。" : "設定から問いを選び直してください。"}`, false);
+            }
             if (returnToken && orderedDeckValue === null) {
                 showError("直前の授業セットを復元できませんでした。設定から選び直してください。", false);
             } else {
@@ -377,19 +385,49 @@
         startButton.hidden = Boolean(purpose);
         startButton.addEventListener("click", () => {
             if (startButton.disabled || deck.length === 0) return;
-            window.location.href = buildQuestionUrl();
+            // 先生自身が始めたときだけ、設定を変えた後の戻り先を教師用にする。
+            const url = buildQuestionUrl();
+            if (role === "teacher") url.searchParams.set("role", role);
+            window.location.href = url.href;
         });
     }
 
     if (canStartClassroomLive && classroomLive && classroomLiveStart) {
         classroomLive.hidden = false;
+        const peek = document.getElementById("peekPassword");
+        const reveal = () => { classroomPassword.type = "text"; };
+        const conceal = () => { classroomPassword.type = "password"; };
+        classroomPassword.addEventListener("pointerenter", event => {
+            if (event.pointerType === "mouse") reveal();
+        });
+        classroomPassword.addEventListener("pointerleave", conceal);
+        classroomPassword.addEventListener("blur", conceal);
+        peek.addEventListener("pointerdown", event => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            peek.setPointerCapture(event.pointerId);
+            reveal();
+        });
+        peek.addEventListener("keydown", event => {
+            if (event.key === " " || event.key === "Enter") {
+                event.preventDefault();
+                reveal();
+            }
+        });
+        for (const type of ["keyup", "pointerup", "pointercancel", "lostpointercapture", "blur"]) {
+            peek.addEventListener(type, conceal);
+        }
+        window.addEventListener("blur", conceal);
+        window.addEventListener("pagehide", conceal);
+        document.addEventListener("visibilitychange", conceal);
         if (purpose === "live") classroomLiveStart.classList.replace("student-preview-secondary-button", "student-preview-primary-button");
         classroomLive.addEventListener("submit", async event => {
             event.preventDefault();
+            conceal();
             if (classroomLiveStart.disabled || deck.length === 0) return;
             const password = classroomPassword.value;
             const ids = deck.map(question => question.id);
-            const cards = window.OmoiLive.cardsForIds(ids).then(loadedCards => {
+            const cards = window.OmoiLive.cardsForIds(ids, { avoidHeavy: heavy }).then(loadedCards => {
                 if (loadedCards.length !== ids.length) throw new Error("選んだ問いをすべて読み込めませんでした。");
                 return loadedCards;
             });
@@ -407,7 +445,7 @@
     if (shareButton) {
         shareButton.addEventListener("click", async () => {
             if (shareButton.disabled || deck.length === 0) return;
-            const url = buildQuestionUrl();
+            const url = buildQuestionUrl().href;
             try {
                 if (navigator.clipboard?.writeText) {
                     await navigator.clipboard.writeText(url);

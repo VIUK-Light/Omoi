@@ -679,6 +679,7 @@ body.live-ui a.presentation-link:hover { background: var(--omoi-primary-hover, #
     margin-top: 12px;
 }
 .invite-card { margin-top: 16px; }
+#inviteLink { margin-top: 8px; }
 
 .qr-box {
     display: grid;
@@ -968,6 +969,7 @@ rt {
 @media (max-width: 480px) {
     .app-header { margin-bottom: 16px; }
     .invite-content { grid-template-columns: minmax(0, 98px) minmax(0, 1fr); }
+    .invite-actions button { width: 100%; padding-inline: 8px; }
     .teacher-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
     .teacher-room #classroomTeacherBody { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
     #classroomAnswerCount, #classroomTeacherBody > .teacher-settings[open] { flex: 1 0 100%; }

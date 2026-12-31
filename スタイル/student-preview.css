@@ -35,10 +35,33 @@
 
 .student-preview-password label { font-weight: 650; }
 
-.student-preview-password input {
+.password-field {
+    position: relative;
     width: min(100%, 22rem);
+}
+#peekPassword {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 44px;
+    display: grid;
+    place-items: center;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+#peekPassword:focus-visible { outline: 2px solid var(--omoi-focus); }
+.student-preview-password input {
+    width: 100%;
+    box-sizing: border-box;
     min-height: 44px;
-    padding: 8px 12px;
+    padding: 8px 48px 8px 12px;
     border: 1px solid var(--omoi-border, #b7b7b7);
     border-radius: 10px;
     background: var(--omoi-page, #fff);

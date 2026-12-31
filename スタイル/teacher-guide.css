@@ -147,12 +147,12 @@
 }
 
 #teacher-frame img + img { position: absolute; opacity: 0; inset: 0; }
-#teacher-frame:is([data-scene="present"], [data-scene="worksheet"]) {
+#teacher-frame:is([data-scene="present"], [data-scene="worksheet"], [data-scene="kids-think"], [data-scene="kids-talk"], [data-scene="kids-reflect"]) {
     border: 0;
     overflow: hidden;
 }
 
-#teacher-frame:is([data-scene="present"], [data-scene="worksheet"]) img {
+#teacher-frame:is([data-scene="present"], [data-scene="worksheet"], [data-scene="kids-think"], [data-scene="kids-talk"], [data-scene="kids-reflect"]) img {
     max-width: 88cqw;
     max-height: 78cqh;
 }
@@ -191,7 +191,7 @@
     #teacher-frame.is-ready[data-scene="worksheet"] {
         animation: teacher-paper 1.15s var(--ease-entrance) both;
     }
-    #teacher-frame.is-ready[data-scene="present"] {
+    #teacher-frame.is-ready:is([data-scene="present"], [data-scene="kids-think"]) {
         animation: teacher-project 1s var(--ease-entrance) both;
     }
 
@@ -211,8 +211,33 @@
         --welcome-target-x: 18%;
         --welcome-target-y: 76%;
     }
+    #teacher-frame[data-scene="kids-select"] {
+        --welcome-target: 52.6% 4.4% 43.6% 92.6%;
+        --welcome-target-x: 94%;
+        --welcome-target-y: 55%;
+    }
+    #teacher-frame[data-scene="kids-share"] {
+        --welcome-target: 75.2% 35% 14.8% 35%;
+        --welcome-target-x: 60%;
+        --welcome-target-y: 82%;
+    }
+    #teacher-frame[data-scene="kids-live"] {
+        --welcome-target: 61% 90.1% 31.1% 4.3%;
+        --welcome-target-x: 7%;
+        --welcome-target-y: 65%;
+    }
+    #teacher-frame[data-scene="kids-join"] {
+        --welcome-target: 75.3% 31.8% 14.6% 31.8%;
+        --welcome-target-x: 62%;
+        --welcome-target-y: 82%;
+    }
+    #teacher-frame[data-scene="kids-vote"] {
+        --welcome-target: 43.1% 2.7% 36.4% 2.7%;
+        --welcome-target-x: 62%;
+        --welcome-target-y: 56%;
+    }
 
-    #teacher-frame.is-ready:is([data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"])::before {
+    #teacher-frame.is-ready:is([data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"], [data-scene="kids-select"], [data-scene="kids-share"], [data-scene="kids-live"], [data-scene="kids-join"], [data-scene="kids-vote"])::before {
         content: "";
         position: absolute;
         inset: var(--welcome-target);
@@ -223,7 +248,7 @@
     }
     #teacher-frame.is-ready[data-scene="confirm"]::before { border-radius: 1.6cqw; }
 
-    #teacher-frame.is-ready:is([data-scene="select"], [data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"])::after {
+    #teacher-frame.is-ready:is([data-scene="select"], [data-scene="confirm"], [data-scene="invite"], [data-scene="visibility"], [data-scene="kids-select"], [data-scene="kids-share"], [data-scene="kids-live"], [data-scene="kids-join"], [data-scene="kids-vote"])::after {
         content: "";
         position: absolute;
         left: var(--welcome-target-x);
@@ -267,19 +292,17 @@
     60%, 84% { opacity: 1; }
 }
 
-/* 深さの「中」（35%）と「重い内容を避ける」（74%）のクリックに合わせて画像を切り替える。 */
+/* 深さを「中」に切り替え、標準でオンの「重い内容を避ける」を指す。 */
 @keyframes teacher-select {
     0%, 9% { opacity: 0; left: 78%; top: 46%; }
     18% { opacity: 1; }
-    30%, 44% { left: 35.3%; top: 17.6%; transform: scale(1); }
+    30%, 44% { left: 61%; top: 23%; transform: scale(1); }
     35% { transform: scale(.78); }
-    69%, 88% { opacity: 1; left: 8.7%; top: 84.4%; transform: scale(1); }
-    74% { transform: scale(.78); }
-    100% { opacity: 0; left: 14%; top: 90%; }
+    69%, 88% { opacity: 1; left: 87%; top: 86%; transform: scale(1); }
+    100% { opacity: 0; left: 90%; top: 90%; }
 }
 
 @keyframes teacher-settings {
-    0% { opacity: 1; clip-path: inset(0); }
-    35% { clip-path: inset(50% 0 0); }
-    74%, 100% { opacity: 0; }
+    0% { opacity: 1; }
+    35%, 100% { opacity: 0; }
 }

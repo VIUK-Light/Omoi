@@ -15,14 +15,19 @@
         <header class="database-header">
             <a href="../../index.html" class="back-link" id="databaseBackLink">← ホームに戻る</a>
             <h1>質問データベース</h1>
-            <p class="database-lead">問いを検索・絞り込み、全情報を確認して印刷するカードを選べます。印刷時は用紙サイズに合わせてカードを配置します。</p>
+            <p class="database-lead">通常版とOmoi Kidsの問いを検索して、選んだカードを一緒に印刷できます。</p>
         </header>
 
         <div class="database-layout">
             <aside class="database-filters">
+                <div id="dbCollection" class="database-collection" role="radiogroup" aria-label="カードの種類">
+                    <label><input type="radio" name="collection" value="all" checked><span>すべて</span></label>
+                    <label><input type="radio" name="collection" value="regular"><span>通常版</span></label>
+                    <label><input type="radio" name="collection" value="kids"><span>Omoi Kids</span></label>
+                </div>
                 <label class="database-filter">
                     <span>検索</span>
-                    <input type="search" id="dbSearch" placeholder="言葉・カテゴリーで検索">
+                    <input type="search" id="dbSearch" placeholder="言葉・テーマ・カード番号">
                 </label>
                 <label class="database-filter">
                     <span>レベル</span>
@@ -31,6 +36,7 @@
                         <option value="2">低</option>
                         <option value="3">中</option>
                         <option value="4">高</option>
+                        <option value="kids">Omoi Kids</option>
                     </select>
                 </label>
                 <label class="database-filter">
@@ -64,6 +70,9 @@
     </main>
 
     <script src="../../スクリプト/published-questions.js"></script>
+    <script src="../../kids/cards.js"></script>
+    <script src="../../kids/furigana.js"></script>
+    <script src="../../スクリプト/kids-questions.js"></script>
     <script src="../../スクリプト/database.js"></script>
 </body>
 </html>

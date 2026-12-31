@@ -681,7 +681,7 @@ test('summary, hints and background are mutually exclusive, and Escape restores 
     assert.equal(app.element('detailPanel').hidden, true);
     app.document.keydown({ key: 'Escape' });
     assert.equal(app.element('questionSummary').hidden, true);
-    assert.equal(app.element('questionSummaryToggle').focused, true);
+    assert.equal(app.element('.question-tool-parent').focused, true);
     assert.equal(app.element('questionSummaryText').children.length, 0);
 });
 

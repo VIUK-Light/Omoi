@@ -2,12 +2,6 @@ body {
     margin: 0;
     background: #ffffff;
     color: #111111;
-    --omoi-ink: #111111;
-    --omoi-muted: #666666;
-    --omoi-hover: #f5f5f5;
-    --omoi-border: #e8e8e8;
-    --omoi-surface: #f7f7f7;
-    --omoi-page: #ffffff;
     font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
 }
 
@@ -29,11 +23,33 @@ body {
     margin-bottom: 20px;
 }
 
-.worksheet-toolbar-actions {
+.worksheet-options {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 20px;
+    flex-basis: 100%;
+    gap: 0 24px;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 18px;
+    border: 1px solid var(--omoi-border, #b7b7b7);
+    border-radius: 14px;
+    background: var(--omoi-surface, #f7f7f7);
+}
+
+.worksheet-options[hidden],
+.worksheet-option[hidden] {
+    display: none;
+}
+
+/* 見出しも選択肢と同じ行に置く。 */
+.worksheet-options legend {
+    float: left;
+    padding: 0;
+    color: var(--omoi-ink, #111111);
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .worksheet-option {
@@ -41,8 +57,8 @@ body {
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    color: var(--omoi-muted, #666666);
-    font-size: 13px;
+    color: var(--omoi-ink, #111111);
+    font-size: 14px;
     line-height: 1.5;
     cursor: pointer;
 }
@@ -88,7 +104,19 @@ body {
     cursor: not-allowed;
 }
 
+/* 紙の色は画面のテーマに合わせず、印刷と同じにする。 */
 .worksheet-sheet {
+    --omoi-ink: #111111;
+    --omoi-muted: #595959;
+    --omoi-border: #b7b7b7;
+    --omoi-divider: #cccccc;
+    --omoi-surface: #f7f7f7;
+    --omoi-page: #ffffff;
+    --omoi-link: #24566b;
+    --omoi-danger: #b04a4a;
+    --paper-tint: #eaf3f6;
+    --paper-warning: #fbeeee;
+    color: var(--omoi-ink);
     padding: clamp(24px, 4vw, 44px);
     border: 1px solid var(--omoi-divider, #e8e8e8);
     border-radius: 24px;
@@ -96,12 +124,24 @@ body {
     box-shadow: 0 18px 60px rgb(0 0 0 / 8%);
 }
 
+.worksheet-sheet.is-mono {
+    --omoi-link: #111111;
+    --omoi-danger: #111111;
+    --paper-tint: #ffffff;
+    --paper-warning: #ffffff;
+}
+
+.worksheet-sheet.hide-category .worksheet-category,
+.worksheet-sheet.hide-heavy :is(.worksheet-note, .worksheet-heavy) {
+    display: none;
+}
+
 .worksheet-header {
     display: grid;
     gap: 16px;
     margin: 0 0 22px;
     padding-bottom: 20px;
-    border-bottom: 1px solid var(--omoi-ink, #111111);
+    border-bottom: 2px solid var(--omoi-link, #24566b);
 }
 
 .worksheet-header-top {
@@ -187,7 +227,7 @@ body {
     border: 1px solid var(--omoi-divider, #e8e8e8);
     border-left: 3px solid var(--omoi-danger, #b04a4a);
     border-radius: 0 10px 10px 0;
-    background: var(--omoi-surface, #f7f7f7);
+    background: var(--paper-warning);
     color: var(--omoi-ink, #111111);
     font-size: 13px;
     line-height: 1.7;
@@ -258,8 +298,9 @@ body {
 }
 
 .worksheet-category {
-    border-color: transparent;
-    background: var(--omoi-surface, #f7f7f7);
+    border-color: var(--omoi-link, #24566b);
+    background: var(--paper-tint);
+    color: var(--omoi-link, #24566b);
 }
 
 .worksheet-heavy {
@@ -272,7 +313,7 @@ body {
     padding: 10px 14px;
     border-left: 2px solid var(--omoi-link, #24566b);
     border-radius: 0 10px 10px 0;
-    background: var(--omoi-surface, #f7f7f7);
+    background: var(--paper-tint);
 }
 
 .worksheet-scenario-label {
@@ -389,6 +430,13 @@ body {
     border-bottom: 1px solid var(--omoi-border, #b7b7b7);
 }
 
+@media (max-width: 1000px) {
+    /* 右上の表示設定ボタンと重ねない。 */
+    .worksheet-toolbar .worksheet-print-button {
+        margin-right: 52px;
+    }
+}
+
 @media (max-width: 600px) {
     .worksheet-screen {
         padding: 16px 12px 48px;
@@ -411,9 +459,17 @@ body {
         gap: 2px;
     }
 
-    .worksheet-toolbar-actions {
-        width: 100%;
-        justify-content: space-between;
+    .worksheet-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 12px;
+        padding: 8px 14px;
+    }
+
+    .worksheet-options legend {
+        grid-column: 1 / -1;
+        float: none;
+        padding: 0 4px;
     }
 }
 
@@ -421,6 +477,11 @@ body {
     @page {
         size: A4 portrait;
         margin: 13mm 12mm;
+    }
+
+    /* 暗いテーマのままでも、紙の余白を白くする。 */
+    :root {
+        color-scheme: light !important;
     }
 
     html,
@@ -435,6 +496,7 @@ body {
     }
 
     .worksheet-toolbar,
+    #worksheetSafetyNotice,
     .theme-control,
     .page-background {
         display: none !important;
@@ -458,7 +520,6 @@ body {
         gap: 10px;
         margin-bottom: 16px;
         padding-bottom: 12px;
-        border-bottom-color: #111111;
     }
 
     .worksheet-brand {
@@ -496,23 +557,6 @@ body {
         border-radius: 8px;
         background: #ffffff !important;
         break-inside: avoid;
-    }
-
-    .worksheet-num {
-        color: #24566b !important;
-    }
-
-    .worksheet-level,
-    .worksheet-category,
-    .worksheet-heavy {
-        border-color: #999999;
-        background: #ffffff !important;
-        color: #444444 !important;
-    }
-
-    .worksheet-scenario {
-        background: #f7f7f7 !important;
-        border-left-color: #24566b;
     }
 
     .worksheet-scenario-text,
@@ -556,9 +600,6 @@ body {
 
     .worksheet-note,
     .worksheet-error {
-        background: #ffffff !important;
-        border-color: #999999;
-        color: #111111 !important;
         break-inside: avoid;
     }
 }
