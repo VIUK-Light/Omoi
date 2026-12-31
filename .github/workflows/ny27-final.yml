@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 env:
   REPO: VIUK-Light/Omoi
-  RUN: '52920440310'
+  RUN: '52970809288'
   BASE: 037371640aa92fb1bafd8fd5c9e8cf14e63fb416
   READY: 3474f59328e28dcc648a6b3b598f9753bec42595
   PR: '81'
@@ -32,12 +32,12 @@ jobs:
           ref: 3474f59328e28dcc648a6b3b598f9753bec42595
           fetch-depth: 0
       - id: pin
-        name: Wait for the independent 22 JST snapshot
+        name: Wait for the independent 22:30 JST snapshot
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          cutoff=$(date -u -d '2026-12-31 13:00:00 UTC' +%s)
+          cutoff=$(date -u -d '2026-12-31 13:30:00 UTC' +%s)
           now=$(date +%s)
           (( now < cutoff + 300 ))
           if ((now < cutoff)); then sleep "$((cutoff-now+5))"; fi
@@ -50,7 +50,7 @@ jobs:
           curl -fsSL --retry 4 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$REPO/actions/jobs/$job/logs" -o "$RUNNER_TEMP/capture.log"
           source=$(grep -Eo 'source=[0-9a-f]{40}' "$RUNNER_TEMP/capture.log" | cut -d= -f2 | sort -u)
           [[ "$source" =~ ^[0-9a-f]{40}$ ]]
-          echo "22 JST snapshot $source"
+          echo "22:30 JST snapshot $source"
           git fetch --no-tags origin refs/heads/v3.1:refs/remotes/origin/v3.1 refs/heads/main:refs/remotes/origin/main
           test "$(git rev-parse origin/main^{tree})" = "$BASE"
           test "$(git rev-parse HEAD)" = "$READY"
@@ -103,7 +103,7 @@ jobs:
   publish:
     needs: [freeze, validate]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     permissions:
       actions: write
       contents: write
@@ -125,9 +125,17 @@ jobs:
           test "$(gh api "repos/$REPO/commits/main" --jq .commit.tree.sha)" = "$BASE"
           gh api "repos/$REPO/pulls/$PR" > pr.json
           jq -e --arg sha "$TESTED" --arg ref "$HEAD_BRANCH" '.state=="open" and .draft==false and .base.ref=="main" and .head.sha==$sha and .head.ref==$ref and .mergeable==true' pr.json
+          deadline=$(date -u -d '2026-12-31 14:32:00 UTC' +%s)
+          for i in {1..160}; do
+            gh api "repos/$REPO/commits/$TESTED/check-runs?per_page=100" --jq '.check_runs' > checks.json
+            if jq -e 'any(.[]; .name=="test" and .conclusion=="success") and all(.[]; (.conclusion//"")|IN("success","neutral","skipped"))' checks.json >/dev/null; then break; fi
+            if jq -e 'any(.[]; (.conclusion//"")|IN("failure","cancelled","timed_out","action_required","startup_failure"))' checks.json >/dev/null; then echo "A check failed"; break; fi
+            if (( $(date +%s) > deadline - 120 )); then echo "check wait timed out"; break; fi
+            sleep 8
+          done
           gh api "repos/$REPO/commits/$TESTED/check-runs?per_page=100" --jq '.check_runs' > checks.json
-          jq -e 'all(.[]; .conclusion=="success" or .conclusion=="neutral" or .conclusion=="skipped")' checks.json
-          test "$(date +%s)" -lt "$(date -u -d '2026-12-31 14:32:00 UTC' +%s)"
+          jq -e 'any(.[]; .name=="test" and .conclusion=="success") and all(.[]; (.conclusion//"")|IN("success","neutral","skipped"))' checks.json
+          test "$(date +%s)" -lt "$deadline"
           main=$(gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f sha="$TESTED" -f merge_method=merge --jq 'select(.merged==true)|.sha')
           [[ "$main" =~ ^[0-9a-f]{40}$ ]]
           test "$(gh api "repos/$REPO/git/commits/$main" --jq .tree.sha)" = "$(gh api "repos/$REPO/git/commits/$TESTED" --jq .tree.sha)"
@@ -172,6 +180,9 @@ jobs:
             sleep 10
           done
           grep -q '1798729200000, show, true' home.html
+          target=$(date -u -d '2026-12-31 14:10:10 UTC' +%s)
+          now=$(date +%s)
+          if (( now < target )); then sleep "$((target-now))"; fi
           dispatch release-v31-final.yml -f "expected_sha=$MAIN"
           for i in {1..80}; do
             gh api "repos/$REPO/actions/runs/$ID/jobs" > jobs.json
