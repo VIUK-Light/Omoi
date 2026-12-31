@@ -8,9 +8,9 @@ export const directory = {
 };
 
 export const sections = [
-  { id: 'education', label: '授業で使う', product: 'Omoi School', href: '/school/' },
-  { id: 'kids', label: '親子で話す', product: 'Omoi Kids', href: '/kids/' },
-  { id: 'topics', label: '友達と話す', product: 'Omoi', href: '/画面/選択/select.html' },
+  { id: 'education', label: '授業で使う' },
+  { id: 'kids', label: '親子で話す' },
+  { id: 'topics', label: '友達と話す' },
 ];
 
 export const collections = [
@@ -196,3 +196,32 @@ export const collections = [
 export function screenshot(page) {
   return '画像/特集/v31/' + page.path.split('/').at(-2) + '.png';
 }
+
+// 特集の最後で、実際に次に開ける機能を紹介する。
+export const demos = {
+  start: {
+    text: '身近な話から社会の話まで、話したい深さを選ぶと、Omoiが問いを一つずつ表示します。迷ったら「まずはお試し」で、友人関係の3問から始められます。',
+    src: '/資料/screenshots/v3.1/levels-pc.png', caption: '話の深さを選ぶ画面',
+    href: '/画面/選択/select.html', label: 'Omoiを始める',
+  },
+  elementary: {
+    text: '先生がカードを1〜3枚選んで、教室に映せます。まずは一人で絵を見て考え、次の画面で友達と理由を話し合います。Omoi Live では、班ごとに意見を出して投票することもできます。',
+    src: '/画像/特集/v31/prepare.png', caption: '「みんなの声」と「げきのやく」を選んだ先生の画面',
+    href: '/school/kids/?teacher', label: '先生用の画面を開く',
+  },
+  worksheet: {
+    text: 'この特集の6問を、書き込み欄付きのワークシートにして印刷できます。授業に合わせて色やカテゴリー名の表示を変えられます。別の問いで授業を作るときは、Omoi School の「教師」から始めてください。',
+    caption: 'この特集の問いを並べたワークシートの印刷設定',
+    href: '/school/', label: 'Omoi Schoolを開く',
+  },
+  kids: {
+    text: '絵を見て好きなカードを選び、1台の画面を囲んで1〜4人で遊べます。1回に使うカードは3枚。子どもと大人が順番に答えたり、気になる問いで「もっと話す」を押したりしてみてください。',
+    src: '/画像/特集/v31/kids-setup.png', caption: '最初のカードを選んで、遊ぶ人数を決める画面',
+    href: '/kids/', label: 'Omoi Kidsでカードを選ぶ',
+  },
+  topics: {
+    text: '友人関係や家族など、話したいカテゴリーを組み合わせて質問を選べます。みんなで話すときは、Omoi Live でそれぞれのスマホから意見を書き、全員の答えを一斉に見せ合えます。',
+    src: '/資料/screenshots/v3.1/custom-pc.png', caption: '友人関係と家族のカテゴリーを選んだ画面',
+    href: '/画面/選択/custom-select.html', label: '話したいテーマを選ぶ',
+  },
+};

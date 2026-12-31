@@ -17,9 +17,13 @@ test.describe('特集を静的なページとして読める', () => {
       const entries = page.locator(path === '/topics/' ? '.links a' : '.questions li');
       expect(await entries.evaluateAll(els => els.map(el => el.getAttribute('href') || location.pathname + '#' + el.id)))
         .toEqual(list.itemListElement.map(item => item.url.replace('https://omoi.viuk-light.org', '')));
+      const closing = page.locator('main > .closing:last-child, article > .closing:last-child');
+      await expect(closing.locator('h2')).toHaveText('このようなことがOmoiでできます');
+      await expect(closing.locator('a.action')).toBeVisible();
+      await expect(closing.locator('figure img')).toHaveCount(1);
       for (const image of await page.locator('figure img').all()) {
         await image.scrollIntoViewIfNeeded();
-        await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBe(1200);
+        await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBe(Number(await image.getAttribute('width')));
       }
       for (const width of [320, 390, 820, 1024, 1440]) {
         await page.setViewportSize({ width, height: 800 });

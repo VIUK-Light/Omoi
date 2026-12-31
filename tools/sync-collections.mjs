@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { directory, sections, collections, screenshot } from './collections.mjs';
+import { directory, sections, collections, screenshot, demos } from './collections.mjs';
 import published from '../スクリプト/published-questions.js';
 
 const root = new URL('../', import.meta.url);
@@ -93,10 +93,9 @@ const end = `</main>
 </html>
 `;
 
-function figure(page, lazy = false) {
-  const src = '/' + screenshot(page);
+function figure(page, lazy = false, src = '/' + screenshot(page), width = 1200, height = 630) {
   return `<figure>
-  <a href="${src}" aria-label="${escape(page.caption)}を拡大"><img src="${src}" width="1200" height="630" alt="${escape(page.caption)}"${lazy ? ' loading="lazy"' : ''}></a>
+  <a href="${src}" aria-label="${escape(page.caption)}を拡大"><img src="${src}" width="${width}" height="${height}" alt="${escape(page.caption)}"${lazy ? ' loading="lazy"' : ''}></a>
   <figcaption>${escape(page.caption)}</figcaption>
 </figure>`;
 }
@@ -104,6 +103,18 @@ function figure(page, lazy = false) {
 function links(pages) {
   return '<ul class="links">\n' + pages.map(p =>
     `  <li><a href="${p.path}">${escape(p.title)} ${arrow}</a></li>`).join('\n') + '\n</ul>';
+}
+
+function closing(demo, src = demo.src) {
+  const [width, height] = src.startsWith('/資料/') ? [1280, 800] : [1200, 760];
+  return `<section class="closing">
+    <div>
+      <h2>このようなことが<span>Omoiでできます</span></h2>
+      <p>${escape(demo.text)}</p>
+      <a class="action primary" href="${demo.href}">${demo.label} ${arrow}</a>
+    </div>
+    ${figure(demo, true, src, width, height)}
+  </section>`;
 }
 
 function index() {
@@ -121,6 +132,7 @@ ${sections.map((s, i) => {
   ${links(pages)}
 </section>`;
   }).join('\n')}
+${closing(demos.start)}
 ${end}`;
 }
 
@@ -139,6 +151,9 @@ function action(page, group) {
 
 function article(page) {
   const group = groupOf(page);
+  const demo = group.id === 'education'
+    ? page.cards ? demos.elementary : demos.worksheet
+    : demos[group.id];
   const entries = page.items.map(([id, label, note]) => {
     const q = questions.get(id);
     assert(q && Boolean(q.number) === Boolean(page.cards) && q.sensitivity !== 4, '掲載する問いを確認してください: ' + id);
@@ -186,8 +201,9 @@ ${entries.map((q, i) => `      <li id="q-${q.id}" data-id="${q.id}">
   <aside>
     <h2>ほかの特集</h2>
     ${links(inGroup(group).filter(p => p !== page))}
-    <div class="actions"><a class="action primary" href="/topics/">特集一覧へ</a><a class="action" href="${group.href}">${group.product}を開く ${arrow}</a></div>
+    <div class="actions"><a class="action" href="/topics/">特集一覧へ</a></div>
   </aside>
+  ${closing(demo, demo.src ?? '/' + screenshot(page).replace('.png', '-sheet.png'))}
 </article>
 ${end}`;
 }
