@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <title>Omoi School</title>
+    <script>
+        const sharedLesson = new URLSearchParams(location.search).get("s");
+        if (sharedLesson !== null) {
+            const preview = new URL("../画面/選択/student-preview.html?role=teacher&classroom=1", location.href);
+            preview.searchParams.set("lesson", sharedLesson);
+            location.replace(preview);
+        }
+    </script>
     <link rel="icon" href="../画像/omoi-icon.svg" type="image/svg+xml">
     <link rel="preload" href="../スタイル/fonts/noto-sans-jp-entry.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../スタイル/fonts/noto-sans-jp-latin.woff2" as="font" type="font/woff2" crossorigin>

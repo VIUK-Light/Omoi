@@ -120,6 +120,19 @@
     padding-right: 12px;
 }
 .save-lesson p:not(:empty) { margin-block: 8px 12px; }
+.save-lesson + .save-lesson { border-top: 0; margin-top: -10px; }
+.lesson-link, .lesson-qr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-block: 12px;
+}
+.lesson-link input { font-size: 14px; }
+.lesson-qr > :last-child { flex: 1 1 12rem; }
+#cloudQR svg { width: 152px; height: 152px; background: white; display: block; }
+#cloudDelete { color: var(--omoi-ink); }
+#cloudStatus { font-weight: 600; }
 .save-lesson a {
     display: inline-block;
     color: var(--omoi-link, #24566b);

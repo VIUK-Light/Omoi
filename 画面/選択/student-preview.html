@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, follow">
+    <meta name="referrer" content="no-referrer">
     <title>セットの確認 - Omoi</title>
     <link rel="stylesheet" href="../../スタイル/select.css">
     <link rel="stylesheet" href="../../スタイル/custom-select.css">
@@ -29,8 +30,34 @@
             <section class="student-preview-summary" aria-labelledby="summaryHeading">
                 <h2 id="summaryHeading">選択内容</h2>
                 <p id="previewSummary" class="custom-section-meta">読み込み中…</p>
+                <details id="cloudLesson" class="save-lesson" hidden>
+                    <summary>先生と共有する</summary>
+                    <p class="custom-section-meta">セット名、問いの順番と安全設定をオンラインで365日間保存します。リンクを知る人は誰でも閲覧・複製できます。個人情報を入力しないでください。</p>
+                    <form id="cloudForm">
+                        <label for="cloudName">共有用の名前</label>
+                        <input type="text" id="cloudName" maxlength="60" required autocomplete="off" placeholder="例：道徳・友達との関係">
+                        <button id="cloudCreate" class="student-preview-secondary-button" type="submit" disabled>共有リンクを作成</button>
+                        <button id="cloudUpdate" class="student-preview-secondary-button" type="submit" hidden>共有内容を更新</button>
+                    </form>
+                    <p class="custom-section-meta" role="status" id="cloudStatus"></p>
+                    <div id="cloudResult" hidden>
+                        <div class="lesson-link">
+                            <input id="cloudLink" readonly aria-label="先生用の共有リンク">
+                            <button id="copyLesson" type="button" class="student-preview-secondary-button">リンクをコピー</button>
+                        </div>
+                        <div class="lesson-qr">
+                            <div id="cloudQR"></div>
+                            <div>
+                                <p id="cloudInfo" class="custom-section-meta"></p>
+                                <button type="button" id="cloudDelete" hidden class="student-preview-secondary-button">共有セットを削除</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="custom-section-meta">更新・削除には作成したブラウザの管理キーが必要です。サイトデータを消すと管理できなくなります。入室パスワードや回答は共有されません。</p>
+                    <a href="teacher-dashboard.html#managedLessons">教師向けダッシュボードへ</a>
+                </details>
                 <details id="saveLesson" class="save-lesson" hidden>
-                    <summary>授業セットを保存する</summary>
+                    <summary>このブラウザだけに保存する</summary>
                     <form id="saveLessonForm">
                         <label for="lessonName">セット名</label>
                         <input id="lessonName" type="text" placeholder="例：道徳 1年生・友達との関係" maxlength="60" required autocomplete="off">
@@ -107,6 +134,8 @@
     <script src="../../スクリプト/published-questions.js"></script>
     <script src="../../スクリプト/live-room.js"></script>
     <script src="../../スクリプト/teacher-decks.js"></script>
+    <script src="../../omoi-live/public/qrcode.js"></script>
+    <script src="../../スクリプト/shared-lessons.js"></script>
     <script src="../../スクリプト/student-preview.js"></script>
 </body>
 </html>
