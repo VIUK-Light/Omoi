@@ -1,0 +1,40 @@
+name: Capture Omoi v3.1 at 22 JST
+on:
+  push:
+    branches: [release/new-year-2027-reservation]
+    paths: ['.github/workflows/reserve-new-year-2027.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    environment: omoi-2027-capture
+    steps:
+      - name: Record the v3.1 candidate without changing the current release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import {setTimeout as wait} from "node:timers/promises";
+          import {appendFileSync} from "node:fs";
+          const cutoff=Date.parse("2026-12-31T22:00:00+09:00");
+          if(Math.abs(Date.now()-cutoff)>45*60000) throw new Error("Outside snapshot window");
+          async function snapshot(){
+            const res=await fetch("https://api.github.com/repos/VIUK-Light/Omoi/git/ref/heads/v3.1", {
+              headers:{Authorization:"Bearer "+process.env.GH_TOKEN, "User-Agent":"Omoi-2027"},
+              cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)
+            });
+            if(!res.ok) throw new Error("GitHub HTTP "+res.status);
+            const ref=await res.json();
+            if(ref.ref!=="refs/heads/v3.1" || !/^[a-f0-9]{40}$/.test(ref.object.sha)) throw new Error("Missing v3.1");
+            return ref.object.sha;
+          }
+          while(Date.now()<cutoff-5000) await wait(cutoff-5000-Date.now());
+          await snapshot();
+          while(Date.now()<cutoff) await wait(cutoff-Date.now());
+          const sha=await snapshot();
+          if(Date.now()>cutoff+30000)throw new Error("Late snapshot. Preserve the existing release.");
+          console.log("source="+sha);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, "22時の本体再検査対象 "+sha+"\\n");
+          JS
