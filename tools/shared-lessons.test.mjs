@@ -89,7 +89,8 @@ test('期限切れ、書き込み競合、R2障害では更新を拒否する', 
     assert.equal((await send('POST', '', deck)).status, 503);
 });
 
-test('不正なセット、未認証の書き込みと過剰なアクセスを制限する', async () => {
+test('不正なセット、未認証の書き込みと過剰なアクセスを制限する', async t => {
+    t.mock.method(Date, 'now', () => Date.parse('2026-12-31T15:00:00Z'));
     const { send, env, objects } = setup();
     for (const changes of [{ name: ' ' }, { name: 'a'.repeat(61) }, { heavy: 'yes' },
         { ids: [] }, { ids: ['a','a'] }, { ids: ['?'] }, { ids: [null] },
@@ -173,4 +174,32 @@ test('Kidsの授業は1〜3枚に制限し、公式カードの修正と自作�
         {edits:[{id:own, question:'a', scenario:'x'.repeat(201)}]}]) {
         assert.equal((await send('POST', '', { ...data, ...patch })).status, 400);
     }
+});
+
+test('授業セットは本番だけ元日午前0時まで読み書きせず、公開後も認証を維持する', async t => {
+    const midnight = Date.parse('2026-12-31T15:00:00Z');
+    const clock = t.mock.method(Date, 'now', () => midnight - 1);
+    const { send, objects, env } = setup();
+    const local = await send('POST', '', deck);
+    assert.equal(local.status, 201);
+    const { id, revision, ownerKey } = await local.json();
+    delete env.OMOI_LIVE_LOCAL_TEST_BYPASS;
+    let requests = 0;
+    env.RATE_LIMITER = { idFromName: () => 0, get: () => ({ fetch: async () => {
+        requests++;
+        return new Response('ok');
+    } }) };
+    for (const response of [await send('GET', id), await send('POST', '', deck),
+        await send('DELETE', id, { revision }, ownerKey)]) {
+        assert.equal(response.status, 404);
+        assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    }
+    assert.equal(requests, 0);
+    assert.equal(objects.size, 1);
+    clock.mock.mockImplementation(() => midnight);
+    assert.equal((await send('GET', id)).status, 200);
+    assert.equal((await send('POST', '', deck)).status, 403);
+    assert.equal((await send('DELETE', id, { revision }, ownerKey)).status, 403);
+    assert.equal(requests, 3);
+    assert.equal(objects.size, 1);
 });

@@ -246,6 +246,9 @@ export default {
 
         const lesson = /^\/api\/lessons(?:\/([^/]+))?$/.exec(path);
         if (lesson) {
+            if (now < RELEASE_AT && !isTestMode(env)) {
+                return json({ error: "not found" }, 404, { "Cache-Control": "no-store" });
+            }
             return lessonRequest(request, env.LESSONS, lesson[1] ?? null, async body => {
                 if (isTestMode(env)) return null;
                 const write = request.method !== "GET";
