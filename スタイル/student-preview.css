@@ -5,6 +5,7 @@
     display: grid;
     gap: 24px;
     box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .student-preview-summary,
@@ -19,6 +20,32 @@
     font-size: 16px;
     line-height: 1.4;
 }
+
+.lesson-mode {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 10px;
+    border: 0;
+    padding: 0;
+    margin: 6px 0 0;
+    min-width: 0;
+}
+.lesson-mode legend { padding: 0 0 10px; font-weight: 650; }
+.lesson-mode label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--omoi-border, #bbb);
+    border-radius: 12px;
+    cursor: pointer;
+}
+.lesson-mode label:has(:checked) {
+    border-color: var(--omoi-link);
+    background: color-mix(in srgb, var(--omoi-link) 7%, var(--omoi-page));
+}
+.lesson-mode input { margin: 0; width: 18px; height: 18px; accent-color: var(--omoi-link); }
+.lesson-mode small { display: block; margin-top: 4px; color: var(--omoi-muted); }
 
 .student-preview-live {
     display: flex;
@@ -57,7 +84,8 @@
     -webkit-touch-callout: none;
 }
 #peekPassword:focus-visible { outline: 2px solid var(--omoi-focus); }
-.student-preview-password input {
+.student-preview-password input,
+.save-lesson input {
     width: 100%;
     box-sizing: border-box;
     min-height: 44px;
@@ -68,6 +96,35 @@
     color: var(--omoi-ink, #111);
     font: inherit;
     font-size: 1rem;
+}
+
+.save-lesson {
+    border-block: 1px solid var(--omoi-divider, #ddd);
+    overflow-wrap: anywhere;
+}
+.save-lesson summary {
+    padding-block: 12px;
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--omoi-link, #24566b);
+}
+.save-lesson form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.save-lesson input {
+    flex: 1 1 16rem;
+    min-width: 0;
+    padding-right: 12px;
+}
+.save-lesson p:not(:empty) { margin-block: 8px 12px; }
+.save-lesson a {
+    display: inline-block;
+    color: var(--omoi-link, #24566b);
+    font-size: 14px;
+    padding-bottom: 12px;
 }
 
 .student-preview-roster {
@@ -188,6 +245,11 @@
     overflow-wrap: anywhere;
 }
 
+.student-preview-controls {
+    display: grid;
+    gap: 4px;
+}
+.student-preview-move,
 .student-preview-remove {
     flex: none;
     display: grid;
@@ -204,24 +266,33 @@
     cursor: pointer;
 }
 
+.student-preview-move:disabled { opacity: .3; cursor: default; }
+.student-preview-move:hover:enabled,
 .student-preview-remove:hover {
     background: var(--omoi-hover, #eee);
     color: var(--omoi-ink, #111);
 }
 
+.student-preview-move:focus-visible,
 .student-preview-remove:focus-visible {
     outline: 2px solid var(--omoi-focus, #24566b);
     outline-offset: 2px;
 }
 
 @media (max-width: 480px) {
-    .student-preview-list {
-        max-height: 50vh;
-    }
-
+    .student-preview-screen { padding: 8px 0 calc(120px + env(safe-area-inset-bottom)); }
     .student-preview-content {
-        padding: 20px 14px 120px;
+        padding: 0 14px 120px;
+        gap: 14px;
     }
+    .student-preview-content .custom-select-header { margin: 0; }
+    .student-preview-content .custom-select-back { margin-bottom: 0; }
+    .student-preview-content .custom-select-lead { display: none; }
+    .student-preview-summary h2:first-child { margin: 0; }
+    .lesson-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .lesson-mode label { align-items: flex-start; padding: 10px 8px; gap: 6px; overflow-wrap: anywhere; }
+    .lesson-mode input { flex: none; margin-top: 3px; }
+    .lesson-mode small { font-size: 12px; }
     .student-preview-item {
         padding: 12px;
         gap: 8px;
@@ -242,14 +313,18 @@
 
 @media (max-width: 480px) {
     .student-preview-action-buttons {
-        flex-direction: column;
-        align-items: stretch;
+        width: 100%;
     }
 
     .student-preview-action-buttons > * {
-        width: 100%;
+        flex: 1 1 auto;
         justify-content: center;
     }
+    .student-preview-action-buttons > .student-preview-primary-button { flex-basis: 100%; }
+    .save-lesson input { flex-basis: 100%; }
+    .save-lesson button { width: 100%; }
+    .student-preview-list-head { flex-wrap: wrap; }
+    .student-preview-actions .custom-action-summary { display: flex; gap: 10px; align-items: baseline; }
 }
 
 .student-preview-secondary-button {
@@ -313,6 +388,9 @@
     }
 
     .custom-action-bar,
+    .student-preview-controls,
+    .save-lesson,
+    .lesson-mode,
     .student-preview-live,
     .page-background,
     .theme-control {

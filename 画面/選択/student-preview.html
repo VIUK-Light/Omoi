@@ -29,6 +29,28 @@
             <section class="student-preview-summary" aria-labelledby="summaryHeading">
                 <h2 id="summaryHeading">選択内容</h2>
                 <p id="previewSummary" class="custom-section-meta">読み込み中…</p>
+                <details id="saveLesson" class="save-lesson" hidden>
+                    <summary>授業セットを保存する</summary>
+                    <form id="saveLessonForm">
+                        <label for="lessonName">セット名</label>
+                        <input id="lessonName" type="text" placeholder="例：道徳 1年生・友達との関係" maxlength="60" required autocomplete="off">
+                        <button class="student-preview-secondary-button" type="submit" disabled>保存する</button>
+                    </form>
+                    <p class="custom-section-meta">このブラウザに問いの順番と「重い内容を避ける」の設定を保存します。入室パスワードは保存しません。</p>
+                    <p class="custom-section-meta" id="lessonStatus" role="status"></p>
+                    <a href="teacher-dashboard.html#savedLessons" hidden>保存した授業セットを見る</a>
+                </details>
+                <fieldset class="lesson-mode" id="lessonMode" hidden>
+                    <legend>授業の進め方</legend>
+                    <label>
+                        <input type="radio" name="lessonMode" value="normal" checked>
+                        <span><strong>通常</strong><small>この画面で問いを順に表示</small></span>
+                    </label>
+                    <label>
+                        <input type="radio" name="lessonMode" value="live">
+                        <span><strong>Omoi Live</strong><small>生徒の端末から回答を集める</small></span>
+                    </label>
+                </fieldset>
                 <form class="student-preview-live" id="classroomLive" hidden>
                     <div class="student-preview-password">
                         <label for="classroomPassword">入室パスワード（任意）</label>
@@ -51,8 +73,6 @@
                         </label>
                         <p id="classroomRosterNumberHelp" class="custom-section-meta">生徒は1〜999の整数を入力します。名簿番号は教師の画面にのみ表示されます。</p>
                     </div>
-                    <button type="submit" id="classroomLiveStart" class="student-preview-secondary-button"
-                            aria-describedby="classroomLiveDescription" disabled>Omoi Live schoolで授業を始める</button>
                     <p id="classroomLiveDescription" class="custom-section-meta">生徒はQRコードかルームコードで参加できます（最大40名）。</p>
                 </form>
             </section>
@@ -75,6 +95,8 @@
                         <button type="button" id="printButton" class="student-preview-secondary-button" disabled>印刷</button>
                         <button type="button" id="shareButton" class="student-preview-secondary-button" disabled>共有</button>
                         <button type="button" id="startButton" class="student-preview-primary-button" disabled>このセットで始める</button>
+                        <button type="submit" form="classroomLive" id="classroomLiveStart" class="student-preview-primary-button"
+                                aria-describedby="classroomLiveDescription" hidden disabled>Omoi Live schoolで授業を始める</button>
                     </div>
                     <p id="previewShareStatus" class="student-preview-share-status omoi-toast" aria-live="polite"></p>
                 </div>
@@ -84,6 +106,7 @@
     <script src="../../スクリプト/question-share.js"></script>
     <script src="../../スクリプト/published-questions.js"></script>
     <script src="../../スクリプト/live-room.js"></script>
+    <script src="../../スクリプト/teacher-decks.js"></script>
     <script src="../../スクリプト/student-preview.js"></script>
 </body>
 </html>

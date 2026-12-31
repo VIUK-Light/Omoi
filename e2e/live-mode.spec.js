@@ -179,6 +179,7 @@ test('教師は確認済みの授業用セットを表示順のままパスワ�
   await expect(page.locator('.student-preview-question')).toHaveText(questions.map(question => question.question));
   await page.locator('.student-preview-remove').nth(1).click();
   await expect(page.locator('.student-preview-item')).toHaveCount(2);
+  await page.getByRole('radio', { name: /Omoi Live/ }).check();
   await expect(page.getByText('最大40名', { exact: false })).toBeVisible();
   const previewUrl = page.url();
 
