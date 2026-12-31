@@ -35,7 +35,7 @@ GitHub Pagesの入口である `index.html` と、配信設定ファイルはル
 
 - `main` の配信は GitHub Actions の「Publish Omoi」で行います。事前に「Deploy Omoi Live」を実行し、`/api/release` の `releaseAt` と `/api/health` を確認します。
 - 事前配信中は Live の時刻を使い、接続できない環境では GitHub Pages の配信日時を確認します。両方を確認できない場合は旧版を維持します。ホームは自動で切り替わります。授業中・回答中の画面はそのまま使えます。
-- 公開後のビルドでは通常の HTML に戻ります。午前0時27分にこの再配信を予約しています。遅れた場合でも時刻判定は機能します。必要時は「Publish Omoi」を `main` で再実行できます。
+- 「Omoi v3.1.0 release and tag」は、手動実行時に指定した `main` のコミットを確認し、専用の GitHub Environment で待機します。元日午前0時以降にタグ `v3.1.0` と正式リリースを同時に作成し、「Publish Omoi」で通常の HTML に戻します。再配信が遅れても事前配置したページで時刻判定が働きます。
 - `node tools/build-pages.mjs dist` はコミット済みのファイルだけを出力します。事前配信を検証するときは別のターミナルで `cd dist && python3 ../tools/serve.py 4174` を実行し、ルートから `npx playwright test --config tools/release/playwright.config.js` を実行します。
 
 ## v3.1 の画面プレビュー
