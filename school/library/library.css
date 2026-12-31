@@ -45,3 +45,4 @@ button { cursor: pointer; }
 .grid a[hidden] { display: none; }
 .contact { margin-top: 24px; font-size: .875rem; }
 .contact a { color: var(--omoi-link); text-decoration: underline; }
+.contact summary { font-weight: 600; color: var(--omoi-link); cursor: pointer; padding-block: 12px; }

@@ -32,28 +32,39 @@
                 <p id="previewSummary" class="custom-section-meta">読み込み中…</p>
                 <details id="cloudLesson" class="save-lesson" hidden>
                     <summary>先生と共有する</summary>
-                    <p class="custom-section-meta">セット名、問いの順番、編集・追加した本文と安全設定を365日間保存します。リンクを知る人は何度でも閲覧・複製できます。配布後の差し替えを防ぐため、編集後は新しいリンクを発行します。元のリンクには元の版が残ります。個人情報は入力しないでください。</p>
-                    <form id="cloudForm">
-                        <label for="cloudName">共有用の名前</label>
-                        <input type="text" id="cloudName" maxlength="60" required autocomplete="off" placeholder="例：道徳・友達との関係">
-                        <button id="cloudCreate" class="student-preview-secondary-button" type="submit" disabled>共有リンクを作成</button>
-                        <button id="cloudPublish" class="student-preview-secondary-button" type="submit" disabled>公開ライブラリに掲載</button>
-                    </form>
-                    <p class="custom-section-meta" role="status" id="cloudStatus"></p>
                     <div id="cloudResult" hidden>
+                        <p id="cloudInfo" class="custom-section-meta"></p>
                         <div class="lesson-link">
                             <input id="cloudLink" readonly aria-label="先生用の共有リンク">
-                            <button id="copyLesson" type="button" class="student-preview-secondary-button">リンクをコピー</button>
+                            <button id="copyLesson" type="button" class="student-preview-primary-button">リンクをコピー</button>
                         </div>
                         <div class="lesson-qr">
                             <div id="cloudQR"></div>
                             <div>
-                                <p id="cloudInfo" class="custom-section-meta"></p>
+                                <p class="custom-section-meta">先生にこのリンクか QR コードを渡してください。</p>
                                 <button type="button" id="cloudDelete" hidden class="student-preview-secondary-button">共有セットを削除</button>
                             </div>
                         </div>
                     </div>
-                    <p class="custom-section-meta">公開ライブラリに掲載すると、誰でも一覧から開けます。削除には作成したブラウザの管理キーが必要です。サイトデータを消すと管理できなくなります。入室パスワードや回答は共有されません。</p>
+                    <p class="custom-section-meta" role="status" id="cloudStatus"></p>
+                    <form id="cloudForm">
+                        <label for="cloudName">共有用の名前</label>
+                        <input type="text" id="cloudName" maxlength="60" required autocomplete="off" placeholder="例：道徳・友達との関係">
+                        <p id="cloudNotice" class="custom-section-meta">名前と問いに個人情報を入れないでください。</p>
+                        <div class="share-options">
+                            <div>
+                                <strong>リンク限定</strong>
+                                <p id="linkScope" class="custom-section-meta">リンクを知る人だけが閲覧・複製できます。公開一覧には載りません。</p>
+                                <button id="cloudCreate" aria-describedby="linkScope" class="student-preview-primary-button" type="submit" disabled>共有リンクを作成</button>
+                            </div>
+                            <div>
+                                <strong>全員に公開</strong>
+                                <p id="publicScope" class="custom-section-meta">確認後すぐに一覧に載り、生徒を含め誰でも閲覧・複製できます。</p>
+                                <button id="cloudPublish" aria-describedby="publicScope" class="student-preview-secondary-button" type="submit" disabled>公開ライブラリに掲載</button>
+                            </div>
+                        </div>
+                    </form>
+                    <p class="custom-section-meta">セット名、問いの順番、編集・追加した本文と安全設定を365日間保存します。入室パスワードや回答は含みません。</p>
                     <a href="teacher-dashboard.html#managedLessons">教師向けダッシュボードへ</a>
                 </details>
                 <details id="saveLesson" class="save-lesson" hidden>
@@ -67,11 +78,12 @@
                     <p class="custom-section-meta" id="lessonStatus" role="status"></p>
                     <a href="teacher-dashboard.html#savedLessons" hidden>保存した授業セットを見る</a>
                 </details>
-                <p id="lessonHelp" class="custom-section-meta" hidden>
-                    削除できないときや内容にお困りのときは、対象の共有リンクと理由を
-                    <a href="mailto:VIUK-Light@protonmail.com">VIUK-Light@protonmail.com</a> へお送りください。
-                    管理キーや生徒の個人情報は書かないでください。
-                </p>
+                <details id="lessonHelp" class="save-lesson" hidden>
+                    <summary>削除依頼・お問い合わせ</summary>
+                    <p class="custom-section-meta">作成したブラウザでは、教師向けダッシュボードの「共有中の授業セット」から対象の版を開き、「共有セットを削除」を押せます。</p>
+                    <p class="custom-section-meta">削除できない場合や内容にお困りの場合は、下のメールに理由を添えてください。対象の共有リンクは自動で入ります。管理キーや生徒の個人情報は書かないでください。</p>
+                    <a href="mailto:contact@viuk-light.org">メールを作成（contact@viuk-light.org）</a>
+                </details>
                 <fieldset class="lesson-mode" id="lessonMode" hidden>
                     <legend>授業の進め方</legend>
                     <label>
