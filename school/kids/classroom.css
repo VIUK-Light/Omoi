@@ -150,6 +150,8 @@
     text-wrap: balance;
 }
 .lesson {
+    grid-column: 2;
+    grid-row: 2 / 4;
     position: sticky;
     top: var(--spacing-6);
     padding: clamp(1rem, 2.3vw, 1.75rem);
@@ -788,3 +790,62 @@ body:has(#play:not([hidden])) .theme-control {
     #play #trial-hint { line-height: 1.5; font-size: 1rem; }
     #play #scene, #play #question { line-height: 1.6; }
 }
+
+/* 先生が授業を組み立てる画面 */
+#jumpToLesson {
+    border: 0;
+    color: var(--omoi-link);
+    background: transparent;
+    padding: .4rem 0;
+    text-decoration: underline;
+}
+#newCard { margin-top: 1rem; }
+#selection li { flex-wrap: wrap; }
+#selection details { min-width: min(100%, 8rem); }
+.card-actions { display: flex; margin-left: auto; }
+#selection .edit-card { font-size: .875rem; color: var(--omoi-link); }
+#kidsPreparation {
+    grid-column: 1;
+    min-width: 0;
+    padding-bottom: 4rem;
+}
+#cardEditor, #cloudLesson, #kidsLessons {
+    color: var(--omoi-ink);
+    background: var(--omoi-page);
+    border: 1px solid var(--omoi-rule);
+    border-radius: var(--radius-page);
+    box-sizing: border-box;
+    padding: clamp(1rem, 3vw, 1.75rem);
+}
+#cardEditor { width: min(32rem, 100% - 2rem); text-align: left; }
+#cardEditor::backdrop { background: var(--color-overlay); }
+#cardEditor label, #cloudLesson label { display: block; margin-block: .9rem .4rem; font-weight: 600; }
+#cardEditor textarea, #cloudLesson input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border-radius: .65rem;
+    border: 1px solid var(--omoi-border);
+    background: var(--omoi-page);
+    padding: .65rem;
+    font: 1rem/1.6 sans-serif;
+    color: var(--omoi-ink);
+}
+#cardEditor textarea { resize: vertical; margin-top: .4rem; }
+#kidsPreparation :is(input, button, summary, a) { scroll-margin-block: 2rem 10rem; }
+#kidsPreparation :is(h2, p:not(:empty)), #cardEditor h2 { margin-block: 0 .65rem; }
+#kidsPreparation > :is(section, details) { margin-top: 1rem; }
+#kidsPreparation #cloudLesson { scroll-margin-top: 1rem; }
+#kidsPreparation #cloudLink { flex: 1 1 18rem; }
+#kidsPreparation #cloudName { max-width: 28rem; margin-bottom: 1rem; }
+#kidsPreparation .start-button, #cardEditor .start-button { width: auto; min-height: 44px; padding: .65rem 1.2rem; }
+#cloudQR svg { width: 9rem; display: block; background: white; margin-block: 1rem; }
+#kidsLessons ul { padding: 0; list-style: none; margin-bottom: 0; }
+#kidsLessons a { display: grid; padding-block: .6rem; gap: .25rem; }
+#kidsLessons small { color: var(--omoi-secondary); }
+#kidsPreparation a, #kidsPreparation summary { color: var(--omoi-link); }
+#kidsPreparation #cloudStatus:not(:empty) { margin-top: .75rem; }
+#play:has(#picture[hidden]) .trial-card { overflow-wrap: anywhere; }
+#play:has(#picture[hidden]) :is(#scene, #question) span { white-space: normal; overflow-wrap: anywhere; }

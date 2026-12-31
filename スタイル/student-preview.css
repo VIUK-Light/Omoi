@@ -108,7 +108,7 @@
     font-weight: 650;
     color: var(--omoi-link, #24566b);
 }
-.save-lesson form {
+.save-lesson form, .lesson-name {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -133,28 +133,22 @@
 #cloudQR svg { width: 152px; height: 152px; background: white; display: block; }
 #cloudDelete { color: var(--omoi-ink); }
 #cloudStatus { font-weight: 600; }
-#cloudForm label { font-weight: 600; }
-#cloudForm #cloudNotice { flex-basis: 100%; margin: 0 0 4px; }
-.share-options {
-    flex-basis: 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: 12px;
+#studentDistribution:has(button:not([hidden])) {
+    margin-block: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--omoi-divider, #ddd);
 }
-.share-options > div {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 16px;
+#cloudLesson {
+    padding: clamp(14px, 3vw, 24px);
     border: 1px solid var(--omoi-border, #bbb);
-    border-radius: 12px;
-}
-.share-options > div:first-child {
+    border-radius: 16px;
     background: color-mix(in srgb, var(--omoi-link) 5%, var(--omoi-page));
+    scroll-margin: 20px;
 }
-.share-options button { margin-top: auto; }
-#cloudInfo { font-weight: 650; color: var(--omoi-ink); }
-#cloudResult { border-bottom: 1px solid var(--omoi-divider, #ddd); margin-bottom: 16px; }
+#cloudHeading { font-size: 1.15rem; margin: 0 0 16px; }
+.lesson-name label, #cloudInfo { font-weight: 600; }
+#cloudCreate { margin-top: 4px; }
+#cloudStatus:empty { display: none; }
 .save-lesson :is(button, input, a, summary) { scroll-margin-block: 2rem 12rem; }
 #lessonHelp a { text-decoration: underline; }
 .save-lesson a {
@@ -399,8 +393,6 @@
     .student-preview-action-buttons > .student-preview-primary-button { flex-basis: 100%; }
     .save-lesson input { flex-basis: 100%; }
     .save-lesson button { width: 100%; }
-    .share-options > div { padding: 10px 12px; }
-    .share-options p:not(:empty) { margin-block: 4px 8px; }
     .student-preview-list-head { flex-wrap: wrap; }
     .student-preview-actions .custom-action-summary { display: flex; gap: 10px; align-items: baseline; }
 }

@@ -4,7 +4,7 @@ const { finishTeacherGuide } = require('./welcome-guide');
 async function openPrep(page) {
   await page.goto('/画面/選択/teacher-dashboard.html?from=school');
   await finishTeacherGuide(page);
-  await page.getByRole('link', { name: 'Omoi Live schoolで授業を準備する' }).click();
+  await page.getByRole('link', { name: 'Omoi Live schoolの問いを選ぶ' }).click();
   await expect(page.locator('#nextButton')).toBeEnabled();
   await expect(page.locator('#avoidHeavy')).toBeChecked();
   await page.evaluate(() => document.fonts.ready);

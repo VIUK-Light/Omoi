@@ -9,23 +9,15 @@ function setup() {
             const item = objects.get(key);
             return item && { etag: item.etag, size: item.data.length, json: async () => JSON.parse(item.data) };
         },
-        async put(key, data, { onlyIf, customMetadata }) {
+        async put(key, data, { onlyIf }) {
             const old = objects.get(key);
             if (onlyIf instanceof Headers) {
                 assert.equal(onlyIf.get('If-None-Match'), '*');
                 if (old) return null;
             } else if (onlyIf.etagMatches !== old?.etag) return null;
-            const item = { etag: crypto.randomUUID(), data, customMetadata };
+            const item = { etag: crypto.randomUUID(), data };
             objects.set(key, item);
             return item;
-        },
-        async list({ prefix, cursor, include, limit }) {
-            assert.equal(prefix, 'lessons/v1/public/');
-            assert.deepEqual(include, ['customMetadata']);
-            const items = [...objects].filter(([key]) => key.startsWith(prefix))
-                .map(([key, item]) => ({ key, size: item.data.length, customMetadata: item.customMetadata }));
-            const offset = Number(cursor || 0);
-            return { objects: items.slice(offset, offset + limit), truncated: items.length > offset + limit, cursor: String(offset + limit) };
         },
         async delete(key) { objects.delete(key); }
     };
@@ -118,25 +110,20 @@ test('不正なセット、未認証の書き込みと過剰なアクセスを�
     assert.equal(objects.size, 0);
 });
 
-test('公開指定した版のみ一覧に載せ、編集した本文と削除権限を版ごとに分離する', async () => {
+test('公開を拒否し、編集した本文と削除権限を版ごとに分離する', async () => {
     const { send, objects } = setup();
     const own = 'own-' + 'a'.repeat(32);
     const edits = [{ id: own, question: 'どうする？', scenario: '場面' }];
     const data = { ...deck, ids: [own, ...deck.ids], edits: [{ ...edits[0], secret: 'hidden' }] };
     const first = await (await send('POST', '', data)).json();
-    const publicSet = await (await send('POST', '', { ...data, publish: true })).json();
-    assert.deepEqual(publicSet.edits, edits);
-    assert.equal(publicSet.published, true);
-    assert.equal(first.published, false);
-    assert.ok(!objects.get('lessons/v1/public/' + publicSet.id).data.includes('hidden'));
-    const copy = await (await send('POST', '', publicSet)).json();
-    assert.equal(copy.published, false);
-    const list = async () => (await send('GET', 'public')).json();
-    assert.deepEqual(await list(), { items:[{ id:publicSet.id, name:deck.name, count:3, edited:true }], cursor:null });
-    assert.equal((await send('PUT', publicSet.id, deck, publicSet.ownerKey)).status, 405);
-    assert.equal((await send('DELETE', publicSet.id, publicSet, first.ownerKey)).status, 403);
-    assert.equal((await send('DELETE', publicSet.id, publicSet, publicSet.ownerKey)).status, 200);
-    assert.deepEqual((await list()).items, []);
+    assert.deepEqual(first.edits, edits);
+    assert.ok(!objects.get('lessons/v1/' + first.id).data.includes('hidden'));
+    assert.equal((await send('POST', '', { ...data, publish: true })).status, 400);
+    assert.equal((await send('GET', 'public')).status, 404);
+    assert.equal((await send('GET', 'public?cursor=next')).status, 404);
+    assert.equal(objects.size, 1);
+    const copy = await (await send('POST', '', first)).json();
+    assert.equal((await send('DELETE', copy.id, copy, first.ownerKey)).status, 403);
     assert.equal((await send('GET', first.id)).status, 200);
     assert.equal((await send('GET', copy.id)).status, 200);
     for (const patch of [{ edits: [] }, { edits: [null] }, { edits: [...edits, ...edits] }, { publish: 'true' },
@@ -146,15 +133,44 @@ test('公開指定した版のみ一覧に載せ、編集した本文と削除�
     }
 });
 
-test('公開一覧はページを分け、削除中と期限切れのオブジェクトを除く', async () => {
+test('旧形式のURLは元の版を閲覧でき、作成者だけが削除できる', async () => {
     const { send, objects } = setup();
-    for (let i = 0; i < 25; i++) await send('POST', '', { ...deck, publish: true });
-    const [expired, cleared] = [...objects.values()];
-    expired.customMetadata.expiresAt = String(Date.now() - 1);
-    cleared.data = '';
-    const page = await (await send('GET', 'public')).json();
-    assert.equal(page.items.length, 22);
-    const next = await (await send('GET', 'public?cursor=' + page.cursor)).json();
-    assert.equal(next.items.length, 1);
-    assert.equal(next.cursor, null);
+    const created = await (await send('POST', '', deck)).json();
+    const item = objects.get('lessons/v1/' + created.id);
+    const id = 'p-8100000000000-' + created.id;
+    item.data = JSON.stringify({ ...JSON.parse(item.data), id, published: true });
+    objects.set('lessons/v1/public/' + id, item);
+    const original = await (await send('GET', id)).json();
+    assert.equal(original.id, id);
+    assert.deepEqual(original.ids, deck.ids);
+    assert.equal((await send('DELETE', id, original)).status, 403);
+    assert.equal((await send('DELETE', id, original, created.ownerKey)).status, 200);
+    assert.equal((await send('GET', id)).status, 404);
+});
+
+test('Kidsの授業は1〜3枚に制限し、公式カードの修正と自作の本文だけを保存する', async () => {
+    const { send } = setup();
+    const own = 'own-' + 'e'.repeat(32);
+    const data = { edition:'kids', heavy:false, name:'まち', ids:[own, '01'], edits:[
+        { id:own, question:'あめのひは？', scenario:'', password:'secret' },
+        { id:'01', question:'どうあそぶ？', scenario:'こうえんで' }
+    ] };
+    const response = await send('POST', '', data);
+    assert.equal(response.status, 201);
+    const saved = await response.json();
+    const first = await (await send('GET', saved.id)).json();
+    assert.equal(first.edition, 'kids');
+    assert.notEqual(first.playId, first.id);
+    const child = await (await send('GET', first.playId)).json();
+    assert.deepEqual(child, { ids:first.ids, edits:first.edits });
+    assert.equal((await send('DELETE', first.playId, saved, saved.ownerKey)).status, 405);
+    assert.equal((await send('DELETE', first.id, saved, saved.ownerKey)).status, 200);
+    assert.equal((await send('GET', first.playId)).status, 404);
+    assert.deepEqual(first.ids, data.ids);
+    assert.deepEqual(first.edits[0], { id:own, question:'あめのひは？', scenario:'' });
+    for (const patch of [{edition:'other'}, {ids:['19'], edits:[]}, {edits:[]}, {ids:[own,'01','04','05']},
+        {edits:[{id:own, question:'x'.repeat(121), scenario:''}]},
+        {edits:[{id:own, question:'a', scenario:'x'.repeat(201)}]}]) {
+        assert.equal((await send('POST', '', { ...data, ...patch })).status, 400);
+    }
 });

@@ -1,5 +1,5 @@
 // 1つの Live ルームを先生と子どもで共有する。配布リンクにはルームコードだけを載せる。
-function createKidsLive({ teacher, cards, connecting, display, finishLesson, shareLesson }) {
+function createKidsLive({ teacher, cards, resolveCards, connecting, display, finishLesson, shareLesson }) {
     const $ = id => document.getElementById(id);
     const steps = ["一人で考える", "話し合う", "ふりかえる"];
     const groupName = n => n + ([1, 3, 6, 8, 10].includes(n) ? "ぱん" : "はん");
@@ -51,16 +51,17 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         if ($("write").open) $("opinion-status").textContent = text;
     }
 
-    async function create(numbers, groupCount) {
+    async function create(numbers, groupCount, edits) {
         const button = $("project");
         if (button.disabled) return;
         const controls = [$("themes"), $("library-cards"), $("delivery"), $("change-delivery"), button,
-            ...$("selection").querySelectorAll("button")];
+            $("newCard"), $("cloudCreate"), ...$("selection").querySelectorAll("button")];
+        const previous = controls.map(control => control.disabled);
         for (const control of controls) control.disabled = true;
         button.setAttribute("aria-busy", "true");
         $("delivery-error").textContent = "Omoi Live に接続しています…";
         try {
-            const info = await OmoiLive.createRoom(numbers, { mode: "kids", groupCount });
+            const info = await OmoiLive.createRoom(numbers, { mode: "kids", groupCount, edits });
             // 先生の鍵は作成したタブだけで使う。URL、QRコード、子ども用の状態には含めない。
             code = info.code;
             sessionStorage.setItem(field(), info.hostKey);
@@ -68,7 +69,7 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
             location.href = "?teacher&live=" + code;
         } catch (error) {
             $("delivery-error").textContent = "Live を始められませんでした。接続を確認して、もう一度お試しください。";
-            for (const control of controls) control.disabled = false;
+            controls.forEach((control, i) => { control.disabled = previous[i]; });
             button.removeAttribute("aria-busy");
         }
     }
@@ -229,6 +230,11 @@ function createKidsLive({ teacher, cards, connecting, display, finishLesson, sha
         state = next;
         const moved = prev && (state.group !== prev.group || state.number !== prev.number);
         const isNew = !prev || moved || state.position !== prev.position;
+        if (!prev && state.edits?.length) {
+            const selected = resolveCards(state.cards, state.edits);
+            if (!selected) return failed("カードが見つかりません。");
+            for (const card of selected) cards.set(card.number, card);
+        }
         if (!state.cards.every(n => cards.has(n))) return failed("カードが見つかりません。");
         if (moved) {
             clearWriting();

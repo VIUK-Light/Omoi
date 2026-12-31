@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>授業ライブラリ - Omoi School</title>
+    <title>授業テンプレート - Omoi School</title>
     <link rel="icon" href="../../画像/omoi-icon.svg" type="image/svg+xml">
     <link rel="preload" href="../../スタイル/fonts/noto-sans-jp-entry.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../スタイル/select.css">
@@ -14,33 +14,21 @@
     <link rel="stylesheet" href="../../スタイル/entry.css">
     <link rel="stylesheet" href="library.css">
     <script src="../../スクリプト/question-share.js" defer></script>
-    <script src="../../スクリプト/live-room.js" data-lazy defer></script>
     <script src="library.js" defer></script>
 </head>
 <body>
     <main class="astryx-entry">
         <a class="back" href="../../画面/選択/teacher-dashboard.html">← 教師向けダッシュボード</a>
         <header>
-            <h1>授業ライブラリ</h1>
+            <h1>授業テンプレート</h1>
             <p>セットを開いて、クラスに合わせて問いの言葉や順番を調整できます。</p>
         </header>
-        <section aria-labelledby="templatesHeading">
-            <h2 id="templatesHeading">授業テンプレート</h2>
-            <div id="templates" class="grid"></div>
-        </section>
-        <section aria-labelledby="publicHeading" id="public">
-            <h2 id="publicHeading">公開ライブラリ</h2>
-            <p>利用者が公開した授業セットです。内容は未審査です。授業の前に必ずご確認ください。</p>
-            <input type="search" aria-label="読み込んだ公開セットを検索" placeholder="読み込んだセットを名前で検索">
-            <div id="lessons" class="grid"></div>
-            <p role="status"></p>
-            <button type="button" hidden>さらに読み込む</button>
-            <details class="contact">
-                <summary>削除依頼・お問い合わせ</summary>
-                <p>対象のセットを開き、「削除依頼・お問い合わせ」からメールを作成すると、共有リンクが自動で入ります。削除を希望する理由やお困りの内容を添えてください。</p>
-                <p>セットを開けない場合は、<a href="mailto:contact@viuk-light.org">contact@viuk-light.org</a> へご連絡ください。管理キーや生徒の個人情報は書かないでください。</p>
-            </details>
-        </section>
+        <div id="templates" class="grid"></div>
+        <details class="contact">
+            <summary>削除依頼・お問い合わせ</summary>
+            <p>対象のセットを開き、「削除依頼・お問い合わせ」からメールを作成すると、共有リンクが自動で入ります。削除を希望する理由やお困りの内容を添えてください。</p>
+            <p>セットを開けない場合は、<a href="mailto:contact@viuk-light.org">contact@viuk-light.org</a> へご連絡ください。管理キーや生徒の個人情報は書かないでください。</p>
+        </details>
     </main>
 </body>
 </html>

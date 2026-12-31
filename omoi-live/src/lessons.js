@@ -2,8 +2,11 @@
 const lifetime = 365 * 24 * 60 * 60 * 1000;
 const prefix = "lessons/v1/";
 const idPattern = /^[A-Za-z0-9_-]{22}$/;
-const publicId = /^p-\d{13}-[A-Za-z0-9_-]{22}$/;
-const publicPrefix = prefix + "public/";
+// 旧形式のURLも、個別の閲覧と削除には使える。
+const legacyId = /^p-\d{13}-[A-Za-z0-9_-]{22}$/;
+const legacyPrefix = prefix + "public/";
+const kidsId = /^k-[A-Za-z0-9_-]{22}$/;
+const childId = /^c-[A-Za-z0-9_-]{22}$/;
 const maxBytes = 192 * 1024;
 
 function token(length) {
@@ -16,6 +19,12 @@ async function digest(secret) {
     return btoa(String.fromCharCode(...new Uint8Array(hash)));
 }
 
+// 子ども用URLから先生用URLを復元できないようにする。どちらも同じオブジェクトを参照する。
+async function distributionId(id) {
+    const hash = await digest(id);
+    return "c-" + hash.slice(0, 22).replaceAll("+", "-").replaceAll("/", "_");
+}
+
 function reply(status, data) {
     return Response.json(data, { status, headers: {
         "Cache-Control": "no-store",
@@ -24,8 +33,8 @@ function reply(status, data) {
     } });
 }
 
-function publicLesson({ id, name, ids, heavy, edits = [], published = false, revision, updatedAt, expiresAt }) {
-    return { id, name, ids, heavy, edits, published, revision, updatedAt, expiresAt };
+function publicLesson({ edition, playId, id, name, ids, heavy, edits = [], revision, updatedAt, expiresAt }) {
+    return { edition, playId, id, name, ids, heavy, edits, revision, updatedAt, expiresAt };
 }
 
 function validDeck(body) {
@@ -34,8 +43,9 @@ function validDeck(body) {
         Array.isArray(body.ids) && body.ids.length > 0 && body.ids.length <= 2048 &&
         body.ids.every(id => typeof id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(id)) &&
         new Set(body.ids).size === body.ids.length &&
-        (body.publish === undefined || typeof body.publish === "boolean") &&
-        validEdits(body.ids, body.edits);
+        (body.publish === undefined || body.publish === false) &&
+        (body.edition === "kids" ? validKidsCards(body.ids, body.edits)
+            : body.edition === undefined && validEdits(body.ids, body.edits));
 }
 
 function validEdits(ids, edits = []) {
@@ -49,26 +59,22 @@ function validEdits(ids, edits = []) {
     return ids.every(id => !id.startsWith("own-") || (/^own-[a-f0-9]{32}$/.test(id) && !remaining.has(id)));
 }
 
-async function library(request, bucket, now) {
-    const cursor = new URL(request.url).searchParams.get("cursor");
-    if (cursor?.length > 2048) return reply(400, { error: "invalid cursor" });
-    const page = await bucket.list({
-        prefix: publicPrefix, limit: 24, include: ["customMetadata"], ...(cursor ? { cursor } : {})
-    });
-    const items = [];
-    for (const { key, size, customMetadata: meta } of page.objects) {
-        const id = key.slice(publicPrefix.length);
-        if (!size || !key.startsWith(publicPrefix) || !publicId.test(id) || !(Number(meta?.expiresAt) > now)) continue;
-        items.push({ id, name: decodeURIComponent(meta.name), count: Number(meta.count), edited: meta.edited === "1" });
-    }
-    return reply(200, { items, cursor: page.truncated ? page.cursor : null });
+// 保存時とLive開始時に同じ制限を適用し、公式カードと先生が書いた文だけを渡す。
+export function validKidsCards(ids, edits = []) {
+    return Array.isArray(ids) && ids.length >= 1 && ids.length <= 3 && new Set(ids).size === ids.length &&
+        ids.every(id => typeof id === "string" && /^(?:0[1-9]|1[0-8]|own-[a-f0-9]{32})$/.test(id)) &&
+        validEdits(ids, edits) && edits.every(edit => edit.question.length <= 120 && edit.scenario.length <= 200);
+}
+
+export function lessonEdits(edits = []) {
+    return edits.map(({ id, question, scenario }) => ({ id, question: question.trim(), scenario: scenario.trim() }));
 }
 
 export async function lessonRequest(request, bucket, id, authorize) {
     const { method } = request;
-    const listing = id === "public";
-    if (id !== null && !listing && !publicId.test(id) && !idPattern.test(id)) return reply(404, { error: "not found" });
-    if (!(id === null ? method === "POST" : method === "GET" || (!listing && method === "DELETE"))) {
+    const child = childId.test(id);
+    if (id !== null && !child && !kidsId.test(id) && !legacyId.test(id) && !idPattern.test(id)) return reply(404, { error: "not found" });
+    if (!(id === null ? method === "POST" : method === "GET" || (!child && method === "DELETE"))) {
         return reply(405, { error: "method not allowed" });
     }
     if (!bucket) return reply(503, { error: "lessons unavailable" });
@@ -85,13 +91,15 @@ export async function lessonRequest(request, bucket, id, authorize) {
 
     try {
         const now = Date.now();
-        if (listing) return await library(request, bucket, now);
         if (id !== null) {
-            const key = (publicId.test(id) ? publicPrefix : prefix) + id;
+            const storageId = kidsId.test(id) ? await distributionId(id) : id;
+            const key = (legacyId.test(id) ? legacyPrefix : prefix) + storageId;
             const object = await bucket.get(key);
             if (!object || !object.size) return reply(404, { error: "not found" });
             const lesson = await object.json();
             if (lesson.expiresAt <= now) return reply(404, { error: "not found" });
+            if (child) return reply(200, { ids: lesson.ids, edits: lesson.edits });
+            if (lesson.id !== id) return reply(404, { error: "not found" });
             if (method === "GET") return reply(200, publicLesson(lesson));
 
             const bearer = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get("Authorization") || "");
@@ -104,22 +112,19 @@ export async function lessonRequest(request, bucket, id, authorize) {
         }
 
         // 作成元にも上書きを許可しない。毎回独立した ID と管理キーを発行する。
-        const published = body.publish === true;
-        const newId = published ? "p-" + (9999999999999 - now) + "-" + token(16) : token(16);
-        const key = (published ? publicPrefix : prefix) + newId;
+        const kids = body.edition === "kids";
+        const newId = (kids ? "k-" : "") + token(16);
+        const playId = kids ? await distributionId(newId) : undefined;
+        const key = prefix + (playId || newId);
         const ownerKey = token(32);
         const lesson = {
-            id: newId, name: body.name.trim(), ids: body.ids, heavy: body.heavy, published,
-            edits: (body.edits || []).map(({ id, question, scenario }) => ({ id, question: question.trim(), scenario: scenario.trim() })),
+            id: newId, name: body.name.trim(), ids: body.ids, heavy: body.heavy,
+            edition: body.edition, playId, edits: lessonEdits(body.edits),
             revision: token(16), ownerHash: await digest(ownerKey), updatedAt: now, expiresAt: now + lifetime
         };
-        // 一覧は公開版のメタデータだけで作る。本文と見出しは同時に保存・削除される。
-        const options = { onlyIf: new Headers({ "If-None-Match": "*" }) };
-        if (published) options.customMetadata = {
-            name: encodeURIComponent(lesson.name.toWellFormed()), count: String(lesson.ids.length),
-            edited: lesson.edits.length ? "1" : "0", expiresAt: String(lesson.expiresAt)
-        };
-        const written = await bucket.put(key, JSON.stringify(lesson), options);
+        const written = await bucket.put(key, JSON.stringify(lesson), {
+            onlyIf: new Headers({ "If-None-Match": "*" })
+        });
         if (!written) return reply(409, { error: "already exists" });
         return reply(201, { ...publicLesson(lesson), ownerKey });
     } catch {

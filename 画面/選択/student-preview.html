@@ -30,60 +30,6 @@
             <section class="student-preview-summary" aria-labelledby="summaryHeading">
                 <h2 id="summaryHeading">選択内容</h2>
                 <p id="previewSummary" class="custom-section-meta">読み込み中…</p>
-                <details id="cloudLesson" class="save-lesson" hidden>
-                    <summary>先生と共有する</summary>
-                    <div id="cloudResult" hidden>
-                        <p id="cloudInfo" class="custom-section-meta"></p>
-                        <div class="lesson-link">
-                            <input id="cloudLink" readonly aria-label="先生用の共有リンク">
-                            <button id="copyLesson" type="button" class="student-preview-primary-button">リンクをコピー</button>
-                        </div>
-                        <div class="lesson-qr">
-                            <div id="cloudQR"></div>
-                            <div>
-                                <p class="custom-section-meta">先生にこのリンクか QR コードを渡してください。</p>
-                                <button type="button" id="cloudDelete" hidden class="student-preview-secondary-button">共有セットを削除</button>
-                            </div>
-                        </div>
-                    </div>
-                    <p class="custom-section-meta" role="status" id="cloudStatus"></p>
-                    <form id="cloudForm">
-                        <label for="cloudName">共有用の名前</label>
-                        <input type="text" id="cloudName" maxlength="60" required autocomplete="off" placeholder="例：道徳・友達との関係">
-                        <p id="cloudNotice" class="custom-section-meta">名前と問いに個人情報を入れないでください。</p>
-                        <div class="share-options">
-                            <div>
-                                <strong>リンク限定</strong>
-                                <p id="linkScope" class="custom-section-meta">リンクを知る人だけが閲覧・複製できます。公開一覧には載りません。</p>
-                                <button id="cloudCreate" aria-describedby="linkScope" class="student-preview-primary-button" type="submit" disabled>共有リンクを作成</button>
-                            </div>
-                            <div>
-                                <strong>全員に公開</strong>
-                                <p id="publicScope" class="custom-section-meta">確認後すぐに一覧に載り、生徒を含め誰でも閲覧・複製できます。</p>
-                                <button id="cloudPublish" aria-describedby="publicScope" class="student-preview-secondary-button" type="submit" disabled>公開ライブラリに掲載</button>
-                            </div>
-                        </div>
-                    </form>
-                    <p class="custom-section-meta">セット名、問いの順番、編集・追加した本文と安全設定を365日間保存します。入室パスワードや回答は含みません。</p>
-                    <a href="teacher-dashboard.html#managedLessons">教師向けダッシュボードへ</a>
-                </details>
-                <details id="saveLesson" class="save-lesson" hidden>
-                    <summary>このブラウザだけに保存する</summary>
-                    <form id="saveLessonForm">
-                        <label for="lessonName">セット名</label>
-                        <input id="lessonName" type="text" placeholder="例：道徳 1年生・友達との関係" maxlength="60" required autocomplete="off">
-                        <button class="student-preview-secondary-button" type="submit" disabled>保存する</button>
-                    </form>
-                    <p class="custom-section-meta">このブラウザに編集・追加した本文、問いの順番と「重い内容を避ける」の設定を保存します。入室パスワードは保存しません。</p>
-                    <p class="custom-section-meta" id="lessonStatus" role="status"></p>
-                    <a href="teacher-dashboard.html#savedLessons" hidden>保存した授業セットを見る</a>
-                </details>
-                <details id="lessonHelp" class="save-lesson" hidden>
-                    <summary>削除依頼・お問い合わせ</summary>
-                    <p class="custom-section-meta">作成したブラウザでは、教師向けダッシュボードの「共有中の授業セット」から対象の版を開き、「共有セットを削除」を押せます。</p>
-                    <p class="custom-section-meta">削除できない場合や内容にお困りの場合は、下のメールに理由を添えてください。対象の共有リンクは自動で入ります。管理キーや生徒の個人情報は書かないでください。</p>
-                    <a href="mailto:contact@viuk-light.org">メールを作成（contact@viuk-light.org）</a>
-                </details>
                 <fieldset class="lesson-mode" id="lessonMode" hidden>
                     <legend>授業の進め方</legend>
                     <label>
@@ -131,6 +77,53 @@
                 <ol id="previewList" class="student-preview-list"></ol>
             </section>
 
+            <section id="cloudLesson" class="save-lesson" aria-labelledby="cloudHeading" tabindex="-1" hidden>
+                <h2 id="cloudHeading">準備の仕上げ</h2>
+                <div class="lesson-name">
+                    <label for="cloudName">授業名（任意）</label>
+                    <input type="text" id="cloudName" maxlength="60" autocomplete="off" placeholder="例：道徳・友達との関係">
+                </div>
+                <div id="cloudForm">
+                    <p id="linkScope" class="custom-section-meta">完了すると、先生用の共有URLを発行します。URLを知る人は365日間、何度でも授業を開けます。</p>
+                    <p class="custom-section-meta">授業名、問いの本文と順番、安全設定を保存します。個人情報は入れないでください。入室パスワードや回答は含みません。</p>
+                    <button id="cloudCreate" aria-describedby="linkScope" class="student-preview-primary-button" type="button" disabled>準備を完了</button>
+                </div>
+                <div id="cloudResult" hidden>
+                    <p id="cloudInfo" class="custom-section-meta"></p>
+                    <div class="lesson-link">
+                        <input id="cloudLink" readonly aria-label="先生用の共有URL">
+                        <button id="copyLesson" type="button" class="student-preview-primary-button">URLをコピー</button>
+                    </div>
+                    <div class="lesson-qr">
+                        <div id="cloudQR"></div>
+                        <div>
+                            <p class="custom-section-meta">ほかの先生にこのURLかQRコードを渡してください。授業名や問いを変更しても、元のURLの内容は変わりません。</p>
+                            <button type="button" id="cloudDelete" hidden class="student-preview-secondary-button">共有セットを削除</button>
+                        </div>
+                    </div>
+                    <div id="studentDistribution"></div>
+                    <a href="teacher-dashboard.html#managedLessons">教師向けダッシュボードへ</a>
+                </div>
+                <p class="custom-section-meta" role="status" id="cloudStatus"></p>
+            </section>
+            <details id="saveLesson" class="save-lesson" hidden>
+                <summary>このブラウザだけに保存する</summary>
+                <form id="saveLessonForm">
+                    <label for="lessonName">セット名</label>
+                    <input id="lessonName" type="text" placeholder="例：道徳 1年生・友達との関係" maxlength="60" required autocomplete="off">
+                    <button class="student-preview-secondary-button" type="submit" disabled>保存する</button>
+                </form>
+                <p class="custom-section-meta">このブラウザに編集・追加した本文、問いの順番と「重い内容を避ける」の設定を保存します。入室パスワードは保存しません。</p>
+                <p class="custom-section-meta" id="lessonStatus" role="status"></p>
+                <a href="teacher-dashboard.html#savedLessons" hidden>保存した授業セットを見る</a>
+            </details>
+            <details id="lessonHelp" class="save-lesson" hidden>
+                <summary>削除依頼・お問い合わせ</summary>
+                <p class="custom-section-meta">作成したブラウザでは、教師向けダッシュボードの「共有中の授業セット」から対象の版を開き、「共有セットを削除」を押せます。</p>
+                <p class="custom-section-meta">削除できない場合や内容にお困りの場合は、下のメールに理由を添えてください。対象の共有リンクは自動で入ります。管理キーや生徒の個人情報は書かないでください。</p>
+                <a href="mailto:contact@viuk-light.org">メールを作成（contact@viuk-light.org）</a>
+            </details>
+
             <div class="custom-action-bar">
                 <div class="custom-action-inner student-preview-actions">
                     <div id="previewActionSummary" class="custom-action-summary" role="status" aria-live="polite">
@@ -139,6 +132,7 @@
                     </div>
                     <div class="student-preview-action-buttons">
                         <button type="button" id="printButton" class="student-preview-secondary-button" disabled>印刷</button>
+                        <button type="button" id="jumpToLesson" class="student-preview-secondary-button" aria-controls="cloudLesson" hidden>準備の仕上げへ</button>
                         <button type="button" id="shareButton" class="student-preview-secondary-button" disabled>共有</button>
                         <button type="button" id="startButton" class="student-preview-primary-button" disabled>このセットで始める</button>
                         <button type="submit" form="classroomLive" id="classroomLiveStart" class="student-preview-primary-button"

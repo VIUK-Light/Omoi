@@ -246,7 +246,7 @@
         const classroom = options?.mode === "classroom";
         const kids = options?.mode === "kids";
         const body = { turnstileToken, clientId: clientId() };
-        if (kids) Object.assign(body, { mode: "kids", cards, groupCount: options.groupCount });
+        if (kids) Object.assign(body, { mode: "kids", cards, groupCount: options.groupCount, edits: options.edits });
         else body.questions = options?.shuffle === false ? cards.slice() : shuffleCards(cards.slice());
         if (classroom) {
             body.mode = "classroom";
