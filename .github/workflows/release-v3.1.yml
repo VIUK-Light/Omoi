@@ -1,0 +1,64 @@
+name: Omoi v3.1.0 release and tag
+run-name: Omoi v3.1.0 · 2027-01-01 00:00 JST
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: '公開する main のマージコミット（40桁）'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omoi-v3-1-0-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'VIUK-Light/Omoi' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Check the exact commit, notes and tag without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: node tools/publish-v31.mjs --check
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: omoi-v3-1-0-launch
+    permissions:
+      contents: write
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Publish v3.1.0 and create its tag together at midnight in Japan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: node tools/publish-v31.mjs --publish
+
+  # 判定コードを外す再配信が遅れても、事前配置済みの画面はすでに v3.1 を表示する。
+  static-pages:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
