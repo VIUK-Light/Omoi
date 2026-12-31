@@ -45,15 +45,14 @@ test('無効・期限切れ・通信障害の共有リンクから無関係な�
     }
 });
 
-test('共有する情報を限定し、作成者だけが管理キーで更新できる', async ({page}) => {
+test('共有する情報を限定し、作成者が編集した場合も別のリンクを発行する', async ({page}) => {
     const requests = [];
     const ownerKey = 'c'.repeat(43);
     await page.route('http://127.0.0.1:8787/api/health', route => route.fulfill({ headers, json: { testMode: true } }));
     await page.route(api + '**', route => {
         const request = route.request();
         requests.push({ method: request.method(), data: request.postDataJSON(), auth: request.headers().authorization });
-        if (request.method() === 'PUT') return route.fulfill({ status:409, headers, json: { error:'stale version' } });
-        return route.fulfill({ headers, json: { ...base, ownerKey, ids: requests[0].data.ids } });
+        return route.fulfill({ headers, json: { ...base, id: requests.length === 1 ? id : 'D'.repeat(22), ownerKey, ids: requests.at(-1).data.ids } });
     });
     await page.goto(preview);
     await page.getByRole('radio', {name: /Omoi Live/}).check();
@@ -69,17 +68,28 @@ test('共有する情報を限定し、作成者だけが管理キーで更新�
     expect(requests[0].data).toEqual({name:base.name, heavy:true, ids:['support-003','support-001','support-002'],
         clientId:expect.any(String),turnstileToken:null});
     expect(page.url()).not.toContain(ownerKey);
+    const mail = new URL(await page.locator('#lessonHelp a').getAttribute('href'));
+    expect(mail.protocol).toBe('mailto:');
+    expect(mail.pathname).toBe('VIUK-Light@protonmail.com');
+    expect(mail.searchParams.get('body')).toContain(href.href);
+    for (const secret of [ownerKey, 'not-for-sharing', 'support-003', base.name]) {
+        expect(decodeURIComponent(mail.href)).not.toContain(secret);
+    }
     await page.locator('.student-preview-remove').nth(1).click();
-    page.once('dialog', d => d.accept());
-    await page.locator('#cloudUpdate').click();
-    await expect(page.locator('#cloudStatus')).toContainText('別の画面で更新');
-    expect(requests[1].auth).toBe('Bearer ' + ownerKey);
+    await expect(page.locator('#cloudResult')).toBeHidden();
+    await expect(page.locator('#cloudStatus')).toContainText('新しいリンク');
+    await page.locator('#cloudCreate').click();
+    await expect(page.locator('#cloudLink')).not.toHaveValue(href.href);
+    const newMail = new URL(await page.locator('#lessonHelp a').getAttribute('href'));
+    expect(newMail.searchParams.get('body')).toContain(await page.locator('#cloudLink').inputValue());
+    expect(newMail.searchParams.get('body')).not.toContain(href.href);
+    expect(requests[1].auth).toBeUndefined();
+    expect(requests[1].method).toBe('POST');
     expect(requests[1].data.ids).toEqual(['support-003', 'support-002']);
-    await expect(page.locator('#cloudUpdate')).toBeDisabled();
-    await expect(page.locator('#cloudCreate')).toBeEnabled();
+    expect(requests[1].data).not.toHaveProperty('publish');
 });
 
-test('ローカルR2で別の先生の複製、同じリンクの更新、削除まで確認する', async ({page, browser, baseURL}) => {
+test('ローカルR2で原本を保持し、複製・公開・削除を別々の先生として確認する', async ({page, browser, baseURL}) => {
     test.skip(process.env.OMOI_LESSON_LOCAL_R2 !== '1', 'ローカルの Wrangler が必要');
     test.setTimeout(60000);
     const health = await page.request.get('http://127.0.0.1:8787/api/health');
@@ -96,7 +106,7 @@ test('ローカルR2で別の先生の複製、同じリンクの更新、削除
     await page.locator('#cloudLesson a').click();
     await page.locator('#managedLessons a').first().click();
     await page.locator('#cloudLesson summary').click();
-    await expect(page.locator('#cloudUpdate')).toBeVisible();
+    await expect(page.locator('#cloudDelete')).toBeVisible();
     const other = await browser.newPage({ baseURL, viewport:{width:320,height:640} });
     try {
         await other.goto(link);
@@ -110,15 +120,34 @@ test('ローカルR2で別の先生の複製、同じリンクの更新、削除
         const copy = await other.locator('#cloudLink').inputValue();
         expect(copy).not.toBe(link);
         await page.getByRole('button', { name: '2問目を上へ移動' }).click();
+        await edit(page, 1, 'どんな声をかける？');
+        await edit(page, 0, '次に何をする？');
+        page.once('dialog', d => d.dismiss());
+        await page.locator('#cloudPublish').click();
+        await expect(page.locator('#cloudResult')).toBeHidden();
+        const title = '友達への声かけ ' + Date.now();
+        await page.locator('#cloudName').fill(title);
         page.on('dialog', d => d.accept());
-        await page.locator('#cloudUpdate').click();
-        await expect(page.locator('#cloudStatus')).toContainText('更新しました');
+        await page.locator('#cloudPublish').click();
+        await expect(page.locator('#cloudStatus')).toContainText('掲載しました');
+        const published = await page.locator('#cloudLink').inputValue();
+        expect(published).not.toBe(link);
+        await other.goto('/school/library/');
+        await expect(other.locator('#lessons')).not.toContainText('友達との関係');
+        await other.getByText(title).click();
+        await expect(other.locator('.student-preview-question')).toHaveText(['どんな声をかける？', original[0], original[2], '次に何をする？']);
         await other.goto(link);
-        await expect(other.locator('.student-preview-question')).toHaveText([original[1], original[0], original[2]]);
+        await expect(other.locator('.student-preview-question')).toHaveText(original);
         await page.locator('#cloudDelete').click();
         await expect(page.locator('#cloudStatus')).toContainText('削除しました');
-        await other.goto(link);
+        await expect(page.locator('#lessonHelp')).toBeHidden();
+        await other.goto(published);
         await expect(other.locator('#previewErrorText')).toContainText('削除');
+        await page.goto(link);
+        await expect(page.locator('.student-preview-question')).toHaveText(original);
+        await page.locator('#cloudLesson summary').click();
+        await page.locator('#cloudDelete').click();
+        await expect(page.locator('#cloudStatus')).toContainText('削除しました');
         await other.goto(copy);
         await expect(other.locator('.student-preview-question')).toHaveText(original.slice(1));
         await other.locator('#cloudLesson summary').click();
@@ -126,4 +155,126 @@ test('ローカルR2で別の先生の複製、同じリンクの更新、削除
         await other.locator('#cloudDelete').click();
         await expect(other.locator('#cloudStatus')).toContainText('削除しました');
     } finally { await other.close(); }
+});
+
+async function edit(page, number, question, scenario = '') {
+    if (number) await page.getByRole('button', {name: number + '問目を編集', exact: true}).click();
+    else await page.locator('#addQuestion').click();
+    await page.locator('#editQuestion').fill(question);
+    await page.locator('#editScenario').fill(scenario);
+    await page.locator('#editQuestionForm button[type=submit]').click();
+}
+
+test('共有URLの引数に別の問いや設定を足しても、サーバーにある版を表示する', async ({page}) => {
+    const ids = ['support-003'];
+    const edits = [{id:ids[0], question:'元の版の問い', scenario:'<script>文字として表示</script>'}];
+    await page.route(api + '/' + id, route => route.fulfill({ json: { ...base, ids, edits }, headers }));
+    await page.goto(preview + '&lesson=' + id + '&revision=forged&draft=bad#ids=support-002');
+    await expect(page.locator('.student-preview-question')).toHaveText(['元の版の問い']);
+    await expect(page.locator('.student-preview-scenario')).toHaveText(edits[0].scenario);
+    expect(page.url()).not.toMatch(/revision|ids=|draft/);
+    await edit(page, 1, '別の版');
+    expect(page.url()).not.toContain('lesson=');
+    await page.goto(url);
+    await expect(page.locator('.student-preview-question')).toHaveText(['元の版の問い']);
+});
+
+test('テンプレートを編集して原文に戻し、自作を含むセットを通常・印刷・Liveで利用する', async ({page}) => {
+    await page.goto('/画面/選択/teacher-dashboard.html');
+    await finishTeacherGuide(page);
+    await page.getByRole('link', {name:/授業テンプレート/}).click();
+    await expect(page.locator('#templates a')).toHaveCount(6);
+    await page.locator('#templates a').first().click();
+    const rows = page.locator('.student-preview-question');
+    await expect(rows).toHaveCount(3);
+    const original = await rows.allTextContents();
+    await edit(page, 1, '仮の文章');
+    await page.getByRole('button', {name: '1問目を編集'}).click();
+    await page.locator('#undoQuestion').click();
+    await expect(rows).toHaveText(original);
+    const changed = '先生が編集した問い？';
+    const own = 'みんなならどうする？';
+    await edit(page, 1, changed, '新しい場面');
+    await edit(page, 0, own);
+    const expected = [changed, ...original.slice(1), own];
+    await page.reload();
+    await expect(rows).toHaveText(expected);
+    await expect(page.locator('#shareButton')).toBeHidden();
+    expect(decodeURIComponent(page.url())).not.toContain(changed);
+    await page.locator('#backLink').click();
+    await page.locator('#nextButton').click();
+    await expect(rows).toHaveText(expected);
+    await page.locator('#saveLesson summary').click();
+    await page.locator('#lessonName').fill('授業の下書き');
+    await page.locator('#saveLesson button').click();
+    await page.locator('#saveLesson a').click();
+    await page.locator('#savedLessons a').first().click();
+    await expect(rows).toHaveText(expected);
+    const liveCards = await page.evaluate(async () => {
+        const ids = new URL(location.href).searchParams.get('ids').split(',');
+        const edits = window.OmoiLessonCards.read(new URL(location.href).searchParams);
+        return window.OmoiLive.cardsForIds(ids, {avoidHeavy:true, edits});
+    });
+    expect(liveCards.map(q => q.question)).toEqual(expected);
+    expect(liveCards[0].hints).toEqual([]);
+    expect(liveCards[0].scenario).toBe('新しい場面');
+    await page.locator('#printButton').click();
+    await expect(page.locator('.worksheet-question')).toHaveText(expected);
+    await page.locator('#backLink').click();
+    await page.locator('#startButton').click();
+    await expect(page.locator('#scenarioText')).toHaveText('新しい場面');
+    await expect(page.locator('#hintButton')).toBeHidden();
+    await expect(page.locator('#shareButton')).toBeHidden();
+    for (const text of expected) {
+        await expect(page.locator('#questionText')).toHaveText(text);
+        if (text !== own) await page.locator('#nextQuestionButton').click();
+    }
+    await page.reload();
+    await expect(page.locator('#questionText')).toHaveText(own);
+});
+
+test('自作だけの授業を空のセットから作り、Live へ本文と順番を渡す', async ({page}) => {
+    await page.goto('/画面/選択/teacher-dashboard.html');
+    await finishTeacherGuide(page);
+    await page.getByRole('link', { name: /自分で問いを作る/ }).click();
+    await expect(page.locator('#startButton')).toBeDisabled();
+    await edit(page, 0, '一つ目');
+    await edit(page, 0, '二つ目', '二つ目の場面');
+    await page.getByRole('button', {name:'2問目を上へ移動'}).click();
+    await page.getByRole('radio', {name:/Omoi Live/}).check();
+    const live = 'http://127.0.0.1:8787';
+    await page.route(live + '/api/health', route => route.fulfill({ json: { testMode: true }, headers }));
+    let body;
+    await page.route(live + '/api/rooms', route => {
+        body = route.request().postDataJSON();
+        return route.fulfill({ json: { code:'CLASS2', mode:'classroom', hostUrl:'/host/CLASS2#k=HOSTKEY23456789A' }, headers });
+    });
+    await page.route(live + '/host/CLASS2*', route => route.fulfill({ body:'Local room stub' }));
+    await page.locator('#classroomLiveStart').click();
+    await page.waitForURL(live + '/host/CLASS2*');
+    expect(body.questions.map(q => q.question)).toEqual(['二つ目', '一つ目']);
+    expect(body.questions[0].scenario).toBe('二つ目の場面');
+});
+
+test('公開一覧の再試行・追加読み込み・検索とテンプレートの独立性', async ({page}) => {
+    let attempts = 0;
+    const first = { id:'p-8100000000000-' + id, name:'一つ目の授業', count:2 };
+    const second = { ...first, name:'二つ目の授業', id:'p-8200000000000-' + id };
+    await page.route(api + '/public**', route => {
+        if (!attempts++) return route.fulfill({ status:503, headers, json:{} });
+        const cursor = new URL(route.request().url()).searchParams.get('cursor');
+        const json = cursor === 'next' ? {items:[second], cursor:null} : {items:[first], cursor:'next'};
+        return route.fulfill({ json, headers });
+    });
+    await page.goto('/school/library/');
+    await expect(page.locator('#templates a')).toHaveCount(6);
+    await page.getByRole('button', {name:'再試行'}).click();
+    await expect(page.locator('#lessons a')).toHaveCount(1);
+    await page.getByRole('searchbox').fill('二つ目');
+    await expect(page.locator('#lessons a:visible')).toHaveCount(0);
+    await page.getByRole('button', {name:'さらに読み込む'}).click();
+    await expect(page.locator('#lessons a:visible')).toContainText(second.name);
+    await expect(page.locator('#public button')).toBeHidden();
+    await page.getByRole('searchbox').clear();
+    await expect(page.locator('#lessons a:visible')).toHaveCount(2);
 });

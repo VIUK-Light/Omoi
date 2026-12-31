@@ -350,7 +350,7 @@
             const haystack = [
                 question.question,
                 question.reading,
-                scenarioById.get(question.id),
+                question.scenario ?? scenarioById.get(question.id),
                 ...question.labels.map(labelName)
             ].join(" ").normalize("NFKC").toLowerCase();
             if (haystack.includes(term)) return true;
@@ -824,7 +824,7 @@
             text.textContent = question.question;
             text.title = question.question;
 
-            const scenarioText = (scenarioById.get(question.id) || "").trim();
+            const scenarioText = (question.scenario ?? scenarioById.get(question.id) ?? "").trim();
             let detailToggle = null;
             let scenario = null;
             if (scenarioText) {
@@ -970,7 +970,7 @@
 
             const levelBadge = document.createElement("span");
             levelBadge.className = "level-badge";
-            levelBadge.textContent = `${levelNames[question.level] ?? question.level}`;
+            levelBadge.textContent = question.teacherText ? "先生作成・編集" : levelNames[question.level];
             meta.append(levelBadge);
 
             const labels = document.createElement("span");
@@ -990,7 +990,7 @@
             label.append(checkbox, check, text);
             item.append(label);
 
-            const scenarioText = (scenarioById.get(question.id) || "").trim();
+            const scenarioText = (question.scenario ?? scenarioById.get(question.id) ?? "").trim();
             if (scenarioText) {
                 const detail = document.createElement("details");
                 detail.className = "question-pick-detail";
@@ -1251,6 +1251,10 @@
                 .filter(label => label.kind === "topic")
                 .sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
             questions = validateFilterDocument(filterDocument, labelsById);
+            if (roleParam === "teacher" && params.has("draft")) {
+                const cards = window.OmoiLessonCards;
+                questions = cards.apply(questions, cards.read(params));
+            }
 
             loadScenarios().then(() => {
                 scenariosPending = false;
@@ -1341,11 +1345,8 @@
         url.searchParams.set("mode", "student");
         if (isTeacher) {
             url.searchParams.set("role", role);
+            if (params.has("draft")) url.searchParams.set("draft", params.get("draft"));
             if (purpose) url.searchParams.set("purpose", purpose);
-            if (params.has("lesson") && params.has("revision")) {
-                url.searchParams.set("lesson", params.get("lesson"));
-                url.searchParams.set("revision", params.get("revision"));
-            }
         }
 
         if (manualSelection()) {

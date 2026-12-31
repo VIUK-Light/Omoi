@@ -64,7 +64,7 @@
         if (role) url.searchParams.set("role", role);
         const purpose = params.get("purpose");
         if (role === "teacher" && ["live", "worksheet"].includes(purpose)) url.searchParams.set("purpose", purpose);
-        for (const key of ["sel", "themes", "levels", "count", "heavy", "classroom", "pickerLevels", "lesson", "revision"]) {
+        for (const key of ["sel", "themes", "levels", "count", "heavy", "classroom", "pickerLevels", "draft"]) {
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
         }
@@ -249,7 +249,7 @@
 
             const level = document.createElement("span");
             level.className = "worksheet-level";
-            level.textContent = `${levelNames[question.level] ?? question.level}`;
+            level.textContent = question.teacherText ? "先生作成・編集" : levelNames[question.level];
             meta.append(level);
 
             const topic = topicName(question);
@@ -335,7 +335,11 @@
                 (Array.isArray(labelsDoc?.labels) ? labelsDoc.labels : [])
                     .map(label => [label.id, label])
             );
-            const all = Array.isArray(doc.questions) ? doc.questions : [];
+            let all = Array.isArray(doc.questions) ? doc.questions : [];
+            if (params.has("draft")) {
+                const cards = window.OmoiLessonCards;
+                all = cards.apply(all, cards.read(params));
+            }
             const requested = resolveQuestions(all);
             const selected = avoidHeavy ? requested.filter(q => q.sensitivity !== 4) : requested;
             const removed = requested.length - selected.length;

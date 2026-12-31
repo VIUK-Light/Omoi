@@ -1,6 +1,7 @@
 (() => {
     const params = new URLSearchParams(window.location.search);
-    const role = params.get("role") || "";
+    const shared = params.has("lesson");
+    const role = shared ? "teacher" : params.get("role") || "";
     const purposeParam = params.get("purpose");
     const purpose = role === "teacher" && ["live", "worksheet"].includes(purposeParam) ? purposeParam : "";
 
@@ -62,21 +63,30 @@
     const selectedThemes = parseThemeParameter(params.get("themes"));
     const selectedLevels = parseLevelsParameter(params.get("levels"));
     const countParam = parseCountParameter(params.get("count"));
-    const shared = role === "teacher" && params.has("lesson");
     const cloud = window.OmoiSharedLessons;
+    const cards = window.OmoiLessonCards;
+    const addQuestion = document.getElementById("addQuestion");
+    let draft = null;
+    let draftFailed = false;
     let refreshCloud;
+
+    function lessonDeck() {
+        const edits = cards.collect(deck);
+        return { ids: deck.map(q => q.id), heavy, ...(edits.length ? { edits } : {}) };
+    }
+
     let heavy = params.get("heavy") === "1" || params.get("heavy") === "true";
     const classroom = purpose === "live" || params.get("classroom") === "1" || params.get("classroom") === "true";
     const canStartClassroomLive = role === "teacher" && purpose !== "worksheet";
     const lessonMode = document.getElementById("lessonMode");
     const classroomReturnKey = "omoi-classroom-deck-return";
-    const returnToken = role === "teacher" ? params.get("deckReturn") : null;
-    const orderedDeckValue = window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
+    const returnToken = !shared && role === "teacher" ? params.get("deckReturn") : null;
+    const orderedDeckValue = shared ? null : window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
         ?? readReturnedDeck();
     let explicitDeck = orderedDeckValue !== null || params.has("sel");
     let explicitlyEmptied = orderedDeckValue === "";
     let selectionIds = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
-    const selectionIndices = !selectionIds.length && params.has("sel") && window.OmoiShare
+    const selectionIndices = !shared && !selectionIds.length && params.has("sel") && window.OmoiShare
         ? window.OmoiShare.decodeSharePayload(params.get("sel") ?? "")
         : [];
 
@@ -131,9 +141,9 @@
         return list;
     }
 
-    function resolveDeck() {
+    function resolveDeck(edits) {
         if (selectionIds.length > 0) {
-            const byId = new Map(questions.map(question => [question.id, question]));
+            const byId = new Map(cards.apply(questions, edits).map(question => [question.id, question]));
             return selectionIds.map(id => byId.get(id)).filter(Boolean);
         }
         if (selectionIndices.length > 0) {
@@ -169,6 +179,7 @@
     }
 
     function selectionParams(url) {
+        if (draft) url.searchParams.set("draft", draft);
         if (selectedThemes.length > 0) url.searchParams.set("themes", selectedThemes.join(","));
         if (selectedLevels.length > 0) url.searchParams.set("levels", selectedLevels.join(","));
         if (countParam) url.searchParams.set("count", String(countParam));
@@ -182,8 +193,18 @@
     }
 
     function syncUrl() {
+        const state = lessonDeck();
+        try {
+            draft = state.edits ? cards.save(state.edits, draft || undefined) : null;
+            draftFailed = false;
+        } catch {
+            draftFailed = true;
+            draft = cards.token(); // 復元時に誤って編集前の本文を表示しない。
+            showError("編集内容をタブに保存できません。共有リンクを作成するか、ブラウザの保存設定をご確認ください。", false);
+        }
         const url = new URL(window.location.href);
         url.search = "";
+        url.hash = "";
         url.searchParams.set("mode", "student");
         if (role) url.searchParams.set("role", role);
         if (purpose) url.searchParams.set("purpose", purpose);
@@ -192,7 +213,7 @@
         else url.searchParams.set("ids", "");
         selectionParams(url);
         pickerParams(url);
-        cloud.addParams(url, { ids: deck.map(q => q.id), heavy });
+        cloud.addParams(url, state);
         history.replaceState(null, "", url.toString());
     }
 
@@ -212,7 +233,6 @@
         if (purpose) url.searchParams.set("purpose", purpose);
         selectionParams(url);
         pickerParams(url);
-        cloud.addParams(url);
         // 手で外した問いは、設定に戻ったときも候補から選び直さない。
         if (explicitlyEmptied) {
             url.searchParams.set("ids", "");
@@ -274,6 +294,62 @@
         return button;
     }
 
+    function scenarioOf(question) {
+        return question.teacherText ? question.scenario : scenarioById.get(question.id) || "";
+    }
+
+    const editor = document.getElementById("questionEditor");
+    const promptInput = document.getElementById("editQuestion");
+    const scenarioInput = document.getElementById("editScenario");
+    const undo = document.getElementById("undoQuestion");
+    let editIndex;
+    function openEditor(index) {
+        editIndex = index;
+        const question = deck[index];
+        document.getElementById("editorTitle").textContent = question ? (index + 1) + "問目を編集" : "問いを追加";
+        promptInput.value = question?.question || "";
+        promptInput.setCustomValidity("");
+        scenarioInput.value = question ? scenarioOf(question) : "";
+        undo.hidden = !question?.teacherText || cards.own(question.id);
+        editor.showModal();
+        promptInput.focus();
+    }
+
+    function finishEdit(question) {
+        deck[editIndex] = question;
+        editor.close();
+        updateDeck();
+        previewList.children[editIndex].querySelector(".student-preview-edit").focus();
+    }
+
+    if (role === "teacher") {
+        addQuestion.addEventListener("click", () => openEditor(deck.length));
+        document.getElementById("cancelQuestion").addEventListener("click", () => editor.close());
+        promptInput.addEventListener("input", () => promptInput.setCustomValidity(""));
+        undo.addEventListener("click", () => {
+            const original = questions.find(q => q.id === deck[editIndex]?.id);
+            if (original) finishEdit(original);
+        });
+        document.getElementById("editQuestionForm").addEventListener("submit", event => {
+            event.preventDefault();
+            const question = promptInput.value.trim();
+            const scenario = scenarioInput.value.trim();
+            if (!question) {
+                promptInput.setCustomValidity("問いを入力してください。");
+                promptInput.reportValidity();
+                return;
+            }
+            const id = deck[editIndex]?.id || "own-" + cards.token();
+            const original = questions.find(q => q.id === id);
+            if (original && question === original.question && scenario === scenarioOf(original)) {
+                finishEdit(original);
+                return;
+            }
+            const edited = cards.apply(original ? [original] : [], [{ id, question, scenario }]);
+            finishEdit(edited[0]);
+        });
+    }
+
     function renderList() {
         if (!previewList) return;
         previewList.replaceChildren();
@@ -294,7 +370,17 @@
             const level = document.createElement("span");
             level.className = "level-badge";
             level.textContent = `${levelNames[question.level] ?? question.level}`;
+            if (question.teacherText) level.textContent = cards.own(question.id) ? "先生作成" : "編集済み";
             meta.append(num, level);
+            if (role === "teacher") {
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.className = "student-preview-edit";
+                edit.textContent = "編集";
+                edit.setAttribute("aria-label", (index + 1) + "問目を編集");
+                edit.addEventListener("click", () => openEditor(index));
+                meta.append(edit);
+            }
 
             if (question.sensitivity === 4) {
                 const heavyBadge = document.createElement("span");
@@ -307,7 +393,7 @@
             text.className = "student-preview-question";
             text.textContent = question.question;
 
-            const scenario = scenarioById.get(question.id) || "";
+            const scenario = scenarioOf(question);
             if (scenario) {
                 const scenarioBlock = document.createElement("p");
                 scenarioBlock.className = "student-preview-scenario";
@@ -347,35 +433,38 @@
 
     function renderAction() {
         const count = deck.length;
-        if (backLink) backLink.href = backUrl();
+        const teacherText = deck.some(q => q.teacherText);
+        document.getElementById("teacherTextNote").hidden = !teacherText;
+        if (backLink && draftFailed) backLink.removeAttribute("href");
+        else if (backLink) backLink.href = backUrl();
         if (previewCount) previewCount.textContent = count > 0 ? `${count}問` : "0問";
         if (previewTotal) previewTotal.textContent = `${count}問`;
         if (previewBreakdown) {
             previewBreakdown.textContent = count > 0
                 ? "このセットで始められます"
-                : "問いがありません。設定に戻って選び直してください。";
+                : role === "teacher" ? "「＋ 問いを追加」か設定から問いを選んでください。" : "問いがありません。設定に戻って選び直してください。";
         }
-        if (startButton) startButton.disabled = count === 0;
+        if (startButton) startButton.disabled = !count || draftFailed;
         if (classroomLiveStart) {
             classroomLiveStart.disabled = !canStartClassroomLive || count === 0 || classroomLiveStart.dataset.liveBusy === "1";
         }
-        if (shareButton) shareButton.disabled = count === 0;
-        if (printButton) printButton.disabled = count === 0;
+        shareButton.hidden = teacherText;
+        shareButton.disabled = !count || teacherText;
+        if (printButton) printButton.disabled = !count || draftFailed;
         saveLesson.querySelector("button").disabled = count === 0;
     }
 
     async function load() {
         renderSummary();
-        const revision = shared ? params.get("revision") : null;
+        let edits = [];
         if (shared) {
             try {
                 const lesson = await cloud.load(params.get("lesson"));
-                if (!revision) {
-                    explicitDeck = true;
-                    selectionIds = lesson.ids;
-                    heavy = lesson.heavy;
-                    explicitlyEmptied = false;
-                }
+                explicitDeck = true;
+                selectionIds = lesson.ids;
+                heavy = lesson.heavy;
+                edits = lesson.edits;
+                explicitlyEmptied = false;
                 backLink.textContent = "← 問いを選び直す";
             } catch (error) {
                 showError(error.message, error.status !== 404);
@@ -383,6 +472,20 @@
                 previewBreakdown.textContent = "共有リンクを確認してください。";
                 backLink.href = "teacher-dashboard.html";
                 backLink.textContent = "← 教師向けダッシュボードへ";
+                return;
+            }
+        }
+        if (!shared && role === "teacher") {
+            try {
+                if (params.has("localLesson")) {
+                    edits = window.OmoiTeacherDecks.localEdits(params.get("localLesson"));
+                } else {
+                    edits = cards.read(params);
+                    draft = params.get("draft");
+                }
+            } catch {
+                showError("編集内容を復元できません。共有リンクか保存したセットから開き直してください。", false);
+                backLink.href = "teacher-dashboard.html";
                 return;
             }
         }
@@ -408,7 +511,7 @@
                         .map(question => [question.id, question.scenario.trim()])
                 );
             }
-            deck = resolveDeck();
+            deck = resolveDeck(edits);
             const previousLength = deck.length;
             const missing = selectionIds.length > previousLength ? selectionIds.length - previousLength : 0;
             if (heavy) deck = deck.filter(question => question.sensitivity !== 4);
@@ -425,14 +528,15 @@
             }
             if (role === "teacher") {
                 saveLesson.hidden = false;
+                addQuestion.hidden = false;
                 refreshCloud = cloud.init(
-                    () => ({ ids: deck.map(q => q.id), heavy }),
+                    lessonDeck,
                     () => {
                         explicitDeck = true;
                         syncUrl();
                         renderSummary();
                         renderAction();
-                    }, revision
+                    }
                 );
             }
             if (returnToken && orderedDeckValue === null) {
@@ -484,7 +588,7 @@
                 return;
             }
             try {
-                const saved = window.OmoiTeacherDecks.save({ name, ids: deck.map(q => q.id), heavy });
+                const saved = window.OmoiTeacherDecks.save({ name, ...lessonDeck() });
                 lessonStatus.textContent = saved ? `「${name}」を保存しました（${deck.length}問）。` : "上書きをキャンセルしました。";
                 saveLesson.querySelector("a").hidden = false;
             } catch {
@@ -536,12 +640,12 @@
             if (!liveChoice.checked || classroomLiveStart.disabled || deck.length === 0) return;
             const password = classroomPassword.value;
             const ids = deck.map(question => question.id);
-            const cards = window.OmoiLive.cardsForIds(ids, { avoidHeavy: heavy }).then(loadedCards => {
+            const liveCards = window.OmoiLive.cardsForIds(ids, { avoidHeavy: heavy, edits: cards.collect(deck) }).then(loadedCards => {
                 if (loadedCards.length !== ids.length) throw new Error("選んだ問いをすべて読み込めませんでした。");
                 return loadedCards;
             });
             lessonMode.disabled = true;
-            await window.OmoiLive.startLiveMode(classroomLiveStart, cards, undefined, {
+            await window.OmoiLive.startLiveMode(classroomLiveStart, liveCards, undefined, {
                 mode: "classroom",
                 returnUrl: classroomReturnUrl(),
                 shuffle: false,
@@ -598,7 +702,6 @@
             if (purpose) url.searchParams.set("purpose", purpose);
             selectionParams(url);
             pickerParams(url);
-            cloud.addParams(url);
             window.location.href = url.toString();
         });
     }

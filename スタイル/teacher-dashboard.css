@@ -171,3 +171,20 @@
     .teacher-dashboard-action-primary { border: 1px solid LinkText; }
     .classroom { display: none; }
 }
+
+.teacher-library {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    border-bottom: 1px solid var(--omoi-rule);
+    margin-bottom: 12px;
+}
+.teacher-library a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    color: var(--omoi-link);
+    font-weight: 600;
+    text-decoration: none;
+}
+.teacher-library a:hover { text-decoration: underline; }

@@ -133,6 +133,8 @@
 #cloudQR svg { width: 152px; height: 152px; background: white; display: block; }
 #cloudDelete { color: var(--omoi-ink); }
 #cloudStatus { font-weight: 600; }
+#lessonHelp { overflow-wrap: anywhere; }
+#lessonHelp a { color: var(--omoi-link); }
 .save-lesson a {
     display: inline-block;
     color: var(--omoi-link, #24566b);
@@ -258,6 +260,45 @@
     overflow-wrap: anywhere;
 }
 
+#questionEditor {
+    width: min(32rem, calc(100% - 28px));
+    max-height: 88dvh;
+    box-sizing: border-box;
+    padding: clamp(16px, 4vw, 26px);
+    background: var(--omoi-page, white);
+    color: var(--omoi-ink, #111);
+    border: 1px solid var(--omoi-border);
+    border-radius: 16px;
+}
+#questionEditor::backdrop { background: rgb(0 0 0 / .44); }
+#questionEditor h2 { margin: 0; font-size: 1.25rem; }
+#editQuestionForm { display: grid; gap: 16px; }
+#editQuestionForm label { display: grid; gap: 6px; font-weight: 600; }
+#editQuestionForm textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    background: var(--omoi-page, white);
+    border: 1px solid var(--omoi-border, #bbb);
+    border-radius: 8px;
+    color: inherit;
+    font: 1rem/1.6 sans-serif;
+    resize: vertical;
+}
+.editor-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.student-preview-edit {
+    margin-left: auto;
+    background: transparent;
+    color: var(--omoi-link, #24566b);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    padding: 8px;
+    border: 0;
+    cursor: pointer;
+}
+.student-preview-edit:hover { text-decoration: underline; }
+#teacherTextNote { border-left: 3px solid var(--omoi-link); padding-inline: 12px; }
 .student-preview-controls {
     display: grid;
     gap: 4px;
@@ -402,6 +443,9 @@
 
     .custom-action-bar,
     .student-preview-controls,
+    #addQuestion,
+    .student-preview-edit,
+    #teacherTextNote,
     .save-lesson,
     .lesson-mode,
     .student-preview-live,
