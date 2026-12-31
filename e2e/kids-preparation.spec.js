@@ -25,6 +25,23 @@ async function prepare(page) {
     await expect(page.locator('#cloudResult')).toBeHidden();
 }
 
+test('Kidsの仕上げボタンはスマホとPCで十分な高さがあり、完了ボタンまで移動できる', async ({ page }) => {
+    await page.goto(teacher);
+    await page.locator('#library-cards label').first().click();
+    const jump = page.locator('#jumpToLesson');
+    const finish = page.locator('#cloudCreate');
+    for (const width of [320, 1152]) {
+        await page.setViewportSize({width, height:width === 320 ? 568 : 810});
+        expect((await jump.boundingBox()).height).toBeGreaterThanOrEqual(52);
+        await jump.click();
+        await expect(finish).toBeInViewport({ratio:1});
+        const box = await finish.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(56);
+        expect(box.width).toBeCloseTo((await page.locator('#cloudForm').boundingBox()).width, 0);
+        await finish.click({trial:true});
+    }
+});
+
 test('Kidsの下書きを復元して投影し、編集した公式カードを元に戻す', async ({ page }) => {
     await page.setViewportSize({width:320, height:568});
     await prepare(page);
