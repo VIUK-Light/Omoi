@@ -1,3 +1,5 @@
+import { directory, collections, screenshot } from "./collections.mjs";
+import { syncCollections } from "./sync-collections.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,6 +7,8 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const origin = "https://omoi.viuk-light.org";
 const shareImage = "画像/og-image-v2.png";
+
+syncCollections();
 
 const publicPages = [
     {
@@ -48,7 +52,20 @@ const publicPages = [
     }
 ];
 
+for (const page of [directory, ...collections]) {
+    publicPages.push({
+        file: page.path.slice(1) + "index.html",
+        favicon: "/画像/omoi-icon.svg",
+        url: origin + page.path,
+        shareImage: screenshot(page),
+        requiredTypes: ["WebPage", "BreadcrumbList", "ItemList"]
+    });
+}
+
 const noindexPages = [
+    "school/index.html",
+    "school/kids/index.html",
+    "画面/対話/worksheet.html",
     "画面/選択/select.html",
     "画面/対話/question.html",
     "画面/対話/warning.html",
