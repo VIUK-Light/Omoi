@@ -107,3 +107,17 @@ test('existing question links keep their query on both releases', async ({page})
         expect(new URL(page.url()).searchParams.get('id')).toBe('bridge-001');
     }
 });
+
+test('without JavaScript the staged site retains the previous home and guide', async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+    try {
+        await page.goto('/');
+        await expect(page.getByRole('heading', { name: 'Omoi v3', exact: true })).toBeVisible();
+        await expect(page.locator('.edition-links')).toHaveCount(0);
+        await page.getByRole('link', { name: '使い方', exact: true }).click();
+        await expect(page).toHaveURL(/guide\.html/);
+        await expect(page.locator('main')).toBeVisible();
+    } finally {
+        await page.close();
+    }
+});
