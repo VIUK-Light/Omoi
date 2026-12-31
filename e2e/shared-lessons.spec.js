@@ -68,9 +68,12 @@ test('共有する情報を限定し、作成者が編集した場合も別の�
     expect(requests[0].data).toEqual({name:base.name, heavy:true, ids:['support-003','support-001','support-002'],
         clientId:expect.any(String),turnstileToken:null});
     expect(page.url()).not.toContain(ownerKey);
+    await page.locator('#lessonHelp summary').click();
+    await expect(page.locator('#lessonHelp a')).toBeVisible();
+    await expect(page.locator('#lessonHelp a')).toContainText('contact@viuk-light.org');
     const mail = new URL(await page.locator('#lessonHelp a').getAttribute('href'));
     expect(mail.protocol).toBe('mailto:');
-    expect(mail.pathname).toBe('VIUK-Light@protonmail.com');
+    expect(mail.pathname).toBe('contact@viuk-light.org');
     expect(mail.searchParams.get('body')).toContain(href.href);
     for (const secret of [ownerKey, 'not-for-sharing', 'support-003', base.name]) {
         expect(decodeURIComponent(mail.href)).not.toContain(secret);
@@ -277,4 +280,24 @@ test('公開一覧の再試行・追加読み込み・検索とテンプレー�
     await expect(page.locator('#public button')).toBeHidden();
     await page.getByRole('searchbox').clear();
     await expect(page.locator('#lessons a:visible')).toHaveCount(2);
+});
+
+
+test('問い合わせ先を公式サイトに合わせ、スマホで公開範囲を選ぶ前に確認できる', async ({page}) => {
+    const address = 'contact@viuk-light.org';
+    await page.setViewportSize({width:320, height:640});
+    await page.route(api + '/public', route => route.fulfill({ json:{items:[], cursor:null}, headers }));
+    for (const path of ['/画面/案内/terms.html', '/画面/案内/guide.html', '/school/library/']) {
+        await page.goto(path);
+        const contact = page.locator('a[href^="mailto:"]');
+        await expect(contact).toHaveAttribute('href', 'mailto:' + address);
+        await expect(contact).toHaveText(address);
+    }
+    await page.locator('.contact summary').click();
+    await expect(page.locator('.contact a')).toBeVisible();
+    await page.goto(preview);
+    await page.locator('#cloudLesson summary').click();
+    await expect(page.locator('#cloudCreate')).toHaveAccessibleDescription(/リンクを知る人だけ/);
+    await expect(page.locator('#cloudPublish')).toHaveAccessibleDescription(/生徒を含め誰でも/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

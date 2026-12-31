@@ -119,7 +119,8 @@
         // 閲覧用の短いリンクだけをメールの下書きに入れる。管理キーや編集中の内容は渡さない。
         const subject = "Omoi School 授業セットの削除依頼・お問い合わせ";
         const body = "対象の共有リンク\r\n" + link(id) + "\r\n\r\nご希望の対応と理由（管理キーや生徒の個人情報は記載しないでください）\r\n";
-        help.querySelector("a").href = "mailto:VIUK-Light@protonmail.com?subject=" + encodeURIComponent(subject) +
+        const mail = help.querySelector("a");
+        mail.href = mail.href.split("?")[0] + "?subject=" + encodeURIComponent(subject) +
             "&body=" + encodeURIComponent(body);
     }
 
@@ -140,7 +141,11 @@
     function showLesson() {
         showContact(current?.id);
         const owner = current && management(current.id);
-        panel.querySelector("summary").textContent = current ? "共有セット「" + current.name + "」" : "先生と共有する";
+        const scope = current?.published ? "公開中" : "リンク限定";
+        panel.querySelector("summary").textContent = current ? scope + "「" + current.name + "」の共有・管理" : "先生と共有する";
+        el("cloudNotice").textContent = current
+            ? "新しい版を作成します。元のリンクと公開範囲は変わりません。個人情報は入れないでください。"
+            : "名前と問いに個人情報を入れないでください。";
         el("cloudResult").hidden = !current;
         remove.hidden = !owner;
         create.textContent = current ? "新しい共有リンクを作成" : "共有リンクを作成";
@@ -149,7 +154,7 @@
         const href = link(current.id);
         el("cloudLink").value = href;
         el("cloudInfo").textContent = (current.published ? "公開ライブラリ掲載中" : "リンク限定") + "・" +
-            new Date(current.expiresAt).toLocaleDateString("ja-JP") + "まで有効。この版の内容は変更できません。";
+            new Date(current.expiresAt).toLocaleDateString("ja-JP") + "まで有効";
         if (window.qrcode) {
             const qr = window.qrcode(0, "M");
             qr.addData(href);
@@ -236,6 +241,7 @@
                 }
                 showLesson();
                 onChange();
+                if (writing) el("copyLesson").focus();
             } catch (error) {
                 message = error.message;
             } finally {
