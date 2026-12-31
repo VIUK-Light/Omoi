@@ -203,8 +203,10 @@ test('category, level, count, heavy and classroom settings reach the question UR
   await expect(page.getByRole('heading', { name: 'セットの確認' })).toBeVisible();
   await expect(page.locator('#previewTotal')).toHaveText('5問');
   await expect(page.locator('.student-preview-item')).toHaveCount(5);
+  await page.getByRole('radio', { name: /Omoi Live/ }).check();
   await expect(page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' })).toBeEnabled();
 
+  await page.getByRole('radio', { name: /通常/ }).check();
   await page.locator('#startButton').click();
   await expect(page).toHaveURL(/\/question\.html\?mode=student/);
   const url = new URL(page.url());
@@ -646,6 +648,7 @@ test('teacher settings open ready for a Live classroom set after switching from 
   expect(url.searchParams.get('classroom')).toBe('1');
   expect(url.searchParams.get('heavy')).toBe('1');
   await expect(page.locator('#previewTotal')).toHaveText('10問', ready);
+  await page.getByRole('radio', { name: /Omoi Live/ }).check();
   await expect(page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' })).toBeEnabled();
 });
 

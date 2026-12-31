@@ -66,6 +66,52 @@
     color: var(--color-icon-blue);
     --board: color-mix(in srgb, var(--color-icon-blue) 76%, var(--color-background-blue));
 }
+.saved-lessons { margin-top: var(--spacing-6); }
+.saved-lessons h2 { margin: 0; font-size: 1.125rem; }
+.saved-lessons p, .saved-lessons small {
+    color: var(--omoi-secondary);
+    font-size: .8125rem;
+}
+.saved-lessons p { margin: var(--spacing-2) 0 var(--spacing-3); }
+.saved-lessons ul { list-style: none; margin: 0; padding: 0; }
+.saved-lessons li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    border-top: 1px solid var(--omoi-rule);
+}
+.saved-lessons a {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--spacing-1) var(--spacing-3);
+    padding: var(--spacing-3) var(--spacing-4) var(--spacing-3) 0;
+    color: inherit;
+    text-decoration: none;
+}
+.saved-lessons a::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: .5rem;
+    height: .5rem;
+    border: solid currentColor;
+    border-width: 1.6px 1.6px 0 0;
+    transform: rotate(45deg);
+}
+.saved-lessons button {
+    font: inherit;
+    font-size: .875rem;
+    color: var(--omoi-secondary);
+    background: transparent;
+    border: 0;
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+}
+.saved-lessons :is(a, button):hover { background: var(--color-overlay-hover); }
+
 .teacher-materials {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

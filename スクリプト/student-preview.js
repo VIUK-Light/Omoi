@@ -21,6 +21,9 @@
     const previewError = document.getElementById("previewError");
     const previewErrorText = document.getElementById("previewErrorText");
     const retryLoadButton = document.getElementById("retryLoadButton");
+    const saveLesson = document.getElementById("saveLesson");
+    const lessonName = document.getElementById("lessonName");
+    const lessonStatus = document.getElementById("lessonStatus");
 
     const levelNames = { 2: "低", 3: "中", 4: "高" };
 
@@ -61,7 +64,8 @@
     const countParam = parseCountParameter(params.get("count"));
     const heavy = params.get("heavy") === "1" || params.get("heavy") === "true";
     const classroom = purpose === "live" || params.get("classroom") === "1" || params.get("classroom") === "true";
-    const canStartClassroomLive = classroom && role === "teacher" && purpose !== "worksheet";
+    const canStartClassroomLive = role === "teacher" && purpose !== "worksheet";
+    const lessonMode = document.getElementById("lessonMode");
     const classroomReturnKey = "omoi-classroom-deck-return";
     const returnToken = role === "teacher" ? params.get("deckReturn") : null;
     const orderedDeckValue = window.OmoiShare.readOrderedDeckValue(params, window.location.hash)
@@ -217,6 +221,7 @@
         const parts = [];
         if (explicitDeck) {
             parts.push("選んだ問い");
+            if (heavy) parts.push("重い内容を除外");
         } else {
             if (selectedThemes.length > 0) parts.push(`${selectedThemes.length}カテゴリー`);
             else parts.push("学校・若者向け");
@@ -232,6 +237,35 @@
         if (classroom) parts.push("授業モード");
         if (role === "teacher") parts.push("教師");
         if (previewSummary) previewSummary.textContent = parts.join("・");
+    }
+
+    function updateDeck() {
+        lessonStatus.textContent = "";
+        explicitDeck = true;
+        explicitlyEmptied = deck.length === 0;
+        syncUrl();
+        renderSummary();
+        renderList();
+        renderAction();
+    }
+
+    function moveButton(index, offset) {
+        const button = document.createElement("button");
+        const target = index + offset;
+        button.type = "button";
+        button.className = "student-preview-move";
+        button.textContent = offset < 0 ? "↑" : "↓";
+        button.setAttribute("aria-label", `${index + 1}問目を${offset < 0 ? "上" : "下"}へ移動`);
+        button.disabled = target < 0 || target >= deck.length;
+        button.addEventListener("click", () => {
+            [deck[index], deck[target]] = [deck[target], deck[index]];
+            updateDeck();
+            const buttons = previewList.children[target].querySelectorAll(".student-preview-move");
+            const next = buttons[offset < 0 ? 0 : 1];
+            (next.disabled ? buttons[offset < 0 ? 1 : 0] : next).focus();
+            previewCount.textContent = `${index + 1}問目を${target + 1}問目に移動しました`;
+        });
+        return button;
     }
 
     function renderList() {
@@ -284,12 +318,7 @@
             remove.setAttribute("aria-label", `${index + 1}問目「${question.question}」をセットから外す`);
             remove.addEventListener("click", () => {
                 deck = deck.filter(q => q.id !== question.id);
-                explicitDeck = true;
-                explicitlyEmptied = deck.length === 0;
-                syncUrl();
-                renderSummary();
-                renderList();
-                renderAction();
+                updateDeck();
                 if (deck.length > 0) {
                     const items = previewList.querySelectorAll(".student-preview-remove");
                     const target = items[Math.min(index, items.length - 1)];
@@ -299,7 +328,13 @@
                 }
             });
 
-            item.append(main, remove);
+            const controls = document.createElement("div");
+            controls.className = "student-preview-controls";
+            controls.append(remove);
+            if (role === "teacher" && deck.length > 1) {
+                controls.append(moveButton(index, -1), moveButton(index, 1));
+            }
+            item.append(main, controls);
             previewList.append(item);
         });
     }
@@ -320,6 +355,7 @@
         }
         if (shareButton) shareButton.disabled = count === 0;
         if (printButton) printButton.disabled = count === 0;
+        saveLesson.querySelector("button").disabled = count === 0;
     }
 
     async function load() {
@@ -348,13 +384,18 @@
             }
             deck = resolveDeck();
             const previousLength = deck.length;
+            const missing = selectionIds.length > previousLength ? selectionIds.length - previousLength : 0;
             if (heavy) deck = deck.filter(question => question.sensitivity !== 4);
             const removed = previousLength - deck.length;
             hideError();
-            if (removed) {
+            if (removed || missing) {
                 explicitDeck = true;
                 explicitlyEmptied = deck.length === 0;
-                showError(`安全設定に合わせて、重い内容に分類された問いを${removed}問除外しました。${deck.length ? "残りのセットを確認してください。" : "設定から問いを選び直してください。"}`, false);
+                const notices = [];
+                if (missing) notices.push(`公開されていない問いを${missing}問除外しました。`);
+                if (removed) notices.push(`安全設定に合わせて、重い内容に分類された問いを${removed}問除外しました。`);
+                notices.push(deck.length ? "残りのセットを確認してください。" : "設定から問いを選び直してください。");
+                showError(notices.join(""), false);
             }
             if (returnToken && orderedDeckValue === null) {
                 showError("直前の授業セットを復元できませんでした。設定から選び直してください。", false);
@@ -392,8 +433,39 @@
         });
     }
 
+    if (role === "teacher") {
+        saveLesson.hidden = false;
+        lessonName.addEventListener("input", () => { lessonStatus.textContent = ""; });
+        document.getElementById("saveLessonForm").addEventListener("submit", event => {
+            event.preventDefault();
+            if (!deck.length) return;
+            const name = lessonName.value.trim();
+            if (!name) {
+                lessonStatus.textContent = "セット名を入力してください。";
+                lessonName.focus();
+                return;
+            }
+            try {
+                const saved = window.OmoiTeacherDecks.save({ name, ids: deck.map(q => q.id), heavy });
+                lessonStatus.textContent = saved ? `「${name}」を保存しました（${deck.length}問）。` : "上書きをキャンセルしました。";
+                saveLesson.querySelector("a").hidden = false;
+            } catch {
+                lessonStatus.textContent = "保存できませんでした。ブラウザの保存設定と空き容量を確認してください。";
+            }
+        });
+    }
+
     if (canStartClassroomLive && classroomLive && classroomLiveStart) {
-        classroomLive.hidden = false;
+        const liveChoice = lessonMode.querySelector('[value="live"]');
+        lessonMode.hidden = false;
+        if (purpose === "live") liveChoice.checked = true;
+        startButton.textContent = "通常で始める";
+        function applyLessonMode() {
+            classroomLive.hidden = classroomLiveStart.hidden = !liveChoice.checked;
+            startButton.hidden = liveChoice.checked;
+        }
+        lessonMode.addEventListener("change", applyLessonMode);
+        applyLessonMode();
         const peek = document.getElementById("peekPassword");
         const reveal = () => { classroomPassword.type = "text"; };
         const conceal = () => { classroomPassword.type = "password"; };
@@ -420,17 +492,17 @@
         window.addEventListener("blur", conceal);
         window.addEventListener("pagehide", conceal);
         document.addEventListener("visibilitychange", conceal);
-        if (purpose === "live") classroomLiveStart.classList.replace("student-preview-secondary-button", "student-preview-primary-button");
         classroomLive.addEventListener("submit", async event => {
             event.preventDefault();
             conceal();
-            if (classroomLiveStart.disabled || deck.length === 0) return;
+            if (!liveChoice.checked || classroomLiveStart.disabled || deck.length === 0) return;
             const password = classroomPassword.value;
             const ids = deck.map(question => question.id);
             const cards = window.OmoiLive.cardsForIds(ids, { avoidHeavy: heavy }).then(loadedCards => {
                 if (loadedCards.length !== ids.length) throw new Error("選んだ問いをすべて読み込めませんでした。");
                 return loadedCards;
             });
+            lessonMode.disabled = true;
             await window.OmoiLive.startLiveMode(classroomLiveStart, cards, undefined, {
                 mode: "classroom",
                 returnUrl: classroomReturnUrl(),
@@ -438,6 +510,7 @@
                 password,
                 ...(classroomRosterNumberRequired.checked ? { rosterNumberRequired: true } : {})
             });
+            lessonMode.disabled = false;
             renderAction();
         });
     }
