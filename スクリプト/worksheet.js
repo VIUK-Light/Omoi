@@ -64,7 +64,7 @@
         if (role) url.searchParams.set("role", role);
         const purpose = params.get("purpose");
         if (role === "teacher" && ["live", "worksheet"].includes(purpose)) url.searchParams.set("purpose", purpose);
-        for (const key of ["sel", "themes", "levels", "count", "heavy", "classroom", "pickerLevels"]) {
+        for (const key of ["sel", "themes", "levels", "count", "heavy", "classroom", "pickerLevels", "lesson", "revision"]) {
             const value = params.get(key);
             if (value) url.searchParams.set(key, value);
         }

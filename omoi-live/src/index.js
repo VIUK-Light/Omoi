@@ -14,6 +14,7 @@ import {
 import { verifyTurnstile, isTestMode } from "./turnstile.js";
 import { createPasswordVerifier, validClassroomPassword } from "./classroom-password.js";
 import { CODE_LENGTH, randomToken } from "./room-code.js";
+import { lessonRequest } from "./lessons.js";
 
 export { RoomDO, RateLimiterDO };
 
@@ -44,8 +45,8 @@ const MAX_QUESTIONS_BYTES = 2 * 1024 * 1024;
 function corsHeaders() {
     return {
         "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization",
         "Access-Control-Max-Age": "86400"
     };
 }
@@ -241,6 +242,30 @@ export default {
             } catch (error) { /* healthy 判定で false 扱い */ }
             const healthy = turnstileConfigured && !testMode && rateLimiterOk;
             return json({ ok: healthy, turnstileConfigured, testMode, rateLimiterOk }, healthy ? 200 : 503);
+        }
+
+        const lesson = /^\/api\/lessons(?:\/([^/]+))?$/.exec(path);
+        if (lesson) {
+            return lessonRequest(request, env.LESSONS, lesson[1] ?? null, async body => {
+                if (isTestMode(env)) return null;
+                const write = request.method !== "GET";
+                const windowMs = 600_000;
+                const checks = [{
+                    key: (write ? "lesson-write-" : "lesson-read-") + clientKey(request),
+                    limit: write ? 120 : 600, windowMs
+                }];
+                if (write && validClientId(body.clientId)) {
+                    checks.push({ key: "lesson-device:" + body.clientId, limit: 20, windowMs });
+                }
+                const rate = await checkRateLimit(env, checks, windowMs);
+                if (!rate.ok) return json({ error: "lesson rate limit" }, rate.status,
+                    rate.status === 429 ? { "Retry-After": String(Math.ceil(rate.retryAfterMs / 1000)) } : {});
+                if (write) {
+                    const result = await verifyTurnstile(env, body.turnstileToken, request.headers.get("CF-Connecting-IP"));
+                    if (!result.ok) return json({ error: "turnstile verification failed" }, 403);
+                }
+                return null;
+            });
         }
 
         // ルーム作成

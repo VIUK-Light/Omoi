@@ -62,7 +62,10 @@
     const selectedThemes = parseThemeParameter(params.get("themes"));
     const selectedLevels = parseLevelsParameter(params.get("levels"));
     const countParam = parseCountParameter(params.get("count"));
-    const heavy = params.get("heavy") === "1" || params.get("heavy") === "true";
+    const shared = role === "teacher" && params.has("lesson");
+    const cloud = window.OmoiSharedLessons;
+    let refreshCloud;
+    let heavy = params.get("heavy") === "1" || params.get("heavy") === "true";
     const classroom = purpose === "live" || params.get("classroom") === "1" || params.get("classroom") === "true";
     const canStartClassroomLive = role === "teacher" && purpose !== "worksheet";
     const lessonMode = document.getElementById("lessonMode");
@@ -72,7 +75,7 @@
         ?? readReturnedDeck();
     let explicitDeck = orderedDeckValue !== null || params.has("sel");
     let explicitlyEmptied = orderedDeckValue === "";
-    const selectionIds = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
+    let selectionIds = window.OmoiShare.parseOrderedDeckIds(orderedDeckValue);
     const selectionIndices = !selectionIds.length && params.has("sel") && window.OmoiShare
         ? window.OmoiShare.decodeSharePayload(params.get("sel") ?? "")
         : [];
@@ -189,6 +192,7 @@
         else url.searchParams.set("ids", "");
         selectionParams(url);
         pickerParams(url);
+        cloud.addParams(url, { ids: deck.map(q => q.id), heavy });
         history.replaceState(null, "", url.toString());
     }
 
@@ -208,6 +212,7 @@
         if (purpose) url.searchParams.set("purpose", purpose);
         selectionParams(url);
         pickerParams(url);
+        cloud.addParams(url);
         // 手で外した問いは、設定に戻ったときも候補から選び直さない。
         if (explicitlyEmptied) {
             url.searchParams.set("ids", "");
@@ -241,6 +246,7 @@
 
     function updateDeck() {
         lessonStatus.textContent = "";
+        refreshCloud?.();
         explicitDeck = true;
         explicitlyEmptied = deck.length === 0;
         syncUrl();
@@ -360,6 +366,26 @@
 
     async function load() {
         renderSummary();
+        const revision = shared ? params.get("revision") : null;
+        if (shared) {
+            try {
+                const lesson = await cloud.load(params.get("lesson"));
+                if (!revision) {
+                    explicitDeck = true;
+                    selectionIds = lesson.ids;
+                    heavy = lesson.heavy;
+                    explicitlyEmptied = false;
+                }
+                backLink.textContent = "← 問いを選び直す";
+            } catch (error) {
+                showError(error.message, error.status !== 404);
+                previewSummary.textContent = "共有セットを開けませんでした。";
+                previewBreakdown.textContent = "共有リンクを確認してください。";
+                backLink.href = "teacher-dashboard.html";
+                backLink.textContent = "← 教師向けダッシュボードへ";
+                return;
+            }
+        }
         try {
             const [labelsRes, filterRes, indexRes] = await Promise.all([
                 fetch("../../データ/索引/labels.json"),
@@ -396,6 +422,18 @@
                 if (removed) notices.push(`安全設定に合わせて、重い内容に分類された問いを${removed}問除外しました。`);
                 notices.push(deck.length ? "残りのセットを確認してください。" : "設定から問いを選び直してください。");
                 showError(notices.join(""), false);
+            }
+            if (role === "teacher") {
+                saveLesson.hidden = false;
+                refreshCloud = cloud.init(
+                    () => ({ ids: deck.map(q => q.id), heavy }),
+                    () => {
+                        explicitDeck = true;
+                        syncUrl();
+                        renderSummary();
+                        renderAction();
+                    }, revision
+                );
             }
             if (returnToken && orderedDeckValue === null) {
                 showError("直前の授業セットを復元できませんでした。設定から選び直してください。", false);
@@ -434,7 +472,7 @@
     }
 
     if (role === "teacher") {
-        saveLesson.hidden = false;
+        shareButton.textContent = "生徒用リンク";
         lessonName.addEventListener("input", () => { lessonStatus.textContent = ""; });
         document.getElementById("saveLessonForm").addEventListener("submit", event => {
             event.preventDefault();
@@ -560,6 +598,7 @@
             if (purpose) url.searchParams.set("purpose", purpose);
             selectionParams(url);
             pickerParams(url);
+            cloud.addParams(url);
             window.location.href = url.toString();
         });
     }

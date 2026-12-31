@@ -1342,6 +1342,10 @@
         if (isTeacher) {
             url.searchParams.set("role", role);
             if (purpose) url.searchParams.set("purpose", purpose);
+            if (params.has("lesson") && params.has("revision")) {
+                url.searchParams.set("lesson", params.get("lesson"));
+                url.searchParams.set("revision", params.get("revision"));
+            }
         }
 
         if (manualSelection()) {

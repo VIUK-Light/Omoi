@@ -3,6 +3,29 @@
 Omoi の対話モードと授業モードのルーム同期サーバー。
 Cloudflare Workers + Durable Objects で動く。UI は `public/`、API と WebSocket は `src/`。
 
+## Omoi School の共有セット
+
+公開前に Worker と同じアカウントに非公開の R2 バケット `omoi-school-lessons` を用意します。`wrangler.jsonc` の `LESSONS` が参照します。公開ドメインやバケットへのブラウザ用アクセス権は不要です。初回の設定例は以下のとおりです。既存のバケットやルールは再作成せず、設定を確認します。
+
+```sh
+npx wrangler r2 bucket create omoi-school-lessons
+npx wrangler r2 bucket lifecycle add omoi-school-lessons expire-lessons lessons/v1/ --expire-days 365
+npx wrangler r2 bucket lifecycle list omoi-school-lessons
+```
+
+R2 の物理削除には時間差があります。Worker は最終更新から365日経過した時点で閲覧・更新を拒否します。削除操作では対象の内容を条件付きで空にしてから削除します。更新と削除はリビジョンと R2 の ETag を検査し、競合時は 409 を返します。
+
+| API | 用途 |
+| --- | --- |
+| `POST /api/lessons` | 名前、順序付きの問い ID（最大2048問）、重い内容を避ける設定を保存。複製も新規作成と同じ。管理キーはこの応答だけに含む |
+| `GET /api/lessons/:id` | 共有リンク `/school/?s=…` から参照。管理キーとハッシュは返さない |
+| `PUT /api/lessons/:id` | 同じ ID で差し替え、期限を延長 |
+| `DELETE /api/lessons/:id` | 共有セットを削除。別 ID で作った複製には影響しない |
+
+書き込みには Turnstile、更新と削除にはさらに `Authorization: Bearer` の管理キーと JSON の `revision` が必要です。R2 には管理キーの SHA-256 ハッシュだけを保存します。認証用ヘッダーや作成応答をログに出さないでください。セットはルームの3時間の無操作期限とは独立しています。
+
+ローカル検証はリポジトリのルートで `npm run dev:live` を起動し、別ターミナルで `OMOI_LESSON_LOCAL_R2=1 npm run test:e2e -- --project=chromium e2e/shared-lessons.spec.js` を実行します。Wrangler のローカル R2 とテストモードのみを使います。API の単体テストは `node --test tools/shared-lessons.test.mjs` です。
+
 ## 質問報告
 
 `POST /api/report-question` はレート制限と Turnstile を確認してから、質問 ID、レベル、理由、補足だけを Workspace に渡します。質問文、回答、URL、端末 ID、IP アドレス、認証トークンは渡しません。報告はルームの記録とは別に Workspace で受け付け、管理者が30日間確認できます。受け付けられない場合は HTTP 503 を返します。公開 Issue を作成する処理と、そのための GitHub トークンは不要です。

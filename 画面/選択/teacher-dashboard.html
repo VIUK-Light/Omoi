@@ -21,6 +21,7 @@
     <script src="../../スクリプト/welcome.js" defer></script>
     <script src="../../スクリプト/question-share.js" defer></script>
     <script src="../../スクリプト/teacher-decks.js" defer></script>
+    <script src="../../スクリプト/shared-lessons.js" defer></script>
 </head>
 <body>
     <main class="teacher-dashboard astryx-entry">
@@ -69,6 +70,12 @@
                 </svg>
             </section>
 
+            <section id="managedLessons" class="saved-lessons" aria-labelledby="managedHeading" hidden>
+                <h2 id="managedHeading">共有中の授業セット</h2>
+                <p>このブラウザで管理できるセットです。開くと共有リンクと QR コードを確認できます。</p>
+                <ul></ul>
+            </section>
+
             <section id="savedLessons" class="saved-lessons" aria-labelledby="savedHeading" hidden>
                 <h2 id="savedHeading">保存した授業セット</h2>
                 <p role="status"></p>
@@ -80,7 +87,7 @@
                     <h2 id="prepare-heading">問いを選ぶ</h2>
                     <a href="student-select.html?role=teacher&amp;heavy=1&amp;classroom=1" aria-label="授業用の問いを選ぶ">
                         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5-10-5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
-                        <span><strong>授業用の問い</strong><small>問いを選んで授業セットを保存する</small></span>
+                        <span><strong>授業用の問い</strong><small>問いを選んでほかの先生と共有する</small></span>
                     </a>
                     <a href="../データベース/database.html?from=teacher" aria-label="質問データベースを開く">
                         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
