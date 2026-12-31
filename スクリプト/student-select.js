@@ -161,7 +161,7 @@
 
     // 先生は、Live・ワークシート・授業用の問いを同じ準備画面で選ぶ。
     let lessonPrep = roleParam === "teacher";
-    const prepHeadings = { live: "Omoi Live schoolの問いを選ぶ", worksheet: "ワークシートの問いを選ぶ", "": "授業用の問いを選ぶ" };
+    const prepHeadings = { live: "Omoi Live schoolの問いを選ぶ", worksheet: "ワークシートの問いを選ぶ", "": "授業の準備" };
     const prepIcons = {
         student: "m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7",
         school: "M3 21V9l9-6 9 6v12H3Zm7 0v-6h4v6M12 8v3M6 12v2m12-2v2",

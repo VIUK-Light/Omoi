@@ -200,7 +200,7 @@
         } catch {
             draftFailed = true;
             draft = cards.token(); // 復元時に誤って編集前の本文を表示しない。
-            showError("編集内容をタブに保存できません。共有リンクを作成するか、ブラウザの保存設定をご確認ください。", false);
+            showError("編集内容をタブに保存できません。「準備を完了」を押すか、ブラウザの保存設定をご確認ください。", false);
         }
         const url = new URL(window.location.href);
         url.search = "";
@@ -528,16 +528,21 @@
             }
             if (role === "teacher") {
                 saveLesson.hidden = false;
+                document.getElementById("jumpToLesson").hidden = purpose === "worksheet";
                 addQuestion.hidden = false;
-                refreshCloud = cloud.init(
-                    lessonDeck,
-                    () => {
+                refreshCloud = cloud.init(lessonDeck, {
+                    onChange() {
                         explicitDeck = true;
                         syncUrl();
                         renderSummary();
                         renderAction();
+                    },
+                    lock(busy) {
+                        addQuestion.disabled = busy;
+                        previewList.inert = busy;
+                        document.querySelector(".student-preview-actions").inert = busy;
                     }
-                );
+                });
             }
             if (returnToken && orderedDeckValue === null) {
                 showError("直前の授業セットを復元できませんでした。設定から選び直してください。", false);
@@ -576,7 +581,13 @@
     }
 
     if (role === "teacher") {
-        shareButton.textContent = "生徒用リンク";
+        if (purpose !== "worksheet") {
+            document.getElementById("studentDistribution").append(shareButton);
+            document.title = "授業の準備 - Omoi School";
+            document.querySelector("h1").textContent = "授業の準備";
+            document.getElementById("previewLead").textContent = "問いを編集し、授業で使う順番に並べてください。";
+        }
+        shareButton.textContent = purpose === "worksheet" ? "生徒用リンク" : "生徒用リンクをコピー";
         lessonName.addEventListener("input", () => { lessonStatus.textContent = ""; });
         document.getElementById("saveLessonForm").addEventListener("submit", event => {
             event.preventDefault();

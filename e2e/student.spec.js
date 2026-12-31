@@ -24,7 +24,7 @@ async function openSettings(page, role = 'teacher') {
   await expect(page.locator('[data-student-role="student"]')).toBeVisible(ready);
   if (role === 'teacher') {
     await openTeacherDashboard(page);
-    await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
+    await page.getByRole('link', { name: '授業の準備' }).click();
   } else {
     await openStudentSettings(page);
   }
@@ -41,7 +41,7 @@ async function chooseTheme(page, id) {
 test('the teacher picker keeps its filters when a first check precedes select all', async ({ page }) => {
   await page.goto('/画面/選択/teacher-dashboard.html');
   await finishTeacherGuide(page);
-  await page.getByRole('link', { name: 'Omoi Live schoolで授業を準備する' }).click();
+  await page.getByRole('link', { name: 'Omoi Live schoolの問いを選ぶ' }).click();
   await expect(page.locator('#avoidHeavy')).toBeChecked(ready);
   await page.locator('#togglePicker').click();
   const choices = page.locator('#questionPicker .question-pick');
@@ -200,7 +200,7 @@ test('category, level, count, heavy and classroom settings reach the question UR
 
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/student-preview\.html\?mode=student/);
-  await expect(page.getByRole('heading', { name: 'セットの確認' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '授業の準備' })).toBeVisible();
   await expect(page.locator('#previewTotal')).toHaveText('5問');
   await expect(page.locator('.student-preview-item')).toHaveCount(5);
   await page.getByRole('radio', { name: /Omoi Live/ }).check();
@@ -389,7 +389,7 @@ test('editing a lesson after reload returns the teacher to the dashboard and Sch
   await page.goto('/school/');
   await page.getByRole('link', { name: /先生として使う/ }).click();
   await finishTeacherGuide(page);
-  await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
+  await page.getByRole('link', { name: '授業の準備' }).click();
   // 授業モードは設定へのリンクを隠すので、切って確かめる。
   await page.locator('#classroomStart').uncheck();
   await chooseTheme(page, 'bullying');
@@ -424,7 +424,7 @@ test('student tabs and the teacher preparation controls stay separate', async ({
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
   await openTeacherDashboard(page);
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
+  await page.getByRole('link', { name: '授業の準備' }).click();
   await expect(page.locator('#togglePicker')).toBeVisible();
   await expect(page.locator('#pickerBody')).toBeHidden();
   await page.locator('#togglePicker').click();
@@ -633,8 +633,8 @@ test('teacher settings open ready for a Live classroom set after switching from 
   await page.locator('#backToRole').click();
   await openTeacherDashboard(page);
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
-  await expect(page.getByRole('heading', { name: '授業用の問いを選ぶ' })).toBeVisible();
+  await page.getByRole('link', { name: '授業の準備' }).click();
+  await expect(page.getByRole('heading', { name: '授業の準備' })).toBeVisible();
   await expect(page.locator('.prep-default')).toHaveAttribute('aria-pressed', 'true', ready);
   await expect(page.locator('#studentQuickStart')).toHaveCount(0);
   await expect(page.locator('#avoidHeavy')).toBeChecked();
@@ -642,7 +642,7 @@ test('teacher settings open ready for a Live classroom set after switching from 
   await expect(page.locator('#studentBreakdown')).toHaveText(`候補${lightStudentCount}問から出題`);
   await page.getByRole('button', { name: 'セットを確認する' }).click();
 
-  await expect(page.getByRole('heading', { name: 'セットの確認' })).toBeVisible(ready);
+  await expect(page.getByRole('heading', { name: '授業の準備' })).toBeVisible(ready);
   const url = new URL(page.url());
   expect(url.searchParams.get('role')).toBe('teacher');
   expect(url.searchParams.get('classroom')).toBe('1');
@@ -683,6 +683,13 @@ test('a filtered classroom set keeps its order through preview, sharing, playbac
   await page.reload();
   await expect(preview).toHaveText(expected);
 
+  await expect(page.locator('#shareButton')).toBeHidden();
+  const headers = { 'Access-Control-Allow-Origin': '*' };
+  await page.route('**/api/health', route => route.fulfill({ headers, json: { testMode: true } }));
+  await page.route('**/api/lessons', route => route.fulfill({ headers, json: {
+    ...route.request().postDataJSON(), id:'a'.repeat(22), revision:'b'.repeat(22), ownerKey:'c'.repeat(43), expiresAt:Date.now() + 60000
+  } }));
+  await page.locator('#cloudCreate').click();
   await page.locator('#shareButton').click();
   await expect(page.locator('#previewShareStatus')).toContainText('コピーしました');
   const sharedUrl = await page.evaluate(() => navigator.clipboard.readText());

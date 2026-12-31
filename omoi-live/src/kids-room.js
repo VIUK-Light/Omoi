@@ -1,19 +1,18 @@
 // Kids は通常の提出・チャットと独立した進行。端末は班内の番号で区別する。
 import { randomToken } from "./room-code.js";
 import { verifyTurnstile } from "./turnstile.js";
+import { validKidsCards, lessonEdits } from "./lessons.js";
 import { validGroupCount } from "./group-count.js";
 
 const STEPS = 3;
 const OPINION_MAX = 180;
 const TEACHER = "teacher";
 
-export function kidsSettings({ cards, groupCount }) {
-    if (!Array.isArray(cards) || cards.length < 1 || cards.length > 3 ||
-        cards.some(n => typeof n !== "string" || !/^(0[1-9]|1[0-8])$/.test(n)) ||
-        new Set(cards).size !== cards.length || !validGroupCount(groupCount)) {
+export function kidsSettings({ cards, edits, groupCount }) {
+    if (!validKidsCards(cards, edits) || !validGroupCount(groupCount)) {
         throw new Error("invalid Kids lesson");
     }
-    return { cards, groups: Array.from({ length: groupCount }, () => ({
+    return { cards, edits: lessonEdits(edits), groups: Array.from({ length: groupCount }, () => ({
         position: 0, representative: null, opinions: {}, discussions: {}
     })) };
 }
@@ -52,6 +51,7 @@ export function kidsSnapshot(server, attachment) {
     if (phase === "ended") return { phase };
     const { cards, groups, position, spotlight } = kids;
     const common = { phase, cards, position, spotlight, groupCount: groups.length };
+    if (kids.edits?.length) common.edits = kids.edits;
     if (id === TEACHER) {
         const online = connectedIds(server);
         const card = cards[Math.floor(position / STEPS)];

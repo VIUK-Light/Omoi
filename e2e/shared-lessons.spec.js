@@ -17,7 +17,6 @@ test('共有先は現在の安全設定で再確認し、閲覧リンクから�
     const expected = [ids[0], ids[3]].map(value => cards.find(q => q.id === value).question);
     await expect(page.locator('.student-preview-question')).toHaveText(expected);
     await expect(page.locator('#previewErrorText')).toContainText(/公開.*1問.*重い内容.*1問/);
-    await page.locator('#cloudLesson summary').click();
     await expect(page.locator('#cloudQR svg')).toBeVisible();
     await expect(page.locator('#cloudUpdate')).toBeHidden();
     await expect(page.locator('#cloudDelete')).toBeHidden();
@@ -58,8 +57,10 @@ test('共有する情報を限定し、作成者が編集した場合も別の�
     await page.getByRole('radio', {name: /Omoi Live/}).check();
     await page.locator('#classroomPassword').fill('not-for-sharing');
     await page.locator('#classroomRosterNumberRequired').check();
-    await page.locator('#cloudLesson summary').click();
     await page.locator('#cloudName').fill(base.name);
+    await page.locator('#cloudName').press('Enter');
+    await expect(page.locator('#cloudResult')).toBeHidden();
+    expect(requests).toHaveLength(0);
     await page.locator('#cloudCreate').click();
     await expect(page.locator('#cloudDelete')).toBeVisible();
     const href = new URL(await page.locator('#cloudLink').inputValue());
@@ -80,8 +81,12 @@ test('共有する情報を限定し、作成者が編集した場合も別の�
     }
     await page.locator('.student-preview-remove').nth(1).click();
     await expect(page.locator('#cloudResult')).toBeHidden();
-    await expect(page.locator('#cloudStatus')).toContainText('新しいリンク');
+    await expect(page.locator('#cloudLink')).toHaveValue('');
+    await expect(page.locator('#cloudQR svg')).toHaveCount(0);
+    await expect(page.locator('#linkScope')).toContainText('新しい共有URL');
+    expect(requests).toHaveLength(1);
     await page.locator('#cloudCreate').click();
+    await expect(page.locator('#cloudLink')).toBeVisible();
     await expect(page.locator('#cloudLink')).not.toHaveValue(href.href);
     const newMail = new URL(await page.locator('#lessonHelp a').getAttribute('href'));
     expect(newMail.searchParams.get('body')).toContain(await page.locator('#cloudLink').inputValue());
@@ -92,7 +97,7 @@ test('共有する情報を限定し、作成者が編集した場合も別の�
     expect(requests[1].data).not.toHaveProperty('publish');
 });
 
-test('ローカルR2で原本を保持し、複製・公開・削除を別々の先生として確認する', async ({page, browser, baseURL}) => {
+test('ローカルR2で原本を保持し、再編集・共有・削除を別々の先生として確認する', async ({page, browser, baseURL}) => {
     test.skip(process.env.OMOI_LESSON_LOCAL_R2 !== '1', 'ローカルの Wrangler が必要');
     test.setTimeout(60000);
     const health = await page.request.get('http://127.0.0.1:8787/api/health');
@@ -100,7 +105,6 @@ test('ローカルR2で原本を保持し、複製・公開・削除を別々の
     await page.goto('/画面/選択/teacher-dashboard.html');
     await finishTeacherGuide(page);
     await page.goto(preview);
-    await page.locator('#cloudLesson summary').click();
     await page.locator('#cloudName').fill('友達との関係');
     await page.locator('#cloudCreate').click();
     await expect(page.locator('#cloudQR svg')).toBeVisible();
@@ -108,13 +112,11 @@ test('ローカルR2で原本を保持し、複製・公開・削除を別々の
     const original = await page.locator('.student-preview-question').allTextContents();
     await page.locator('#cloudLesson a').click();
     await page.locator('#managedLessons a').first().click();
-    await page.locator('#cloudLesson summary').click();
     await expect(page.locator('#cloudDelete')).toBeVisible();
     const other = await browser.newPage({ baseURL, viewport:{width:320,height:640} });
     try {
         await other.goto(link);
         await expect(other.locator('.student-preview-question')).toHaveText(original);
-        await other.locator('#cloudLesson summary').click();
         expect(await other.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
         await expect(other.locator('#cloudUpdate')).toBeHidden();
         await other.locator('.student-preview-remove').first().click();
@@ -125,35 +127,28 @@ test('ローカルR2で原本を保持し、複製・公開・削除を別々の
         await page.getByRole('button', { name: '2問目を上へ移動' }).click();
         await edit(page, 1, 'どんな声をかける？');
         await edit(page, 0, '次に何をする？');
-        page.once('dialog', d => d.dismiss());
-        await page.locator('#cloudPublish').click();
         await expect(page.locator('#cloudResult')).toBeHidden();
-        const title = '友達への声かけ ' + Date.now();
-        await page.locator('#cloudName').fill(title);
+        await page.locator('#cloudName').fill('友達への声かけ');
         page.on('dialog', d => d.accept());
-        await page.locator('#cloudPublish').click();
-        await expect(page.locator('#cloudStatus')).toContainText('掲載しました');
-        const published = await page.locator('#cloudLink').inputValue();
-        expect(published).not.toBe(link);
-        await other.goto('/school/library/');
-        await expect(other.locator('#lessons')).not.toContainText('友達との関係');
-        await other.getByText(title).click();
+        await page.locator('#cloudCreate').click();
+        await expect(page.locator('#cloudStatus')).toContainText('発行しました');
+        const revised = await page.locator('#cloudLink').inputValue();
+        expect(revised).not.toBe(link);
+        await other.goto(revised);
         await expect(other.locator('.student-preview-question')).toHaveText(['どんな声をかける？', original[0], original[2], '次に何をする？']);
         await other.goto(link);
         await expect(other.locator('.student-preview-question')).toHaveText(original);
         await page.locator('#cloudDelete').click();
         await expect(page.locator('#cloudStatus')).toContainText('削除しました');
         await expect(page.locator('#lessonHelp')).toBeHidden();
-        await other.goto(published);
+        await other.goto(revised);
         await expect(other.locator('#previewErrorText')).toContainText('削除');
         await page.goto(link);
         await expect(page.locator('.student-preview-question')).toHaveText(original);
-        await page.locator('#cloudLesson summary').click();
         await page.locator('#cloudDelete').click();
         await expect(page.locator('#cloudStatus')).toContainText('削除しました');
         await other.goto(copy);
         await expect(other.locator('.student-preview-question')).toHaveText(original.slice(1));
-        await other.locator('#cloudLesson summary').click();
         other.once('dialog', d => d.accept());
         await other.locator('#cloudDelete').click();
         await expect(other.locator('#cloudStatus')).toContainText('削除しました');
@@ -259,34 +254,55 @@ test('自作だけの授業を空のセットから作り、Live へ本文と順
     expect(body.questions[0].scenario).toBe('二つ目の場面');
 });
 
-test('公開一覧の再試行・追加読み込み・検索とテンプレートの独立性', async ({page}) => {
-    let attempts = 0;
-    const first = { id:'p-8100000000000-' + id, name:'一つ目の授業', count:2 };
-    const second = { ...first, name:'二つ目の授業', id:'p-8200000000000-' + id };
-    await page.route(api + '/public**', route => {
-        if (!attempts++) return route.fulfill({ status:503, headers, json:{} });
-        const cursor = new URL(route.request().url()).searchParams.get('cursor');
-        const json = cursor === 'next' ? {items:[second], cursor:null} : {items:[first], cursor:'next'};
-        return route.fulfill({ json, headers });
-    });
+test('公式テンプレートのみを表示し、一般投稿を取得しない', async ({page}) => {
+    const requests = [];
+    page.on('request', req => { if (req.url().includes('/api/lessons')) requests.push(req.url()); });
     await page.goto('/school/library/');
+    await expect(page.locator('h1')).toHaveText('授業テンプレート');
     await expect(page.locator('#templates a')).toHaveCount(6);
-    await page.getByRole('button', {name:'再試行'}).click();
-    await expect(page.locator('#lessons a')).toHaveCount(1);
-    await page.getByRole('searchbox').fill('二つ目');
-    await expect(page.locator('#lessons a:visible')).toHaveCount(0);
-    await page.getByRole('button', {name:'さらに読み込む'}).click();
-    await expect(page.locator('#lessons a:visible')).toContainText(second.name);
-    await expect(page.locator('#public button')).toBeHidden();
-    await page.getByRole('searchbox').clear();
-    await expect(page.locator('#lessons a:visible')).toHaveCount(2);
+    await expect(page.locator('#public')).toHaveCount(0);
+    expect(requests).toEqual([]);
 });
 
+test('編集・並べ替えは送信せず、完了でのみ発行し、通信エラー時も再試行できる', async ({page}) => {
+    const requests = [];
+    await page.route('http://127.0.0.1:8787/api/health', route => route.fulfill({ headers, json:{testMode:true} }));
+    await page.route(api, route => {
+        const data = route.request().postDataJSON();
+        requests.push(data);
+        if (requests.length === 1) return route.fulfill({headers, status:503, json:{}});
+        return route.fulfill({headers, json:{...base, ...data, ownerKey:'c'.repeat(43)}});
+    });
+    await page.goto(preview);
+    await expect(page.locator('h1')).toHaveText('授業の準備');
+    await edit(page, 2, 'どんな声をかける？');
+    await page.getByRole('button', {name:'2問目を上へ移動'}).click();
+    await page.locator('#jumpToLesson').click();
+    await expect(page.locator('#cloudLink')).toBeHidden();
+    expect(requests).toHaveLength(0);
+    const finish = page.getByRole('button', {name:'準備を完了', exact:true});
+    await finish.click();
+    await expect(page.locator('#cloudStatus')).toContainText('時間をおいて');
+    await expect(page.locator('#cloudResult')).toBeHidden();
+    await finish.evaluate(button => { button.click(); button.click(); });
+    await expect(page.locator('#cloudLink')).toBeVisible();
+    await expect(finish).toBeHidden();
+    await expect(page.locator('#copyLesson')).toBeFocused();
+    expect(requests).toHaveLength(2);
+    expect(requests[1].name).toBe('授業（3問）');
+    expect(requests[1].ids).toEqual(['support-001','support-003','support-002']);
+    await page.locator('#cloudName').fill('新しい授業');
+    await expect(page.locator('#cloudResult')).toBeHidden();
+    await page.locator('#cloudName').fill(requests[1].name);
+    await expect(page.locator('#cloudLink')).toBeVisible();
+    expect(requests).toHaveLength(2);
+    await page.goto(preview.split('ids=')[0] + 'ids=');
+    await expect(page.locator('#cloudCreate')).toBeDisabled();
+});
 
-test('問い合わせ先を公式サイトに合わせ、スマホで公開範囲を選ぶ前に確認できる', async ({page}) => {
+test('問い合わせ先を公式サイトに合わせ、スマホでも完了前に共有範囲を確認できる', async ({page}) => {
     const address = 'contact@viuk-light.org';
     await page.setViewportSize({width:320, height:640});
-    await page.route(api + '/public', route => route.fulfill({ json:{items:[], cursor:null}, headers }));
     for (const path of ['/画面/案内/terms.html', '/画面/案内/guide.html', '/school/library/']) {
         await page.goto(path);
         const contact = page.locator('a[href^="mailto:"]');
@@ -296,8 +312,7 @@ test('問い合わせ先を公式サイトに合わせ、スマホで公開範�
     await page.locator('.contact summary').click();
     await expect(page.locator('.contact a')).toBeVisible();
     await page.goto(preview);
-    await page.locator('#cloudLesson summary').click();
-    await expect(page.locator('#cloudCreate')).toHaveAccessibleDescription(/リンクを知る人だけ/);
-    await expect(page.locator('#cloudPublish')).toHaveAccessibleDescription(/生徒を含め誰でも/);
+    await expect(page.locator('#cloudCreate')).toHaveAccessibleDescription(/URLを知る人は365日間/);
+    await expect(page.locator('#cloudPublish')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

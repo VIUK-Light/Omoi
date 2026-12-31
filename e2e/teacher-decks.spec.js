@@ -15,7 +15,7 @@ async function save(page, name) {
 test('個別選択と並べ替えの順を保存し、同じセットで通常・印刷・Liveを使える', async ({ page, context }) => {
     await page.goto(dashboard);
     await finishTeacherGuide(page);
-    await page.getByRole('link', { name: 'Omoi Live schoolで授業を準備する' }).click();
+    await page.getByRole('link', { name: 'Omoi Live schoolの問いを選ぶ' }).click();
     await page.locator('#togglePicker').click();
     const choices = page.locator('#questionPicker .question-pick');
     const ids = [];
