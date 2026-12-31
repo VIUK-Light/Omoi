@@ -38,8 +38,12 @@ export function timedPage(previous, next, home) {
     const css = old.match(/<link rel="stylesheet"[^>]*>/gi) || [];
     const before = "document.write(" + literal(old) + ");";
     const meta = (previous || "").match(/<(?:meta\b[^>]*|title>[^<]*<\/title|link rel="canonical"[^>]*)>/gi) || [];
-    const noScript = previous ? (old.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] || "")
-        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "") : '<a href="/">Omoi</a>';
+    // JS 無効時には、固定した旧版の本文をそのまま使う。ブラウザの noscript の扱いに従う。
+    // 旧版に入れ子が生じる場合はフィルターで書き換えず、配信物の生成を止める。
+    const noScript = previous ? old.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] : '<a href="/">Omoi</a>';
+    if (!noScript || noScript.toLowerCase().includes("noscript")) {
+        throw new Error("旧版の本文を noscript 内にそのまま配置できません");
+    }
     return [
         '<!doctype html><html lang="ja"><head><meta charset="utf-8">',
         ...meta.filter(line => !/charset=/i.test(line)),
@@ -81,7 +85,7 @@ export function buildPages(destination, now = Date.now()) {
         const path = join(destination, name);
         const old = previous.has(name) ? git("show", PREVIOUS_RELEASE + ":" + name).toString() : null;
         const next = readFileSync(path, "utf8");
-        if (old === next && !/(スクリプト|スタイル|データ|画像)\//.test(next)) continue;
+        if (old === next && (!/(スクリプト|スタイル|データ|画像)\//.test(next) || next.includes('id="legacy-target"'))) continue;
         writeFileSync(path, timedPage(old, next, name === "index.html"));
     }
     return "3 → 3.1";
