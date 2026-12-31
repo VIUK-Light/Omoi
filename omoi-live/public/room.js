@@ -1260,12 +1260,29 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     });
     $("spotlightCloseButton").addEventListener("click", () => sendTeacherAction("spotlight", { participantId: null }));
 
-    $("copyInviteButton").addEventListener("click", async () => {
+    $("shareInviteButton").addEventListener("click", async () => {
+        const input = $("inviteLink");
+        input.hidden = true;
+        showStatus("inviteStatus", "");
+        if (typeof navigator.share === "function") {
+            try {
+                // 教師用のURLを渡さず、QRコードと同じ参加者用リンクを共有する。
+                await navigator.share({ title: document.title, url: joinUrl });
+                return;
+            } catch (error) {
+                if (error?.name === "AbortError") return;
+            }
+        }
         try {
             await navigator.clipboard.writeText(joinUrl);
             showStatus("inviteStatus", "招待リンクをコピーしました。");
-        } catch (error) {
-            showStatus("inviteStatus", "「招待リンクを開く」からURLをコピーできます。");
+        } catch {
+            // LAN内のHTTP接続など、共有も自動コピーも使えない場合。
+            showStatus("inviteStatus", "下の招待リンクをコピーして相手に送ってください。");
+            input.value = joinUrl;
+            input.hidden = false;
+            input.focus();
+            input.select();
         }
     });
 
@@ -1359,8 +1376,6 @@ import catalogSourceUrls from "./reading-assets/source-links.js";
     $("joinCodeLabel").textContent = code;
     $("codeLabel").textContent = code;
     $("enlargedCodeLabel").textContent = code;
-    $("joinLink").href = joinUrl;
-    $("copyInviteButton").hidden = !navigator.clipboard?.writeText;
     try {
         const qr = window.qrcode(0, "M");
         qr.addData(joinUrl);

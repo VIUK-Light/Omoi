@@ -10,7 +10,7 @@
     { "binding": "QUESTION_REPORTS", "service": "viuk-light-dashboard", "entrypoint": "QuestionReports" }
   ],
   "build": {
-    "command": "node build-reading-assets.mjs",
+    "command": "node build-reading-assets.mjs && node build-release-assets.mjs",
     "watch_dir": ["./src", "../データ/質問", "../スクリプト/vendor/budoux"]
   },
   "assets": {

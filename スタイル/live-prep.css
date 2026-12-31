@@ -1,0 +1,502 @@
+/* 先生の授業準備（Live・ワークシート・授業用の問い）。生徒用の設定画面とは分ける。 */
+@font-face {
+    font-family: "Omoi Noto Sans JP";
+    src: url("fonts/noto-sans-jp-entry.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: optional;
+}
+@font-face {
+    font-family: "Omoi Noto Sans JP";
+    src: url("fonts/noto-sans-jp-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: optional;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+2026;
+}
+.live-prep {
+    --secondary: color-mix(in srgb, var(--omoi-ink) 18%, var(--color-text-secondary));
+    --rule: color-mix(in srgb, var(--omoi-ink) 18%, transparent);
+    --selected: color-mix(in srgb, var(--color-background-blue) 32%, var(--omoi-page));
+    --side: clamp(20px, 4vw, 56px);
+    padding: calc(8px + env(safe-area-inset-top, 0px)) var(--side) 32px;
+    font-family: "Omoi Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif;
+    overflow-wrap: anywhere;
+}
+.live-prep .student-select-content { max-width: 64rem; }
+.live-prep .student-select-header { margin-bottom: var(--spacing-5); }
+.live-prep #backToDashboard {
+    margin: 0 0 clamp(24px, 10vh - 44px, 64px) calc(22px - (100vw - 100%) / 2);
+    width: fit-content;
+    max-width: calc(100% - 86px);
+    font-weight: var(--font-weight-semibold);
+    font-size: 1rem;
+    color: var(--omoi-ink);
+    gap: var(--spacing-2);
+}
+.live-prep #backToDashboard::before, .live-prep #togglePicker::after {
+    content: "";
+    display: inline-block;
+    width: .53em;
+    height: .53em;
+    border: solid currentColor;
+    border-width: 0 0 1.6px 1.6px;
+    transform: rotate(45deg);
+    flex: none;
+}
+.live-prep #studentHeading {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.4;
+    letter-spacing: -.035em;
+}
+.prep-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(min(21.5rem, 43%), 36%);
+    align-items: start;
+    gap: clamp(28px, 4vw, 56px);
+}
+.prep-browser { container-type: inline-size; }
+.prep-toolbar { display: flex; align-items: center; gap: var(--spacing-3); flex-wrap: wrap; }
+.live-prep .prep-toolbar h2 { margin: 0; font-size: 1.125rem; line-height: 1.5; }
+.prep-multiple { font-size: .8125rem; font-weight: 400; color: var(--secondary); }
+.prep-toolbar #togglePicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    margin-left: auto;
+    padding: 0 var(--spacing-1);
+    border: 0;
+    background: transparent;
+    min-height: var(--spacing-11);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-icon-blue);
+}
+.live-prep #togglePicker::after { transform: rotate(225deg); }
+.live-prep #togglePicker[aria-expanded="true"]::after { transform: rotate(45deg); order: -1; }
+.prep-note, .live-prep .student-setting-note {
+    margin: var(--spacing-2) 0 0;
+    font-size: .8125rem;
+    line-height: 1.65;
+    color: var(--secondary);
+}
+.prep-note { margin-top: var(--spacing-1); }
+.live-prep .student-setting-block {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+}
+.live-prep .student-category-grid {
+    --choice-color: var(--color-icon-blue);
+    gap: var(--spacing-2);
+}
+.live-prep :is(.student-category-card, .prep-default) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    text-align: left;
+    gap: var(--spacing-3);
+    padding: var(--spacing-2) var(--spacing-3);
+    min-height: 4.25rem;
+    font: inherit;
+    background: var(--omoi-page);
+    color: var(--omoi-ink);
+    border-radius: var(--radius-container);
+    border: 1px solid var(--rule);
+    cursor: pointer;
+}
+.live-prep :is(.student-category-card, .prep-default) svg {
+    box-sizing: border-box;
+    width: 2.625rem;
+    height: 2.625rem;
+    padding: .625rem;
+    border-radius: 50%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    background: var(--color-overlay-hover);
+}
+.live-prep .label-check { order: 1; border-color: var(--omoi-muted); }
+.live-prep .label-card-name { font-size: 1rem; }
+.live-prep .label-card-count { font-size: .8125rem; color: var(--secondary); margin-top: 3px; }
+/* カテゴリーを選んでも他のカードを動かさない。詳細は一覧の後に並べる。 */
+.prep-topics {
+    grid-column: 1 / -1;
+    position: relative;
+    padding-block: var(--spacing-3) var(--spacing-1);
+    border-top: 1px solid var(--rule);
+}
+.prep-topics-title {
+    margin: 0 6em 0 0;
+    font-size: .9375rem;
+    line-height: 1.6;
+}
+.prep-topic-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-2);
+}
+.prep-topics button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 2.5rem;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: .875rem;
+    color: var(--omoi-ink);
+    background: var(--omoi-page);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-container);
+    cursor: pointer;
+}
+.prep-topic-name { font-size: .875rem; line-height: 1.5; }
+.prep-topic-name small { display: inline-block; margin-left: 6px; font-size: .75rem; color: var(--secondary); }
+.prep-topics button[aria-pressed="true"] {
+    background: var(--selected);
+    border-color: var(--color-icon-blue);
+    font-weight: var(--font-weight-semibold);
+}
+.prep-topics button[aria-pressed="true"]::before {
+    content: "";
+    width: .55em;
+    height: .3em;
+    border: solid var(--color-icon-blue);
+    border-width: 0 0 2px 2px;
+    transform: translateY(-1px) rotate(-45deg);
+}
+.prep-topics button:disabled { color: var(--secondary); border-style: dashed; cursor: not-allowed; }
+.prep-topics summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    position: absolute;
+    right: 2px;
+    top: 0;
+    min-height: var(--spacing-11);
+    color: var(--color-icon-blue);
+    font-size: .875rem;
+    cursor: pointer;
+    list-style: none;
+}
+.prep-topics summary::-webkit-details-marker { display: none; }
+.prep-topics summary::after {
+    content: "";
+    width: .5em;
+    height: .5em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+.prep-topics details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.prep-topics details[open] {
+    margin-top: var(--spacing-3);
+    padding: var(--spacing-4);
+    background: var(--omoi-surface);
+    border-radius: var(--radius-container);
+    font-size: .875rem;
+    line-height: 1.65;
+}
+.prep-topic-examples { display: grid; gap: 6px; margin-top: 2px; color: var(--secondary); }
+.prep-topic-examples + strong { display: block; margin-top: var(--spacing-3); }
+/* 複数選択を解除して標準に戻すボタンは、未選択のときも区別する。 */
+.live-prep .prep-default {
+    --choice-color: #216d57;
+    --selected: color-mix(in srgb, var(--choice-color) 15%, var(--omoi-page));
+    background: color-mix(in srgb, var(--choice-color) 5%, var(--omoi-page));
+}
+:root:is([data-theme="dark"], [data-theme="night"], [data-theme="viuk-dark"]) .prep-default {
+    --choice-color: #92dfc3;
+}
+.live-prep .prep-default :is(svg, .label-card-name) { color: var(--choice-color); }
+.live-prep :is(.student-category-card:has(input:checked), .prep-default[aria-pressed="true"]) {
+    background: var(--selected);
+    color: var(--omoi-ink);
+    border-color: var(--choice-color);
+    box-shadow: inset 0 0 0 1px var(--choice-color);
+}
+.live-prep :is(.student-category-card:has(input:checked), .prep-default[aria-pressed="true"]) svg {
+    background: var(--omoi-page);
+    color: var(--choice-color);
+}
+.live-prep :is(.student-category-card:has(input:checked), .prep-default[aria-pressed="true"]) .label-check {
+    background: var(--choice-color);
+    border-color: var(--choice-color);
+    color: var(--omoi-page);
+}
+.prep-default[aria-pressed="true"] .label-check::after { opacity: 1; }
+.prep-settings {
+    display: grid;
+    gap: var(--spacing-6);
+    padding: var(--spacing-7);
+    background: color-mix(in srgb, var(--color-background-blue) 15%, var(--omoi-page));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-page);
+    position: sticky;
+    top: var(--spacing-6);
+}
+.prep-settings legend { font-size: 1rem; }
+.prep-settings .prep-multiple { margin-left: var(--spacing-3); }
+.prep-settings .question-level-filters { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--spacing-2); }
+.prep-settings .level-filter {
+    min-height: var(--spacing-11);
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: .875rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--omoi-ink);
+    background: var(--omoi-page);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-container);
+}
+.prep-settings .level-filter[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-color: var(--color-accent);
+}
+.prep-settings .level-filter:disabled,
+.prep-settings .student-toggle input:disabled,
+.prep-settings #avoidHeavyToggle:has(input:disabled) { cursor: not-allowed; }
+.prep-settings .level-filter:disabled:not([aria-pressed="true"]) {
+    color: var(--secondary);
+    background: transparent;
+    border-style: dashed;
+}
+.prep-settings .student-toggle-list:has(#avoidHeavyToggle[hidden]) { display: none; }
+.prep-settings .student-toggle-list { gap: var(--spacing-5); }
+.prep-settings .student-toggle {
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    padding: 0;
+    background: transparent;
+}
+.prep-settings .student-toggle-body strong { font-size: 1rem; }
+.prep-settings .student-toggle-body small { font-size: .8125rem; color: var(--secondary); }
+.prep-settings .student-toggle input { order: 1; }
+@media (forced-colors: none) {
+    .prep-settings .student-toggle input {
+        appearance: none;
+        box-sizing: border-box;
+        width: 2.875rem;
+        height: 1.75rem;
+        border-radius: var(--radius-full);
+        background: var(--omoi-muted);
+        padding: 4px;
+        margin: 0;
+        cursor: pointer;
+    }
+    .prep-settings .student-toggle input::before {
+        content: "";
+        display: block;
+        background: var(--omoi-page);
+        border-radius: 50%;
+        width: calc(1.75rem - 8px);
+        height: calc(1.75rem - 8px);
+    }
+    .prep-settings .student-toggle input:checked { background: var(--color-icon-blue); }
+    .prep-settings .student-toggle input:checked::before { margin-left: auto; }
+}
+.prep-settings .student-safety-note { margin: 0; font-size: .875rem; }
+.live-prep #actionBar {
+    position: static;
+    border-top: 1px solid var(--rule);
+    padding: var(--spacing-5) 0 0;
+    background: transparent;
+    box-shadow: none;
+    z-index: auto;
+}
+.live-prep .custom-action-inner { display: grid; justify-content: stretch; padding: 0; gap: var(--spacing-4); }
+.live-prep #studentSummary { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); }
+.live-prep #studentBreakdown { font-size: .875rem; color: var(--secondary); }
+.live-prep #studentTotal { order: 1; font-size: 1.375rem; flex: none; }
+.live-prep #nextButton {
+    display: flex;
+    gap: var(--spacing-4);
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-container);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    min-height: 3.25rem;
+    padding: var(--spacing-2);
+}
+.live-prep #nextButton::after { content: "→" / ""; font-size: 1.25rem; }
+.live-prep :is(button, a, select, input):focus-visible { outline: 2px solid var(--omoi-focus); outline-offset: 3px; }
+@media (hover: hover) {
+    .live-prep #togglePicker:hover { text-decoration: underline; }
+    .live-prep :is(.label-card,.prep-default,.level-filter):hover { border-color: var(--omoi-ink); }
+    .live-prep #nextButton:enabled:hover { background: var(--color-text-secondary); }
+}
+
+/* 同じ画面で候補を検索し、選んだ問いだけを確認できる。 */
+.live-prep #pickerBody:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-3);
+}
+.live-prep #pickerBody > * { min-width: 0; margin: 0; grid-column: 1 / -1; }
+.live-prep #pickerBody :is(.question-search-control, .question-filter-row) {
+    display: grid;
+    grid-column: auto;
+    gap: var(--spacing-2);
+}
+.live-prep #pickerBody :is(.question-search, .question-category-filter) {
+    height: var(--spacing-12);
+    width: 100%;
+    box-sizing: border-box;
+    font-size: .9375rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-container);
+    color: var(--omoi-ink);
+    background-color: var(--omoi-page);
+}
+.live-prep #pickerBody .question-search { padding-left: 40px; }
+.live-prep #pickerBody .question-category-filter { padding-inline: var(--spacing-2); }
+.live-prep #pickerBody :is(label, .question-filter-label) { margin: 0; font-size: .875rem; }
+.live-prep :is(.student-selected-list, .question-picker) {
+    max-height: clamp(16rem, 46svh, 42rem);
+    overflow-y: auto;
+    padding: 4px;
+    scroll-padding: 6px;
+}
+.live-prep :is(.select-all-button, .custom-clear-button, .show-more-questions) {
+    color: var(--color-icon-blue);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    min-height: var(--spacing-11);
+    border-radius: var(--radius-container);
+}
+.live-prep #showMoreQuestions { justify-self: center; }
+.live-prep .question-pick[data-selected="true"] :is(.question-pick-label, .question-pick-detail) {
+    border-color: var(--color-icon-blue);
+    background: var(--selected);
+}
+.live-prep .student-individual-mode {
+    display: grid;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    gap: var(--spacing-3);
+}
+.live-prep .student-individual-mode strong { font-size: 1rem; }
+.live-prep .student-individual-mode p { color: var(--secondary); font-size: .875rem; }
+.live-prep #exitIndividualMode { justify-self: start; }
+.live-prep .student-selected { padding: 0; background: none; border: 0; }
+.live-prep #clearQuestions { float: right; }
+.live-prep #selectedQuestionsStatus { line-height: 1.6; padding: var(--spacing-3) 0; }
+.live-prep .selected-question-text { white-space: normal; }
+.live-prep .selected-question-item { background: var(--omoi-page); }
+.live-prep :is(.selected-question-remove, .selected-question-detail-toggle) { min-width: 40px; min-height: 40px; }
+
+@media (max-width: 65rem) {
+    .live-prep { --side: 24px; }
+    .live-prep :is(.student-category-card, .prep-default) { gap: var(--spacing-2); }
+    .live-prep .label-card-name { font-size: .9375rem; }
+    .prep-settings { padding: var(--spacing-5); }
+}
+@media (max-width: 58rem) {
+    .live-prep .student-select-content { max-width: 45rem; }
+    .live-prep #backToDashboard { margin-bottom: 20px; }
+    .live-prep .student-select-header { margin-bottom: var(--spacing-4); }
+    .prep-layout { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-6); }
+    .prep-settings { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-5); }
+    .prep-settings > :not(fieldset) { grid-column: 1 / -1; }
+    .live-prep .custom-action-inner { grid-template-columns: minmax(0, 1fr) 42%; gap: var(--spacing-6); }
+    .live-prep .student-toggle { min-height: var(--spacing-12); }
+    .live-prep .student-toggle-body { display: flex; gap: var(--spacing-3); align-items: baseline; flex-wrap: wrap; }
+    .live-prep #themeGroups { margin-top: var(--spacing-3); }
+    .live-prep :is(.student-category-card, .prep-default) { min-height: 4.5rem; gap: var(--spacing-3); }
+    .live-prep .label-card-name { font-size: 1rem; }
+    .prep-layout:has(#pickerBody:not([hidden])) .prep-settings { grid-row: 1; }
+    .prep-layout:has(#pickerBody:not([hidden])) .student-toggle-list { grid-column: 2; align-self: center; }
+    .prep-layout:has(#pickerBody:not([hidden])) .student-toggle-body { display: grid; gap: 2px; }
+}
+@media (max-width: 42rem) {
+    .live-prep { --side: 16px; padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+    .live-prep #studentHeading { font-size: clamp(1.125rem, 5.5vw, 1.5rem); }
+    .live-prep .student-select-header { margin-bottom: 6px; }
+    .live-prep .prep-layout { gap: var(--spacing-4); }
+    .live-prep .prep-note { margin: 0; }
+    .live-prep #themeGroups { margin-top: var(--spacing-2); }
+    .live-prep .student-fieldset .question-level-filters { margin-top: var(--spacing-2); }
+    .live-prep .student-toggle-list { grid-row: 1; }
+    .live-prep .student-setting-note { margin-top: var(--spacing-1); }
+    .live-prep .student-toggle-body strong, .live-prep legend { font-size: .9375rem; }
+    .live-prep #backToDashboard { font-size: .875rem; margin-bottom: 10px; }
+    .live-prep .prep-toolbar { gap: var(--spacing-2); }
+    .live-prep .prep-toolbar h2 { font-size: 1rem; }
+    .prep-toolbar #togglePicker { font-size: .8125rem; }
+    .prep-toolbar .prep-multiple { font-size: .75rem; }
+    .live-prep .student-category-grid { gap: var(--spacing-2); }
+    .live-prep :is(.student-category-card, .prep-default) { grid-template-columns: minmax(0, 1fr) auto; padding: 10px; gap: 4px; min-height: 3.75rem; }
+    .live-prep :is(.student-category-card, .prep-default) svg { display: none; }
+    .live-prep .label-card-name { font-size: .875rem; }
+    .live-prep .label-card-count, .prep-note { font-size: .75rem; }
+    .live-prep .label-check { width: 18px; height: 18px; }
+    .live-prep .prep-settings { grid-template-columns: minmax(0, 1fr); padding: var(--spacing-3) var(--spacing-4); gap: var(--spacing-3); border-radius: 1rem; }
+    .prep-layout:has(#pickerBody:not([hidden])) .prep-settings .student-toggle-list { grid-column: 1; }
+    .live-prep .student-toggle-body { display: grid; gap: 2px; }
+    .live-prep #actionBar {
+        position: fixed;
+        padding: var(--spacing-3) var(--side) calc(var(--spacing-3) + env(safe-area-inset-bottom));
+        background: var(--omoi-page);
+        z-index: 10;
+    }
+    .live-prep .custom-action-inner { grid-template-columns: minmax(0, 1fr) auto; gap: var(--spacing-2); align-items: center; }
+    .live-prep #studentSummary { display: grid; gap: 2px; }
+    .live-prep #studentTotal { order: 0; font-size: 1.125rem; }
+    .live-prep #studentBreakdown { font-size: .75rem; }
+    .live-prep #nextButton { font-size: .875rem; padding-inline: var(--spacing-4); gap: var(--spacing-2); }
+    .live-prep #pickerBody:not([hidden]) { grid-template-columns: minmax(0,1fr); }
+    .live-prep .student-picker-meta { gap: 0; }
+    .live-prep .question-picker { max-height: none; }
+    .live-prep :is(input,button,select,summary) { scroll-margin-bottom: 110px; }
+}
+@media (max-width: 23rem) {
+    .live-prep .label-card-name { font-size: .8125rem; }
+    .prep-toolbar .prep-multiple, .live-prep #nextButton::after { display: none; }
+    .live-prep #nextButton { padding-inline: var(--spacing-3); }
+}
+@media (forced-colors: active) {
+    .prep-topics button[aria-pressed="true"],
+    .prep-settings .level-filter[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
+    .live-prep :is(.label-check, .question-pick-check) { border: 2px solid ButtonText; }
+    .live-prep :is(.label-check, .question-pick-check)::after { color: CanvasText; }
+}
+
+@container (width < 29rem) {
+    .live-prep :is(.student-category-card, .prep-default) { grid-template-columns: minmax(0, 1fr) auto; }
+    .live-prep :is(.student-category-card, .prep-default) svg { display: none; }
+}
+@container (width < 17rem) {
+    .live-prep .student-category-grid { grid-template-columns: 1fr; }
+    .prep-topics-title { margin: 0; }
+    .prep-topics summary { position: static; }
+}
+/* 文字を拡大してフッターの横幅が足りない場合は、問数と確認ボタンを縦に並べる。 */
+@media (max-width: 42rem) {
+    .live-prep #actionBar { container-type: inline-size; }
+    @container (width < 17rem) {
+        .live-prep .custom-action-inner { grid-template-columns: 1fr; gap: 6px; }
+        .live-prep #studentSummary { display: flex; gap: 6px; }
+        .live-prep #studentTotal { font-size: 1rem; }
+        .live-prep #nextButton { padding: 8px; }
+        .live-prep #nextButton::after { display: none; }
+    }
+    .live-prep #actionBar { max-height: 35svh; overflow-y: auto; }
+    .live-prep { padding-bottom: calc(6.75rem + env(safe-area-inset-bottom)); }
+}
+@media (forced-colors: active) {
+    .live-prep #nextButton { border: 1px solid ButtonText; }
+}

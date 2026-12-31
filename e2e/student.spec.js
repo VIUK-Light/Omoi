@@ -165,9 +165,7 @@ test('student quick start and the safety note reflect the same avoid-heavy setti
 });
 
 test('quick start opens all student questions without a settings detour', async ({ page }) => {
-  await page.goto('/画面/選択/select.html');
-  await page.locator('label[for="modeStudent"]').click();
-  await page.locator('#nextButton').click();
+  await page.goto('/画面/選択/student-select.html');
   await expect(page).toHaveURL(/\/student-select\.html$/);
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
   await waitForStudentSelect(page);
@@ -197,9 +195,8 @@ test('category, level, count, heavy and classroom settings reach the question UR
   await page.locator('#classroomStart').check();
 
   await expect(page.locator('#studentTotal')).toHaveText('5問');
-  await expect(page.locator('#studentBreakdown')).toContainText('1カテゴリー');
-  await expect(page.locator('#studentBreakdown')).toContainText('低');
-  await expect(page.locator('#studentBreakdown')).toContainText('重い内容を除外');
+  const candidates = light.filter(q => q.level === 2 && q.labels.some(label => ['school', 'bullying', 'friendship'].includes(label)));
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${candidates.length}問から出題`);
 
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/student-preview\.html\?mode=student/);
@@ -225,10 +222,81 @@ test('category, level, count, heavy and classroom settings reach the question UR
   expect(saved.ids).toHaveLength(5);
 });
 
+test('a category shows its themes and can be narrowed to one of them', async ({ page }) => {
+  await openSettings(page);
+  const card = page.locator('#themeGroups .label-card').filter({ hasText: 'お金・経済・仕事' });
+  const topics = page.locator('#topics-money');
+  const topic = id => topics.locator(`[data-topic="${id}"]`);
+  const total = (...ids) => light.filter(q => q.labels.some(label => ids.includes(label))).length;
+  await expect(card).toHaveAttribute('title', 'お金、経済・税・社会保障、仕事');
+  await expect(topics).toBeHidden();
+
+  await chooseTheme(page, 'economy');
+  await expect(topic('')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${total('money', 'economy', 'work')}問から出題`);
+  await topic('economy').click();
+  await expect(topic('economy')).toBeFocused();
+  await expect(topic('')).toHaveAttribute('aria-pressed', 'false');
+  await expect(card.locator('.label-card-count')).toHaveText(total('economy') + '問');
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${total('economy')}問から出題`);
+  await topic('money').click();
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${total('money', 'economy')}問から出題`);
+  await topic('money').click();
+  await topic('economy').click();
+  await expect(topic('')).toHaveAttribute('aria-pressed', 'true');
+  await topic('economy').click();
+
+  await page.locator('[data-student-count="all"]').click();
+  await page.locator('#nextButton').click();
+  await expect(page.locator('.student-preview-item')).toHaveCount(total('economy'), ready);
+  const byId = new Map(deck.map(q => [q.id, q]));
+  expect(orderedIds(page.url()).every(id => byId.get(id).labels.includes('economy'))).toBe(true);
+  await page.locator('#backLink').click();
+  await expect(topic('economy')).toHaveAttribute('aria-pressed', 'true', ready);
+  await expect(topic('money')).toHaveAttribute('aria-pressed', 'false');
+
+  await page.locator('#togglePicker').click();
+  await expect(page.locator('#questionTopicFilter option:checked')).toContainText('経済・税・社会保障');
+});
+
+test('selected categories show real example questions that follow the settings', async ({ page }) => {
+  await openSettings(page);
+  const level = value => page.locator(`[data-student-level="${value}"]`);
+  const examples = id => page.locator(`#topic-examples-${id} > span`);
+  // 選んである例は、どれも実在して、そのテーマに入っている。
+  const source = await page.evaluate(() => fetch('/スクリプト/student-select.js').then(r => r.text()));
+  const picked = source.match(/const themeExamples = \{([\s\S]*?)\n    \};/)[1];
+  const rows = [...picked.matchAll(/(\w+): \[(.*?)\]/g)];
+  expect(rows).toHaveLength(22);
+  for (const [, theme, ids] of rows) {
+    for (const [, id] of ids.matchAll(/"(.*?)"/g)) {
+      const question = deck.find(q => q.id === id);
+      expect(question?.labels, id).toContain(theme);
+      expect(question.sensitivity, id).not.toBe(4);
+    }
+  }
+
+  await chooseTheme(page, 'economy');
+  for (const id of ['money', 'economy', 'work']) await expect(examples(id)).toHaveCount(1);
+  await page.locator('[data-topic="economy"]').click();
+  await expect(examples('economy')).toHaveCount(3);
+  await expect(examples('money')).toHaveCount(1);
+  await level(3).click();
+  await page.locator('#topics-money summary').click();
+  await expect(examples('economy').first()).toBeVisible();
+  const texts = await examples('economy').allInnerTexts();
+  expect(texts.every(text => light.some(q => q.question === text && q.level === 3 && q.labels.includes('economy')))).toBe(true);
+  await level(3).click();
+  await chooseTheme(page, 'values');
+  await expect(examples('values')).toHaveCount(3);
+  await expect(page.locator('div[data-topic="values"]')).toBeVisible();
+});
+
 test('individual question selection starts an exact deck and survives a reload', async ({ page }) => {
   await openSettings(page, 'teacher');
+  await page.locator('#classroomStart').uncheck();
 
-  await expect(page.locator('.student-picker-block')).toBeVisible();
+  await expect(page.locator('#togglePicker')).toBeVisible();
   await expect(page.locator('#pickerBody')).toBeHidden();
   await page.locator('#togglePicker').click();
   await expect(page.locator('#pickerBody')).toBeVisible();
@@ -239,11 +307,12 @@ test('individual question selection starts an exact deck and survives a reload',
   const second = page.locator('#questionPicker .question-pick').nth(1);
   await first.locator('label').click();
   await second.locator('label').click();
+  await page.locator('#togglePicker').click();
 
   await expect(page.locator('#selectedQuestionsSection')).toBeVisible();
   await expect(page.locator('#selectedQuestionsStatus')).toContainText('2問');
   await expect(page.locator('#studentTotal')).toHaveText('2問');
-  await expect(page.locator('#studentBreakdown')).toContainText('個別に選んだ2問');
+  await expect(page.locator('#studentBreakdown')).toHaveText('個別に選んだ問い');
 
   await page.locator('#nextButton').click();
   await expect(page).toHaveURL(/\/student-preview\.html\?mode=student/);
@@ -266,15 +335,13 @@ test('individual question selection starts an exact deck and survives a reload',
 });
 
 test('the settings screen restores the saved student session for editing', async ({ page }) => {
-  await openSettings(page);
+  await openSettings(page, 'student');
 
   await chooseTheme(page, 'bullying');
   await page.locator('[data-student-level="2"]').click();
   await page.locator('[data-student-count="5"]').click();
   await page.locator('#avoidHeavy').check();
   await page.locator('#nextButton').click();
-  await expect(page).toHaveURL(/\/student-preview\.html\?mode=student/);
-  await page.locator('#startButton').click();
   await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
 
   await expect(page.locator('#changeCategoryLink')).toHaveText('← 設定を変える');
@@ -291,7 +358,56 @@ test('the settings screen restores the saved student session for editing', async
   await expect(page.locator('.student-picker-block')).toBeHidden();
 });
 
-test('teacher role reveals individual question selection, student role hides it', async ({ page }) => {
+test('teacher settings wait for filters before accepting a change to classroom mode', async ({ page }) => {
+  let releaseIndex;
+  const gate = new Promise(resolve => { releaseIndex = resolve; });
+  await page.route('**/question-filter-index.json', async route => {
+    await gate;
+    await route.continue();
+  });
+  const classroom = page.locator('#classroomStart');
+  try {
+    await page.goto('/画面/選択/student-select.html?role=teacher&heavy=1&classroom=1');
+    await expect(classroom).toBeChecked();
+    await expect(classroom).toBeDisabled();
+    await expect(page.locator('#avoidHeavy')).toBeDisabled();
+  } finally {
+    releaseIndex();
+  }
+  await expect(classroom).toBeEnabled(ready);
+  await expect(page.locator('#avoidHeavy')).toBeEnabled();
+  await classroom.uncheck();
+  await page.locator('#nextButton').click();
+  await expect(page).toHaveURL(/student-preview\.html/);
+  expect(new URL(page.url()).searchParams.has('classroom')).toBe(false);
+  expect(new URL(page.url()).searchParams.get('heavy')).toBe('1');
+});
+
+test('editing a lesson after reload returns the teacher to the dashboard and School', async ({ page }) => {
+  await page.goto('/school/');
+  await page.getByRole('link', { name: /先生として使う/ }).click();
+  await finishTeacherGuide(page);
+  await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
+  // 授業モードは設定へのリンクを隠すので、切って確かめる。
+  await page.locator('#classroomStart').uncheck();
+  await chooseTheme(page, 'bullying');
+  await page.locator('[data-student-count="5"]').click();
+  await page.locator('#nextButton').click();
+  await page.locator('#startButton').click();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  await page.reload();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  await page.locator('#changeCategoryLink').click();
+  await page.locator('#confirmOkButton').click();
+  await expect(page.locator('#themeGroups input[data-topic-ids*="bullying"]')).toBeChecked(ready);
+  await expect(page.locator('[data-student-count="5"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#togglePicker')).toBeVisible();
+  await page.locator('#backToDashboard').click();
+  await page.getByRole('link', { name: /使う人を選び直す/ }).click();
+  await expect(page).toHaveURL('/school/');
+});
+
+test('student tabs and the teacher preparation controls stay separate', async ({ page }) => {
   await page.goto('/画面/選択/student-select.html');
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible(ready);
   await waitForStudentSelect(page);
@@ -299,13 +415,15 @@ test('teacher role reveals individual question selection, student role hides it'
   await openStudentSettings(page);
   await expect(page.locator('#themeGroups input[name="theme-group"]')).toHaveCount(7, ready);
   await expect(page.locator('.student-picker-block')).toBeHidden();
+  await expect(page.locator('#tabQuestions')).toBeVisible();
+  await expect(page.locator('#togglePicker')).toBeHidden();
 
   await page.locator('#backToRole').click();
   await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
   await openTeacherDashboard(page);
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
   await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
-  await expect(page.locator('.student-picker-block')).toBeVisible();
+  await expect(page.locator('#togglePicker')).toBeVisible();
   await expect(page.locator('#pickerBody')).toBeHidden();
   await page.locator('#togglePicker').click();
   await expect(page.locator('#pickerBody')).toBeVisible();
@@ -333,6 +451,15 @@ test('the teacher dashboard opens a worksheet and returns to the same set', asyn
   await page.getByRole('link', { name: 'ワークシートを印刷する' }).click();
   await expect(page.getByRole('heading', { name: 'ワークシートの問いを選ぶ' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'セットを確認する' })).toBeEnabled();
+  // Live と同じ準備画面で、今の選び方と「問いを個別に選ぶ」が最初から見える。
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('.prep-default')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#studentBreakdown')).toHaveText(/^候補\d+問からおまかせ$/);
+  await expect(page.locator('#safetyNote')).toContainText('印刷する前に');
+  for (const name of ['問いを個別に選ぶ', 'セットを確認する']) {
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.locator('#classroomToggle')).toBeHidden();
   await page.locator('[data-student-count="5"]').click();
   await page.getByRole('button', { name: 'セットを確認する' }).click();
   await expect(page.locator('.student-preview-question')).toHaveCount(5);
@@ -362,6 +489,7 @@ test('teacher picker finds a kanji phrase from the scenario when it finishes loa
 
   try {
     await openSettings(page);
+    await page.locator('#avoidHeavy').uncheck();
     await page.locator('#togglePicker').click();
     await page.locator('#questionSearch').fill('体育館');
     await expect(page.locator('#questionPickerStatus')).toContainText('読み込み中');
@@ -387,10 +515,61 @@ test('worksheet labels its printable summary as the question key points', async 
   await page.goto('/画面/選択/student-preview.html?mode=student&role=teacher&purpose=worksheet&ids=ethics-008');
   await page.getByRole('button', { name: 'ワークシートを確認する' }).click();
   await expect(page.locator('.worksheet-question')).toHaveCount(1, ready);
-  const helpers = page.getByRole('checkbox', { name: '要点・ヒント・用語も載せる' });
+  const helpers = page.getByRole('checkbox', { name: '要点・ヒント・用語' });
   await helpers.check();
   await expect(page.locator('.worksheet-helper-summary .worksheet-helper-label')).toHaveText('問いの要点');
   await expect(page.locator('.worksheet-helper-summary .worksheet-helper-text')).not.toBeEmpty();
+});
+
+test('worksheet color, category names and the heavy-topic notice can be turned off', async ({ page }) => {
+  const heavy = indexedQuestions.find(question => question.sensitivity === 4);
+  const light = indexedQuestions.find(question => question.sensitivity !== 4);
+  const open = ids => page.goto('/画面/対話/worksheet.html?mode=student&role=teacher&purpose=worksheet&ids=' + ids);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open(heavy.id + ',' + light.id);
+  const categories = page.locator('.worksheet-category');
+  const note = page.locator('#worksheetNote');
+  const badge = page.locator('.worksheet-heavy');
+  await expect(categories).toHaveCount(2, ready);
+  await expect(note).toBeVisible();
+  await expect(badge).toHaveCount(1);
+
+  const colored = () => page.locator('#worksheetPage').evaluate(sheet => [sheet, ...sheet.querySelectorAll('*')].some(el => {
+    const style = getComputedStyle(el);
+    return [style.color, style.backgroundColor, style.borderLeftColor, style.borderBottomColor].some(value => {
+      const [r, g, b] = value.match(/[\d.]+/g).map(Number);
+      return r !== g || g !== b;
+    });
+  }));
+  await page.emulateMedia({ media: 'print' });
+  expect(await colored()).toBe(true);
+  await page.emulateMedia({ media: 'screen' });
+  for (const name of ['カラー', 'カテゴリー名', '重い内容の注意']) {
+    await page.getByRole('checkbox', { name }).uncheck();
+  }
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(page.locator('.worksheet-question')).toHaveCount(2, ready);
+    for (const media of ['screen', 'print']) {
+      await page.emulateMedia({ media });
+      expect(await colored()).toBe(false);
+      await expect(categories.first()).toBeHidden();
+      await expect(note).toBeHidden();
+      await expect(badge).toBeHidden();
+    }
+    await page.emulateMedia({ media: 'screen' });
+  }
+
+  for (const width of [320, 390, 768, 900, 1010]) {
+    await page.setViewportSize({ width, height: 640 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const print = await page.locator('#printButton').boundingBox();
+    const control = await page.locator('.theme-control').boundingBox();
+    expect(print.x + print.width <= control.x || print.y >= control.y + control.height, String(width)).toBe(true);
+  }
+  await open(light.id);
+  await expect(page.locator('.worksheet-question')).toHaveCount(1, ready);
+  await expect(page.locator('#heavyOption')).toBeHidden();
 });
 
 test('the teacher dashboard opens card printing through the question database', async ({ page }) => {
@@ -446,23 +625,27 @@ test('classroom quick start honors the avoid-heavy option', async ({ page }) => 
   await expect(page.locator('#questionProgress')).toHaveText('1 / ' + lightStudentCount);
 });
 
-test('teacher quick start opens a Live classroom set after switching from student settings', async ({ page }) => {
+test('teacher settings open ready for a Live classroom set after switching from student settings', async ({ page }) => {
   await page.goto('/画面/選択/student-select.html?edit=1&role=student');
   await expect(page.getByRole('heading', { name: '自分で設定する' })).toBeVisible(ready);
   await page.locator('#backToRole').click();
   await openTeacherDashboard(page);
   await expect(page.getByRole('heading', { name: '教師向けダッシュボード', exact: true })).toBeVisible();
   await page.getByRole('link', { name: '授業用の問いを選ぶ' }).click();
-  await expect(page.getByRole('heading', { name: '教師用の設定' })).toBeVisible();
-  await expect(page.locator('#classroomStart')).not.toBeChecked();
-  await page.getByRole('button', { name: '授業用セットを確認' }).click();
+  await expect(page.getByRole('heading', { name: '授業用の問いを選ぶ' })).toBeVisible();
+  await expect(page.locator('.prep-default')).toHaveAttribute('aria-pressed', 'true', ready);
+  await expect(page.locator('#studentQuickStart')).toHaveCount(0);
+  await expect(page.locator('#avoidHeavy')).toBeChecked();
+  await expect(page.locator('#classroomStart')).toBeChecked();
+  await expect(page.locator('#studentBreakdown')).toHaveText(`候補${lightStudentCount}問から出題`);
+  await page.getByRole('button', { name: 'セットを確認する' }).click();
 
   await expect(page.getByRole('heading', { name: 'セットの確認' })).toBeVisible(ready);
   const url = new URL(page.url());
   expect(url.searchParams.get('role')).toBe('teacher');
   expect(url.searchParams.get('classroom')).toBe('1');
   expect(url.searchParams.get('heavy')).toBe('1');
-  await expect(page.locator('#previewTotal')).toHaveText(lightStudentCount + '問', ready);
+  await expect(page.locator('#previewTotal')).toHaveText('10問', ready);
   await expect(page.getByRole('button', { name: 'Omoi Live schoolで授業を始める' })).toBeEnabled();
 });
 
@@ -500,6 +683,7 @@ test('a filtered classroom set keeps its order through preview, sharing, playbac
   await page.locator('#shareButton').click();
   await expect(page.locator('#previewShareStatus')).toContainText('コピーしました');
   const sharedUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(sharedUrl).searchParams.has('role')).toBe(false);
   expect(orderedIds(sharedUrl)).toEqual(ids);
   const secondContext = await browser.newContext();
   try {
@@ -589,6 +773,7 @@ test('worksheet bulk selection keeps the heavy-content filter and states the ful
 
 test('all teacher-picker cards use a short HTTP request and open the complete worksheet', async ({ page }) => {
   await openSettings(page);
+  await page.locator('#avoidHeavy').uncheck();
   await page.locator('#togglePicker').click();
   await page.locator('#selectAllQuestions').click();
   await expect(page.locator('#studentTotal')).toHaveText(`${indexedQuestions.length}問`);
@@ -665,4 +850,72 @@ test('a large classroom set makes a short Live return link and restores the same
   } finally {
     await otherContext.close();
   }
+});
+
+test('student tabs keep school settings and resume the selected questions after editing', async ({ page }) => {
+  await page.goto('/画面/選択/student-select.html?role=student&from=school&heavy=1');
+  await page.getByRole('button', { name: '設定へ進む' }).click();
+  const labels = page.locator('#tabLabels');
+  const questions = page.locator('#tabQuestions');
+  await expect(page.locator('#nextButton')).toBeEnabled(ready);
+  await expect(labels).toHaveAttribute('aria-selected', 'true');
+  await page.locator('[data-student-count="5"]').click();
+  await labels.press('End');
+  await expect(questions).toBeFocused();
+  await expect(page.locator('#nextButton')).toBeDisabled();
+  await expect(page.locator('#selectAllQuestions')).toContainText(lightStudentCount + '問');
+  await page.locator('[data-student-level="2"]').click();
+  const available = light.filter(q => q.labels.includes('student') && q.level === 2);
+  await expect(page.locator('#selectAllQuestions')).toContainText(available.length + '問');
+  const picks = page.locator('#questionPicker input');
+  await picks.nth(0).check();
+  await picks.nth(1).check();
+  const ids = await picks.evaluateAll(items => items.slice(0, 2).map(item => item.value));
+  expect(ids.every(id => available.some(q => q.id === id))).toBe(true);
+  await page.locator('#openSelectedQuestions').click();
+  await expect(page.locator('#selectedQuestionsDialog')).toBeVisible();
+  await page.locator('.selected-question-remove').first().click();
+  await page.keyboard.press('Escape');
+  await expect(picks.nth(0)).not.toBeChecked();
+  await questions.press('Home');
+  await expect(page.locator('#studentTotal')).toHaveText('5問');
+  await labels.press('ArrowRight');
+  await expect(page.locator('#studentTotal')).toHaveText('1問');
+  await page.reload();
+  await expect(page.locator('#studentTotal')).toHaveText('1問', ready);
+  await expect(questions).toHaveAttribute('aria-selected', 'true');
+  await page.locator('#nextButton').click();
+  await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
+  await expect(page.locator('#questionProgress')).toBeHidden();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')).ids)).toEqual([ids[1]]);
+  await page.locator('#changeCategoryLink').click();
+  await page.locator('#confirmOkButton').click();
+  await expect(questions).toHaveAttribute('aria-selected', 'true', ready);
+  await expect(page.locator('#avoidHeavy')).toBeChecked();
+  await expect(page.locator('[data-student-level="2"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(picks.nth(1)).toBeChecked();
+  await page.locator('#openSelectedQuestions').click();
+  await page.locator('#clearQuestions').click();
+  await expect(page.locator('#selectedQuestionsDialog')).toBeHidden();
+  await expect(page.locator('#nextButton')).toBeDisabled();
+});
+
+test('student tabs fit narrow screens and apply safety settings to individual questions', async ({ page }) => {
+  await openSettings(page, 'student');
+  const tab = page.locator('#tabQuestions');
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1464, 760]]) {
+    await page.setViewportSize({ width, height });
+    for (const button of [page.locator('#tabLabels'), tab]) {
+      await button.click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expect(page.locator('#nextButton')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('#avoidHeavy')).toBeInViewport({ ratio: 1 });
+    }
+  }
+  await page.locator('#selectAllQuestions').click();
+  await expect(page.locator('#studentTotal')).toHaveText(studentCount + '問');
+  await page.locator('#avoidHeavy').check();
+  await expect(page.locator('#studentTotal')).toHaveText(lightStudentCount + '問');
+  const ids = await page.evaluate(() => history.state.studentSettings.ids);
+  expect(ids.sort()).toEqual(light.filter(q => q.labels.includes('student')).map(q => q.id).sort());
 });

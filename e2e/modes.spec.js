@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishCategoryGuide, openStudentSettings } = require('./welcome-guide');
+const { finishCategoryGuide } = require('./welcome-guide');
 
 const deck = require('./published-deck');
 const schoolCount = deck.filter(q => q.labels.includes('school')).length;
@@ -114,16 +114,13 @@ test('custom confirmation disables start and sharing until an excluded question 
   expect((await readProgress(page)).ids).toHaveLength(1);
 });
 
-test('student mode opens its settings screen and starts without a warning', async ({ page }) => {
-  await page.goto('/画面/選択/select.html');
-  await page.locator('label[for="modeStudent"]').click();
-  await expect(page.locator('#nextButton')).toBeEnabled();
-  await page.locator('#nextButton').click();
-  await expect(page).toHaveURL(/\/student-select\.html$/);
-  await expect(page.getByRole('heading', { name: '使うのは？' })).toBeVisible();
+test('Omoi School opens student settings and starts without a warning', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /Omoi School/ }).click();
+  await page.getByRole('link', { name: '生徒として使う', exact: false }).click();
   await expect(page.locator('html[data-student-select-ready="true"]')).toBeAttached(ready);
-
-  await openStudentSettings(page);
+  await page.getByRole('button', { name: '設定へ進む' }).click();
+  await expect(page.locator('#avoidHeavy')).toBeChecked();
   await expect(page.getByRole('heading', { name: '自分で設定する' })).toBeVisible();
   await page.locator('#quickStartButton').click();
   await expect(page).toHaveURL(/\/question\.html\?mode=student(?:&[^#]*)?$/);
@@ -137,11 +134,10 @@ test('student mode opens its settings screen and starts without a warning', asyn
 
 test('custom mode starts from selected categories without a warning', async ({ page }) => {
   await page.goto('/画面/選択/select.html');
-  await page.locator('label[for="modeCustom"]').click();
-  await page.locator('#nextButton').click();
+  await page.locator('#modeCustom').click();
   await expect(page).toHaveURL(/\/custom-select\.html$/);
   await finishCategoryGuide(page);
-  await expect(page.getByRole('heading', { name: '問いを選ぶ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '自分で選ぶ' })).toBeVisible();
   await expect(page.locator('#labelList input[value="school"]')).toHaveCount(1, ready);
 
   await page.locator('#labelList label.label-card')
@@ -354,4 +350,109 @@ test('custom links keep original indices and include the last v3.02 question', a
     const ids = await page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')).ids);
     expect(ids.sort()).toEqual(indices.map(index => questions[index].id).sort());
   }
+});
+
+const noCustomPreview = page => expect(page.locator(
+  '#levelPreview, .preview-wheel, .empty-preview, script[src*="selection-preview"]'
+)).toHaveCount(0);
+
+test('custom selection skips previews, counts distinct questions and preserves Live when editing', async ({ page }) => {
+  const roomRequests = [];
+  page.on('request', request => {
+    if (request.url().includes('/api/rooms')) roomRequests.push(request.url());
+  });
+  await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
+  const labels = ['friendship', 'family'];
+  for (const label of labels) await customCategory(page, label).click();
+  await noCustomPreview(page);
+  const toggle = page.locator('#liveMode');
+  await toggle.check();
+  await noCustomPreview(page);
+  await page.locator('#nextButton').click();
+  await expect(page.locator('#confirmStartButton')).toBeEnabled();
+  await noCustomPreview(page);
+  await expect(toggle).toBeChecked();
+  const pool = deck.filter(q => q.labels.some(label => labels.includes(label)));
+  const total = page.locator('#confirmTotal');
+  await expect(total).toHaveText(pool.length + '問');
+  await expect(page.locator('#confirmOverlap')).toBeVisible();
+  for (const [i, id] of ['lowCount', 'midCount', 'highCount'].entries()) {
+    await expect(page.locator('#' + id)).toHaveText(pool.filter(q => q.level === i + 2).length + '問');
+  }
+  await page.locator('.confirm-toggle').first().click();
+  await page.locator('.confirm-nested-remove').first().click();
+  await expect(total).toHaveText((pool.length - 1) + '問');
+  await page.getByRole('button', { name: '除外を解除する' }).first().click();
+  await expect(total).toHaveText(pool.length + '問');
+  await toggle.uncheck();
+  await noCustomPreview(page);
+  await page.locator('#confirmEditLink').click();
+  for (const label of labels) await expect(customCategory(page, label).locator('input')).toBeChecked();
+  await expect(toggle).not.toBeChecked();
+  expect(roomRequests).toEqual([]);
+});
+
+test('custom picker and confirmation keep the primary action in view while browsing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
+  const sizes = [[320, 568], [390, 844], [768, 1024], [1024, 640], [1280, 800]];
+  const category = customCategory(page, 'values');
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await category.click();
+    await expect(category).toBeInViewport({ ratio: 0.98 });
+    await expect(page.locator('#nextButton')).toBeInViewport({ ratio: 1 });
+    await category.click();
+  }
+  await category.click();
+  await page.locator('#nextButton').click();
+  const start = page.locator('#confirmStartButton');
+  await expect(start).toBeEnabled();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    const list = await page.locator('.confirm-selection').boundingBox();
+    const controls = await page.locator('.confirm-controls').boundingBox();
+    if (width >= 960) expect(controls.x).toBeGreaterThan(list.x + list.width);
+    else expect(controls.y).toBeGreaterThan(list.y + list.height);
+    const position = await start.boundingBox();
+    for (const open of [true, false]) {
+      await page.locator('.confirm-toggle').click();
+      await expect(page.locator('.confirm-toggle')).toHaveAttribute('aria-expanded', String(open));
+      await expect(start).toBeInViewport({ ratio: 1 });
+      expect(await start.boundingBox()).toEqual(position);
+      expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([width, height]);
+    }
+  }
+  await page.locator('.confirm-category-head .confirm-remove').click();
+  await expect(start).toBeDisabled();
+  await expect(page.locator('#confirmShareButton')).toBeDisabled();
+  await expect(page.locator('#confirmEmpty')).toBeVisible();
+});
+
+test('custom selection reflows for enlarged text and shows native checks in forced colors', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await page.goto('/画面/選択/custom-select.html');
+  await finishCategoryGuide(page);
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const school = customCategory(page, 'school');
+  await school.click();
+  await expect(school.locator('input')).toBeChecked();
+  await expect(school.locator('input')).toHaveCSS('appearance', 'auto');
+  const first = await school.boundingBox();
+  const second = await customCategory(page, 'bullying').boundingBox();
+  expect(second.y).toBeGreaterThan(first.y + first.height);
+  for (const live of [false, true]) {
+    await page.locator('#liveMode').setChecked(live);
+    await noCustomPreview(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  }
+  await page.locator('#nextButton').click();
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await page.locator('.confirm-toggle').click();
+  await expect(page.locator('#liveMode')).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

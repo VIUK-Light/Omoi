@@ -32,9 +32,17 @@
                 <form class="student-preview-live" id="classroomLive" hidden>
                     <div class="student-preview-password">
                         <label for="classroomPassword">入室パスワード（任意）</label>
-                        <input type="password" id="classroomPassword" minlength="6" maxlength="64"
-                               pattern=".*\S.*" autocomplete="new-password" aria-describedby="classroomPasswordHelp">
-                        <p id="classroomPasswordHelp" class="custom-section-meta">6〜64文字。設定した場合は、パスワードを生徒に別途伝えてください。</p>
+                        <div class="password-field">
+                            <input type="password" id="classroomPassword" minlength="6" maxlength="64"
+                                   pattern=".*\S.*" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="classroomPasswordHelp">
+                            <button type="button" id="peekPassword" aria-label="押している間パスワードを表示" aria-controls="classroomPassword">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path d="M2 12S5.5 5 12 5s10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="classroomPasswordHelp" class="custom-section-meta">6〜64文字。入力欄にカーソルを合わせるか、目のボタンを長押しすると確認できます。パスワードは生徒に別途伝えてください。</p>
                     </div>
                     <div class="student-preview-roster">
                         <label>

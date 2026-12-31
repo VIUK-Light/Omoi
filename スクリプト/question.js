@@ -99,6 +99,12 @@ const parsedStudentCount = mode === "student"
     : null;
 const studentHeavy = mode === "student" &&
     (params.get("heavy") === "1" || params.get("heavy") === "true");
+// 設定の変更や再読み込みを挟んでも、授業を始めた人の画面に戻す。
+const fromSchool = mode === "student" && params.get("from") === "school";
+const fromTeacher = mode === "student" && params.get("role") === "teacher";
+const fromStudent = mode === "student" && params.get("role") === "student";
+const studentSettingsHref = "../選択/student-select.html?edit=1" +
+    (fromTeacher ? "&role=teacher" : fromSchool ? "&role=student&from=school" : fromStudent ? "&role=student" : "");
 const classroomFromUrl = params.get("classroom") === "1" ||
     params.get("classroom") === "true";
 const orderedStudentDeck = mode === "student"
@@ -150,8 +156,11 @@ let sessionCustomLabels = [];
 let sessionCustomIds = [];
 let sessionCustomExcluded = [];
 // 保存データが無いときは、別端末で開いた共有リンクとして扱う。
-let isSharedQuestion = hasSharedId && mode === "all" &&
+const isSharedQuestion = hasSharedId && mode === "all" &&
     !savedProgress && !pendingSelection;
+
+// 深さ別・今月のピックアップ・自分で選ぶで同じカードを使う。
+const usesDialogueCard = !isSharedQuestion && (mode === "all" || mode === "custom");
 
 const questionText = document.getElementById("questionText");
 const scenarioBlock = document.getElementById("scenarioBlock");
@@ -323,11 +332,42 @@ function setState(nextState) {
         state !== "ready" || currentQuestionIndex === 0;
     questionContent.setAttribute("aria-busy", String(state === "loading"));
     retryLoadButton.hidden = state !== "error";
+    if (usesDialogueCard) dialogueBar.hidden = state !== "ready";
     if (classroomModeButton) {
         classroomModeButton.disabled = state !== "ready";
     }
     updateQuestionProgress();
     updateNextQuestionLabel();
+}
+
+// 同じボタンを移すことで、ふりがな・共有・キーボード操作の状態も共用する。
+const dialogueDepth = document.getElementById("dialogueDepth");
+const dialogueBar = document.getElementById("dialogueBar");
+const toolGroup = document.querySelector(".question-tool-group");
+const toolMenuButton = document.querySelector(".question-tool-parent");
+
+function closeQuestionSummary() {
+    setQuestionSummaryOpen(false);
+    const trigger = usesDialogueCard ? toolMenuButton : questionSummaryToggle;
+    trigger.focus();
+}
+
+function setupDialogueCard() {
+    questionScreen.classList.add("astryx-entry");
+    const card = document.getElementById("dialogueCard");
+    card.hidden = false;
+    card.appendChild(questionContent);
+    card.appendChild(dialogueBar);
+    dialogueBar.appendChild(hintButton);
+    dialogueBar.appendChild(detailButton);
+    dialogueBar.appendChild(shareControl);
+    dialogueBar.appendChild(document.querySelector(".question-tools"));
+    card.appendChild(questionSummary);
+    card.appendChild(hintsPanel);
+    card.appendChild(detailPanel);
+    const closeSummary = document.getElementById("closeSummary");
+    closeSummary.hidden = false;
+    closeSummary.addEventListener("click", closeQuestionSummary);
 }
 
 function applySharedMode() {
@@ -338,17 +378,22 @@ function applySharedMode() {
     nextNote.hidden = isSharedQuestion;
     changeCategoryLink.hidden = isSharedQuestion;
     otherQuestionsLink.hidden = !isSharedQuestion;
-    if (!isSharedQuestion && mode === "custom") {
-        changeCategoryLink.href = "../選択/custom-select.html?edit=1";
-        changeCategoryLink.textContent = "← 選択を編集する";
+    if (usesDialogueCard) {
+        setupDialogueCard();
+        if (mode === "custom") {
+            changeCategoryLink.href = "../選択/custom-select.html?edit=1";
+            changeCategoryLink.textContent = "選択を編集";
+        } else {
+            changeCategoryLink.textContent = "問いを選ぶ";
+        }
     }
     if (!isSharedQuestion && mode === "student") {
-        changeCategoryLink.href = "../選択/student-select.html?edit=1";
+        changeCategoryLink.href = studentSettingsHref;
         changeCategoryLink.textContent = "← 設定を変える";
     }
     if (completeSettingsLink) {
         completeSettingsLink.href = mode === "student"
-            ? "../選択/student-select.html?edit=1"
+            ? studentSettingsHref
             : mode === "custom"
                 ? "../選択/custom-select.html?edit=1"
                 : "../選択/select.html";
@@ -364,6 +409,7 @@ function applySharedMode() {
 }
 
 function showMessage(message) {
+    dialogueDepth.hidden = true;
     questionText.textContent = message;
     scenarioText.textContent = "";
     questionText.removeAttribute("data-furigana-path");
@@ -607,7 +653,8 @@ function groupRubyPhrases(element) {
     const content = document.createDocumentFragment();
     let phrase = null;
     for (const node of [...element.childNodes]) {
-        if (node.nodeName === "WBR" || (node.nodeType === Node.TEXT_NODE && /[\r\n]/u.test(node.data))) {
+        if (node.nodeName === "WBR" || node.className === "classroom-break" ||
+            (node.nodeType === Node.TEXT_NODE && /[\r\n]/u.test(node.data))) {
             content.append(node);
             phrase = null;
             continue;
@@ -626,10 +673,30 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
     const segments = currentFurigana[fieldPath];
     const wrapsAsPhrases = fieldPath === "question" || fieldPath === "scenario";
     const classroomPhrases = classroomModeEnabled && wrapsAsPhrases;
+    const separateQuestions = classroomModeEnabled && fieldPath === "question" && text.includes("？　");
     const breaks = wrapsAsPhrases
         ? (window.OmoiJapaneseLineBreaks?.(text) ?? []).filter(offset =>
             !noLineStart.includes(text[offset]) && !noLineEnd.includes(text[offset - 1]))
         : [];
+
+    // 投影時は「？　」で問いを分ける。読みの位置とコピー用の原文は維持する。
+    function appendBody(value, offset) {
+        if (!separateQuestions || !value.includes("　")) {
+            appendTextWithBreaks(element, value, breaks, offset);
+            return;
+        }
+        for (const part of value.split(/(　)/u)) {
+            if (part === "　" && text[offset - 1] === "？") {
+                const gap = document.createElement("span");
+                gap.className = "classroom-break";
+                gap.textContent = part;
+                element.appendChild(gap);
+            } else {
+                appendTextWithBreaks(element, part, breaks, offset);
+            }
+            offset += part.length;
+        }
+    }
 
     if (!furiganaEnabled || !segments) {
         const content = text + suffix;
@@ -637,7 +704,7 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
             ? content.match(/[^、]*、[、。！？）」』】]*|[^、]+$/gu)
             : null;
         // 短い前置きだけが一行に残らないよう、長さの近い二節をまとめる。
-        if (clauses?.length === 2 &&
+        if (!separateQuestions && clauses?.length === 2 &&
             clauses.every(clause => clause.length <= 21 && clause.trim().length * 3 >= content.length)) {
             element.replaceChildren();
             let offset = 0;
@@ -648,9 +715,9 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
                 element.appendChild(part);
                 offset += clause.length;
             }
-        } else if (breaks.length > 0) {
+        } else if (breaks.length > 0 || separateQuestions) {
             element.replaceChildren();
-            appendTextWithBreaks(element, content, breaks);
+            appendBody(content, 0);
         } else {
             element.textContent = content;
         }
@@ -663,7 +730,7 @@ function drawFuriganaText(element, text, fieldPath, suffix = "") {
     const annotated = classroomPhrases ? removeRedundantKanaFromReadings(segments) : segments;
     for (const segment of annotated) {
         if (typeof segment.text === "string") {
-            appendTextWithBreaks(element, segment.text, breaks, offset);
+            appendBody(segment.text, offset);
             offset += segment.text.length;
         } else {
             // ルビのまとまりはそのままにし、本文の境界にだけ改行候補を入れる。
@@ -912,6 +979,27 @@ async function loadQuestions() {
             return;
         }
         const byId = new Map(allQuestions.map(question => [question.id, question]));
+        // 共有リンク・再開リンクは過去の分類のまま保存されることがある。
+        // 安全設定で除くべき問いが含まれていたら、表示も進捗の上書きもせず、
+        // 今の分類で利用できる問いだけを同じ順番で設定に戻す。
+        if (mode === "student" && sessionStudentSettings.heavy && (savedProgress || hasStudentSelection)) {
+            const requestedIds = savedProgress?.ids ?? (studentSelectionIds.length ? studentSelectionIds : sharedIds);
+            const selected = requestedIds.map(id => byId.get(id)).filter(Boolean);
+            const allowed = selected.filter(q => q.sensitivity !== 4);
+            const removed = selected.length - allowed.length;
+            if (removed) {
+                const url = new URL(studentSettingsHref, window.location.href);
+                url.searchParams.set("role", "teacher");
+                url.searchParams.set("heavy", "1");
+                if (classroomModeEnabled) url.searchParams.set("classroom", "1");
+                if (allowed.length) window.OmoiShare.setOrderedDeckIds(url, allowed.map(q => q.id));
+                else url.searchParams.set("ids", "");
+                changeCategoryLink.href = url.href;
+                showMessage(`安全設定に合わせて、重い内容に分類された問いを${removed}問除外します。「設定を変える」からセットを確認してください。`);
+                setState("empty");
+                return;
+            }
+        }
         if (isSharedQuestion) {
             const target = byId.get(sharedId);
             if (!target) {
@@ -952,27 +1040,21 @@ async function loadQuestions() {
                     setState("empty");
                     return;
                 }
+                // IDのない旧再開リンクでも、固定セットを条件抽出に置き換えない。
+                if (savedStudentSettings?.source === "selection") {
+                    showMessage("このセットの問いは現在利用できません。「設定を変える」から問いを選び直してください。");
+                    setState("empty");
+                    return;
+                }
                 const fallback = fallbackPoolForSavedProgress(allQuestions, savedProgress, sharedIds);
                 if (fallback.length === 0) {
                     showMessage("前回の続きを復元できませんでした。条件を選び直してください。");
                     setState("empty");
                     return;
                 }
-                const savedStudentSource = savedProgress.version === 3 &&
-                    savedProgress.mode === "student"
-                    ? savedProgress.student?.source
-                    : null;
-                const savedStudentCount = savedProgress.version === 3 &&
-                    savedProgress.mode === "student"
-                    ? savedProgress.student?.count
-                    : null;
+                const count = savedStudentSettings?.count;
                 startNewSession(fallback, {
-                    shuffle: savedStudentSource !== "selection",
-                    limit: savedStudentSource === "selection" ||
-                        savedStudentCount === null ||
-                        savedStudentCount === "all"
-                        ? undefined
-                        : savedStudentCount
+                    limit: Number.isInteger(count) ? count : undefined
                 });
             }
         } else if (mode === "student") {
@@ -1312,6 +1394,7 @@ function toggleSpeech() {
 if (speakButton) {
     speakButton.addEventListener("click", function () {
         if (state !== "ready") return;
+        closeToolMenu();
         toggleSpeech();
     });
 }
@@ -1431,6 +1514,11 @@ function showQuestion() {
     renderFuriganaText(scenarioText, scenario, "scenario");
     scenarioBlock.setAttribute("aria-hidden", String(scenario === ""));
 
+    if (usesDialogueCard) {
+        dialogueDepth.hidden = false;
+        dialogueDepth.dataset.level = String(currentQuestion.level);
+        document.getElementById("dialogueDepthName").textContent = levelNames[currentQuestion.level];
+    }
     updateQuestionLayout(currentQuestion);
 
     // 前の質問の状態をリセット
@@ -1520,8 +1608,12 @@ function showQuestion() {
     updateNextQuestionLabel();
     saveProgress();
     syncUrlWithCurrentQuestion(currentQuestion);
+    if (usesDialogueCard) {
+        toolGroup.open = false;
+        window.scrollTo?.(0, 0);
+    }
     if (!isSharedQuestion && typeof questionText?.focus === "function") {
-        questionText.focus({ preventScroll: false });
+        questionText.focus({ preventScroll: usesDialogueCard });
     }
 }
 
@@ -1582,6 +1674,9 @@ function syncUrlWithCurrentQuestion(question) {
         if (classroomModeEnabled) {
             url.searchParams.set("classroom", "1");
         }
+        if (fromTeacher) url.searchParams.set("role", "teacher");
+        else if (fromSchool) url.searchParams.set("from", "school");
+        else if (fromStudent) url.searchParams.set("role", "student");
     }
     try {
         window.history?.replaceState(null, "", url.href);
@@ -2248,6 +2343,15 @@ hintButton.addEventListener("click", function () {
 
 questionSummaryToggle.addEventListener("click", function () {
     setQuestionSummaryOpen(questionSummary.hidden);
+    if (usesDialogueCard) {
+        toolGroup.open = false;
+        if (!questionSummary.hidden) {
+            questionSummary.setAttribute("tabindex", "-1");
+            questionSummary.focus();
+        } else {
+            toolMenuButton.focus();
+        }
+    }
 });
 
 shareButton.addEventListener("click", function () {
@@ -2340,7 +2444,7 @@ function setClassroomMode(enabled) {
         setDetailPanelOpen(false);
     }
     updateDisplayModes();
-    if (furiganaEnabled) refreshFuriganaText();
+    refreshFuriganaText();
     saveProgress();
 }
 
@@ -2474,15 +2578,16 @@ function closeHintsPanel() {
 document.addEventListener("keydown", function (event) {
     if (event.defaultPrevented || finishConfirmDialog.open || confirmDialog?.open || reportDialog?.open) return;
     if (event.key === "Escape") {
-        if (shareMenu && !shareMenu.hidden) {
+        if (toolGroup.open && useToolMenu()) {
+            closeToolMenu();
+        } else if (shareMenu && !shareMenu.hidden) {
             setShareMenuOpen(false);
             shareButton.focus();
         } else if (furiganaSettings.open) {
             furiganaSettings.open = false;
             furiganaSettingsSummary.focus();
         } else if (!questionSummary.hidden) {
-            setQuestionSummaryOpen(false);
-            questionSummaryToggle.focus();
+            closeQuestionSummary();
         } else if (!hintsPanel.hidden) {
             closeHintsPanel();
         } else if (!detailPanel.hidden) {
@@ -2519,30 +2624,45 @@ window.addEventListener("pagehide", function () {
 });
 
 // details を閉じたままにすると中身（ヒントなど）が描画されないため、
-// デスクトップでは常に開いてボタンを直接並べ、スマホ版では「その他」ボタンで開閉する。
+// 共通の質問カードとスマホ版は「その他」で開閉し、他の画面のPC版は展開しておく。
 const toolGroupDesktopQuery = window.matchMedia("(min-width: 600px)");
+const useToolMenu = () => usesDialogueCard || !toolGroupDesktopQuery.matches;
+function closeToolMenu() {
+    if (!useToolMenu() || !toolGroup.open) return;
+    toolGroup.open = false;
+    toolMenuButton.focus({ preventScroll: true });
+}
+
+// SVGの上を押した場合も、summaryの既定動作と二重に開閉しない。
+toolMenuButton.addEventListener("click", event => {
+    if (!useToolMenu()) return;
+    event.preventDefault();
+    toolGroup.open = !toolGroup.open;
+});
+
 const syncToolGroups = () => {
     document.querySelectorAll(".question-tool-group").forEach((group) => {
-        group.open = toolGroupDesktopQuery.matches;
+        group.open = !useToolMenu();
     });
 };
 syncToolGroups();
 toolGroupDesktopQuery.addEventListener("change", syncToolGroups);
 
-// スマホ版の親ボタンview（details）を、外側クリック/Escapeで閉じる。
+// 補助メニューを外側クリック/Escapeで閉じる。
 document.querySelectorAll(".question-tool-group").forEach((group) => {
-    // スマホ版でメニューを閉じたら、そこから開いたパネル(ヒント・要点・背景)も一緒に閉じる。
+    // メニュー内にある操作のパネルだけを閉じる。
     group.addEventListener("toggle", () => {
-        if (toolGroupDesktopQuery.matches || group.open) {
+        if (!useToolMenu() || group.open) {
             return;
         }
+        if (usesDialogueCard) return;
         setQuestionSummaryOpen(false);
         setHintsPanelOpen(false);
         setDetailPanelOpen(false);
     });
 
     document.addEventListener("click", (event) => {
-        if (toolGroupDesktopQuery.matches) {
+        if (!useToolMenu()) {
             return;
         }
         if (group.open && !group.contains(event.target)) {
@@ -2550,15 +2670,6 @@ document.querySelectorAll(".question-tool-group").forEach((group) => {
         }
     });
 
-    group.addEventListener("keydown", (event) => {
-        if (toolGroupDesktopQuery.matches) {
-            return;
-        }
-        if (event.key === "Escape" && group.open) {
-            group.open = false;
-            group.querySelector("summary")?.focus();
-        }
-    });
 });
 
 // ------- 問いの報告 -------
@@ -2633,6 +2744,7 @@ if (reportButton && reportDialog) {
     reportButton.addEventListener("click", async () => {
         const question = sessionQuestions[currentQuestionIndex];
         if (!question) return;
+        closeToolMenu();
         // 前の送信結果や自動で閉じる処理が、開き直した画面に作用しないようにする。
         const report = { question, sending: false };
         activeReport = report;

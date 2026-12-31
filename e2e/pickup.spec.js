@@ -20,7 +20,12 @@ test('the pickup card loads 30 questions and starts in low-to-high order', async
     await expect(page.locator('#pickupSummary')).toContainText('30問');
     await expect(page.locator('#pickupSummary')).toContainText('低10・中10・高10');
 
+    const [year, month] = pickup.month.split('-');
+    await expect(page.locator('#pickupSummary')).toContainText(`${year}年${Number(month)}月`);
     await page.locator('label[for="levelPickup"]').click();
+    const previews = page.locator('#levelPreview .preview-wheel > div');
+    await expect(previews).toHaveCount(30);
+    expect(await previews.evaluateAll(cards => cards.map(card => card.dataset.id))).toEqual(pickupIds);
     const next = page.getByRole('button', { name: '次へ' });
     await expect(next).toBeEnabled();
     await next.click();
@@ -32,6 +37,7 @@ test('the pickup card loads 30 questions and starts in low-to-high order', async
     await expect(page.locator('#nextQuestionButton')).toBeEnabled(ready);
     await expect(page).toHaveURL(/\/question\.html\?mode=all&pickup=1&/);
     await expect(page.locator('#questionLive')).toHaveText('1問目 / 30問');
+    await expect(page.locator('#dialogueCard #dialogueDepthName')).toHaveText('低');
 
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('omoi-progress')));
     expect(saved.pickup).toBe(true);
@@ -50,6 +56,15 @@ test('the pickup card loads 30 questions and starts in low-to-high order', async
     expect(await page.evaluate(() =>
         JSON.parse(localStorage.getItem('omoi-progress')).pickup
     )).toBe(true);
+
+    const depth = page.locator('#dialogueDepthName');
+    await expect(depth).toHaveText('低');
+    for (let i = 3; i <= 21; i++) {
+        await page.locator('#nextQuestionButton').click();
+        await expect(depth).toHaveText(i <= 10 ? '低' : i <= 20 ? '中' : '高');
+    }
+    await page.locator('#previousQuestionButton').click();
+    await expect(depth).toHaveText('中');
 });
 
 test('a pickup session resumes from the selection screen without a level', async ({ page }) => {

@@ -1,0 +1,66 @@
+name: Publish Omoi
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Build static site
+        run: node tools/build-pages.mjs dist
+      - name: Check the staged site on both sides of midnight
+        if: hashFiles('dist/omoi-2026/スクリプト/theme.js') != ''
+        shell: bash
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium webkit
+          (cd dist && exec python3 ../tools/serve.py 4174) > "$RUNNER_TEMP/omoi-preview.log" 2>&1 &
+          web_pid=$!
+          trap 'kill "$web_pid"' EXIT
+          curl --silent --show-error --fail --retry 5 --retry-connrefused http://127.0.0.1:4174/ -o /dev/null
+          npx playwright test --config tools/release/playwright.config.js
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: omoi-pages-production
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm this is still the main branch tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

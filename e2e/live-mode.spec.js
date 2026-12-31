@@ -33,6 +33,7 @@ test('ローカルの注意画面はテストモードを確認してから部�
   await page.locator('#continueLink').click();
   await page.waitForURL(`${localLive}/r/LIVE01*`, { timeout: 5000 });
 
+  expect(new URL(page.url()).searchParams.get('b')).toBe('none');
   expect(turnstileRequested).toBe(false);
   expect(requestBody.turnstileToken).toBeNull();
   expect(requestBody.questions.length).toBeGreaterThan(0);
@@ -181,7 +182,18 @@ test('教師は確認済みの授業用セットを表示順のままパスワ�
   await expect(page.getByText('最大40名', { exact: false })).toBeVisible();
   const previewUrl = page.url();
 
-  await page.getByLabel('入室パスワード（任意）').fill(password);
+  const passwordField = page.getByLabel('入室パスワード（任意）');
+  await passwordField.fill(password);
+  await passwordField.hover();
+  await expect(passwordField).toHaveAttribute('type', 'text');
+  await page.mouse.move(0, 0);
+  await expect(passwordField).toHaveAttribute('type', 'password');
+  await page.locator('#peekPassword').focus();
+  await page.keyboard.down('Space');
+  await expect(passwordField).toHaveAttribute('type', 'text');
+  await page.keyboard.up('Space');
+  await expect(passwordField).toHaveAttribute('type', 'password');
+  await expect(passwordField).toHaveValue(password);
   const rosterNumberOption = page.getByRole('checkbox', { name: '入室時に名簿番号を入力してもらう' });
   await expect(rosterNumberOption).not.toBeChecked();
   await rosterNumberOption.check();

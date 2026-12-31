@@ -2,7 +2,10 @@
 // - /api/rooms         ルーム作成（本流 Omoi から呼ばれる。CORS許可）
 // - /api/rooms/:code/ws WebSocket 接続（RoomDO へ転送）
 // - /r/:code /host/:code は public/room.html を返す。それ以外は静的アセット。
+import { RELEASE_AT } from "../../tools/omoi-release.mjs";
+import { liveAssetUrl } from "./release.js";
 import { RoomDO } from "./room.js";
+import { kidsSettings } from "./kids-room.js";
 import {
     RateLimiterDO,
     ROOM_CREATE_LIMIT, ROOM_CREATE_CLIENT_LIMIT, ROOM_CREATE_IP_LIMIT, ROOM_CREATE_WINDOW_MS,
@@ -41,7 +44,7 @@ const MAX_QUESTIONS_BYTES = 2 * 1024 * 1024;
 function corsHeaders() {
     return {
         "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type",
         "Access-Control-Max-Age": "86400"
     };
@@ -219,6 +222,13 @@ export default {
             return new Response(null, { status: 204, headers: corsHeaders() });
         }
 
+        // 公開時刻はリクエストや端末の時計から受け取らない。
+        const now = Date.now();
+        if (request.method === "GET" && path === "/api/release") {
+            return json({ now, releaseAt: RELEASE_AT, version: now < RELEASE_AT ? "3" : "3.1" },
+                200, { "Cache-Control": "no-store" });
+        }
+
         // ヘルスチェック（監視用。値そのものは出さない）
         if (request.method === "GET" && path === "/api/health") {
             const turnstileConfigured = Boolean(env && env.TURNSTILE_SECRET);
@@ -243,6 +253,9 @@ export default {
             }
             // レート制限（端末ごと + IP 安全網）を Bot 検証より先に掛ける
             if (!isTestMode(env)) {
+                if (body?.mode === "kids" && now < RELEASE_AT) {
+                    return json({ error: "invalid room mode" }, 400);
+                }
                 const rate = await checkRoomCreateLimit(env, request, body && body.clientId);
                 if (!rate.ok) {
                     if (rate.status === 429) {
@@ -258,7 +271,7 @@ export default {
                 return json({ error: "turnstile verification failed", reason: turnstile.reason }, 403);
             }
             const mode = body?.mode ?? "standard";
-            if (mode !== "standard" && mode !== "classroom") {
+            if (mode !== "standard" && mode !== "classroom" && mode !== "kids") {
                 return json({ error: "invalid room mode" }, 400);
             }
             const password = body?.password;
@@ -271,9 +284,10 @@ export default {
                 return json({ error: "invalid classroom roster number setting" }, 400);
             }
             const rosterNumberRequired = mode === "classroom" && rosterNumberSetting === true;
-            let questions;
+            let questions, kids;
             try {
-                questions = normalizeQuestions(body);
+                if (mode === "kids") kids = kidsSettings(body);
+                else questions = normalizeQuestions(body);
             } catch (error) {
                 return json({ error: error.message }, 400);
             }
@@ -285,10 +299,11 @@ export default {
                 const stub = env.ROOM.get(id);
                 const setup = await stub.fetch("https://room/setup", {
                     method: "POST",
-                    body: JSON.stringify({ questions, hostKey, mode, passwordVerifier, rosterNumberRequired })
+                    body: JSON.stringify({ questions, kids, hostKey, mode, passwordVerifier, rosterNumberRequired })
                 });
                 if (setup.status === 409) continue; // コード重複。付け直す
                 if (!setup.ok) return json({ error: "room setup failed" }, 500);
+                if (kids) return json({ mode, code, hostKey }, 200, { "Cache-Control": "no-store" });
                 return json({
                     code,
                     hostKey,
@@ -346,7 +361,10 @@ export default {
         const accessMatch = /^\/api\/rooms\/([A-Z0-9]{6})\/access$/.exec(path);
         if (accessMatch && request.method === "GET") {
             const id = env.ROOM.idFromName(accessMatch[1]);
-            return env.ROOM.get(id).fetch("https://room/access");
+            const access = await env.ROOM.get(id).fetch("https://room/access");
+            return new Response(access.body, { status: access.status, headers: {
+                ...corsHeaders(), "Content-Type": "application/json", "Cache-Control": "no-store"
+            } });
         }
 
         // WebSocket 接続は RoomDO へ転送
@@ -360,17 +378,16 @@ export default {
         // 教師・生徒の画面と投影画面は別の HTML を返す。
         const roomMatch = /^\/(r|host|present)\/([A-Za-z0-9]+)$/.exec(path);
         if (roomMatch) {
-            const assetUrl = new URL(roomMatch[1] === "present" ? "/presentation.html" : "/room.html", url.origin);
-            return await serveAsset(env, new Request(assetUrl, request));
+            url.pathname = roomMatch[1] === "present" ? "/presentation.html" : "/room.html";
+            url.search = "";
+        } else if (path === "/") {
+            // html_handling: none のため / は手動で index.html へ
+            url.pathname = "/index.html";
+            url.search = "";
         }
-
-        // html_handling: none のため / は手動で index.html へ
-        if (path === "/") {
-            return await serveAsset(env, new Request(new URL("/index.html", url.origin), request));
-        }
-
-        // それ以外は静的アセット
-        return await serveAsset(env, request);
+        const asset = isTestMode(env) ? url : liveAssetUrl(url, now);
+        if (!asset) return new Response("Not Found", { status: 404 });
+        return serveAsset(env, new Request(asset, request));
     }
 };
 

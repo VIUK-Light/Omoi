@@ -392,12 +392,12 @@
                                 <p class="status-line" id="inviteRosterNumberNote" hidden>入室時に名簿番号を入力してもらいます。</p>
                                 <div class="invite-actions">
                                     <button type="button" class="subtle" id="enlargeInviteQr" aria-haspopup="dialog" hidden>QRコードを拡大</button>
-                                    <button type="button" class="subtle" id="copyInviteButton" hidden>招待リンクをコピー</button>
-                                    <a class="back-link" id="joinLink" target="_blank" rel="noopener">招待リンクを開く</a>
+                                    <button type="button" class="subtle" id="shareInviteButton">招待リンクを共有</button>
                                 </div>
-                                <p class="status-line" id="inviteStatus" role="status" hidden></p>
                             </div>
                         </div>
+                        <p class="status-line" id="inviteStatus" role="status" hidden></p>
+                        <input type="text" id="inviteLink" aria-label="招待リンク" aria-describedby="inviteStatus" readonly hidden>
                     </div>
                     <details class="card classroom-codes" id="classroomGroupCodes" hidden>
                         <summary class="section-title">グループコード</summary>

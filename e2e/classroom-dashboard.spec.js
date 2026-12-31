@@ -96,6 +96,71 @@ async function joinStudent(page, baseURL, state) {
     };
 }
 
+async function openInvitePanel(page, baseURL, teacher = false) {
+    await serveLive(page, baseURL);
+    const me = participant('p1', 'ゆき', { role: teacher ? 'teacher' : 'participant' });
+    const state = teacher ? classroomState('teacher', [me])
+        : { phase: 'lobby', participants: [me], total: 301 };
+    if (!teacher) {
+        await page.route(`**/api/rooms/${roomCode}/access`, route => route.fulfill({ json: { passwordRequired: false } }));
+    }
+    await page.routeWebSocket(`**/api/rooms/${roomCode}/ws`, socket => {
+        socket.onMessage(message => {
+            if (JSON.parse(message).t === 'hello') {
+                socket.send(JSON.stringify({ t: 'welcome', you: me, state, presentationKey: 'test-presentation-key' }));
+            }
+        });
+    });
+    const path = teacher ? `/host/${roomCode}?t=dark&r=/setup#k=${hostKey}` : `/r/${roomCode}?t=dark`;
+    await page.goto(path);
+    await page.locator('#nameInput').fill(me.name);
+    await page.locator('#joinButton').click();
+    if (teacher) await page.getByRole('tab', { name: '授業ツール' }).click();
+    const button = page.getByRole('button', { name: '招待リンクを共有' });
+    await expect(button).toBeVisible();
+    return button;
+}
+
+test('招待リンクを共有できない端末でも、待機画面でリンクをコピーできる', async ({ page, baseURL }, testInfo) => {
+    await page.setViewportSize({ width: 402, height: 722 });
+    const button = await openInvitePanel(page, baseURL);
+    const url = new URL(`/r/${roomCode}?t=dark`, baseURL).href;
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'share', { value: undefined });
+        Object.defineProperty(navigator, 'clipboard', { value: { async writeText(link) { window.copied = link; } }, configurable: true });
+    });
+    await testInfo.attach('live-invite-mobile', { body: await page.screenshot(), contentType: 'image/png' });
+    await button.click();
+    await expect(page.locator('#inviteStatus')).toHaveText('招待リンクをコピーしました。');
+    expect(await page.evaluate(() => window.copied)).toBe(url);
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await button.click();
+    const link = page.getByRole('textbox', { name: '招待リンク' });
+    await expect(link).toHaveValue(url);
+    await expect(link).toBeFocused();
+    expect(await link.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(url);
+    await expect(page.locator('#lobbyHeading')).toBeVisible();
+});
+
+test('教師も参加用URLだけを共有し、共有をキャンセルしたときはコピーしない', async ({ page, baseURL }) => {
+    const button = await openInvitePanel(page, baseURL, true);
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'share', { value: async data => { window.shared = data; }, configurable: true });
+        Object.defineProperty(navigator, 'clipboard', { value: { async writeText(link) { window.copied = link; } } });
+    });
+    await button.click();
+    expect(await page.evaluate(() => window.shared)).toEqual({
+        title: 'Omoi Live school', url: new URL(`/r/${roomCode}?t=dark`, baseURL).href
+    });
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'share', { value: async () => { throw new DOMException('', 'AbortError'); } });
+    });
+    await button.click();
+    expect(await page.evaluate(() => window.copied)).toBeUndefined();
+    await expect(page.locator('#inviteStatus')).toBeHidden();
+    await expect(page.locator('#inviteLink')).toBeHidden();
+});
+
 test('教師のみの下書きをクラスに送る前に確認し、キャンセルしても本文が残る', async ({ page, baseURL }) => {
     const state = classroomState('student', [participant('s3', '生徒')]);
     const { requests, update } = await joinStudent(page, baseURL, state);
