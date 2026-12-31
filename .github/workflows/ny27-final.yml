@@ -1,0 +1,184 @@
+name: Midnight release · 22 JST verification
+on:
+  push:
+    branches: [automation/final-check-2027]
+    paths: ['.github/workflows/ny27-final.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ny27-final
+  cancel-in-progress: false
+env:
+  REPO: VIUK-Light/Omoi
+  RUN: '52920440310'
+  BASE: 037371640aa92fb1bafd8fd5c9e8cf14e63fb416
+  READY: 3474f59328e28dcc648a6b3b598f9753bec42595
+  PR: '81'
+  HEAD_BRANCH: release/verified-v31-newyear
+jobs:
+  freeze:
+    if: github.repository == 'VIUK-Light/Omoi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    outputs:
+      source: ${{ steps.pin.outputs.source }}
+      tested: ${{ steps.pin.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 3474f59328e28dcc648a6b3b598f9753bec42595
+          fetch-depth: 0
+      - id: pin
+        name: Wait for the independent 22 JST snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cutoff=$(date -u -d '2026-12-31 13:00:00 UTC' +%s)
+          now=$(date +%s)
+          (( now < cutoff + 300 ))
+          if ((now < cutoff)); then sleep "$((cutoff-now+5))"; fi
+          for i in {1..30}; do
+            job=$(gh api "repos/$REPO/actions/runs/$RUN/jobs" --jq '.jobs[]|select(.name=="capture" and .conclusion=="success")|.id')
+            if [[ "$job" =~ ^[0-9]+$ ]]; then break; fi
+            sleep 5
+          done
+          [[ "$job" =~ ^[0-9]+$ ]]
+          curl -fsSL --retry 4 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$REPO/actions/jobs/$job/logs" -o "$RUNNER_TEMP/capture.log"
+          source=$(grep -Eo 'source=[0-9a-f]{40}' "$RUNNER_TEMP/capture.log" | cut -d= -f2 | sort -u)
+          [[ "$source" =~ ^[0-9a-f]{40}$ ]]
+          echo "22 JST snapshot $source"
+          git fetch --no-tags origin refs/heads/v3.1:refs/remotes/origin/v3.1 refs/heads/main:refs/remotes/origin/main
+          test "$(git rev-parse origin/main^{tree})" = "$BASE"
+          test "$(git rev-parse HEAD)" = "$READY"
+          git merge-base --is-ancestor 7628bbf13a04b7706308428e6517ab6118de62a3 "$source"
+          git merge-base --is-ancestor "$source" origin/v3.1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-edit --no-ff "$source"
+          git diff --exit-code origin/main HEAD -- .github/workflows
+          git merge-base --is-ancestor "$source" HEAD
+          git merge-tree --write-tree origin/main HEAD > "$RUNNER_TEMP/tree"
+          test "$(head -1 "$RUNNER_TEMP/tree")" = "$(git rev-parse HEAD^{tree})"
+          test "$(gh api "repos/$REPO/git/ref/heads/$HEAD_BRANCH" --jq .object.sha)" = "$READY"
+          if [[ "$(git rev-parse HEAD)" != "$READY" ]]; then git push origin "HEAD:refs/heads/$HEAD_BRANCH"; fi
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "tested=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  validate:
+    needs: freeze
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.freeze.outputs.tested }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          node --test tools/*.test.mjs
+          node tools/verify-question-dataset.mjs --enforce-quality-targets --summary
+          node tools/verify-pickup-questions.mjs
+          node tools/verify-v3-review.mjs --summary
+          node tools/verify-seo.mjs
+          diff -q スタイル/theme.css omoi-live/public/theme.css
+          diff -q スクリプト/theme.js omoi-live/public/theme.js
+          npm run test:e2e
+          node tools/build-pages.mjs dist
+          (cd dist && exec python3 ../tools/serve.py 4174) > "$RUNNER_TEMP/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 6 --retry-connrefused http://127.0.0.1:4174/ -o /dev/null
+          npx playwright test --config tools/release/playwright.config.js
+  publish:
+    needs: [freeze, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      statuses: write
+      checks: read
+      pages: read
+      deployments: read
+    env:
+      SOURCE: ${{ needs.freeze.outputs.source }}
+      TESTED: ${{ needs.freeze.outputs.tested }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify the protected PR and merge only the tested commit
+        id: land
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/pages" --jq .build_type)" = workflow
+          test "$(gh api "repos/$REPO/commits/main" --jq .commit.tree.sha)" = "$BASE"
+          gh api "repos/$REPO/pulls/$PR" > pr.json
+          jq -e --arg sha "$TESTED" --arg ref "$HEAD_BRANCH" '.state=="open" and .draft==false and .base.ref=="main" and .head.sha==$sha and .head.ref==$ref and .mergeable==true' pr.json
+          gh api "repos/$REPO/commits/$TESTED/check-runs?per_page=100" --jq '.check_runs' > checks.json
+          jq -e 'all(.[]; .conclusion=="success" or .conclusion=="neutral" or .conclusion=="skipped")' checks.json
+          test "$(date +%s)" -lt "$(date -u -d '2026-12-31 14:32:00 UTC' +%s)"
+          main=$(gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f sha="$TESTED" -f merge_method=merge --jq 'select(.merged==true)|.sha')
+          [[ "$main" =~ ^[0-9a-f]{40}$ ]]
+          test "$(gh api "repos/$REPO/git/commits/$main" --jq .tree.sha)" = "$(gh api "repos/$REPO/git/commits/$TESTED" --jq .tree.sha)"
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+      - name: Publish verified staged pages and confirm the deployment
+        env:
+          MAIN: ${{ steps.land.outputs.main }}
+        run: |
+          set -euo pipefail
+          dispatch() {
+            local file=$1
+            shift
+            test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$MAIN"
+            gh workflow run "$file" --ref main --repo "$REPO" "$@"
+            for i in {1..30}; do
+              ID=$(gh run list --repo "$REPO" --workflow "$file" --branch main --commit "$MAIN" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+              if [[ "$ID" =~ ^[0-9]+$ ]]; then break; fi
+              sleep 5
+            done
+            [[ "$ID" =~ ^[0-9]+$ ]]
+            echo "$file https://github.com/$REPO/actions/runs/$ID"
+          }
+          complete() {
+            for i in {1..95}; do
+              result=$(gh api "repos/$REPO/actions/runs/$ID" --jq '.conclusion // "pending"')
+              if [[ "$result" != pending ]]; then test "$result" = success; return; fi
+              sleep 15
+            done
+            exit 1
+          }
+          dispatch deploy-live.yml
+          complete
+          node -e 'fetch("https://omoi-live.omoi-live.workers.dev/api/health").then(r=>r.json()).then(d=>{if(!d.ok || d.testMode)process.exit(1)})'
+          dispatch pages.yml
+          complete
+          dep=$(gh api "repos/$REPO/deployments?environment=github-pages&per_page=1" --jq '.[0]|[.sha,.id]|@tsv')
+          read -r sha id <<< "$dep"
+          test "$sha" = "$MAIN"
+          test "$(gh api "repos/$REPO/deployments/$id/statuses" --jq '.[0].state')" = success
+          for i in {1..40}; do
+            if curl -fsSL --retry 2 'https://omoi.viuk-light.org/' -o home.html && grep -q '1798729200000, show, true' home.html; then break; fi
+            sleep 10
+          done
+          grep -q '1798729200000, show, true' home.html
+          dispatch release-v31-final.yml -f "expected_sha=$MAIN"
+          for i in {1..80}; do
+            gh api "repos/$REPO/actions/runs/$ID/jobs" > jobs.json
+            if jq -e 'any(.jobs[];.name=="prepare" and .conclusion=="success") and any(.jobs[];.name=="publish" and .status=="in_progress" and any(.steps[]; .status=="in_progress" and (.name|startswith("Publish v3.1.0"))))' jobs.json; then break; fi
+            sleep 8
+          done
+          jq -e 'any(.jobs[];.name=="prepare" and .conclusion=="success") and any(.jobs[];.name=="publish" and .status=="in_progress" and any(.steps[]; .status=="in_progress" and (.name|startswith("Publish v3.1.0"))))' jobs.json
+          test "$(gh api "repos/$REPO/actions/runs/$ID" --jq .head_sha)" = "$MAIN"
+          gh api -X POST "repos/$REPO/actions/runs/52880520054/cancel"
+          echo "Replacement verified. Original release cancelled."
