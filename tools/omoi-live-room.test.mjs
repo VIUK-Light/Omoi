@@ -434,3 +434,55 @@ test("classroom duplicate joins and teacher key recovery retain the original sea
     await send(student, { t: "answer", qIndex: 0, visibilityEpoch: 0, text: "" });
     assert.equal(replacement.messages.at(-1).state.spotlightId, null);
 });
+
+test("only a first saved reveal of an exact catalog question increments the anonymous total", async () => {
+    const { default: level } = await import("../データ/質問/level2.json", { with: { type: "json" } });
+    const original = level.find(card => card.id === "relationship-001");
+    const expected = { productId: 1, code: original.id, skipped: false };
+    const tasks = [], calls = [], sockets = [socket("A"), socket("B")];
+    let saved = false;
+    const state = {
+        getWebSockets: () => sockets,
+        storage: { put: async (key, data) => { saved = data.revealed[0]; }, setAlarm: async () => {} },
+        waitUntil: promise => tasks.push(promise),
+    };
+    const env = { QUESTION_REPORTS: {
+        async useQuestion(data) {
+            calls.push({ saved, data });
+            throw new Error("unavailable");
+        }
+    } };
+    const room = new RoomDO(state, env);
+    const start = (card = original) => {
+        room.room = { ...finalQuestion(), revealed: {}, questions: [{ ...card, id: "untrusted" }] };
+    };
+    start();
+    delete room.room.answers[0].B;
+    await room.applyAndBroadcast();
+    assert.equal(tasks.length, 0);
+    room.room.answers[0].B = "private";
+    await room.applyAndBroadcast();
+    await room.applyAndBroadcast();
+    await Promise.all(tasks);
+    assert.deepEqual(calls, [{ saved: true, data: expected }]);
+    assert.equal(sockets[1].messages.at(-1).state.revealed, true);
+    start({ ...original, question: "local private question" });
+    await room.applyAndBroadcast();
+    start({ ...original, scenario: "personalized" });
+    await room.applyAndBroadcast();
+    start();
+    room.room.classroom = {};
+    room.countReveal(original);
+    start();
+    room.room.kids = {};
+    room.countReveal(original);
+    start();
+    env.OMOI_LIVE_LOCAL_TEST_BYPASS = "1";
+    await room.applyAndBroadcast();
+    delete env.OMOI_LIVE_LOCAL_TEST_BYPASS;
+    start();
+    state.storage.put = async () => { throw new Error("not saved"); };
+    await assert.rejects(room.applyAndBroadcast(), /not saved/);
+    await Promise.all(tasks);
+    assert.deepEqual(calls, [{ saved: true, data: expected }]);
+});
