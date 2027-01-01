@@ -31,6 +31,12 @@ Kids は `edition: "kids"` を指定し、公式の01〜18または自作の ID 
 
 ローカル検証はリポジトリのルートで `npm run dev:live` を起動し、別ターミナルで `OMOI_LESSON_LOCAL_R2=1 npm run test:e2e -- --project=chromium e2e/shared-lessons.spec.js` を実行します。Wrangler のローカル R2 とテストモードのみを使います。API の単体テストは `node --test tools/shared-lessons.test.mjs` です。
 
+## 公開質問の利用回数
+
+通常の対話で全員の回答が初めて表示されるとき、ルーム保存成功後に公式の公開版と質問・場面を照合します。両方が一意に一致した場合に限り、`QUESTION_REPORTS.useQuestion` で製品 ID 1、公式の質問 ID、`skipped: false` を Workspace に渡します。公開差分も照合に使います。利用者が入力した文面や回答、ルーム情報は渡しません。通信失敗時にゲームを止めたり再送したりしません。
+
+質問単位のパス操作がないため、空の回答も公開1回に含みます。授業・Kids・ローカルの認証省略モードは除外します。利用規約と Workspace の受信機能を反映してから Worker を更新してください。
+
 ## 質問報告
 
 `POST /api/report-question` はレート制限と Turnstile を確認してから、質問 ID、レベル、理由、補足だけを Workspace に渡します。質問文、回答、URL、端末 ID、IP アドレス、認証トークンは渡しません。報告はルームの記録とは別に Workspace で受け付け、管理者が30日間確認できます。受け付けられない場合は HTTP 503 を返します。公開 Issue を作成する処理と、そのための GitHub トークンは不要です。

@@ -2,6 +2,7 @@ import { verifyTurnstile } from "./turnstile.js";
 import { validClassroomPassword, verifyClassroomPassword } from "./classroom-password.js";
 import { CODE_LENGTH, randomToken } from "./room-code.js";
 import { handleKidsMessage, kidsSnapshot } from "./kids-room.js";
+import { recordPublishedUse } from "./question-usage.js";
 import { validGroupCount } from "./group-count.js";
 
 // RoomDO: 対話モードのルーム1つぶんの状態とWebSocket同期を担う。
@@ -145,6 +146,7 @@ export class RoomDO {
             const answers = room.answers[qIndex] ?? {};
             if (waiting.every(p => typeof answers[p.id] === "string")) {
                 room.revealed[qIndex] = true;
+                return room.questions[qIndex];
             }
             return;
         }
@@ -161,13 +163,20 @@ export class RoomDO {
 
     // 終了時は保存済みの回答を削除してから、参加者へ終了を通知する。
     async applyAndBroadcast({ touch = true, excludedSocket, entries } = {}) {
-        this.evaluate(excludedSocket);
+        const revealed = this.evaluate(excludedSocket);
         if (this.room.phase === "ended") {
             await this.destroy();
             return;
         }
         await this.save({ touch, entries });
+        this.countReveal(revealed);
         this.broadcast();
+    }
+
+    countReveal(card) {
+        if (!card || this.room?.classroom || this.room?.kids || !this.env?.QUESTION_REPORTS ||
+            this.env.OMOI_LIVE_LOCAL_TEST_BYPASS === "1") return;
+        this.state.waitUntil(recordPublishedUse(this.env.QUESTION_REPORTS, card));
     }
 
     participantFor(attachment) {
@@ -559,12 +568,13 @@ export class RoomDO {
         }
         if (role === "teacher") classroom.presentationKey ??= crypto.randomUUID();
         ws.serializeAttachment({ pid });
-        this.evaluate();
+        const revealed = this.evaluate();
         if (room.phase === "ended") {
             await this.destroy();
             return;
         }
         await this.save();
+        this.countReveal(revealed);
         try {
             const currentAttachment = ws.deserializeAttachment();
             const snapshot = currentAttachment?.pid === pid ? this.snapshotFor(currentAttachment) : null;
