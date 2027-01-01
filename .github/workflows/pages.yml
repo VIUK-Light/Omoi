@@ -13,6 +13,10 @@ permissions:
 
 jobs:
   build:
+    outputs:
+      indexnow_pages: ${{ steps.indexnow.outputs.pages }}
+      indexnow_fallback: ${{ steps.indexnow.outputs.fallback }}
+      indexnow_proof: ${{ steps.indexnow.outputs.proof }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,6 +40,11 @@ jobs:
           trap 'kill "$web_pid"' EXIT
           curl --silent --show-error --fail --retry 5 --retry-connrefused http://127.0.0.1:4174/ -o /dev/null
           npx playwright test --config tools/release/playwright.config.js
+      - name: Prepare IndexNow verification and public page hashes
+        id: indexnow
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        continue-on-error: true
+        run: python3 .github/indexnow.py stage dist
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -64,3 +73,30 @@ jobs:
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v5
+
+  indexnow:
+    needs: [build, deploy]
+    if: github.ref == 'refs/heads/main' && github.repository == 'VIUK-Light/Omoi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    concurrency:
+      group: indexnow-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/indexnow-pages.json
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-v1-
+      - name: Notify IndexNow after publication
+        env:
+          PAGES: ${{ needs.build.outputs.indexnow_pages }}
+          FALLBACK: ${{ needs.build.outputs.indexnow_fallback }}
+          PROOF: ${{ needs.build.outputs.indexnow_proof }}
+        run: python3 .github/indexnow.py notify "$RUNNER_TEMP/indexnow-pages.json"
