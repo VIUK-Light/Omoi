@@ -5,19 +5,51 @@
     const key = dialog.dataset.seenKey;
     const stores = ["localStorage", "sessionStorage"];
     const reopen = dialog.dataset.reopen && document.querySelector(dialog.dataset.reopen);
-    let seen = false;
-    for (const name of stores) {
-        try {
-            if (window[name].getItem(key)) {
-                seen = true;
-                break;
+    const dayMilliseconds = 24 * 60 * 60 * 1000;
+    let automaticGuide = false;
+
+    function localDay() {
+        const now = new Date();
+        // 現地の日付を比較する。夏時間のある地域でも日数がずれないよう UTC に換算する。
+        return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / dayMilliseconds;
+    }
+
+    function readSeen() {
+        for (const name of stores) {
+            try {
+                const value = window[name].getItem(key);
+                if (value) return value;
+            } catch {
+                // 使えない保存先があれば、次の保存先を試す。
             }
-        } catch {
-            // ストレージが制限されていても案内は表示できる。
+        }
+        return null;
+    }
+
+    function rememberDay(day) {
+        for (const name of stores) {
+            try {
+                window[name].setItem(key, `day:${day}`);
+                return;
+            } catch {
+                // 端末に保存できない場合は、このタブだけでも完了を覚えておく。
+            }
         }
     }
 
-    if (seen && !reopen) return;
+    function shouldShowGuide() {
+        const value = readSeen();
+        const today = localDay();
+        if (value === "1") {
+            // 以前の完了フラグには日付がないため、移行した日を基準にする。
+            rememberDay(today);
+            return false;
+        }
+        const match = value?.match(/^day:(\d+)$/);
+        if (!match) return true;
+        const elapsed = today - Number(match[1]);
+        return elapsed < 0 || elapsed >= 2;
+    }
 
     const body = dialog.querySelector(".welcome-body");
     const pages = body.querySelectorAll("section");
@@ -46,7 +78,8 @@
         if (dialog.open) title.focus({ preventScroll: true });
     }
 
-    function openGuide() {
+    function openGuide(automatic = false) {
+        automaticGuide = automatic;
         showPage(0);
         dialog.showModal();
     }
@@ -58,14 +91,7 @@
             return;
         }
 
-        for (const name of stores) {
-            try {
-                window[name].setItem(key, "1");
-                break;
-            } catch {
-                // 端末に保存できない場合は、このタブだけでも完了を覚えておく。
-            }
-        }
+        if (automaticGuide) rememberDay(localDay());
         dialog.close();
         document.querySelector(dialog.dataset.focus)?.focus({ preventScroll: true });
     });
@@ -85,10 +111,12 @@
         });
     }
     // 案内を開くボタンが出ていない画面（授業中や子どもの画面）では、自動で開かない。
-    if (seen || (reopen && !reopen.getClientRects().length)) return;
+    if (reopen && !reopen.getClientRects().length) return;
     if (dialog.dataset.trigger) {
-        document.querySelector(dialog.dataset.trigger)?.addEventListener("click", openGuide, { once: true });
-    } else {
-        openGuide();
+        document.querySelector(dialog.dataset.trigger)?.addEventListener("click", () => {
+            if (shouldShowGuide()) openGuide(true);
+        }, { once: true });
+    } else if (shouldShowGuide()) {
+        openGuide(true);
     }
 })();
